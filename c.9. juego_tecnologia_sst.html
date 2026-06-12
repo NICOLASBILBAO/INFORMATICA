@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego: Impacto Tecnológico SST</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #09090b;
+            --surface: #18181b;
+            --text: #fafafa;
+            --text-muted: #a1a1aa;
+            --accent-pos: #10b981;
+            --accent-neg: #ef4444;
+            --accent-brand: #6366f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            background-image: radial-gradient(circle at center, #18181b 0%, #09090b 100%);
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+        }
+
+        p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        /* Buttons */
+        .btn {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text);
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            border-color: var(--text);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-brand {
+            border-color: var(--accent-brand);
+            color: var(--accent-brand);
+        }
+
+        .btn-brand:hover {
+            border-color: var(--accent-brand);
+            background: rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Game UI */
+        .score-board {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent-brand);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .score-board.visible {
+            opacity: 1;
+        }
+
+        .card {
+            background: var(--surface);
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            margin-bottom: 2rem;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .card-text {
+            font-size: 1.5rem;
+            font-weight: 300;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .btn-choice {
+            flex: 1;
+            padding: 1.2rem;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-choice.pos { border-color: var(--accent-pos); color: var(--accent-pos); }
+        .btn-choice.neg { border-color: var(--accent-neg); color: var(--accent-neg); }
+
+        .btn-choice.pos:hover { background: rgba(16, 185, 129, 0.1); box-shadow: 0 0 20px rgba(16, 185, 129, 0.2); }
+        .btn-choice.neg:hover { background: rgba(239, 68, 68, 0.1); box-shadow: 0 0 20px rgba(239, 68, 68, 0.2); }
+
+        /* Animations */
+        @keyframes slideOutLeft {
+            to { transform: translateX(-100%) rotate(-10deg); opacity: 0; }
+        }
+        @keyframes slideOutRight {
+            to { transform: translateX(100%) rotate(10deg); opacity: 0; }
+        }
+        @keyframes slideInUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .anim-out-left { animation: slideOutLeft 0.5s forwards; }
+        .anim-out-right { animation: slideOutRight 0.5s forwards; }
+        .anim-in { animation: slideInUp 0.5s forwards; }
+
+        /* Feedback Ring */
+        .feedback-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes ringPulse {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+        }
+
+        .ring-pos { border-color: var(--accent-pos); animation: ringPulse 0.6s ease-out forwards; }
+        .ring-neg { border-color: var(--accent-neg); animation: ringPulse 0.6s ease-out forwards; }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        
+        <div class="score-board" id="scoreBoard">Puntos: <span id="scoreVal">0</span></div>
+
+        <!-- Start Screen -->
+        <div class="screen active" id="startScreen">
+            <h1>El Balance<br>Digital</h1>
+            <p>Clasifica los escenarios tecnológicos en el entorno laboral de manera minimalista. ¿Es un <strong>Beneficio</strong> para la prevención o un <strong>Riesgo</strong> emergente?</p>
+            <button class="btn btn-brand" onclick="startGame()">Comenzar Juego</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="screen" id="gameScreen">
+            <div class="card" id="questionCard">
+                <div class="feedback-ring" id="feedbackRing"></div>
+                <div class="card-text" id="questionText">Cargando...</div>
+            </div>
+            <div class="controls">
+                <button class="btn btn-choice neg" onclick="answer('riesgo')">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    Nuevo Riesgo
+                </button>
+                <button class="btn btn-choice pos" onclick="answer('beneficio')">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    Gran Beneficio
+                </button>
+            </div>
+        </div>
+
+        <!-- End Screen -->
+        <div class="screen" id="endScreen">
+            <h1>Juego Terminado</h1>
+            <p id="finalMessage">Tu puntuación es...</p>
+            <button class="btn btn-brand" onclick="resetGame()">Jugar de Nuevo</button>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            { text: "Uso de exoesqueletos para levantar cargas pesadas.", type: "beneficio" },
+            { text: "Estar conectado respondiendo correos a las 11:00 PM.", type: "riesgo" },
+            { text: "Uso de drones para inspeccionar techos altos.", type: "beneficio" },
+            { text: "Sedentarismo extremo por jornadas ininterrumpidas de teletrabajo.", type: "riesgo" },
+            { text: "Software predictivo con Big Data para anticipar accidentes.", type: "beneficio" },
+            { text: "Ansiedad generalizada por ser reemplazado por Inteligencia Artificial.", type: "riesgo" },
+            { text: "Simuladores de Realidad Virtual para entrenar en extinción de incendios.", type: "beneficio" },
+            { text: "Dependencia absoluta del smartphone afectando las posturas cervicales.", type: "riesgo" }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let isAnimating = false;
+
+        const startScreen = document.getElementById('startScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const endScreen = document.getElementById('endScreen');
+        const questionText = document.getElementById('questionText');
+        const questionCard = document.getElementById('questionCard');
+        const scoreBoard = document.getElementById('scoreBoard');
+        const scoreVal = document.getElementById('scoreVal');
+        const feedbackRing = document.getElementById('feedbackRing');
+        const finalMessage = document.getElementById('finalMessage');
+
+        function showScreen(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            setTimeout(() => {
+                screen.classList.add('active');
+            }, 50); // slight delay for smooth transition
+        }
+
+        function startGame() {
+            score = 0;
+            currentQIndex = 0;
+            scoreVal.innerText = score;
+            // Shuffle questions
+            questions.sort(() => Math.random() - 0.5);
+            
+            showScreen(gameScreen);
+            scoreBoard.classList.add('visible');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            questionCard.className = 'card anim-in';
+            questionText.innerText = questions[currentQIndex].text;
+            isAnimating = false;
+        }
+
+        function answer(choice) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            const correct = questions[currentQIndex].type === choice;
+            
+            // Visual feedback
+            feedbackRing.className = 'feedback-ring';
+            void feedbackRing.offsetWidth; // trigger reflow
+            feedbackRing.classList.add(correct ? 'ring-pos' : 'ring-neg');
+
+            if (correct) {
+                score += 100;
+                scoreVal.innerText = score;
+                questionCard.classList.add('anim-out-right'); // Swipe right if correct conceptual
+            } else {
+                questionCard.classList.add('anim-out-left');
+            }
+
+            setTimeout(() => {
+                currentQIndex++;
+                if (currentQIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    endGame();
+                }
+            }, 600);
+        }
+
+        function endGame() {
+            scoreBoard.classList.remove('visible');
+            let msg = "";
+            if (score === questions.length * 100) {
+                msg = `¡Puntuación perfecta! (${score} pts). Tienes un dominio excelente de los impactos tecnológicos en la SST.`;
+            } else if (score > (questions.length * 100) / 2) {
+                msg = `Buen trabajo (${score} pts). Sabes identificar los pros y contras de la era digital.`;
+            } else {
+                msg = `Lograste ${score} pts. Repasa los conceptos sobre los nuevos riesgos tecnológicos.`;
+            }
+            finalMessage.innerText = msg;
+            showScreen(endScreen);
+        }
+
+        function resetGame() {
+            showScreen(startScreen);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>IA en el Aprendizaje - Juego 3D Didáctico</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+        }
+        /* Pantallas de interfaz */
+        .ui-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            transition: all 0.3s ease;
+            color: white;
+            text-align: center;
+        }
+        .panel {
+            background: rgba(20,30,45,0.9);
+            border-radius: 30px;
+            padding: 30px 40px;
+            width: 90%;
+            max-width: 550px;
+            border: 1px solid rgba(0,255,255,0.4);
+            box-shadow: 0 0 30px rgba(0,200,255,0.2);
+            backdrop-filter: blur(4px);
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin: 0 0 10px;
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        h2 {
+            color: #aaffff;
+            margin-bottom: 15px;
+        }
+        button {
+            background: linear-gradient(45deg, #0a4c7a, #1e88e5);
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 12px 8px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 18px rgba(0,200,255,0.4);
+        }
+        .difficulty-btn {
+            background: #2c3e66;
+            margin: 8px;
+            width: 140px;
+        }
+        .difficulty-btn.selected {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            box-shadow: 0 0 15px #f39c12;
+        }
+        .stats {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.65);
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            backdrop-filter: blur(5px);
+            z-index: 15;
+            pointer-events: none;
+            color: #fff;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+        .stats span {
+            color: #ffd966;
+        }
+        .question-box {
+            position: absolute;
+            bottom: 25px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            border-radius: 25px;
+            padding: 15px 25px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            border: 1px solid cyan;
+            z-index: 15;
+            pointer-events: auto;
+            font-size: 1.2rem;
+            font-weight: bold;
+            max-width: 500px;
+            margin: 0 auto;
+            width: auto;
+            color: white;
+        }
+        .options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .opt-btn {
+            background: #1e2a3a;
+            padding: 8px 20px;
+            font-size: 1rem;
+            margin: 5px;
+            border-radius: 40px;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+        .opt-btn:hover {
+            background: #2c4c6c;
+        }
+        .vidas {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.65);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            z-index: 15;
+            color: #ffaaaa;
+        }
+        .score {
+            position: absolute;
+            top: 80px;
+            left: 20px;
+            background: rgba(0,0,0,0.65);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            z-index: 15;
+        }
+        @media (max-width: 600px) {
+            .question-box { font-size: 0.9rem; padding: 10px; }
+            .opt-btn { padding: 5px 12px; font-size: 0.8rem; }
+            .panel { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="startScreen" class="ui-screen">
+        <div class="panel">
+            <h1>🤖 IA en el Aprendizaje</h1>
+            <p style="margin-bottom: 20px;">Aprende cómo la Inteligencia Artificial transforma la educación.<br>Responde preguntas, avanza niveles y protege tus vidas.</p>
+            <div style="margin: 20px 0;">
+                <div style="margin-bottom: 10px;">Selecciona dificultad:</div>
+                <button id="diffEasy" class="difficulty-btn">🌟 Fácil</button>
+                <button id="diffMedium" class="difficulty-btn">⚡ Medio</button>
+                <button id="diffHard" class="difficulty-btn">🔥 Difícil</button>
+            </div>
+            <button id="startGameBtn">🎮 COMENZAR JUEGO</button>
+            <p style="font-size: 0.8rem; margin-top: 20px;">Contenido: Personalización, Tutor Inteligente, Analítica de Aprendizaje</p>
+        </div>
+    </div>
+
+    <div id="endScreen" class="ui-screen" style="display: none;">
+        <div class="panel">
+            <h2>🏆 JUEGO FINALIZADO</h2>
+            <p id="finalScoreMsg">Puntaje final: 0</p>
+            <p id="finalLevelMsg">Nivel alcanzado: 0</p>
+            <button id="restartBtn">🔄 Volver a Jugar</button>
+        </div>
+    </div>
+
+    <div class="stats" id="levelDisplay">Nivel: <span id="levelValue">1</span> / 3</div>
+    <div class="vidas" id="livesDisplay">❤️ <span id="livesCount">3</span></div>
+    <div class="score">🏅 Puntos: <span id="scoreValue">0</span></div>
+
+    <div id="questionUI" class="question-box" style="display: none;">
+        <div id="questionText">Cargando pregunta...</div>
+        <div id="optionsContainer" class="options"></div>
+    </div>
+
+    <!-- Import Three.js core y add-ons -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // --- Estado del juego ---
+        let currentLevel = 1;       // 1,2,3
+        let lives = 3;
+        let score = 0;
+        let gameActive = false;      // si el juego está en progreso
+        let currentQuestion = null;
+        let waitingAnswer = false;
+        let difficulty = 'easy';     // 'easy', 'medium', 'hard'
+        
+        // Niveles: Cada nivel tiene un conjunto de preguntas (temática IA en aprendizaje)
+        // Contenido educativo basado en conceptos clave: Personalización, Tutor Inteligente, Analítica de aprendizaje, Feedback adaptativo, etc.
+        const questionsDB = {
+            easy: [
+                { text: "¿Qué permite la IA en el aprendizaje personalizado?", options: ["Un mismo plan para todos", "Adaptar contenido según el estudiante", "Reemplazar profesores completamente"], correct: 1 },
+                { text: "¿Cómo ayuda un 'Tutor Inteligente'?", options: ["Solo da exámenes", "Brinda retroalimentación adaptativa y guía personalizada", "Evalúa sin interacción"], correct: 1 },
+                { text: "¿Qué es la analítica de aprendizaje con IA?", options: ["Análisis de datos educativos para mejorar procesos", "Ver videos sin interacción", "Solo calificar automáticamente"], correct: 0 },
+                { text: "La IA puede identificar dificultades de aprendizaje mediante:", options: ["Reconocimiento facial", "Análisis de patrones en respuestas y tiempos", "Generación aleatoria"], correct: 1 }
+            ],
+            medium: [
+                { text: "¿Cuál es un beneficio clave de los sistemas adaptativos?", options: ["Rutas de aprendizaje ajustadas a cada alumno", "Aumento de tareas repetitivas", "Eliminación del docente"], correct: 0 },
+                { text: "¿Qué tecnología permite recomendar recursos educativos?", options: ["Sistemas de recomendación basados en ML", "Realidad virtual estática", "Hojas de cálculo"], correct: 0 },
+                { text: "En un entorno de aprendizaje con IA, la retroalimentación formativa es:", options: ["Inmediata y personalizada", "Genérica y anual", "Solo para exámenes finales"], correct: 0 },
+                { text: "¿Qué papel juega el procesamiento del lenguaje natural (PLN)?", options: ["Chatbots educativos y asistencia", "Solo juegos 3D", "Edición de textos"], correct: 0 }
+            ],
+            hard: [
+                { text: "El modelo de aprendizaje profundo (Deep Learning) en educación puede:", options: ["Predecir deserción y ofrecer intervenciones tempranas", "Solo mostrar videos", "Sustituir la pedagogía humana"], correct: 0 },
+                { text: "¿Qué es el 'Aprendizaje Federado' aplicado a datos educativos?", options: ["Entrenar modelos sin compartir datos sensibles", "Clases en grupo sin tecnología", "Un tipo de examen"], correct: 0 },
+                { text: "¿Cuál de estos es un desafío ético de la IA educativa?", options: ["Sesgos algorítmicos en evaluación", "Mejora de infraestructura", "Mayor personalización"], correct: 0 },
+                { text: "La gamificación potenciada por IA busca:", options: ["Optimizar motivación adaptando desafíos", "Eliminar el contenido", "Aumentar el azar"], correct: 0 }
+            ]
+        };
+        
+        // Por nivel, seleccionamos subconjunto de preguntas según dificultad (pero todas las preguntas son del mismo banco elegido)
+        // Cada nivel usará preguntas de su dificultad, para mantener progresión.
+        // Nivel1 usa easy, Nivel2 usa medium, Nivel3 usa hard
+        function getQuestionsForLevel(level) {
+            if (level === 1) return [...questionsDB.easy];
+            if (level === 2) return [...questionsDB.medium];
+            return [...questionsDB.hard];
+        }
+        
+        let currentQuestionsPool = [];
+        let currentQuestionIndex = 0;
+        
+        // Elementos DOM
+        const startScreenDiv = document.getElementById('startScreen');
+        const endScreenDiv = document.getElementById('endScreen');
+        const questionUI = document.getElementById('questionUI');
+        const questionTextSpan = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const levelSpan = document.getElementById('levelValue');
+        const livesSpan = document.getElementById('livesCount');
+        const scoreSpan = document.getElementById('scoreValue');
+        const finalScoreMsg = document.getElementById('finalScoreMsg');
+        const finalLevelMsg = document.getElementById('finalLevelMsg');
+        
+        // Botones de dif
+        document.getElementById('diffEasy').addEventListener('click', () => setDifficulty('easy'));
+        document.getElementById('diffMedium').addEventListener('click', () => setDifficulty('medium'));
+        document.getElementById('diffHard').addEventListener('click', () => setDifficulty('hard'));
+        document.getElementById('startGameBtn').addEventListener('click', startGame);
+        document.getElementById('restartBtn').addEventListener('click', () => { endScreenDiv.style.display = 'none'; startGame(); });
+        
+        function setDifficulty(levelDiff) {
+            difficulty = levelDiff;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => btn.classList.remove('selected'));
+            if (levelDiff === 'easy') document.getElementById('diffEasy').classList.add('selected');
+            if (levelDiff === 'medium') document.getElementById('diffMedium').classList.add('selected');
+            if (levelDiff === 'hard') document.getElementById('diffHard').classList.add('selected');
+        }
+        
+        // Inicializar juego
+        function startGame() {
+            // Resetear estado
+            currentLevel = 1;
+            lives = 3;
+            score = 0;
+            gameActive = true;
+            waitingAnswer = false;
+            updateUIStats();
+            loadLevel(currentLevel);
+            startScreenDiv.style.display = 'none';
+            endScreenDiv.style.display = 'none';
+            questionUI.style.display = 'block';
+            // Reiniciar escena 3D visual (opcional, pero ya existe)
+            resetSceneObjects();
+        }
+        
+        function loadLevel(level) {
+            if (!gameActive) return;
+            if (level > 3) {
+                endGame(true);
+                return;
+            }
+            currentQuestionsPool = getQuestionsForLevel(level);
+            if (currentQuestionsPool.length === 0) {
+                endGame(true);
+                return;
+            }
+            currentQuestionIndex = 0;
+            showNextQuestion();
+            updateUIStats();
+            // Cambiar tema visual 3D según nivel
+            changeLevelTheme(level);
+        }
+        
+        function showNextQuestion() {
+            if (!gameActive) return;
+            if (currentQuestionIndex >= currentQuestionsPool.length) {
+                // Terminó el nivel actual
+                advanceToNextLevel();
+                return;
+            }
+            currentQuestion = currentQuestionsPool[currentQuestionIndex];
+            displayQuestion(currentQuestion);
+            waitingAnswer = true;
+        }
+        
+        function displayQuestion(q) {
+            questionTextSpan.innerText = q.text;
+            optionsContainer.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.innerText = opt;
+                btn.classList.add('opt-btn');
+                btn.addEventListener('click', () => {
+                    if (!waitingAnswer || !gameActive) return;
+                    handleAnswer(idx, q.correct);
+                });
+                optionsContainer.appendChild(btn);
+            });
+        }
+        
+        function handleAnswer(selectedIdx, correctIdx) {
+            if (!waitingAnswer) return;
+            waitingAnswer = false;
+            const isCorrect = (selectedIdx === correctIdx);
+            let pointsGain = 0;
+            // Sistema de puntos por dificultad y nivel
+            if (isCorrect) {
+                if (difficulty === 'easy') pointsGain = 10;
+                else if (difficulty === 'medium') pointsGain = 20;
+                else pointsGain = 30;
+                // Bonus por nivel
+                pointsGain = pointsGain + (currentLevel * 5);
+                score += pointsGain;
+                updateUIStats();
+                // Animación de feedback visual con partículas (solo efecto consola + cambio color)
+                showFeedbackEffect(true);
+            } else {
+                lives--;
+                updateUIStats();
+                showFeedbackEffect(false);
+                if (lives <= 0) {
+                    endGame(false);
+                    return;
+                }
+            }
+            // Siguiente pregunta después de pequeño delay
+            currentQuestionIndex++;
+            setTimeout(() => {
+                if (gameActive) showNextQuestion();
+            }, 700);
+        }
+        
+        function advanceToNextLevel() {
+            if (currentLevel < 3) {
+                currentLevel++;
+                updateUIStats();
+                loadLevel(currentLevel);
+            } else {
+                // completó nivel 3
+                endGame(true);
+            }
+        }
+        
+        function updateUIStats() {
+            levelSpan.innerText = currentLevel;
+            livesSpan.innerText = lives;
+            scoreSpan.innerText = score;
+        }
+        
+        function endGame(win) {
+            gameActive = false;
+            waitingAnswer = false;
+            questionUI.style.display = 'none';
+            finalScoreMsg.innerText = `🎯 Puntaje final: ${score}`;
+            finalLevelMsg.innerText = `📚 Nivel alcanzado: ${currentLevel} / 3 - ${win ? (currentLevel === 3 ? "¡Victoria!" : "Completado parcialmente") : "Game Over"}`;
+            endScreenDiv.style.display = 'flex';
+            // Mostrar mensaje extra educativo
+        }
+        
+        // Efectos visuales simples: cambiar color de destello en escena
+        function showFeedbackEffect(correct) {
+            const color = correct ? 0x88ff88 : 0xff8888;
+            const flashMat = new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.8 });
+            if (window.tempFlashCube) {
+                window.tempFlashCube.material = flashMat;
+                setTimeout(() => {
+                    if(window.tempFlashCube) window.tempFlashCube.material = originalBoxMat;
+                }, 200);
+            }
+        }
+        
+        // --- Configuración 3D con Three.js y objetos rotativos (IA Robot / Cubo de conocimiento)---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050b1a);
+        scene.fog = new THREE.FogExp2(0x050b1a, 0.008);
+        
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(5, 4, 8);
+        camera.lookAt(0, 0, 0);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+        
+        // CSS2DRenderer para texto flotante "IA Educativa"
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.left = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        document.body.appendChild(labelRenderer.domElement);
+        
+        // Controles suaves
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.autoRotate = false;
+        controls.enableZoom = true;
+        controls.enablePan = true;
+        controls.target.set(0, 1, 0);
+        
+        // Luces
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1);
+        mainLight.position.set(5, 10, 7);
+        mainLight.castShadow = true;
+        mainLight.receiveShadow = false;
+        scene.add(mainLight);
+        const fillLight = new THREE.PointLight(0x4466cc, 0.4);
+        fillLight.position.set(-3, 2, 4);
+        scene.add(fillLight);
+        const backLight = new THREE.PointLight(0xffaa66, 0.3);
+        backLight.position.set(0, 2, -5);
+        scene.add(backLight);
+        
+        // Piso reflectivo simple
+        const gridHelper = new THREE.GridHelper(20, 20, 0x88aaff, 0x335588);
+        gridHelper.position.y = -0.5;
+        scene.add(gridHelper);
+        
+        const planeMat = new THREE.MeshStandardMaterial({ color: 0x112233, roughness: 0.5, metalness: 0.2 });
+        const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), planeMat);
+        groundPlane.rotation.x = -Math.PI / 2;
+        groundPlane.position.y = -0.45;
+        groundPlane.receiveShadow = true;
+        scene.add(groundPlane);
+        
+        // Objeto central: un cubo "cerebro" o cubo de conocimiento IA
+        const coreMat = new THREE.MeshStandardMaterial({ color: 0x3a86ff, emissive: 0x0a2a6a, emissiveIntensity: 0.4, metalness: 0.7 });
+        const centralCube = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), coreMat);
+        centralCube.castShadow = true;
+        centralCube.position.set(0, 0.6, 0);
+        scene.add(centralCube);
+        
+        // Anillo flotante
+        const ringGeo = new THREE.TorusGeometry(0.9, 0.08, 32, 100);
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0x00ccff, emissive: 0x0088aa });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 0.6;
+        scene.add(ring);
+        
+        // Esferas orbitantes (simulan datos)
+        const orbCount = 8;
+        const orbs = [];
+        for (let i = 0; i < orbCount; i++) {
+            const sphereMat = new THREE.MeshStandardMaterial({ color: 0xffaa44, emissive: 0x442200 });
+            const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), sphereMat);
+            scene.add(sphere);
+            orbs.push(sphere);
+        }
+        
+        // Robot / asistente IA simple (cubos apilados)
+        const robotGroup = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x5dade2, metalness: 0.4 });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.6), bodyMat);
+        body.position.y = 0.45;
+        robotGroup.add(body);
+        const headMat = new THREE.MeshStandardMaterial({ color: 0xe0e0ff });
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), headMat);
+        head.position.y = 0.95;
+        robotGroup.add(head);
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 24), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        eyeL.position.set(-0.2, 1.05, 0.5);
+        robotGroup.add(eyeL);
+        const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 24), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        eyeR.position.set(0.2, 1.05, 0.5);
+        robotGroup.add(eyeR);
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 16), new THREE.MeshStandardMaterial({ color: 0x000000 }));
+        pupil.position.set(0, 0, 0.08);
+        eyeL.add(pupil.clone());
+        eyeR.add(pupil.clone());
+        robotGroup.position.set(-1.8, -0.2, 1.5);
+        scene.add(robotGroup);
+        
+        // Texto CSS2D
+        const messageDiv = document.createElement('div');
+        messageDiv.textContent = '🤖 IA + Educación 🤖';
+        messageDiv.style.backgroundColor = 'rgba(0,0,0,0.6)';
+        messageDiv.style.color = '#aaffff';
+        messageDiv.style.padding = '8px 16px';
+        messageDiv.style.borderRadius = '30px';
+        messageDiv.style.fontWeight = 'bold';
+        messageDiv.style.fontSize = '18px';
+        messageDiv.style.border = '1px solid cyan';
+        const labelObj = new CSS2DObject(messageDiv);
+        labelObj.position.set(0, 1.8, 0);
+        scene.add(labelObj);
+        
+        // Variable para cambiar tema
+        let originalBoxMat = coreMat;
+        window.tempFlashCube = centralCube;
+        
+        function changeLevelTheme(level) {
+            // Cambio de colores y entorno según nivel educativo
+            if (level === 1) {
+                scene.background.setHex(0x050b1a);
+                ringMat.color.setHex(0x00ccff);
+                coreMat.color.setHex(0x3a86ff);
+            } else if (level === 2) {
+                scene.background.setHex(0x0a1a2a);
+                ringMat.color.setHex(0xffaa44);
+                coreMat.color.setHex(0xaa66ff);
+            } else {
+                scene.background.setHex(0x1a0a2a);
+                ringMat.color.setHex(0xff66cc);
+                coreMat.color.setHex(0xff3366);
+            }
+        }
+        
+        function resetSceneObjects() {
+            // No necesita reset pesado
+            changeLevelTheme(currentLevel);
+        }
+        
+        // Animación
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.012;
+            // Rotar anillo
+            ring.rotation.z = time * 0.8;
+            ring.rotation.y = time * 0.5;
+            // Cubo central gira
+            centralCube.rotation.y = time * 0.6;
+            centralCube.rotation.x = Math.sin(time * 0.7) * 0.2;
+            // Esferas orbitan
+            orbs.forEach((orb, idx) => {
+                const angle = (time * 0.8) + (idx / orbCount) * Math.PI * 2;
+                const rad = 1.6;
+                orb.position.x = Math.cos(angle) * rad;
+                orb.position.z = Math.sin(angle) * rad;
+                orb.position.y = 0.6 + Math.sin(angle * 2) * 0.2;
+            });
+            // Robot mira a la cámara (efecto cute)
+            const camDir = camera.position.clone().sub(robotGroup.position).normalize();
+            robotGroup.lookAt(camera.position.x, robotGroup.position.y + 0.2, camera.position.z);
+            // Mover texto sutil
+            labelObj.position.y = 1.8 + Math.sin(time * 1.5) * 0.05;
+            
+            controls.update(); // actualiza orbit si se interactúa
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        // Manejo de redimension
+        window.addEventListener('resize', onWindowResize, false);
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // Inicializar selección por defecto
+        setDifficulty('easy');
+        
+        console.log("Juego 3D IA Educativa cargado");
+    </script>
+</body>
+</html>

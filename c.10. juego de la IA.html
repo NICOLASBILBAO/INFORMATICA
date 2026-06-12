@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA Quest 3D — Juego Educativo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0e1a;font-family:'Segoe UI',system-ui,sans-serif}
+#c{display:block;width:100%;height:100%}
+
+/* ===== HUD ===== */
+#hud{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;user-select:none}
+
+/* TOP BAR */
+#topbar{
+  position:absolute;top:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;
+  background:linear-gradient(180deg,rgba(10,14,26,0.92)0%,transparent 100%);
+}
+#topbar-left{display:flex;align-items:center;gap:20px}
+#lives-row{display:flex;gap:6px;align-items:center}
+.heart{font-size:20px;transition:transform .2s}
+#score-box{
+  background:rgba(0,201,167,0.15);
+  border:1px solid rgba(0,201,167,0.4);
+  border-radius:10px;padding:4px 14px;
+  color:#00C9A7;font-size:15px;font-weight:700;letter-spacing:.04em;
+}
+#level-badge{
+  background:rgba(91,141,239,0.18);
+  border:1px solid rgba(91,141,239,0.45);
+  border-radius:10px;padding:4px 14px;
+  color:#7EB3FF;font-size:13px;font-weight:600;
+}
+#timer-box{
+  background:rgba(255,184,0,0.13);
+  border:1px solid rgba(255,184,0,0.38);
+  border-radius:10px;padding:4px 14px;
+  color:#FFD060;font-size:15px;font-weight:700;min-width:54px;text-align:center;
+}
+#streak-box{
+  color:#FF9F43;font-size:13px;font-weight:700;
+  opacity:0;transition:opacity .3s;
+}
+
+/* QUESTION PANEL */
+#question-panel{
+  position:absolute;bottom:120px;left:50%;transform:translateX(-50%);
+  background:rgba(10,14,26,0.88);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:16px;
+  padding:16px 28px;
+  max-width:680px;width:92%;
+  text-align:center;
+  backdrop-filter:blur(8px);
+  pointer-events:none;
+  transition:opacity .3s;
+}
+#q-label{font-size:11px;color:#5B8DEF;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+#q-text{font-size:18px;color:#fff;font-weight:600;line-height:1.4}
+#q-hint{font-size:12px;color:rgba(255,255,255,.4);margin-top:6px}
+
+/* CROSSHAIR */
+#crosshair{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:32px;height:32px;
+  pointer-events:none;
+}
+#crosshair::before,#crosshair::after{
+  content:'';position:absolute;background:rgba(255,255,255,0.75);border-radius:2px;
+}
+#crosshair::before{width:2px;height:100%;left:50%;top:0;transform:translateX(-50%)}
+#crosshair::after{width:100%;height:2px;top:50%;left:0;transform:translateY(-50%)}
+.ch-dot{
+  position:absolute;top:50%;left:50%;
+  width:6px;height:6px;
+  background:#00C9A7;border-radius:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 6px #00C9A7;
+}
+
+/* FLASH FEEDBACK */
+#flash{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  opacity:0;pointer-events:none;transition:opacity .08s;
+}
+
+/* FLOATING FEEDBACK TEXT */
+#fb-text{
+  position:absolute;top:40%;left:50%;transform:translateX(-50%);
+  font-size:26px;font-weight:800;letter-spacing:.02em;
+  opacity:0;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6);
+  transition:none;
+}
+
+/* PROGRESS BAR */
+#progress-bar-wrap{
+  position:absolute;bottom:80px;left:50%;transform:translateX(-50%);
+  width:260px;
+}
+#prog-label{font-size:11px;color:rgba(255,255,255,.4);text-align:center;margin-bottom:4px}
+#progress-bar{
+  height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;
+}
+#progress-fill{
+  height:100%;background:linear-gradient(90deg,#00C9A7,#5B8DEF);
+  border-radius:2px;transition:width .4s ease;width:0%;
+}
+
+/* AMMO / SHOOT HINT */
+#shoot-hint{
+  position:absolute;bottom:24px;left:50%;transform:translateX(-50%);
+  font-size:12px;color:rgba(255,255,255,.3);letter-spacing:.06em;text-transform:uppercase;
+}
+
+/* ===== SCREENS ===== */
+.screen{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;
+  transition:opacity .4s;
+}
+.screen.hidden{opacity:0;pointer-events:none}
+
+/* INTRO SCREEN */
+#screen-intro{
+  background:linear-gradient(135deg,#0a0e1a 0%,#111829 50%,#0d1520 100%);
+}
+.intro-glow{
+  position:absolute;top:20%;left:50%;transform:translateX(-50%);
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(0,201,167,.12)0%,transparent 70%);
+  border-radius:50%;pointer-events:none;
+}
+.intro-logo{
+  font-size:clamp(38px,6vw,64px);font-weight:900;
+  background:linear-gradient(135deg,#00C9A7,#5B8DEF);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;letter-spacing:-.02em;margin-bottom:6px;
+  position:relative;z-index:1;
+}
+.intro-sub{font-size:14px;color:rgba(255,255,255,.45);letter-spacing:.12em;text-transform:uppercase;margin-bottom:40px;position:relative;z-index:1}
+.intro-desc{
+  font-size:16px;color:rgba(255,255,255,.7);max-width:520px;text-align:center;
+  line-height:1.7;margin-bottom:36px;position:relative;z-index:1;
+}
+.level-cards{display:flex;gap:16px;margin-bottom:40px;flex-wrap:wrap;justify-content:center;position:relative;z-index:1}
+.level-card{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;padding:20px 28px;
+  text-align:center;cursor:pointer;
+  transition:all .22s;min-width:150px;
+}
+.level-card:hover{background:rgba(255,255,255,.1);transform:translateY(-3px);border-color:rgba(255,255,255,.25)}
+.level-card.sel{border-color:#00C9A7;background:rgba(0,201,167,.12)}
+.lc-icon{font-size:28px;margin-bottom:8px}
+.lc-name{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px}
+.lc-desc{font-size:12px;color:rgba(255,255,255,.4)}
+.btn-play{
+  background:linear-gradient(135deg,#00C9A7,#5DCAA5);
+  color:#0a1a15;border:none;border-radius:14px;
+  padding:16px 48px;font-size:17px;font-weight:800;
+  cursor:pointer;letter-spacing:.04em;
+  transition:opacity .2s,transform .15s;
+  position:relative;z-index:1;
+}
+.btn-play:hover{opacity:.9;transform:translateY(-2px)}
+.btn-play:active{transform:scale(.97)}
+
+/* HOW TO PLAY */
+.howto{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:16px 24px;max-width:480px;width:100%;
+  margin-bottom:28px;position:relative;z-index:1;
+}
+.howto p{font-size:13px;color:rgba(255,255,255,.55);line-height:1.8;text-align:center}
+.howto strong{color:#00C9A7}
+
+/* END SCREEN */
+#screen-end{
+  background:linear-gradient(135deg,#0a0e1a,#0d1520);
+}
+.end-emoji{font-size:72px;margin-bottom:16px}
+.end-title{font-size:clamp(24px,4vw,40px);font-weight:900;color:#fff;margin-bottom:8px}
+.end-subtitle{font-size:15px;color:rgba(255,255,255,.5);margin-bottom:32px}
+.end-stats{
+  display:flex;gap:20px;margin-bottom:36px;flex-wrap:wrap;justify-content:center;
+}
+.end-stat{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:16px 24px;text-align:center;min-width:120px;
+}
+.es-num{font-size:30px;font-weight:900;color:#00C9A7}
+.es-label{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px}
+.btn-restart{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+  color:#fff;border-radius:12px;padding:14px 40px;
+  font-size:15px;font-weight:700;cursor:pointer;
+  transition:background .2s;margin-right:12px;
+}
+.btn-restart:hover{background:rgba(255,255,255,.15)}
+.end-fact{
+  background:rgba(0,201,167,.1);border:1px solid rgba(0,201,167,.25);
+  border-radius:12px;padding:14px 20px;max-width:480px;width:100%;
+  margin-top:24px;font-size:13px;color:rgba(255,255,255,.7);
+  text-align:center;line-height:1.6;
+}
+.end-fact strong{color:#00C9A7}
+
+/* LEVEL CLEAR OVERLAY */
+#screen-levelclear{
+  background:rgba(10,14,26,.93);
+  backdrop-filter:blur(4px);
+}
+#screen-levelclear .lc-big{font-size:clamp(28px,5vw,52px);font-weight:900;color:#00C9A7;margin-bottom:8px}
+#screen-levelclear p{color:rgba(255,255,255,.6);font-size:16px;margin-bottom:28px}
+
+/* PAUSE */
+#screen-pause{background:rgba(10,14,26,.88);backdrop-filter:blur(6px)}
+#screen-pause h2{font-size:32px;color:#fff;font-weight:800;margin-bottom:24px}
+
+/* Medal earned popup */
+#medal-popup{
+  position:absolute;top:80px;left:50%;transform:translateX(-50%);
+  background:rgba(255,184,0,.15);border:1px solid rgba(255,184,0,.5);
+  border-radius:12px;padding:10px 24px;
+  color:#FFD060;font-size:14px;font-weight:700;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- THREE.JS CANVAS -->
+<canvas id="c"></canvas>
+
+<!-- HUD (visible during gameplay) -->
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="topbar-left">
+      <div id="lives-row"></div>
+      <div id="score-box">⭐ 0</div>
+      <div id="level-badge">Nivel 1</div>
+    </div>
+    <div id="streak-box">🔥 x0</div>
+    <div id="timer-box">60</div>
+  </div>
+
+  <!-- Crosshair -->
+  <div id="crosshair"><div class="ch-dot"></div></div>
+
+  <!-- Question -->
+  <div id="question-panel">
+    <div id="q-label">🎯 Dispara al concepto correcto</div>
+    <div id="q-text">Cargando pregunta…</div>
+    <div id="q-hint">Mueve el mouse · Clic para disparar</div>
+  </div>
+
+  <!-- Progress -->
+  <div id="progress-bar-wrap">
+    <div id="prog-label">Preguntas respondidas</div>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+  </div>
+
+  <div id="shoot-hint">[ CLIC ] para disparar</div>
+
+  <!-- Flash effect -->
+  <div id="flash"></div>
+  <!-- Floating feedback -->
+  <div id="fb-text"></div>
+
+  <!-- Medal popup -->
+  <div id="medal-popup">🏅 ¡Medalla desbloqueada!</div>
+</div>
+
+<!-- INTRO SCREEN -->
+<div class="screen" id="screen-intro">
+  <div class="intro-glow"></div>
+  <div class="intro-logo">IA Quest 3D</div>
+  <div class="intro-sub">Juego Educativo · IA Empresarial</div>
+  <div class="intro-desc">
+    Objetos 3D con conceptos de IA flotan en el espacio. Cuando aparezca una pregunta,
+    <strong style="color:#00C9A7">dispara</strong> al cubo con la respuesta correcta antes de que el tiempo se agote.
+    ¡Cuidado con los cubos trampa!
+  </div>
+  <div class="howto">
+    <p>
+      <strong>Mover mira:</strong> Mouse &nbsp;·&nbsp;
+      <strong>Disparar:</strong> Clic izquierdo &nbsp;·&nbsp;
+      <strong>Pausa:</strong> ESC<br>
+      Acierto = +puntos · Error = −1 vida · ¡3 fallos = Game Over!
+    </p>
+  </div>
+  <div class="level-cards">
+    <div class="level-card sel" data-lvl="1" onclick="selectLevel(1,this)">
+      <div class="lc-icon">🟢</div>
+      <div class="lc-name">Aprendiz</div>
+      <div class="lc-desc">3 opciones · 60s</div>
+    </div>
+    <div class="level-card" data-lvl="2" onclick="selectLevel(2,this)">
+      <div class="lc-icon">🟡</div>
+      <div class="lc-name">Analista</div>
+      <div class="lc-desc">4 opciones · 45s</div>
+    </div>
+    <div class="level-card" data-lvl="3" onclick="selectLevel(3,this)">
+      <div class="lc-icon">🔴</div>
+      <div class="lc-name">Estratega</div>
+      <div class="lc-desc">5 opciones · 30s</div>
+    </div>
+  </div>
+  <button class="btn-play" onclick="startGame()">▶ COMENZAR</button>
+</div>
+
+<!-- LEVEL CLEAR -->
+<div class="screen hidden" id="screen-levelclear">
+  <div class="lc-big" id="lc-title">¡Nivel Completado!</div>
+  <p id="lc-sub">Pasando al siguiente nivel…</p>
+  <div class="end-stats" id="lc-stats"></div>
+  <button class="btn-play" onclick="nextLevelStart()">Siguiente nivel →</button>
+</div>
+
+<!-- PAUSE -->
+<div class="screen hidden" id="screen-pause">
+  <h2>⏸ Pausa</h2>
+  <button class="btn-play" onclick="resumeGame()" style="margin-bottom:12px">Reanudar</button><br>
+  <button class="btn-restart" onclick="goHome()">Menú principal</button>
+</div>
+
+<!-- END SCREEN -->
+<div class="screen hidden" id="screen-end">
+  <div class="end-emoji" id="end-emoji">🏆</div>
+  <div class="end-title" id="end-title">¡Juego Terminado!</div>
+  <div class="end-subtitle" id="end-sub">Aquí está tu resultado:</div>
+  <div class="end-stats" id="end-stats"></div>
+  <div>
+    <button class="btn-restart" onclick="goHome()">Menú</button>
+    <button class="btn-play" onclick="restartSameLevel()">Reintentar</button>
+  </div>
+  <div class="end-fact" id="end-fact"></div>
+</div>
+
+<!-- THREE.JS -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+<script>
+/* ================================================================
+   QUESTION BANK — basado en IA Empresarial (presentación)
+================================================================ */
+const QUESTIONS = [
+  // CONCEPTOS FUNDAMENTALES
+  {q:"¿Qué optimiza principalmente la IA Empresarial?",a:"Productividad",opts:["Decoración","Productividad","Vacaciones","Catering","Papelería"],cat:"Conceptos"},
+  {q:"¿Cómo se percibe erróneamente la IA en el hype tecnológico?",a:"Magia instantánea",opts:["Magia instantánea","Trabajo duro","Cambio cultural","Rediseño","Inversión"],cat:"Hype vs Realidad"},
+  {q:"¿Qué identifica el Machine Learning en grandes volúmenes de datos?",a:"Patrones ocultos",opts:["Patrones ocultos","Colores","Precios fijos","Empleados","Facturas"],cat:"ML"},
+  {q:"¿Qué tecnología impulsa el reconocimiento facial y antifraude bancario?",a:"Deep Learning",opts:["Deep Learning","Excel avanzado","Hojas de cálculo","Correo electrónico","Fax digital"],cat:"Deep Learning"},
+  {q:"¿Qué sigla corresponde al Procesamiento del Lenguaje Natural?",a:"PLN",opts:["PLN","ROI","CEO","KPI","ERP"],cat:"PLN"},
+  {q:"¿Qué permite la Visión Artificial en manufactura?",a:"Detectar defectos",opts:["Detectar defectos","Redactar correos","Calcular nómina","Hacer café","Programar reuniones"],cat:"Visión Artificial"},
+  {q:"La IA es una revolución… ¿de qué tipo?",a:"Social y operativa",opts:["Social y operativa","Política y fiscal","Musical y artística","Gastronómica","Deportiva"],cat:"Conceptos"},
+  {q:"¿Qué demanda la realidad operativa de la IA, además de tecnología?",a:"Adaptación cultural",opts:["Adaptación cultural","Más hardware","Oficinas nuevas","Código secreto","Solo dinero"],cat:"Hype vs Realidad"},
+
+  // ESTRATEGIAS COMPETITIVAS
+  {q:"¿Qué es el 'AI Moat' o Foso Defensivo?",a:"Barrera con datos únicos",opts:["Barrera con datos únicos","Un tipo de virus","Software antivirus","Protocolo de red","Sistema de backup"],cat:"Estrategia"},
+  {q:"En el AI Flywheel, más datos generan…",a:"Mejor algoritmo",opts:["Mejor algoritmo","Más reuniones","Menos trabajo","Mayores impuestos","Costos más altos"],cat:"Estrategia"},
+  {q:"¿Qué empresa es referente del AI Flywheel con recomendaciones personalizadas?",a:"Netflix",opts:["Netflix","Blockbuster","Fax.com","Periódico local","Radio AM"],cat:"Estrategia"},
+  {q:"El AI Moat es virtualmente imposible de replicar a corto plazo por…",a:"Competidores tradicionales",opts:["Competidores tradicionales","El gobierno","Los empleados","Los clientes","Los contadores"],cat:"Estrategia"},
+
+  // APLICACIONES PRÁCTICAS
+  {q:"¿Cómo llama la presentación a las ofertas hiper-personalizadas con IA?",a:"Personalización masiva",opts:["Personalización masiva","Descuento estándar","Oferta genérica","Precio fijo","Lista de precios"],cat:"Marketing"},
+  {q:"¿Qué optimiza la IA en la cadena de suministro en tiempo real?",a:"Rutas de distribución",opts:["Rutas de distribución","Logos corporativos","Uniformes del personal","Fondos de pantalla","Salas de reunión"],cat:"Operaciones"},
+  {q:"¿Qué reduce la IA en contabilidad y auditoría?",a:"Error humano",opts:["Error humano","Creatividad","Número de clientes","Calidad del café","Metros cuadrados"],cat:"Finanzas"},
+  {q:"¿Qué tipo de soporte provee la IA conversacional según la presentación?",a:"24/7 sin horarios",opts:["24/7 sin horarios","Solo mañanas","Fines de semana","Días festivos","Turno nocturno"],cat:"Atención Cliente"},
+  {q:"¿Qué hace la IA en ciberseguridad con las anomalías de red?",a:"Detecta en tiempo real",opts:["Detecta en tiempo real","Las ignora","Las archiva","Las imprime","Las envía por fax"],cat:"Ciberseguridad"},
+  {q:"¿Cuánto representa la objetividad analítica en finanzas con IA?",a:"100%",opts:["100%","50%","75%","25%","10%"],cat:"Finanzas"},
+
+  // RETOS E IMPLEMENTACIÓN
+  {q:"¿Qué porcentaje de transformaciones digitales fracasan?",a:"70%",opts:["70%","10%","30%","90%","50%"],cat:"Retos"},
+  {q:"¿Cuántas empresas logran medir impactos positivos directos de IA?",a:"Solo el 5%",opts:["Solo el 5%","La mayoría","El 50%","Todas","El 80%"],cat:"Retos"},
+  {q:"El mayor impedimento para adoptar IA es…",a:"El cambio cultural",opts:["El cambio cultural","La electricidad","Los colores del logo","El tamaño del edificio","El nombre de la empresa"],cat:"Retos"},
+  {q:"¿Qué requiere la implementación de IA respecto al liderazgo?",a:"Patrocinio directivo",opts:["Patrocinio directivo","Solo un pasante","Ningún líder","Solo marketing","Un asistente"],cat:"Retos"},
+  {q:"¿Qué modelo de liderazgo exige el futuro de la IA?",a:"Liderazgo aumentado",opts:["Liderazgo aumentado","Liderazgo ausente","Liderazgo autoritario","Liderazgo pasivo","Liderazgo remoto"],cat:"Conclusiones"},
+  {q:"¿Qué necesita urgentemente el personal para adaptarse a la IA?",a:"Capacitación continua",opts:["Capacitación continua","Más vacaciones","Oficinas más grandes","Uniformes nuevos","Estacionamiento"],cat:"Retos"},
+  {q:"La IA en los negocios es el camino de la transformación, no su…",a:"Destino final",opts:["Destino final","Punto de inicio","Segundo paso","Presupuesto","Logo"],cat:"Conclusiones"},
+];
+
+/* ================================================================
+   GAME CONSTANTS & STATE
+================================================================ */
+const LEVEL_CFG = {
+  1:{opts:3, time:60, speed:0.6, spawnInterval:3200, label:"Aprendiz 🟢"},
+  2:{opts:4, time:45, speed:0.9, spawnInterval:2500, label:"Analista 🟡"},
+  3:{opts:5, time:30, speed:1.3, spawnInterval:1800, label:"Estratega 🔴"},
+};
+
+const CUBE_COLORS = [
+  0x00C9A7, 0x5B8DEF, 0xFF6B6B, 0xFFB800,
+  0xA78BFA, 0xFB7185, 0x34D399, 0xF59E0B
+];
+
+let G = resetState();
+function resetState(){
+  return {
+    scene:null, camera:null, renderer:null, raycaster:null, mouse:null,
+    cubes:[], animFrame:null, spawnTimer:null, countdownTimer:null,
+    level:1, score:0, lives:3, streak:0, timeLeft:60,
+    qIdx:0, currentQ:null, correctCube:null,
+    questionsThisLevel:0, correctThisLevel:0, wrongThisLevel:0,
+    totalAnswered:0, totalCorrect:0,
+    paused:false, gameActive:false,
+    particles:[],
+    bgStars:null,
+  };
+}
+
+let selectedLevel = 1;
+function selectLevel(n, el){
+  selectedLevel = n;
+  document.querySelectorAll('.level-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+/* ================================================================
+   THREE.JS SETUP
+================================================================ */
+function initThree(){
+  const canvas = document.getElementById('c');
+  G.scene = new THREE.Scene();
+  G.scene.fog = new THREE.FogExp2(0x0a0e1a, 0.045);
+
+  G.camera = new THREE.PerspectiveCamera(65, window.innerWidth/window.innerHeight, 0.1, 120);
+  G.camera.position.set(0, 0, 0);
+
+  G.renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+  G.renderer.setSize(window.innerWidth, window.innerHeight);
+  G.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  G.renderer.setClearColor(0x0a0e1a);
+
+  // Lighting
+  const ambient = new THREE.AmbientLight(0xffffff, 0.35);
+  G.scene.add(ambient);
+  const dir1 = new THREE.DirectionalLight(0x00C9A7, 1.2);
+  dir1.position.set(5,8,4);
+  G.scene.add(dir1);
+  const dir2 = new THREE.DirectionalLight(0x5B8DEF, 0.8);
+  dir2.position.set(-5,-4,3);
+  G.scene.add(dir2);
+  const point = new THREE.PointLight(0xFF6B6B, 0.4, 30);
+  point.position.set(0,5,-10);
+  G.scene.add(point);
+
+  // Star field background
+  buildStars();
+
+  // Grid floor (subtle)
+  buildGrid();
+
+  G.raycaster = new THREE.Raycaster();
+  G.mouse = new THREE.Vector2(0,0);
+
+  window.addEventListener('resize', onResize);
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('click', onShoot);
+  window.addEventListener('keydown', onKey);
+}
+
+function buildStars(){
+  const geo = new THREE.BufferGeometry();
+  const count = 800;
+  const pos = new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+    pos[i*3]   = (Math.random()-0.5)*200;
+    pos[i*3+1] = (Math.random()-0.5)*200;
+    pos[i*3+2] = (Math.random()-0.5)*200;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const mat = new THREE.PointsMaterial({color:0xffffff, size:0.3, sizeAttenuation:true, transparent:true, opacity:0.7});
+  G.bgStars = new THREE.Points(geo,mat);
+  G.scene.add(G.bgStars);
+}
+
+function buildGrid(){
+  const grid = new THREE.GridHelper(80,40,0x1a2240,0x1a2240);
+  grid.position.y = -6;
+  G.scene.add(grid);
+}
+
+function onResize(){
+  G.camera.aspect = window.innerWidth/window.innerHeight;
+  G.camera.updateProjectionMatrix();
+  G.renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+let camYaw=0, camPitch=0;
+function onMouseMove(e){
+  if(!G.gameActive || G.paused) return;
+  const dx = (e.clientX/window.innerWidth)*2-1;
+  const dy = -(e.clientY/window.innerHeight)*2+1;
+  camYaw   = -dx * Math.PI * 0.55;
+  camPitch =  dy * Math.PI * 0.22;
+  G.camera.rotation.set(camPitch, camYaw, 0, 'YXZ');
+}
+
+/* ================================================================
+   CUBE LABEL (canvas texture)
+================================================================ */
+function makeLabel(text, color){
+  const cv = document.createElement('canvas');
+  cv.width=512; cv.height=256;
+  const ctx = cv.getContext('2d');
+
+  // Background
+  ctx.fillStyle = '#0a0e1a';
+  ctx.fillRect(0,0,512,256);
+
+  // Border
+  const hex = '#'+color.toString(16).padStart(6,'0');
+  ctx.strokeStyle = hex;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(4,4,504,248);
+
+  // Category dot
+  ctx.fillStyle = hex;
+  ctx.beginPath();
+  ctx.arc(40,40,12,0,Math.PI*2);
+  ctx.fill();
+
+  // Text
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Auto-size font
+  let fs = 56;
+  ctx.font = `bold ${fs}px Segoe UI, sans-serif`;
+  while(ctx.measureText(text).width > 460 && fs > 20) {
+    fs -= 4;
+    ctx.font = `bold ${fs}px Segoe UI, sans-serif`;
+  }
+  ctx.fillText(text, 256, 140);
+
+  const tex = new THREE.CanvasTexture(cv);
+  return tex;
+}
+
+/* ================================================================
+   SPAWN CUBES
+================================================================ */
+function spawnCubes(){
+  if(!G.gameActive || G.paused) return;
+  clearOldCubes();
+
+  const cfg = LEVEL_CFG[G.level];
+  const shuffled = [...QUESTIONS].sort(()=>Math.random()-.5);
+  // Pick question not recently used
+  G.currentQ = shuffled[G.qIdx % shuffled.length];
+  G.qIdx = (G.qIdx+1) % shuffled.length;
+
+  // Build options: always include correct answer
+  const wrongPool = G.currentQ.opts.filter(o=>o!==G.currentQ.a);
+  const wrongPick = wrongPool.sort(()=>Math.random()-.5).slice(0, cfg.opts-1);
+  const allOpts = [G.currentQ.a, ...wrongPick].sort(()=>Math.random()-.5);
+
+  // Update question UI
+  document.getElementById('q-text').textContent = G.currentQ.q;
+
+  const positions = genPositions(allOpts.length);
+  const colorPerm = [...CUBE_COLORS].sort(()=>Math.random()-.5);
+
+  allOpts.forEach((opt, i) => {
+    const color = colorPerm[i % colorPerm.length];
+    const [x,y,z] = positions[i];
+    const cube = buildCube(opt, color, x, y, z, opt === G.currentQ.a);
+    G.scene.add(cube);
+    G.cubes.push(cube);
+    if(opt === G.currentQ.a) G.correctCube = cube;
+  });
+}
+
+function genPositions(n){
+  const pos = [];
+  const spread = 5.5;
+  const zMin = -18, zMax = -8;
+  for(let i=0;i<n;i++){
+    let ok=false, tries=0, x,y,z;
+    while(!ok && tries<40){
+      x = (Math.random()-.5)*spread*2;
+      y = (Math.random()-.5)*2.5;
+      z = zMin + Math.random()*(zMax-zMin);
+      ok = pos.every(p=>Math.hypot(x-p[0],y-p[1],z-p[2])>3);
+      tries++;
+    }
+    pos.push([x,y,z]);
+  }
+  return pos;
+}
+
+function buildCube(text, color, x, y, z, isCorrect){
+  const geo = new THREE.BoxGeometry(2.4, 2.4, 2.4);
+  const tex = makeLabel(text, color);
+
+  const mats = [
+    new THREE.MeshStandardMaterial({color, metalness:.3, roughness:.5}),
+    new THREE.MeshStandardMaterial({color, metalness:.3, roughness:.5}),
+    new THREE.MeshStandardMaterial({color, metalness:.3, roughness:.5}),
+    new THREE.MeshStandardMaterial({color, metalness:.3, roughness:.5}),
+    new THREE.MeshStandardMaterial({map:tex, metalness:.1, roughness:.6}),
+    new THREE.MeshStandardMaterial({map:tex, metalness:.1, roughness:.6}),
+  ];
+  const mesh = new THREE.Mesh(geo, mats);
+  mesh.position.set(x, y, z);
+  mesh.userData = {text, isCorrect, baseY:y, t:Math.random()*Math.PI*2};
+
+  // Edge wireframe
+  const edges = new THREE.EdgesGeometry(geo);
+  const lineMat = new THREE.LineBasicMaterial({color:color, transparent:true, opacity:.6});
+  const wireframe = new THREE.LineSegments(edges, lineMat);
+  mesh.add(wireframe);
+
+  return mesh;
+}
+
+function clearOldCubes(){
+  G.cubes.forEach(c=>{G.scene.remove(c); disposeMesh(c)});
+  G.cubes=[];
+  G.correctCube=null;
+}
+
+function disposeMesh(m){
+  if(m.geometry) m.geometry.dispose();
+  if(Array.isArray(m.material)) m.material.forEach(mt=>{if(mt.map)mt.map.dispose();mt.dispose();});
+  else if(m.material){if(m.material.map)m.material.map.dispose();m.material.dispose();}
+}
+
+/* ================================================================
+   PARTICLES
+================================================================ */
+function spawnParticles(x,y,z,color){
+  for(let i=0;i<18;i++){
+    const geo = new THREE.SphereGeometry(0.08+Math.random()*.1,4,4);
+    const mat = new THREE.MeshBasicMaterial({color});
+    const p = new THREE.Mesh(geo,mat);
+    p.position.set(x,y,z);
+    p.userData.vel = new THREE.Vector3((Math.random()-.5)*4,(Math.random()-.5)*4,(Math.random()-.5)*4);
+    p.userData.life = 1.0;
+    G.scene.add(p);
+    G.particles.push(p);
+  }
+}
+
+/* ================================================================
+   SHOOT
+================================================================ */
+function onShoot(){
+  if(!G.gameActive || G.paused) return;
+  const rc = G.raycaster;
+  rc.setFromCamera({x:0,y:0}, G.camera);
+  const hits = rc.intersectObjects(G.cubes, true);
+  if(!hits.length) return;
+
+  let hit = hits[0].object;
+  while(hit.parent && !G.cubes.includes(hit)) hit = hit.parent;
+  if(!G.cubes.includes(hit)) return;
+
+  const isCorrect = hit.userData.isCorrect;
+  registerAnswer(isCorrect, hit);
+}
+
+function registerAnswer(correct, cube){
+  G.questionsThisLevel++;
+  G.totalAnswered++;
+
+  const pos = cube.position.clone();
+
+  if(correct){
+    G.score += 100 * (1 + G.streak * 0.2) * G.level | 0;
+    G.streak++;
+    G.correctThisLevel++;
+    G.totalCorrect++;
+    spawnParticles(pos.x, pos.y, pos.z, 0x00C9A7);
+    showFlash('correct');
+    showFbText('+' + (100*(1+G.streak*.2)*G.level|0) + (G.streak>1?' 🔥x'+G.streak:''), '#00C9A7');
+    G.cubes.forEach(c=>{
+      if(c!==cube){
+        animateCubeAway(c, false);
+      }
+    });
+    animateCubeAway(cube, true);
+  } else {
+    G.lives--;
+    G.streak=0;
+    G.wrongThisLevel++;
+    spawnParticles(pos.x, pos.y, pos.z, 0xFF6B6B);
+    showFlash('wrong');
+    showFbText('✗ Incorrecto', '#FF6B6B');
+    animateCubeWrong(cube);
+    // highlight correct briefly
+    if(G.correctCube) pulseCorrect(G.correctCube);
+  }
+
+  updateHUD();
+  G.cubes=[];
+
+  if(G.lives<=0){
+    setTimeout(()=>endGame(false), 900);
+    return;
+  }
+  if(G.questionsThisLevel >= 8){
+    setTimeout(()=>levelClear(), 900);
+    return;
+  }
+  clearTimeout(G.spawnTimer);
+  G.spawnTimer = setTimeout(spawnCubes, 1400);
+}
+
+function animateCubeAway(cube, correct){
+  const speed = correct?0.18:0.12;
+  const targetY = correct ? cube.position.y+8 : cube.position.y-8;
+  const targetScale = correct?0:0;
+  let frame;
+  const ani = ()=>{
+    cube.position.y += (targetY - cube.position.y)*speed;
+    cube.scale.multiplyScalar(0.92);
+    cube.rotation.y += 0.12;
+    if(cube.scale.x > 0.05) frame = requestAnimationFrame(ani);
+    else { G.scene.remove(cube); disposeMesh(cube); }
+  };
+  ani();
+}
+
+function animateCubeWrong(cube){
+  let t=0;
+  const ori = cube.position.x;
+  const shake=()=>{
+    t+=0.4;
+    cube.position.x = ori + Math.sin(t*10)*0.25;
+    if(t<2.5) requestAnimationFrame(shake);
+    else cube.position.x=ori;
+  };
+  shake();
+}
+
+function pulseCorrect(cube){
+  cube.material && cube.material.forEach && cube.material.forEach(m=>{
+    if(m.emissive) m.emissive.set(0x00C9A7);
+  });
+  setTimeout(()=>{
+    cube.material && cube.material.forEach && cube.material.forEach(m=>{
+      if(m.emissive) m.emissive.set(0x000000);
+    });
+  },600);
+}
+
+/* ================================================================
+   HUD UPDATES
+================================================================ */
+function updateHUD(){
+  document.getElementById('score-box').textContent = '⭐ '+G.score;
+  document.getElementById('level-badge').textContent = 'Nivel '+G.level+' · '+LEVEL_CFG[G.level].label;
+  document.getElementById('timer-box').textContent = G.timeLeft;
+  document.getElementById('progress-fill').style.width = (G.questionsThisLevel/8*100)+'%';
+  document.getElementById('prog-label').textContent = 'Preguntas: '+G.questionsThisLevel+'/8';
+
+  const streak = document.getElementById('streak-box');
+  if(G.streak>1){
+    streak.textContent='🔥 ×'+G.streak;
+    streak.style.opacity='1';
+  } else {
+    streak.style.opacity='0';
+  }
+
+  const livesRow = document.getElementById('lives-row');
+  livesRow.innerHTML='';
+  for(let i=0;i<3;i++){
+    const h=document.createElement('span');
+    h.className='heart';
+    h.textContent = i<G.lives ? '❤️':'🖤';
+    if(i===G.lives && G.lives<3) h.style.animation='heartbeat .3s ease';
+    livesRow.appendChild(h);
+  }
+}
+
+function showFlash(type){
+  const f=document.getElementById('flash');
+  f.style.background = type==='correct'?'rgba(0,201,167,.18)':'rgba(255,107,107,.22)';
+  f.style.opacity='1';
+  setTimeout(()=>f.style.opacity='0',200);
+}
+
+function showFbText(txt,color){
+  const el=document.getElementById('fb-text');
+  el.textContent=txt;
+  el.style.color=color;
+  el.style.opacity='1';
+  el.style.transform='translateX(-50%) translateY(0)';
+  el.style.transition='none';
+  setTimeout(()=>{
+    el.style.transition='opacity .7s ease, transform .7s ease';
+    el.style.opacity='0';
+    el.style.transform='translateX(-50%) translateY(-40px)';
+  },50);
+}
+
+/* ================================================================
+   TIMER
+================================================================ */
+function startTimer(){
+  clearInterval(G.countdownTimer);
+  G.timeLeft = LEVEL_CFG[G.level].time;
+  updateHUD();
+  G.countdownTimer = setInterval(()=>{
+    if(G.paused) return;
+    G.timeLeft--;
+    document.getElementById('timer-box').textContent = G.timeLeft;
+    if(G.timeLeft<=10) document.getElementById('timer-box').style.color='#FF6B6B';
+    else document.getElementById('timer-box').style.color='#FFD060';
+    if(G.timeLeft<=0){
+      clearInterval(G.countdownTimer);
+      endGame(false);
+    }
+  },1000);
+}
+
+/* ================================================================
+   GAME FLOW
+================================================================ */
+function startGame(){
+  G = resetState();
+  G.level = selectedLevel;
+  showScreen(null);
+  document.getElementById('hud').classList.remove('hidden');
+  initThree();
+  G.gameActive=true;
+  G.questionsThisLevel=0;
+  G.correctThisLevel=0;
+  updateHUD();
+  spawnCubes();
+  startTimer();
+  animate();
+}
+
+function levelClear(){
+  if(G.level >= 3){
+    endGame(true);
+    return;
+  }
+  G.gameActive=false;
+  clearInterval(G.countdownTimer);
+  clearTimeout(G.spawnTimer);
+  clearOldCubes();
+
+  document.getElementById('lc-title').textContent='¡Nivel '+G.level+' Superado!';
+  document.getElementById('lc-sub').textContent='Aciertos: '+G.correctThisLevel+'/'+G.questionsThisLevel+' — Puntos: '+G.score;
+  document.getElementById('lc-stats').innerHTML=`
+    <div class="end-stat"><div class="es-num">${G.correctThisLevel}</div><div class="es-label">Correctas</div></div>
+    <div class="end-stat"><div class="es-num">${G.score}</div><div class="es-label">Puntos</div></div>
+    <div class="end-stat"><div class="es-num">${G.lives}❤️</div><div class="es-label">Vidas restantes</div></div>
+  `;
+  showScreen('screen-levelclear');
+}
+
+function nextLevelStart(){
+  G.level++;
+  G.questionsThisLevel=0;
+  G.correctThisLevel=0;
+  G.wrongThisLevel=0;
+  G.gameActive=true;
+  showScreen(null);
+  updateHUD();
+  spawnCubes();
+  startTimer();
+}
+
+function endGame(win){
+  G.gameActive=false;
+  clearInterval(G.countdownTimer);
+  clearTimeout(G.spawnTimer);
+  clearOldCubes();
+  document.getElementById('hud').classList.add('hidden');
+
+  const pct = G.totalAnswered>0 ? Math.round(G.totalCorrect/G.totalAnswered*100):0;
+  const emoji = win?'🏆': pct>=60?'🎉':pct>=40?'📚':'💪';
+  const title = win?'¡Completaste todos los niveles!': G.lives<=0?'¡Sin vidas! Sigue practicando':'⏱ Tiempo agotado';
+  const sub = win?`Nivel ${G.level} superado · ${pct}% de aciertos`:`Llegaste al nivel ${G.level} · ${pct}% de aciertos`;
+
+  document.getElementById('end-emoji').textContent=emoji;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-sub').textContent=sub;
+  document.getElementById('end-stats').innerHTML=`
+    <div class="end-stat"><div class="es-num" style="color:#00C9A7">${G.score}</div><div class="es-label">Puntos totales</div></div>
+    <div class="end-stat"><div class="es-num">${G.totalCorrect}/${G.totalAnswered}</div><div class="es-label">Respuestas</div></div>
+    <div class="end-stat"><div class="es-num">${pct}%</div><div class="es-label">Precisión</div></div>
+    <div class="end-stat"><div class="es-num">Nv.${G.level}</div><div class="es-label">Nivel alcanzado</div></div>
+  `;
+
+  const facts = [
+    "💡 <strong>ML Insight:</strong> El Machine Learning identifica patrones ocultos en datos y mejora su precisión continuamente con más información.",
+    "🛡️ <strong>AI Moat:</strong> El foso defensivo de IA se construye con datos únicos acumulados históricamente. ¡Imposible replicar a corto plazo!",
+    "🔄 <strong>AI Flywheel:</strong> Más datos → mejor algoritmo → más usuarios → más datos. Netflix y Amazon son los reyes de este ciclo virtuoso.",
+    "⚠️ <strong>Realidad:</strong> El 70% de las transformaciones digitales fracasan por falta de estrategia cultural, no por problemas técnicos.",
+    "🧠 <strong>Deep Learning:</strong> Motor del reconocimiento facial avanzado y los sistemas antifraude bancario modernos.",
+    "🚀 <strong>Liderazgo Aumentado:</strong> El futuro combina la intuición humana con el rigor analítico de la máquina — no los reemplaza.",
+  ];
+  document.getElementById('end-fact').innerHTML = facts[Math.floor(Math.random()*facts.length)];
+
+  showScreen('screen-end');
+}
+
+function goHome(){
+  G.gameActive=false;
+  clearInterval(G.countdownTimer);
+  clearTimeout(G.spawnTimer);
+  if(G.animFrame) cancelAnimationFrame(G.animFrame);
+  clearOldCubes();
+  window.removeEventListener('mousemove',onMouseMove);
+  window.removeEventListener('click',onShoot);
+  window.removeEventListener('keydown',onKey);
+  if(G.renderer) G.renderer.dispose();
+  document.getElementById('hud').classList.add('hidden');
+  showScreen('screen-intro');
+}
+
+function restartSameLevel(){
+  const lvl = G.level;
+  if(G.animFrame) cancelAnimationFrame(G.animFrame);
+  clearOldCubes();
+  if(G.renderer) G.renderer.dispose();
+  window.removeEventListener('mousemove',onMouseMove);
+  window.removeEventListener('click',onShoot);
+  window.removeEventListener('keydown',onKey);
+  selectedLevel = lvl;
+  G = resetState();
+  G.level = lvl;
+  showScreen(null);
+  document.getElementById('hud').classList.remove('hidden');
+  initThree();
+  G.gameActive=true;
+  updateHUD();
+  spawnCubes();
+  startTimer();
+  animate();
+}
+
+/* ================================================================
+   PAUSE
+================================================================ */
+let pauseShowing=false;
+function onKey(e){
+  if(e.key==='Escape'){
+    if(pauseShowing) resumeGame();
+    else if(G.gameActive) pauseGame();
+  }
+}
+function pauseGame(){
+  G.paused=true;
+  pauseShowing=true;
+  showScreen('screen-pause', true);
+}
+function resumeGame(){
+  G.paused=false;
+  pauseShowing=false;
+  showScreen(null);
+}
+
+/* ================================================================
+   SCREENS
+================================================================ */
+function showScreen(id, overlay=false){
+  ['screen-intro','screen-end','screen-levelclear','screen-pause'].forEach(s=>{
+    const el=document.getElementById(s);
+    if(el) el.classList.add('hidden');
+  });
+  if(id){
+    const el=document.getElementById(id);
+    if(el) el.classList.remove('hidden');
+  }
+}
+
+/* ================================================================
+   RENDER LOOP
+================================================================ */
+function animate(){
+  G.animFrame = requestAnimationFrame(animate);
+  const t = performance.now()*0.001;
+
+  // Gentle camera sway when not moving mouse
+  G.camera.position.y = Math.sin(t*0.4)*0.08;
+
+  // Float cubes
+  G.cubes.forEach(cube=>{
+    cube.userData.t += 0.012;
+    cube.position.y = cube.userData.baseY + Math.sin(cube.userData.t)*0.35;
+    cube.rotation.y += 0.007 * LEVEL_CFG[G.level].speed;
+    cube.rotation.x += 0.003 * LEVEL_CFG[G.level].speed;
+  });
+
+  // Stars slowly rotate
+  if(G.bgStars) G.bgStars.rotation.y = t*0.015;
+
+  // Particles
+  G.particles = G.particles.filter(p=>{
+    p.userData.life -= 0.035;
+    p.position.add(p.userData.vel.clone().multiplyScalar(0.04));
+    p.userData.vel.multiplyScalar(0.94);
+    p.material.opacity = p.userData.life;
+    p.scale.setScalar(p.userData.life);
+    if(p.userData.life<=0){G.scene.remove(p);p.geometry.dispose();p.material.dispose();return false;}
+    return true;
+  });
+
+  // Raycaster hover highlight
+  if(G.gameActive && !G.paused){
+    const rc = G.raycaster;
+    rc.setFromCamera({x:0,y:0}, G.camera);
+    const hits = rc.intersectObjects(G.cubes, false);
+    G.cubes.forEach(c=>{
+      c.scale.setScalar(hits.length && hits[0].object===c ? 1.08:1.0);
+    });
+  }
+
+  G.renderer.render(G.scene, G.camera);
+}
+
+/* ===== INIT ===== */
+showScreen('screen-intro');
+</script>
+</body>
+</html>

@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXCEL TRIVIA ARCADE 🎮 | Tablas Dinámicas Challenge</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&family=Bungee&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            /* Paleta Neon Arcade */
+            --cyan-neon: #00F0FF;
+            --magenta-neon: #FF00FF;
+            --yellow-electric: #FFD700;
+            --green-lime: #00FF41;
+            --purple-deep: #1A0033;
+            --black-space: #0A0014;
+            --white: #FFFFFF;
+            
+            /* Tipografía */
+            --font-pixel: 'Press Start 2P', cursive;
+            --font-future: 'Orbitron', sans-serif;
+            --font-arcade: 'Bungee', cursive;
+        }
+        
+        body {
+            font-family: var(--font-future);
+            background: var(--black-space);
+            color: var(--white);
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+        
+        /* === ANIMATED BACKGROUND === */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: 
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1px 1px at 50% 50%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 90% 60%, white, transparent),
+                radial-gradient(1px 1px at 33% 80%, white, transparent),
+                var(--purple-deep);
+            background-size: 200% 200%;
+            animation: starsMove 60s linear infinite;
+        }
+        
+        @keyframes starsMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+        
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--cyan-neon) 1px, transparent 1px),
+                linear-gradient(90deg, var(--cyan-neon) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.05;
+            z-index: 1;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+        
+        /* === FLOATING PARTICLES === */
+        .particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: var(--cyan-neon);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2;
+            box-shadow: 0 0 10px var(--cyan-neon);
+            animation: floatParticle 8s infinite;
+        }
+        
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) scale(1);
+                opacity: 0;
+            }
+        }
+        
+        /* === GAME CONTAINER === */
+        .game-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* === HUD (Heads Up Display) === */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 40px;
+            background: rgba(26, 0, 51, 0.8);
+            border-bottom: 3px solid var(--cyan-neon);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+        
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .score-display {
+            font-family: var(--font-arcade);
+            font-size: 2rem;
+            color: var(--yellow-electric);
+            text-shadow: 0 0 10px var(--yellow-electric);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .lives-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .heart {
+            width: 30px;
+            height: 30px;
+            font-size: 30px;
+            animation: heartbeat 1.5s infinite;
+        }
+        
+        .heart.lost {
+            opacity: 0.3;
+            filter: grayscale(100%);
+            animation: none;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(1); }
+        }
+        
+        .combo-meter {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 2px solid var(--green-lime);
+            font-family: var(--font-pixel);
+            font-size: 0.8rem;
+            color: var(--green-lime);
+            text-shadow: 0 0 5px var(--green-lime);
+        }
+        
+        /* === START SCREEN === */
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: radial-gradient(circle, var(--purple-deep), var(--black-space));
+        }
+        
+        .game-logo {
+            font-family: var(--font-arcade);
+            font-size: 4rem;
+            background: linear-gradient(45deg, var(--cyan-neon), var(--magenta-neon), var(--yellow-electric));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 240, 255, 0.8);
+            animation: logoFloat 3s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .game-subtitle {
+            font-family: var(--font-pixel);
+            font-size: 1rem;
+            color: var(--cyan-neon);
+            margin-bottom: 60px;
+            animation: blink 1.5s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.3; }
+        }
+        
+        .start-button {
+            font-family: var(--font-arcade);
+            font-size: 1.5rem;
+            padding: 20px 60px;
+            background: linear-gradient(135deg, var(--magenta-neon), var(--cyan-neon));
+            border: 3px solid var(--yellow-electric);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 30px var(--magenta-neon);
+            animation: buttonPulse 2s infinite;
+        }
+        
+        @keyframes buttonPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 30px var(--magenta-neon); }
+            50% { transform: scale(1.05); box-shadow: 0 0 50px var(--magenta-neon); }
+        }
+        
+        .start-button:hover {
+            transform: scale(1.1) rotate(-2deg);
+            box-shadow: 0 0 60px var(--yellow-electric);
+        }
+        
+        /* === PLAYER CHARACTER === */
+        .player-character {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 120px;
+            z-index: 50;
+        }
+        
+        .character-body {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--cyan-neon), var(--green-lime));
+            border-radius: 50%;
+            position: relative;
+            animation: characterBounce 2s ease-in-out infinite;
+            box-shadow: 0 10px 40px rgba(0, 240, 255, 0.6);
+        }
+        
+        @keyframes characterBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+        }
+        
+        .character-body::before {
+            content: '😎';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+        }
+        
+        .character-body.happy::before {
+            content: '🎉';
+            animation: spin 0.5s linear;
+        }
+        
+        .character-body.sad::before {
+            content: '😢';
+            animation: shake 0.5s linear;
+        }
+        
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translate(-50%, -50%) translateX(0); }
+            25% { transform: translate(-50%, -50%) translateX(-10px); }
+            75% { transform: translate(-50%, -50%) translateX(10px); }
+        }
+        
+        /* === QUESTION CARD === */
+        .question-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+        
+        .question-card {
+            background: rgba(26, 0, 51, 0.9);
+            border: 4px solid var(--cyan-neon);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 
+                0 0 60px rgba(0, 240, 255, 0.6),
+                inset 0 0 40px rgba(0, 240, 255, 0.1);
+            animation: cardSlideIn 0.5s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent,
+                rgba(0, 240, 255, 0.1),
+                transparent
+            );
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%); }
+            100% { transform: translateX(100%) translateY(100%); }
+        }
+        
+        .question-number {
+            font-family: var(--font-pixel);
+            color: var(--magenta-neon);
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--magenta-neon);
+        }
+        
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: var(--white);
+            line-height: 1.4;
+            text-align: center;
+        }
+        
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .answer-btn {
+            font-family: var(--font-future);
+            font-size: 1.1rem;
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(255, 0, 255, 0.2));
+            border: 3px solid var(--cyan-neon);
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .answer-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, var(--cyan-neon), transparent);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+            opacity: 0;
+        }
+        
+        .answer-btn:hover {
+            transform: scale(1.05);
+            border-color: var(--yellow-electric);
+            box-shadow: 0 0 30px var(--cyan-neon);
+        }
+        
+        .answer-btn:hover::before {
+            width: 300px;
+            height: 300px;
+            opacity: 0.3;
+        }
+        
+        .answer-btn.correct {
+            background: linear-gradient(135deg, var(--green-lime), rgba(0, 255, 65, 0.3));
+            border-color: var(--green-lime);
+            animation: correctPulse 0.5s ease-out;
+        }
+        
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .answer-btn.incorrect {
+            background: linear-gradient(135deg, #FF0040, rgba(255, 0, 64, 0.3));
+            border-color: #FF0040;
+            animation: incorrectShake 0.5s ease-out;
+        }
+        
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .answer-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        
+        /* === POWER-UPS === */
+        .powerups-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 60;
+        }
+        
+        .powerup {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            border: 3px solid var(--yellow-electric);
+            background: linear-gradient(135deg, var(--magenta-neon), var(--cyan-neon));
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px var(--yellow-electric);
+            animation: powerupFloat 2s ease-in-out infinite;
+            position: relative;
+        }
+        
+        @keyframes powerupFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .powerup:hover {
+            transform: scale(1.2) rotate(10deg);
+            box-shadow: 0 0 40px var(--yellow-electric);
+        }
+        
+        .powerup.used {
+            opacity: 0.3;
+            cursor: not-allowed;
+            animation: none;
+            filter: grayscale(100%);
+        }
+        
+        .powerup-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--yellow-electric);
+            color: var(--black-space);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-pixel);
+            font-size: 0.6rem;
+            font-weight: bold;
+        }
+        
+        /* === EXPLOSION EFFECT === */
+        .explosion {
+            position: fixed;
+            width: 200px;
+            height: 200px;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .explosion-particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--yellow-electric);
+            border-radius: 50%;
+            animation: explode 0.8s ease-out forwards;
+        }
+        
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        /* === GAME OVER SCREEN === */
+        .game-over-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 0, 20, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        
+        .game-over-screen.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .game-over-title {
+            font-family: var(--font-arcade);
+            font-size: 5rem;
+            background: linear-gradient(45deg, var(--cyan-neon), var(--magenta-neon));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            animation: gameOverPulse 1s infinite;
+        }
+        
+        @keyframes gameOverPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .final-score {
+            font-family: var(--font-future);
+            font-size: 3rem;
+            color: var(--yellow-electric);
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px var(--yellow-electric);
+        }
+        
+        .stats-container {
+            background: rgba(26, 0, 51, 0.8);
+            border: 3px solid var(--cyan-neon);
+            border-radius: 20px;
+            padding: 30px 60px;
+            margin: 30px 0;
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.5);
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 60px;
+            margin: 15px 0;
+            font-size: 1.2rem;
+        }
+        
+        .stat-label {
+            color: var(--cyan-neon);
+        }
+        
+        .stat-value {
+            color: var(--yellow-electric);
+            font-weight: bold;
+        }
+        
+        .restart-button {
+            font-family: var(--font-arcade);
+            font-size: 1.3rem;
+            padding: 20px 50px;
+            background: linear-gradient(135deg, var(--green-lime), var(--cyan-neon));
+            border: 3px solid var(--yellow-electric);
+            color: var(--black-space);
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 0 30px var(--green-lime);
+            transition: all 0.3s ease;
+        }
+        
+        .restart-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px var(--yellow-electric);
+        }
+        
+        /* === TIMER BAR === */
+        .timer-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--green-lime), var(--yellow-electric), var(--magenta-neon));
+            z-index: 150;
+            transition: width 1s linear;
+            box-shadow: 0 0 10px var(--green-lime);
+        }
+        
+        /* === RESPONSIVE === */
+        @media (max-width: 768px) {
+            .game-logo {
+                font-size: 2.5rem;
+            }
+            
+            .game-subtitle {
+                font-size: 0.7rem;
+            }
+            
+            .start-button {
+                font-size: 1.2rem;
+                padding: 15px 40px;
+            }
+            
+            .hud {
+                padding: 15px 20px;
+            }
+            
+            .score-display {
+                font-size: 1.5rem;
+            }
+            
+            .question-card {
+                padding: 25px;
+            }
+            
+            .question-text {
+                font-size: 1.3rem;
+            }
+            
+            .answers-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .powerups-container {
+                bottom: 15px;
+                right: 15px;
+            }
+            
+            .powerup {
+                width: 50px;
+                height: 50px;
+                font-size: 25px;
+            }
+            
+            .game-over-title {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="stars-bg"></div>
+    <div class="grid-bg"></div>
+    
+    <!-- Floating Particles -->
+    <div id="particlesContainer"></div>
+    
+    <!-- Timer Bar -->
+    <div class="timer-bar" id="timerBar"></div>
+    
+    <!-- Start Screen -->
+    <div class="start-screen" id="startScreen">
+        <div class="game-logo">EXCEL TRIVIA</div>
+        <div class="game-subtitle">⚡ ARCADE EDITION ⚡</div>
+        <button class="start-button" onclick="startGame()">INICIAR JUEGO</button>
+        <div style="margin-top: 40px; font-family: var(--font-pixel); font-size: 0.7rem; color: var(--cyan-neon); text-align: center;">
+            <p>🎮 INSTRUCCIONES 🎮</p>
+            <p style="margin-top: 10px;">Responde 15 preguntas sobre Tablas Dinámicas</p>
+            <p>Tienes 3 vidas | Usa power-ups sabiamente</p>
+            <p>¡Consigue la puntuación más alta!</p>
+        </div>
+    </div>
+    
+    <!-- Game Container -->
+    <div class="game-container" style="display: none;" id="gameContainer">
+        <!-- HUD -->
+        <div class="hud">
+            <div class="hud-item">
+                <div class="score-display">
+                    <span id="scoreDisplay">0</span>
+                </div>
+            </div>
+            
+            <div class="hud-item">
+                <div class="combo-meter">
+                    COMBO: <span id="comboDisplay">0</span>x
+                </div>
+            </div>
+            
+            <div class="hud-item">
+                <div class="lives-container" id="livesContainer">
+                    <div class="heart">❤️</div>
+                    <div class="heart">❤️</div>
+                    <div class="heart">❤️</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Question Container -->
+        <div class="question-container">
+            <div class="question-card" id="questionCard">
+                <div class="question-number" id="questionNumber">PREGUNTA 1/15</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="answers-grid" id="answersGrid"></div>
+            </div>
+        </div>
+        
+        <!-- Player Character -->
+        <div class="player-character">
+            <div class="character-body" id="character"></div>
+        </div>
+        
+        <!-- Power-ups -->
+        <div class="powerups-container">
+            <div class="powerup" id="powerup5050" onclick="usePowerUp('5050')" title="50/50: Elimina 2 respuestas incorrectas">
+                <span>🎲</span>
+                <div class="powerup-count">2</div>
+            </div>
+            <div class="powerup" id="powerupSkip" onclick="usePowerUp('skip')" title="Saltar pregunta">
+                <span>⏭️</span>
+                <div class="powerup-count">1</div>
+            </div>
+            <div class="powerup" id="powerupTime" onclick="usePowerUp('time')" title="+10 segundos">
+                <span>⏱️</span>
+                <div class="powerup-count">2</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Game Over Screen -->
+    <div class="game-over-screen" id="gameOverScreen">
+        <div class="game-over-title" id="gameOverTitle">GAME OVER</div>
+        <div class="final-score">PUNTUACIÓN: <span id="finalScore">0</span></div>
+        
+        <div class="stats-container">
+            <div class="stat-row">
+                <span class="stat-label">Preguntas Correctas:</span>
+                <span class="stat-value" id="correctCount">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Preguntas Incorrectas:</span>
+                <span class="stat-value" id="incorrectCount">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Combo Máximo:</span>
+                <span class="stat-value" id="maxComboDisplay">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Precisión:</span>
+                <span class="stat-value" id="accuracyDisplay">0%</span>
+            </div>
+        </div>
+        
+        <button class="restart-button" onclick="restartGame()">JUGAR DE NUEVO</button>
+    </div>
+    
+    <script>
+        /* === GAME STATE === */
+        let gameState = {
+            score: 0,
+            lives: 3,
+            combo: 0,
+            maxCombo: 0,
+            currentQuestion: 0,
+            correctAnswers: 0,
+            incorrectAnswers: 0,
+            powerups: {
+                '5050': 2,
+                'skip': 1,
+                'time': 2
+            },
+            timeLeft: 30,
+            timerInterval: null
+        };
+        
+        /* === QUESTIONS DATABASE === */
+        const questions = [
+            {
+                text: "¿Qué es una tabla dinámica en Excel?",
+                answers: [
+                    { text: "Una tabla que no se puede modificar", correct: false },
+                    { text: "Una herramienta para resumir y analizar datos", correct: true },
+                    { text: "Un gráfico de barras", correct: false },
+                    { text: "Una función matemática", correct: false }
+                ]
+            },
+            {
+                text: "¿Cuál es la principal característica de una tabla dinámica?",
+                answers: [
+                    { text: "Solo funciona con números", correct: false },
+                    { text: "Se actualiza automáticamente", correct: true },
+                    { text: "Requiere VBA", correct: false },
+                    { text: "Solo se crea una vez", correct: false }
+                ]
+            },
+            {
+                text: "¿Qué es un 'campo' en tablas dinámicas?",
+                answers: [
+                    { text: "Un archivo de Excel", correct: false },
+                    { text: "Espacio para almacenar información", correct: true },
+                    { text: "Una fórmula", correct: false },
+                    { text: "Un tipo de gráfico", correct: false }
+                ]
+            },
+            {
+                text: "¿Dónde se inserta una tabla dinámica?",
+                answers: [
+                    { text: "Pestaña Inicio", correct: false },
+                    { text: "Pestaña Insertar", correct: true },
+                    { text: "Pestaña Fórmulas", correct: false },
+                    { text: "Pestaña Vista", correct: false }
+                ]
+            },
+            {
+                text: "Las tablas dinámicas NO permiten:",
+                answers: [
+                    { text: "Filtrar datos", correct: false },
+                    { text: "Calcular sumas", correct: false },
+                    { text: "Editar datos origen directamente", correct: true },
+                    { text: "Agrupar información", correct: false }
+                ]
+            },
+            {
+                text: "¿Son útiles las tablas dinámicas cuando los datos cambian frecuentemente?",
+                answers: [
+                    { text: "Verdadero", correct: true },
+                    { text: "Falso", correct: false },
+                    { text: "Solo en algunos casos", correct: false },
+                    { text: "Depende del tamaño", correct: false }
+                ]
+            },
+            {
+                text: "¿Qué es Power Query?",
+                answers: [
+                    { text: "Un tipo de tabla dinámica", correct: false },
+                    { text: "Herramienta ETL de Microsoft", correct: true },
+                    { text: "Un complemento externo", correct: false },
+                    { text: "Una función de búsqueda", correct: false }
+                ]
+            },
+            {
+                text: "¿Cuál NO es ventaja de Power Query?",
+                answers: [
+                    { text: "Ahorro de tiempo", correct: false },
+                    { text: "Mayor precisión", correct: false },
+                    { text: "Requiere programación avanzada", correct: true },
+                    { text: "Mayor flexibilidad", correct: false }
+                ]
+            },
+            {
+                text: "¿Cuántas áreas tiene el constructor de tabla dinámica?",
+                answers: [
+                    { text: "2 áreas", correct: false },
+                    { text: "3 áreas", correct: false },
+                    { text: "4 áreas", correct: true },
+                    { text: "5 áreas", correct: false }
+                ]
+            },
+            {
+                text: "Power Query permite conectarse a:",
+                answers: [
+                    { text: "Solo archivos Excel", correct: false },
+                    { text: "Múltiples fuentes de datos", correct: true },
+                    { text: "Solo bases de datos", correct: false },
+                    { text: "Solo archivos CSV", correct: false }
+                ]
+            },
+            {
+                text: "¿Qué son los 'registros' en una base de datos?",
+                answers: [
+                    { text: "Los encabezados de columna", correct: false },
+                    { text: "Los datos en cada campo", correct: true },
+                    { text: "Las fórmulas", correct: false },
+                    { text: "Los gráficos", correct: false }
+                ]
+            },
+            {
+                text: "En Power Query, ¿qué significa ETL?",
+                answers: [
+                    { text: "Excel Transform Load", correct: false },
+                    { text: "Extraer, Transformar, Cargar", correct: true },
+                    { text: "Edit Table List", correct: false },
+                    { text: "Export To Library", correct: false }
+                ]
+            },
+            {
+                text: "¿Cuál es el primer paso para crear una tabla dinámica?",
+                answers: [
+                    { text: "Crear un gráfico", correct: false },
+                    { text: "Crear una tabla origen", correct: true },
+                    { text: "Escribir fórmulas", correct: false },
+                    { text: "Importar datos", correct: false }
+                ]
+            },
+            {
+                text: "Las tablas dinámicas permiten visualizar datos con:",
+                answers: [
+                    { text: "Solo números", correct: false },
+                    { text: "Gráficos dinámicos", correct: true },
+                    { text: "Solo texto", correct: false },
+                    { text: "Imágenes únicamente", correct: false }
+                ]
+            },
+            {
+                text: "¿Cuál es la mejor práctica al crear una tabla de origen?",
+                answers: [
+                    { text: "No usar encabezados", correct: false },
+                    { text: "Usar encabezados claros en la primera fila", correct: true },
+                    { text: "Dejar filas vacías", correct: false },
+                    { text: "Mezclar tipos de datos", correct: false }
+                ]
+            }
+        ];
+        
+        /* === INITIALIZATION === */
+        function init() {
+            createParticles();
+            updatePowerUpCounts();
+        }
+        
+        function createParticles() {
+            const container = document.getElementById('particlesContainer');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (5 + Math.random() * 5) + 's';
+                
+                // Random colors
+                const colors = ['--cyan-neon', '--magenta-neon', '--yellow-electric', '--green-lime'];
+                const color = getComputedStyle(document.documentElement).getPropertyValue(colors[Math.floor(Math.random() * colors.length)]);
+                particle.style.background = color;
+                particle.style.boxShadow = `0 0 10px ${color}`;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        /* === GAME FLOW === */
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'flex';
+            
+            resetGameState();
+            shuffleQuestions();
+            loadQuestion();
+            startTimer();
+        }
+        
+        function resetGameState() {
+            gameState = {
+                score: 0,
+                lives: 3,
+                combo: 0,
+                maxCombo: 0,
+                currentQuestion: 0,
+                correctAnswers: 0,
+                incorrectAnswers: 0,
+                powerups: {
+                    '5050': 2,
+                    'skip': 1,
+                    'time': 2
+                },
+                timeLeft: 30,
+                timerInterval: null
+            };
+            
+            updateDisplay();
+            updatePowerUpCounts();
+            resetLives();
+        }
+        
+        function shuffleQuestions() {
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+        }
+        
+        function loadQuestion() {
+            if (gameState.currentQuestion >= questions.length) {
+                endGame(true);
+                return;
+            }
+            
+            const question = questions[gameState.currentQuestion];
+            
+            // Update question number
+            document.getElementById('questionNumber').textContent = 
+                `PREGUNTA ${gameState.currentQuestion + 1}/${questions.length}`;
+            
+            // Update question text
+            document.getElementById('questionText').textContent = question.text;
+            
+            // Create answer buttons
+            const answersGrid = document.getElementById('answersGrid');
+            answersGrid.innerHTML = '';
+            
+            const shuffledAnswers = [...question.answers].sort(() => Math.random() - 0.5);
+            
+            shuffledAnswers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer.text;
+                btn.dataset.correct = answer.correct;
+                btn.onclick = () => selectAnswer(btn, answer.correct);
+                answersGrid.appendChild(btn);
+            });
+            
+            // Animate card
+            const card = document.getElementById('questionCard');
+            card.style.animation = 'none';
+            setTimeout(() => {
+                card.style.animation = 'cardSlideIn 0.5s ease-out';
+            }, 10);
+            
+            // Reset timer
+            gameState.timeLeft = 30;
+            updateTimer();
+        }
+        
+        function selectAnswer(button, isCorrect) {
+            // Disable all buttons
+            const allButtons = document.querySelectorAll('.answer-btn');
+            allButtons.forEach(btn => btn.classList.add('disabled'));
+            
+            // Stop timer
+            clearInterval(gameState.timerInterval);
+            
+            // Show correct/incorrect
+            if (isCorrect) {
+                button.classList.add('correct');
+                handleCorrectAnswer();
+            } else {
+                button.classList.add('incorrect');
+                // Show correct answer
+                allButtons.forEach(btn => {
+                    if (btn.dataset.correct === 'true') {
+                        btn.classList.add('correct');
+                    }
+                });
+                handleIncorrectAnswer();
+            }
+            
+            // Next question after delay
+            setTimeout(() => {
+                gameState.currentQuestion++;
+                loadQuestion();
+                startTimer();
+            }, 2000);
+        }
+        
+        function handleCorrectAnswer() {
+            gameState.correctAnswers++;
+            gameState.combo++;
+            gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
+            
+            // Calculate score with combo multiplier
+            const basePoints = 100;
+            const comboBonus = gameState.combo * 10;
+            const points = basePoints + comboBonus;
+            
+            gameState.score += points;
+            
+            // Character happy
+            const character = document.getElementById('character');
+            character.classList.add('happy');
+            setTimeout(() => character.classList.remove('happy'), 500);
+            
+            // Create explosion
+            createExplosion(window.innerWidth / 2, window.innerHeight / 2, '--green-lime');
+            
+            updateDisplay();
+        }
+        
+        function handleIncorrectAnswer() {
+            gameState.incorrectAnswers++;
+            gameState.combo = 0;
+            gameState.lives--;
+            
+            // Character sad
+            const character = document.getElementById('character');
+            character.classList.add('sad');
+            setTimeout(() => character.classList.remove('sad'), 500);
+            
+            // Update lives display
+            updateLives();
+            
+            // Create explosion
+            createExplosion(window.innerWidth / 2, window.innerHeight / 2, '--magenta-neon');
+            
+            if (gameState.lives <= 0) {
+                setTimeout(() => endGame(false), 1000);
+            }
+            
+            updateDisplay();
+        }
+        
+        /* === TIMER === */
+        function startTimer() {
+            clearInterval(gameState.timerInterval);
+            gameState.timeLeft = 30;
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                updateTimer();
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    // Time's up - treat as incorrect
+                    handleIncorrectAnswer();
+                    setTimeout(() => {
+                        gameState.currentQuestion++;
+                        loadQuestion();
+                        startTimer();
+                    }, 2000);
+                }
+            }, 1000);
+        }
+        
+        function updateTimer() {
+            const timerBar = document.getElementById('timerBar');
+            const percentage = (gameState.timeLeft / 30) * 100;
+            timerBar.style.width = percentage + '%';
+            
+            // Change color when low
+            if (gameState.timeLeft <= 5) {
+                timerBar.style.background = 'linear-gradient(90deg, #FF0040, var(--magenta-neon))';
+            } else {
+                timerBar.style.background = 'linear-gradient(90deg, var(--green-lime), var(--yellow-electric), var(--magenta-neon))';
+            }
+        }
+        
+        /* === POWER-UPS === */
+        function usePowerUp(type) {
+            if (gameState.powerups[type] <= 0) return;
+            
+            gameState.powerups[type]--;
+            updatePowerUpCounts();
+            
+            switch(type) {
+                case '5050':
+                    use5050();
+                    break;
+                case 'skip':
+                    useSkip();
+                    break;
+                case 'time':
+                    useTime();
+                    break;
+            }
+            
+            // Visual feedback
+            createExplosion(
+                window.innerWidth - 100,
+                window.innerHeight - 100,
+                '--yellow-electric'
+            );
+        }
+        
+        function use5050() {
+            const buttons = document.querySelectorAll('.answer-btn');
+            const incorrectButtons = Array.from(buttons).filter(btn => btn.dataset.correct !== 'true');
+            
+            // Remove 2 random incorrect answers
+            for (let i = 0; i < 2 && incorrectButtons.length > 0; i++) {
+                const randomIndex = Math.floor(Math.random() * incorrectButtons.length);
+                const btnToRemove = incorrectButtons.splice(randomIndex, 1)[0];
+                btnToRemove.style.opacity = '0';
+                btnToRemove.style.pointerEvents = 'none';
+            }
+        }
+        
+        function useSkip() {
+            clearInterval(gameState.timerInterval);
+            gameState.currentQuestion++;
+            loadQuestion();
+            startTimer();
+        }
+        
+        function useTime() {
+            gameState.timeLeft += 10;
+            updateTimer();
+        }
+        
+        function updatePowerUpCounts() {
+            Object.keys(gameState.powerups).forEach(type => {
+                const powerup = document.getElementById(`powerup${type === '5050' ? '5050' : type.charAt(0).toUpperCase() + type.slice(1)}`);
+                const count = powerup.querySelector('.powerup-count');
+                count.textContent = gameState.powerups[type];
+                
+                if (gameState.powerups[type] <= 0) {
+                    powerup.classList.add('used');
+                }
+            });
+        }
+        
+        /* === VISUAL EFFECTS === */
+        function createExplosion(x, y, colorVar) {
+            const explosion = document.createElement('div');
+            explosion.className = 'explosion';
+            explosion.style.left = x + 'px';
+            explosion.style.top = y + 'px';
+            
+            const color = getComputedStyle(document.documentElement).getPropertyValue(colorVar);
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'explosion-particle';
+                particle.style.background = color;
+                particle.style.boxShadow = `0 0 10px ${color}`;
+                
+                const angle = (Math.PI * 2 * i) / 20;
+                const distance = 50 + Math.random() * 50;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                
+                explosion.appendChild(particle);
+            }
+            
+            document.body.appendChild(explosion);
+            
+            setTimeout(() => explosion.remove(), 800);
+        }
+        
+        /* === UI UPDATES === */
+        function updateDisplay() {
+            document.getElementById('scoreDisplay').textContent = gameState.score;
+            document.getElementById('comboDisplay').textContent = gameState.combo;
+        }
+        
+        function updateLives() {
+            const hearts = document.querySelectorAll('.heart');
+            hearts.forEach((heart, index) => {
+                if (index >= gameState.lives) {
+                    heart.classList.add('lost');
+                }
+            });
+        }
+        
+        function resetLives() {
+            const hearts = document.querySelectorAll('.heart');
+            hearts.forEach(heart => heart.classList.remove('lost'));
+        }
+        
+        /* === GAME END === */
+        function endGame(completed) {
+            clearInterval(gameState.timerInterval);
+            
+            const gameOverScreen = document.getElementById('gameOverScreen');
+            const title = document.getElementById('gameOverTitle');
+            
+            if (completed) {
+                title.textContent = '🏆 VICTORIA 🏆';
+                title.style.background = 'linear-gradient(45deg, var(--green-lime), var(--yellow-electric))';
+            } else {
+                title.textContent = '💀 GAME OVER 💀';
+                title.style.background = 'linear-gradient(45deg, var(--magenta-neon), #FF0040)';
+            }
+            
+            // Update stats
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('correctCount').textContent = gameState.correctAnswers;
+            document.getElementById('incorrectCount').textContent = gameState.incorrectAnswers;
+            document.getElementById('maxComboDisplay').textContent = gameState.maxCombo + 'x';
+            
+            const total = gameState.correctAnswers + gameState.incorrectAnswers;
+            const accuracy = total > 0 ? Math.round((gameState.correctAnswers / total) * 100) : 0;
+            document.getElementById('accuracyDisplay').textContent = accuracy + '%';
+            
+            gameOverScreen.classList.add('show');
+        }
+        
+        function restartGame() {
+            document.getElementById('gameOverScreen').classList.remove('show');
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'flex';
+        }
+        
+        /* === INITIALIZE === */
+        init();
+    </script>
+</body>
+</html>

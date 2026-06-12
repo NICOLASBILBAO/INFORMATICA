@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Ecosistema Conectado: La IA como Amplificador Pedagógico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM — Variables & Reset
+       ============================================================ */
+    :root {
+      --navy:    #0f1c2e;
+      --navy-2:  #172540;
+      --gold:    #c98c2b;
+      --gold-lt: #e8b86d;
+      --cream:   #f5ede0;
+      --slate:   #2d3f55;
+      --muted:   #8ba0b8;
+      --white:   #ffffff;
+      --danger:  #d04040;
+      --ok:      #3aaa7c;
+
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+
+      --radius: 14px;
+      --gap:    1.5rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--navy);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       NAV
+       ============================================================ */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      background: rgba(15,28,46,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201,140,43,.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .75rem 1.5rem;
+      gap: 1rem;
+    }
+
+    .nav-logo {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--gold);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: .25rem;
+      list-style: none;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .78rem;
+      font-weight: 500;
+      padding: .35rem .65rem;
+      border-radius: 8px;
+      transition: all .2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: rgba(201,140,43,.15);
+      color: var(--gold-lt);
+    }
+
+    /* XP pill */
+    .xp-pill {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      background: rgba(201,140,43,.12);
+      border: 1px solid rgba(201,140,43,.3);
+      border-radius: 99px;
+      padding: .35rem .75rem;
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--gold-lt);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       SECTIONS WRAPPER
+       ============================================================ */
+    main { padding-top: 64px; }
+
+    section {
+      display: none;
+      min-height: calc(100vh - 64px);
+      padding: 3rem 1.5rem 4rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      animation: fadeUp .4s ease both;
+    }
+
+    section.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       HERO — Sección 0
+       ============================================================ */
+    #hero {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      gap: 2rem;
+      min-height: calc(100vh - 64px);
+    }
+
+    #hero.active { display: flex; }
+
+    .hero-orb-container {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto;
+    }
+
+    /* CSS-only 3D rotating orb */
+    .orb-canvas {
+      width: 220px;
+      height: 220px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: orbSpin 14s linear infinite;
+    }
+
+    @keyframes orbSpin {
+      from { transform: rotateY(0deg) rotateX(10deg); }
+      to   { transform: rotateY(360deg) rotateX(10deg); }
+    }
+
+    .orb-sphere {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e8b86d 0%, #c98c2b 45%, #7a4a0a 100%);
+      box-shadow:
+        inset -30px -20px 60px rgba(0,0,0,.5),
+        inset 10px 10px 30px rgba(255,220,150,.2),
+        0 0 80px rgba(201,140,43,.3),
+        0 0 160px rgba(201,140,43,.1);
+    }
+
+    /* Grid lines on sphere */
+    .orb-sphere::before,
+    .orb-sphere::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.15);
+    }
+
+    .orb-sphere::before {
+      inset: 25%;
+      border-radius: 50%;
+      box-shadow: 0 0 0 22px rgba(255,255,255,.06),
+                  0 0 0 44px rgba(255,255,255,.04);
+    }
+
+    .orb-ring {
+      position: absolute;
+      inset: -18px;
+      border-radius: 50%;
+      border: 2px solid rgba(201,140,43,.25);
+      animation: ringPulse 3s ease-in-out infinite;
+    }
+
+    .orb-ring:nth-child(2) {
+      inset: -36px;
+      border-color: rgba(201,140,43,.12);
+      animation-delay: .8s;
+    }
+
+    .orb-ring:nth-child(3) {
+      inset: -58px;
+      border-color: rgba(201,140,43,.06);
+      animation-delay: 1.6s;
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { opacity: .5; transform: scale(1); }
+      50%       { opacity: 1;  transform: scale(1.02); }
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      max-width: 720px;
+    }
+
+    .hero-title span { color: var(--gold); }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 560px;
+      line-height: 1.6;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .75rem 1.6rem;
+      border-radius: 99px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .9rem;
+      cursor: pointer;
+      border: none;
+      transition: all .25s;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      color: var(--navy);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(201,140,43,.4);
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,.06);
+      color: var(--cream);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255,255,255,.1);
+    }
+
+    .hero-quote {
+      background: rgba(201,140,43,.08);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1.2rem 1.5rem;
+      max-width: 600px;
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--gold-lt);
+    }
+
+    .hero-quote cite {
+      display: block;
+      margin-top: .5rem;
+      font-style: normal;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       SECTION HEADERS
+       ============================================================ */
+    .section-header {
+      margin-bottom: 2.5rem;
+    }
+
+    .section-tag {
+      display: inline-block;
+      background: rgba(201,140,43,.15);
+      color: var(--gold);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .3rem .75rem;
+      border-radius: 99px;
+      margin-bottom: .75rem;
+    }
+
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .section-title span { color: var(--gold); }
+
+    .section-desc {
+      color: var(--muted);
+      margin-top: .6rem;
+      font-size: .95rem;
+      line-height: 1.6;
+      max-width: 600px;
+    }
+
+    /* ============================================================
+       CARD GRID
+       ============================================================ */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--gap);
+    }
+
+    .card {
+      background: var(--navy-2);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+      opacity: 0;
+      transition: opacity .25s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(201,140,43,.25);
+      box-shadow: 0 12px 32px rgba(0,0,0,.3);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: .75rem;
+      display: block;
+    }
+
+    .card-label {
+      font-size: .7rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: .35rem;
+    }
+
+    .card-title {
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+    }
+
+    .card-text {
+      font-size: .88rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       ACCORDION
+       ============================================================ */
+    .accordion { display: flex; flex-direction: column; gap: .75rem; }
+
+    .acc-item {
+      background: var(--navy-2);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .acc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.4rem;
+      cursor: pointer;
+      user-select: none;
+      gap: 1rem;
+    }
+
+    .acc-header:hover { background: rgba(255,255,255,.03); }
+
+    .acc-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    .acc-title .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: rgba(201,140,43,.2);
+      color: var(--gold);
+      border-radius: 50%;
+      font-size: .75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .acc-chevron {
+      color: var(--gold);
+      transition: transform .3s;
+      flex-shrink: 0;
+    }
+
+    .acc-item.open .acc-chevron { transform: rotate(180deg); }
+
+    .acc-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .4s ease;
+    }
+
+    .acc-body-inner {
+      padding: 0 1.4rem 1.2rem;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.7;
+    }
+
+    .acc-sub-list {
+      list-style: none;
+      margin-top: .75rem;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+
+    .acc-sub-list li {
+      display: flex;
+      gap: .6rem;
+      align-items: flex-start;
+    }
+
+    .acc-sub-list li::before {
+      content: '→';
+      color: var(--gold);
+      flex-shrink: 0;
+      font-size: .85rem;
+      margin-top: .05rem;
+    }
+
+    /* ============================================================
+       STATS GRID
+       ============================================================ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: var(--gap);
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--navy-2);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-number {
+      font-family: var(--font-head);
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: .4rem;
+    }
+
+    .stat-label {
+      font-size: .82rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .stat-label strong { color: var(--cream); display: block; font-size: .9rem; }
+
+    /* ============================================================
+       RISK TABLE
+       ============================================================ */
+    .risk-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+
+    .risk-table th {
+      text-align: left;
+      padding: .75rem 1rem;
+      background: rgba(201,140,43,.12);
+      color: var(--gold);
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .8rem;
+      letter-spacing: .05em;
+    }
+
+    .risk-table th:first-child { border-radius: var(--radius) 0 0 0; }
+    .risk-table th:last-child  { border-radius: 0 var(--radius) 0 0; }
+
+    .risk-table td {
+      padding: .85rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      color: var(--muted);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    .risk-table td:first-child { color: var(--cream); font-weight: 500; }
+
+    .risk-table tr:hover td { background: rgba(255,255,255,.02); }
+
+    /* ============================================================
+       TIMELINE (Roadmap)
+       ============================================================ */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--gold), rgba(201,140,43,.1));
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+      padding-left: 1.5rem;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -2rem;
+      top: .3rem;
+      width: 14px;
+      height: 14px;
+      background: var(--gold);
+      border-radius: 50%;
+      border: 3px solid var(--navy);
+      box-shadow: 0 0 0 3px rgba(201,140,43,.3);
+      transform: translateX(-6px);
+    }
+
+    .timeline-step {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: .3rem;
+    }
+
+    .timeline-title {
+      font-family: var(--font-head);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: .35rem;
+    }
+
+    .timeline-desc {
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       QUIZ
+       ============================================================ */
+    .quiz-progress {
+      height: 6px;
+      background: rgba(255,255,255,.08);
+      border-radius: 99px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .quiz-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+      border-radius: 99px;
+      transition: width .5s ease;
+    }
+
+    .quiz-question-card {
+      background: var(--navy-2);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      min-height: 160px;
+    }
+
+    .quiz-q-num {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: .75rem;
+    }
+
+    .quiz-q-text {
+      font-family: var(--font-head);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: .9rem 1.2rem;
+      background: var(--navy-2);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .2s;
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: .9rem;
+      color: var(--cream);
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: rgba(201,140,43,.4);
+      background: rgba(201,140,43,.06);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--ok);
+      background: rgba(58,170,124,.1);
+      color: var(--ok);
+    }
+
+    .quiz-option.wrong {
+      border-color: var(--danger);
+      background: rgba(208,64,64,.1);
+      color: var(--danger);
+    }
+
+    .quiz-option .opt-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+      font-size: .8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .quiz-option.correct .opt-letter { background: var(--ok); color: white; }
+    .quiz-option.wrong   .opt-letter { background: var(--danger); color: white; }
+
+    .quiz-feedback {
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      font-size: .9rem;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok   { background: rgba(58,170,124,.12); border: 1px solid rgba(58,170,124,.25); color: #7ddbb5; }
+    .quiz-feedback.bad  { background: rgba(208,64,64,.12);  border: 1px solid rgba(208,64,64,.25);  color: #f08080; }
+
+    .quiz-nav {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+    }
+
+    /* Results */
+    .quiz-results {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .results-score {
+      font-family: var(--font-head);
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .results-label {
+      color: var(--muted);
+      margin: .5rem 0 1.5rem;
+    }
+
+    /* ============================================================
+       GAMIFICACIÓN — Badges & Leaderboard
+       ============================================================ */
+    .badges-shelf {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .5rem;
+      width: 90px;
+      text-align: center;
+    }
+
+    .badge-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      background: var(--slate);
+      border: 2px solid rgba(255,255,255,.08);
+      transition: all .3s;
+    }
+
+    .badge-icon.earned {
+      background: radial-gradient(circle, rgba(201,140,43,.3), rgba(201,140,43,.05));
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(201,140,43,.3);
+      animation: badgeGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes badgeGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(201,140,43,.3); }
+      50%       { box-shadow: 0 0 28px rgba(201,140,43,.6); }
+    }
+
+    .badge-locked .badge-icon { filter: grayscale(1) opacity(.4); }
+
+    .badge-name {
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .badge-item.earned .badge-name { color: var(--gold-lt); }
+
+    .xp-bar-section { margin-bottom: 2.5rem; }
+
+    .xp-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: .82rem;
+      color: var(--muted);
+      margin-bottom: .5rem;
+    }
+
+    .xp-bar-track {
+      height: 12px;
+      background: rgba(255,255,255,.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+      border-radius: 99px;
+      transition: width 1s ease;
+    }
+
+    /* ============================================================
+       INTERACTIVE 3D ECOSYSTEM (CSS)
+       ============================================================ */
+    .ecosystem-3d {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 360px;
+      margin: 2rem 0;
+      perspective: 900px;
+    }
+
+    .eco-scene {
+      width: 320px;
+      height: 320px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: ecoRotate 20s linear infinite;
+    }
+
+    .eco-scene:hover { animation-play-state: paused; }
+
+    @keyframes ecoRotate {
+      from { transform: rotateY(0deg) rotateX(15deg); }
+      to   { transform: rotateY(360deg) rotateX(15deg); }
+    }
+
+    .eco-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px;
+      height: 80px;
+      background: radial-gradient(circle at 35% 30%, #e8b86d, #c98c2b);
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(201,140,43,.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      z-index: 10;
+    }
+
+    .eco-satellite {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: var(--slate);
+      border: 1px solid rgba(201,140,43,.35);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .2rem;
+      cursor: pointer;
+      transition: transform .3s, box-shadow .3s;
+      transform-style: preserve-3d;
+    }
+
+    .eco-satellite:hover {
+      transform: scale(1.15) translateZ(20px) !important;
+      box-shadow: 0 0 24px rgba(201,140,43,.4);
+      background: rgba(201,140,43,.15);
+    }
+
+    .eco-sat-icon { font-size: 1.2rem; }
+    .eco-sat-name { font-size: .45rem; font-weight: 700; color: var(--gold); text-align: center; line-height: 1.2; }
+
+    /* Positions */
+    .eco-satellite:nth-child(2)  { top:  4%; left: 40%; transform: translateZ(30px); }
+    .eco-satellite:nth-child(3)  { top: 40%; right: 2%; transform: translateZ(20px); }
+    .eco-satellite:nth-child(4)  { bottom: 4%; left: 40%; transform: translateZ(10px); }
+    .eco-satellite:nth-child(5)  { top: 40%; left:  2%; transform: translateZ(20px); }
+    .eco-satellite:nth-child(6)  { top: 12%; right: 12%; transform: translateZ(35px); }
+    .eco-satellite:nth-child(7)  { bottom: 12%; right: 12%; transform: translateZ(5px); }
+
+    .eco-orbit {
+      position: absolute;
+      top: 50%; left: 50%;
+      border: 1px dashed rgba(201,140,43,.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotateX(70deg);
+    }
+
+    .eco-orbit-1 { width: 260px; height: 260px; }
+    .eco-orbit-2 { width: 200px; height: 200px; animation: ecoRotate 12s linear infinite reverse; }
+
+    /* tooltip */
+    .eco-tooltip {
+      position: absolute;
+      bottom: -100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-2);
+      border: 1px solid rgba(201,140,43,.3);
+      border-radius: 8px;
+      padding: .5rem .75rem;
+      font-size: .7rem;
+      color: var(--cream);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .2s;
+      z-index: 99;
+    }
+
+    .eco-satellite:hover .eco-tooltip { opacity: 1; }
+
+    /* Satellite info panel */
+    .sat-info-panel {
+      background: var(--navy-2);
+      border: 1px solid rgba(201,140,43,.2);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.6;
+      min-height: 60px;
+      transition: all .3s;
+    }
+
+    .sat-info-panel strong { color: var(--cream); }
+
+    /* ============================================================
+       ETHICS PILLARS
+       ============================================================ */
+    .pillars-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .pillar {
+      flex: 1;
+      min-width: 150px;
+      background: var(--navy-2);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: var(--radius);
+      padding: 1.25rem 1rem;
+      text-align: center;
+      transition: all .25s;
+      cursor: default;
+    }
+
+    .pillar:hover {
+      border-color: rgba(201,140,43,.35);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+
+    .pillar-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: rgba(201,140,43,.15);
+      color: var(--gold);
+      border-radius: 50%;
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: .9rem;
+      margin-bottom: .75rem;
+    }
+
+    .pillar-icon { font-size: 1.5rem; margin-bottom: .5rem; }
+
+    .pillar-name {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .9rem;
+      color: var(--gold-lt);
+      margin-bottom: .4rem;
+    }
+
+    .pillar-desc {
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .pillars-row .pillar { min-width: 130px; }
+      .eco-scene { width: 260px; height: 260px; }
+    }
+
+    /* ============================================================
+       UTILITIES
+       ============================================================ */
+    .mt-1 { margin-top: .5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .mt-4 { margin-top: 2rem; }
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,.07);
+      margin: 2rem 0;
+    }
+
+    .highlight-box {
+      background: rgba(201,140,43,.07);
+      border: 1px solid rgba(201,140,43,.2);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0;
+      font-style: italic;
+      font-size: .95rem;
+      line-height: 1.65;
+      color: var(--gold-lt);
+    }
+
+    .highlight-box cite {
+      display: block;
+      margin-top: .4rem;
+      font-style: normal;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    /* Progress stars */
+    .stars { color: var(--gold); font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAV
+     ============================================================ -->
+<nav>
+  <div class="nav-logo">🧠 IA Pedagógica</div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showSection('hero')" id="nav-hero">Inicio</a></li>
+    <li><a href="#" onclick="showSection('motor')" id="nav-motor">Motor IA</a></li>
+    <li><a href="#" onclick="showSection('impacto')" id="nav-impacto">Impacto</a></li>
+    <li><a href="#" onclick="showSection('ecosistema')" id="nav-ecosistema">Ecosistema</a></li>
+    <li><a href="#" onclick="showSection('desafios')" id="nav-desafios">Desafíos</a></li>
+    <li><a href="#" onclick="showSection('sinergia')" id="nav-sinergia">Sinergia</a></li>
+    <li><a href="#" onclick="showSection('etica')" id="nav-etica">Ética</a></li>
+    <li><a href="#" onclick="showSection('horizonte')" id="nav-horizonte">Horizonte</a></li>
+    <li><a href="#" onclick="showSection('quiz')" id="nav-quiz">Evaluación</a></li>
+    <li><a href="#" onclick="showSection('logros')" id="nav-logros">Logros</a></li>
+  </ul>
+  <div class="xp-pill" id="xp-display">⚡ <span id="xp-count">0</span> XP</div>
+</nav>
+
+<!-- ============================================================
+     MAIN
+     ============================================================ -->
+<main>
+
+  <!-- ===================== HERO ===================== -->
+  <section id="hero" class="active">
+    <div class="hero-orb-container">
+      <div class="orb-canvas">
+        <div class="orb-ring"></div>
+        <div class="orb-ring"></div>
+        <div class="orb-ring"></div>
+        <div class="orb-sphere"></div>
+      </div>
+    </div>
+
+    <h1 class="hero-title">
+      El Ecosistema Conectado:<br>
+      <span>La IA como Amplificador Pedagógico</span>
+    </h1>
+
+    <p class="hero-sub">
+      De la visión a la realidad: Una hoja de ruta estratégica y ética para instituciones educativas.
+    </p>
+
+    <blockquote class="hero-quote">
+      "La IA no reemplaza al maestro; amplifica su capacidad de llegar a cada estudiante de la manera en que ese estudiante aprende mejor."
+      <cite>— UNESCO, 2023</cite>
+    </blockquote>
+
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="showSection('motor')">Comenzar el recorrido →</button>
+      <button class="btn btn-ghost" onclick="showSection('quiz')">🎯 Ir al Quiz</button>
+    </div>
+  </section>
+
+  <!-- ===================== MOTOR TECNOLÓGICO ===================== -->
+  <section id="motor">
+    <div class="section-header">
+      <span class="section-tag">Diapositiva 3</span>
+      <h2 class="section-title">El Motor Tecnológico:<br><span>De Datos a Comprensión</span></h2>
+      <p class="section-desc">Tres pilares tecnológicos que hacen posible la IA educativa.</p>
+    </div>
+
+    <div class="accordion">
+      <div class="acc-item open" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <div class="acc-title">
+            <span class="badge">1</span>
+            🤖 Aprendizaje Automático (ML) — <em style="color:var(--gold);font-style:normal;font-size:.85rem;">Capacidad analítica profunda</em>
+          </div>
+          <svg class="acc-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">
+            Los algoritmos de aprendizaje automático analizan patrones en grandes volúmenes de datos estudiantiles para personalizar la experiencia educativa.
+            <ul class="acc-sub-list">
+              <li><strong>Supervisado:</strong> Predice tasas de abandono escolar con precisión &gt;85%.</li>
+              <li><strong>No supervisado:</strong> Agrupa estudiantes por estilos cognitivos.</li>
+              <li><strong>Refuerzo:</strong> Ajusta la dificultad del contenido en tiempo real.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <div class="acc-title">
+            <span class="badge">2</span>
+            💬 Procesamiento de Lenguaje Natural (PLN) — <em style="color:var(--gold);font-style:normal;font-size:.85rem;">La interfaz humana</em>
+          </div>
+          <svg class="acc-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">
+            El PLN es la tecnología que permite a los sistemas de IA entender y generar lenguaje humano de forma natural.
+            <ul class="acc-sub-list">
+              <li>Habilita la comprensión y generación de lenguaje (modelos como GPT-4, LLaMA, Gemini).</li>
+              <li>Democratiza el acceso a tutorías de alta calidad.</li>
+              <li>Permite respuestas contextualizadas en tiempo real.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item" onclick="toggleAcc(this)">
+        <div class="acc-header">
+          <div class="acc-title">
+            <span class="badge">3</span>
+            🎓 Sistemas de Tutoría Inteligente (ITS) — <em style="color:var(--gold);font-style:normal;font-size:.85rem;">La síntesis pedagógica</em>
+          </div>
+          <svg class="acc-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="acc-body">
+          <div class="acc-body-inner">
+            Los ITS integran tres modelos para emular a un tutor experto humano:
+            <ul class="acc-sub-list">
+              <li><strong>Modelo del dominio:</strong> Qué debe aprenderse.</li>
+              <li><strong>Modelo del estudiante:</strong> Quién está aprendiendo.</li>
+              <li><strong>Modelo pedagógico:</strong> Cómo enseñar mejor a esta persona.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4" style="text-align:right">
+      <button class="btn btn-primary" onclick="showSection('impacto');awardXP(10,'Exploró el Motor Tecnológico')">Siguiente: Impacto →</button>
+    </div>
+  </section>
+
+  <!-- ===================== IMPACTO ===================== -->
+  <section id="impacto">
+    <div class="section-header">
+      <span class="section-tag">Diapositiva 4</span>
+      <h2 class="section-title">Dashboard de Evidencia Empírica:<br><span>Impacto Documentado</span></h2>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">+30–40%</div>
+        <div class="stat-label">
+          <strong>Rendimiento Individual</strong>
+          Mejora en resultados de aprendizaje frente a instrucción tradicional al usar sistemas adaptativos (MIT, 2022).
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">−60%</div>
+        <div class="stat-label">
+          <strong>Eficiencia Docente</strong>
+          Reducción del tiempo dedicado a tareas administrativas, liberando espacio para el acompañamiento socioemocional.
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" style="font-size:2rem;">Equidad</div>
+        <div class="stat-label">
+          <strong>Cierre de Brechas</strong>
+          Estudiantes rurales acceden a tutoría de élite; adaptación instantánea para necesidades especiales y barreras idiomáticas.
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" style="font-size:1.8rem;">ms</div>
+        <div class="stat-label">
+          <strong>Neurocognición</strong>
+          Feedback inmediato en milisegundos. Acelera la corrección de errores conceptuales y consolida la memoria de forma instantánea.
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4" style="text-align:right">
+      <button class="btn btn-primary" onclick="showSection('ecosistema');awardXP(10,'Exploró el Impacto')">Siguiente: Ecosistema →</button>
+    </div>
+  </section>
+
+  <!-- ===================== ECOSISTEMA ===================== -->
+  <section id="ecosistema">
+    <div class="section-header">
+      <span class="section-tag">Diapositiva 5</span>
+      <h2 class="section-title">El Ecosistema en el Aula:<br><span>Satélites de Apoyo</span></h2>
+      <p class="section-desc">Pasa el cursor sobre cada satélite para conocerlo. La escena orbita automáticamente; detente con hover.</p>
+    </div>
+
+    <!-- Interactive 3D ecosystem -->
+    <div class="ecosystem-3d">
+      <div class="eco-scene">
+        <div class="eco-orbit eco-orbit-1"></div>
+        <div class="eco-orbit eco-orbit-2"></div>
+
+        <div class="eco-center" title="IA Central">🧠</div>
+
+        <div class="eco-satellite" onclick="showSatInfo('personaliz')">
+          <div class="eco-sat-icon">🎯</div>
+          <div class="eco-sat-name">Personaliz.</div>
+          <div class="eco-tooltip">Personalización</div>
+        </div>
+        <div class="eco-satellite" onclick="showSatInfo('eval')">
+          <div class="eco-sat-icon">✅</div>
+          <div class="eco-sat-name">Evaluación</div>
+          <div class="eco-tooltip">Evaluación Automática</div>
+        </div>
+        <div class="eco-satellite" onclick="showSatInfo('tutoria')">
+          <div class="eco-sat-icon">💬</div>
+          <div class="eco-sat-name">Tutoría</div>
+          <div class="eco-tooltip">Tutoría Virtual 24/7</div>
+        </div>
+        <div class="eco-satellite" onclick="showSatInfo('analitica')">
+          <div class="eco-sat-icon">📊</div>
+          <div class="eco-sat-name">Analítica</div>
+          <div class="eco-tooltip">Analítica Predictiva</div>
+        </div>
+        <div class="eco-satellite" onclick="showSatInfo('contenido')">
+          <div class="eco-sat-icon">✍️</div>
+          <div class="eco-sat-name">Contenido</div>
+          <div class="eco-tooltip">Generación de Contenidos</div>
+        </div>
+        <div class="eco-satellite" onclick="showSatInfo('accesib')">
+          <div class="eco-sat-icon">🌐</div>
+          <div class="eco-sat-name">Accesib.</div>
+          <div class="eco-tooltip">Accesibilidad</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sat-info-panel" id="sat-panel">
+      <strong>Haz clic en cualquier satélite</strong> para ver más información sobre ese componente del ecosistema de IA educativa.
+    </div>
+
+    <div class="mt-4" style="text-align:right">
+      <button class="btn btn-primary" onclick="showSection('desafios');awardXP(10,'Exploró el Ecosistema')">Siguiente: Desafíos →</button>
+    </div>
+  </section>
+
+  <!-- ===================== DESAFÍOS ===================== -->
+  <section id="desafios">
+    <div class="section-header">
+      <span class="section-tag">Diapositiva 6</span>
+      <h2 class="section-title">Desafíos Estructurales<br><span>y Riesgos Críticos</span></h2>
+      <p class="section-desc">Implementar IA sin abordar estos riesgos puede amplificar desigualdades en lugar de reducirlas.</p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">⚖️</span>
+        <div class="card-label">Riesgo 1</div>
+        <div class="card-title">Equidad Digital</div>
+        <p class="card-text">Amplificación de brechas si no se garantiza infraestructura tecnológica básica y pública para todos los estudiantes.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🔒</span>
+        <div class="card-label">Riesgo 2</div>
+        <div class="card-title">Privacidad de Datos</div>
+        <p class="card-text">Riesgos en la recopilación de datos sensibles (emociones, rendimiento) frente a normativas como GDPR y COPPA.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🔀</span>
+        <div class="card-label">Riesgo 3</div>
+        <div class="card-title">Sesgo Algorítmico</div>
+        <p class="card-text">Riesgo de reproducir históricamente sesgos de género, etnia o clase en recomendaciones académicas.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🧩</span>
+        <div class="card-label">Riesgo 4</div>
+        <div class="card-title">Dependencia Cognitiva</div>
+        <p class="card-text">Erosión del pensamiento crítico, escritura y resolución de problemas sin andamiaje humano.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">👨‍🏫</span>
+        <div class="card-label">Riesgo 5</div>
+        <div class="card-title">Desplazamiento Docente</div>
+        <p class="card-text">Presión económica para reducir plantillas, empobreciendo la dimensión socioemocional de la educación.</p>
+      </div>
+    </div>
+
+    <div class="mt-4" style="text-align:right">
+      <button class="btn btn-primary" onclick="showSection('sinergia');awardXP(10,'Exploró los Desafíos')">Siguiente: Sinergia →</button>
+    </div>
+  </section>
+
+  <!-- ===================== SINERGIA ===================== -->
+  <section id="sinergia">
+    <div class="section-header">
+      <span class="section-tag">Diapositiva 7</span>
+      <h2 class="section-title">Matriz de<br><span>Sinergia Pedagógica</span></h2>
+      <p class="section-desc">La IA alcanza su máximo potencial cuando se articula con enfoques constructivistas y conectivistas.</p>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="risk-table">
+        <thead>
+          <tr>
+            <th>Modelo Pedagógico</th>
+            <th style="background:rgba(201,140,43,.2)">Sinergia con IA</th>
+            <th>Riesgo de Mal Uso</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Aprendizaje Adaptativo</td>
+            <td>Motor central de personalización.</td>
+            <td>Reducir al estudiante a meras métricas.</td>
+          </tr>
+          <tr>
+            <td>Aula Invertida (Flipped)</td>
+            <td>Generación de contenido libera tiempo presencial.</td>
+            <td>Sobrecarga de trabajo autónomo.</td>
+          </tr>
+          <tr>
+            <td>Gamificación</td>
+            <td>Ajuste de dificultad y recompensas dinámicas.</td>
+            <td>Fomentar exclusivamente la motivación extrínseca.</td>
+          </tr>
+          <tr>
+            <td>Aprendizaje Colaborativo</td>
+            <td>Matching inteligente de grupos complementarios.</td>
+            <td>Reducir la interacción humana real.</td>
+          </tr>
+          <tr>
+            <td>Basado en Proyectos (PBL)</td>
+            <td>Recurso avanzado de investigación y feedback.</td>
+            <td>Plagio y pérdida de la autoría original.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-4" style="text-align:right">
+      <button class="btn btn-primary" onclick="showSection('etica');awardXP(10,'Exploró la Sinergia')">Siguiente: Ética →</button>
+    </div>
+  </section>
+
+  <!-- ===================== ÉTICA ===================== -->
+  <section id="etica">
+    <div class="section-header">
+      <span class="section-tag">Diapositiva 8</span>
+      <h2 class="section-title">El Marco<br><span>Ético Institucional</span></h2>
+    </div>
+
+    <div class="highlight-box">
+      "Una IA educativa debe ser <strong>explicable, justa, privada, segura</strong> y centrada en el desarrollo humano integral, no en la optimización de métricas."
+      <cite>— Consejo de Europa, 2023</cite>
+    </div>
+
+    <div class="pillars-row mt-4">
+      <div class="pillar">
+        <div class="pillar-num">1</div>
+        <div class="pillar-icon">⚙️</div>
+        <div class="pillar-name">Transparencia Algorítmica</div>
+        <div class="pillar-desc">Comprensión clara de por qué el sistema toma decisiones.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">2</div>
+        <div class="pillar-icon">📋</div>
+        <div class="pillar-name">Consentimiento Informado</div>
+        <div class="pillar-desc">Recopilación de datos con propósito limitado y claro.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">3</div>
+        <div class="pillar-icon">❓</div>
+        <div class="pillar-name">Derecho al Error</div>
+        <div class="pillar-desc">Las predicciones algorítmicas no son etiquetas permanentes.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">4</div>
+        <div class="pillar-icon">👁️</div>
+        <div class="pillar-name">Supervisión Humana</div>
+        <div class="pillar-desc">Ninguna decisión crítica delegada íntegramente a la máquina.</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">5</div>
+        <div class="pillar-icon">🌍</div>
+        <div class="pillar-name">Diseño Inclusivo</div>
+        <div class="pillar-desc">Herramientas rigurosamente probadas con poblaciones diversas.</div>
+      </div>
+    </div>
+
+    <div class="mt-4" style="text-align:right">
+      <button class="btn btn-primary" onclick="showSection('horizonte');awardXP(10,'Exploró la Ética')">Siguiente: Horizonte →</button>
+    </div>
+  </section>
+
+  <!-- ===================== HORIZONTE ===================== -->
+  <section id="horizonte">
+    <div class="section-header">
+      <span class="section-tag">Diapositivas 9–10</span>
+      <h2 class="section-title">El Horizonte Emergente<br><span>(2025–2030)</span></h2>
+      <p class="section-desc">Tendencias que transformarán la educación en los próximos años.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-step">Tendencia 1</div>
+        <div class="timeline-title">🤖 Agentes Autónomos</div>
+        <div class="timeline-desc">Transición de chatbots reactivos a agentes proactivos que monitorean estados cognitivos y emocionales del estudiante.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-step">Tendencia 2</div>
+        <div class="timeline-title">🥽 Entornos Inmersivos</div>
+        <div class="timeline-desc">Fusión de Realidad Aumentada/Virtual con IA para crear laboratorios sin riesgos y simulaciones históricas.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-step">Tendencia 3</div>
+        <div class="timeline-title">📡 Modelos Multimodales</div>
+        <div class="timeline-desc">Procesamiento simultáneo de voz, imagen, texto y vídeo, eliminando formatos rígidos de evaluación.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-step">Tendencia 4</div>
+        <div class="timeline-title">🔗 Credenciales Blockchain</div>
+        <div class="timeline-desc">Micro-credenciales verificables que reconocen habilidades informales y formales de forma transparente.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-step">2028 — Hito Global</div>
+        <div class="timeline-title">📚 Alfabetización IA Obligatoria</div>
+        <div class="timeline-desc">Inclusión obligatoria del pensamiento computacional, ética digital y prompting en los currículums de más de 60 países.</div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <h3 style="font-family:var(--font-head);font-size:1.2rem;margin-bottom:1.25rem;">🗺️ Hoja de Ruta para Instituciones</h3>
+
+    <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+      <div class="card">
+        <div class="card-label">Paso 1</div>
+        <div class="card-title">🏗️ Infraestructura y Equidad</div>
+        <p class="card-text">Garantizar conectividad y dispositivos básicos antes de exigir adopción tecnológica.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Paso 2</div>
+        <div class="card-title">📜 Gobernanza y Políticas</div>
+        <p class="card-text">Establecer comités de ética (docentes, alumnos, familias) y reglas claras de uso.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Paso 3</div>
+        <div class="card-title">🔍 Criterio de Selección</div>
+        <p class="card-text">Priorizar la adopción exclusiva de herramientas con evidencia de efectividad documentada.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Paso 4</div>
+        <div class="card-title">🎓 Capacitación Crítica</div>
+        <p class="card-text">Formar al cuerpo docente, alumnos y familias con reglas claras de uso responsable.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Paso 5</div>
+        <div class="card-title">🌱 Cultura y Bienestar</div>
+        <p class="card-text">Preservar espacios sin mediación tecnológica (debate, arte) y evaluar el impacto socioemocional.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box mt-4">
+      "El objetivo de la educación no es llenar un recipiente, sino encender una llama. La IA puede ser el mejor fuelle que hayamos tenido jamás, siempre que el maestro siga siendo quien decide qué encender."
+    </div>
+
+    <div class="mt-4" style="text-align:right">
+      <button class="btn btn-primary" onclick="showSection('quiz');awardXP(15,'Completó el recorrido de contenido')">¡Poner a prueba mis conocimientos! 🎯</button>
+    </div>
+  </section>
+
+  <!-- ===================== QUIZ ===================== -->
+  <section id="quiz">
+    <div class="section-header">
+      <span class="section-tag">Evaluación Interactiva</span>
+      <h2 class="section-title">¿Cuánto<br><span>aprendiste?</span></h2>
+      <p class="section-desc">10 preguntas con feedback inmediato. Gana XP por cada respuesta correcta.</p>
+    </div>
+
+    <div id="quiz-container">
+      <div class="quiz-progress">
+        <div class="quiz-progress-bar" id="quiz-bar" style="width:0%"></div>
+      </div>
+
+      <div class="quiz-question-card">
+        <div class="quiz-q-num" id="q-num">Pregunta 1 de 10</div>
+        <div class="quiz-q-text" id="q-text">Cargando pregunta...</div>
+      </div>
+
+      <div class="quiz-options" id="q-options"></div>
+
+      <div class="quiz-feedback" id="q-feedback"></div>
+
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" id="btn-next" onclick="nextQuestion()" style="display:none">Siguiente →</button>
+      </div>
+    </div>
+
+    <div id="quiz-results" style="display:none">
+      <div class="quiz-results">
+        <div class="results-score" id="final-score">0/10</div>
+        <div class="results-label" id="final-label">Resultado</div>
+        <div class="stars" id="final-stars">☆☆☆☆☆</div>
+        <div class="mt-3" style="color:var(--muted);font-size:.9rem;" id="final-msg"></div>
+        <div class="mt-3">
+          <button class="btn btn-primary" onclick="restartQuiz()">🔄 Repetir Quiz</button>
+          <button class="btn btn-ghost mt-1" onclick="showSection('logros')">Ver Logros 🏅</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LOGROS ===================== -->
+  <section id="logros">
+    <div class="section-header">
+      <span class="section-tag">Gamificación</span>
+      <h2 class="section-title">Mis<br><span>Logros y Medallas</span></h2>
+    </div>
+
+    <!-- XP Bar -->
+    <div class="xp-bar-section">
+      <div class="xp-bar-label">
+        <span>⚡ Puntos de Experiencia</span>
+        <span id="xp-text">0 / 150 XP</span>
+      </div>
+      <div class="xp-bar-track">
+        <div class="xp-bar-fill" id="xp-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <h3 style="font-family:var(--font-head);font-size:1.1rem;margin-bottom:1.25rem;">🎖️ Colección de Medallas</h3>
+    <div class="badges-shelf" id="badges-shelf"></div>
+
+    <hr class="divider" />
+
+    <div style="text-align:center;color:var(--muted);font-size:.88rem;line-height:1.7;">
+      Las medallas y XP se guardan en tu navegador.<br>
+      Sigue explorando y completando el quiz para desbloquear todas las recompensas.
+    </div>
+
+    <div class="mt-4" style="text-align:center">
+      <button class="btn btn-ghost" onclick="resetProgress()">🗑️ Reiniciar progreso</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+  /* ==========================================
+     STATE
+     ========================================== */
+  const BADGES_DEF = [
+    { id: 'explorer',   icon: '🔭', name: 'Explorador',    desc: 'Visitaste 3 secciones',        cond: s => s.sectionsVisited >= 3 },
+    { id: 'techie',     icon: '⚙️', name: 'Tecnólogo',     desc: 'Estudiaste el Motor IA',        cond: s => s.visited.includes('motor') },
+    { id: 'ethicist',   icon: '⚖️', name: 'Ético Digital', desc: 'Exploraste el Marco Ético',    cond: s => s.visited.includes('etica') },
+    { id: 'futurist',   icon: '🚀', name: 'Futurista',     desc: 'Conociste el Horizonte 2030',  cond: s => s.visited.includes('horizonte') },
+    { id: 'quizzer',    icon: '🎯', name: 'Evaluado',      desc: 'Completaste el quiz',           cond: s => s.quizCompleted },
+    { id: 'perfectq',   icon: '🌟', name: 'Perfecto',      desc: 'Obtuviste 10/10 en el quiz',   cond: s => s.quizScore >= 10 },
+    { id: 'halfq',      icon: '🥈', name: 'Buen Intento',  desc: 'Obtuviste ≥ 5/10 en el quiz',  cond: s => s.quizScore >= 5 },
+    { id: 'complete',   icon: '🏆', name: 'Completado',    desc: 'Visitaste todas las secciones', cond: s => s.sectionsVisited >= 9 },
+  ];
+
+  const ALL_SECTIONS = ['hero','motor','impacto','ecosistema','desafios','sinergia','etica','horizonte','quiz','logros'];
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem('ia_ped_state');
+      return raw ? JSON.parse(raw) : defaultState();
+    } catch { return defaultState(); }
+  }
+
+  function defaultState() {
+    return { xp: 0, visited: [], sectionsVisited: 0, quizCompleted: false, quizScore: 0, badges: [] };
+  }
+
+  function saveState(s) {
+    try { localStorage.setItem('ia_ped_state', JSON.stringify(s)); } catch {}
+  }
+
+  let state = loadState();
+
+  /* ==========================================
+     NAVIGATION
+     ========================================== */
+  function showSection(id) {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+
+    const sec = document.getElementById(id);
+    if (sec) sec.classList.add('active');
+
+    const navLink = document.getElementById('nav-' + id);
+    if (navLink) navLink.classList.add('active');
+
+    // Track visit
+    if (!state.visited.includes(id)) {
+      state.visited.push(id);
+      state.sectionsVisited = state.visited.length;
+      saveState(state);
+      checkBadges();
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (id === 'logros') refreshLogros();
+    return false;
+  }
+
+  /* ==========================================
+     XP
+     ========================================== */
+  function awardXP(amount, reason) {
+    state.xp += amount;
+    saveState(state);
+    updateXPDisplay();
+    showXPToast(amount, reason);
+    checkBadges();
+  }
+
+  function updateXPDisplay() {
+    document.getElementById('xp-count').textContent = state.xp;
+    const bar = document.getElementById('xp-bar');
+    const txt = document.getElementById('xp-text');
+    if (bar) bar.style.width = Math.min(100, (state.xp / 150) * 100) + '%';
+    if (txt) txt.textContent = state.xp + ' / 150 XP';
+  }
+
+  function showXPToast(amount, reason) {
+    const t = document.createElement('div');
+    t.style.cssText = `
+      position:fixed; bottom:1.5rem; right:1.5rem; z-index:9999;
+      background: linear-gradient(135deg, #c98c2b, #e8b86d);
+      color: #0f1c2e; font-family: 'Syne', sans-serif; font-weight:700;
+      padding: .6rem 1.1rem; border-radius:99px; font-size:.85rem;
+      box-shadow: 0 8px 24px rgba(201,140,43,.4);
+      animation: toastIn .3s ease both;
+    `;
+    t.textContent = `+${amount} XP — ${reason}`;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+
+  /* ==========================================
+     BADGES
+     ========================================== */
+  function checkBadges() {
+    BADGES_DEF.forEach(b => {
+      if (!state.badges.includes(b.id) && b.cond(state)) {
+        state.badges.push(b.id);
+        saveState(state);
+        showBadgeToast(b);
+      }
+    });
+    refreshLogros();
+  }
+
+  function showBadgeToast(b) {
+    const t = document.createElement('div');
+    t.style.cssText = `
+      position:fixed; bottom:4rem; right:1.5rem; z-index:9999;
+      background: #172540; border:1px solid rgba(201,140,43,.4);
+      color:#f5ede0; font-family:'DM Sans',sans-serif;
+      padding:.75rem 1.1rem; border-radius:14px; font-size:.85rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    `;
+    t.innerHTML = `<b style="color:#c98c2b">${b.icon} ¡Medalla desbloqueada!</b><br>${b.name}: ${b.desc}`;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  function refreshLogros() {
+    updateXPDisplay();
+    const shelf = document.getElementById('badges-shelf');
+    if (!shelf) return;
+    shelf.innerHTML = '';
+    BADGES_DEF.forEach(b => {
+      const earned = state.badges.includes(b.id);
+      const div = document.createElement('div');
+      div.className = 'badge-item' + (earned ? ' earned' : ' badge-locked');
+      div.innerHTML = `
+        <div class="badge-icon ${earned ? 'earned' : ''}" title="${b.desc}">${b.icon}</div>
+        <div class="badge-name">${b.name}</div>
+      `;
+      shelf.appendChild(div);
+    });
+  }
+
+  function resetProgress() {
+    if (!confirm('¿Seguro que deseas reiniciar todo el progreso?')) return;
+    localStorage.removeItem('ia_ped_state');
+    state = defaultState();
+    updateXPDisplay();
+    refreshLogros();
+    quizCurrentIdx = 0;
+    quizScore = 0;
+    quizAnswered = false;
+    document.getElementById('quiz-container').style.display = '';
+    document.getElementById('quiz-results').style.display = 'none';
+    initQuiz();
+  }
+
+  /* ==========================================
+     ACCORDION
+     ========================================== */
+  function toggleAcc(item) {
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.acc-item').forEach(i => {
+      i.classList.remove('open');
+      i.querySelector('.acc-body').style.maxHeight = '0';
+    });
+    if (!isOpen) {
+      item.classList.add('open');
+      const body = item.querySelector('.acc-body');
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+  }
+
+  // Init first open accordion
+  document.querySelectorAll('.acc-item.open').forEach(item => {
+    const body = item.querySelector('.acc-body');
+    if (body) body.style.maxHeight = body.scrollHeight + 'px';
+  });
+
+  /* ==========================================
+     SATELLITE INFO
+     ========================================== */
+  const SAT_INFO = {
+    personaliz: { name: '🎯 Personalización', text: 'Adapta ritmo y estilo de aprendizaje al perfil individual de cada estudiante. Ejemplos: <strong>Khan Academy, DreamBox</strong>. Permite currículas únicas para cada alumno sin esfuerzo manual del docente.' },
+    eval:       { name: '✅ Evaluación Automática', text: 'Detección de plagio y corrección de actividades en tiempo real. Ejemplos: <strong>Turnitin, Gradescope</strong>. Libera horas de trabajo docente y ofrece retroalimentación inmediata.' },
+    tutoria:    { name: '💬 Tutoría Virtual 24/7', text: 'Chatbots de resolución de dudas disponibles en cualquier momento. Ejemplos: <strong>ChatGPT Edu, Khanmigo</strong>. Democratiza el acceso a acompañamiento académico de calidad.' },
+    analitica:  { name: '📊 Analítica', text: 'Predicción de riesgos de reprobación y alertas tempranas. Ejemplos: <strong>PowerSchool</strong>. Permite intervenciones preventivas antes de que el estudiante abandone.' },
+    contenido:  { name: '✍️ Generación de Contenidos', text: 'Creación automática de rúbricas, materiales didácticos y ejercicios diferenciados. Ejemplos: <strong>Canva AI, Diffit</strong>.' },
+    accesib:    { name: '🌐 Accesibilidad', text: 'Traducción y subtítulos en tiempo real, texto a voz, lectura fácil. Ejemplos: <strong>Microsoft 365 Accessibility Tools</strong>. Elimina barreras idiomáticas y de discapacidad.' },
+  };
+
+  function showSatInfo(key) {
+    const info = SAT_INFO[key];
+    const panel = document.getElementById('sat-panel');
+    panel.innerHTML = `<strong style="color:var(--cream)">${info.name}</strong><br><br>${info.text}`;
+    awardXP(2, 'Exploró ' + info.name);
+  }
+
+  /* ==========================================
+     QUIZ
+     ========================================== */
+  const QUESTIONS = [
+    {
+      q: '¿Cuál es la premisa central sobre el rol de la IA en educación según la UNESCO (2023)?',
+      opts: [
+        'La IA reemplaza completamente al maestro tradicional.',
+        'La IA amplifica la capacidad del maestro de llegar a cada estudiante según su forma de aprender.',
+        'La IA solo sirve para corregir exámenes automáticamente.',
+        'La IA reduce los costos de infraestructura escolar.',
+      ],
+      correct: 1,
+      feedback: '✅ Correcto. La IA actúa como amplificador, no como sustituto. El maestro conserva su rol central de guía y decisión pedagógica.',
+    },
+    {
+      q: '¿Qué tipo de aprendizaje automático predice tasas de abandono escolar con precisión mayor al 85%?',
+      opts: ['No supervisado', 'Por refuerzo', 'Supervisado', 'Generativo'],
+      correct: 2,
+      feedback: '✅ Correcto. El ML supervisado analiza variables históricas para predecir con alta precisión qué estudiantes están en riesgo.',
+    },
+    {
+      q: 'Según evidencia del MIT (2022), ¿en cuánto mejoran los resultados de aprendizaje con sistemas adaptativos de IA frente a instrucción tradicional?',
+      opts: ['+10-15%', '+30-40%', '+60-70%', '+5-8%'],
+      correct: 1,
+      feedback: '✅ ¡Exacto! Un aumento del 30-40% es estadísticamente significativo y valida la inversión en sistemas de aprendizaje adaptativo.',
+    },
+    {
+      q: '¿Cuál de los siguientes NO es un pilar del Marco Ético Institucional descrito en la presentación?',
+      opts: [
+        'Transparencia Algorítmica',
+        'Maximización de métricas de rendimiento',
+        'Derecho al Error',
+        'Diseño Inclusivo',
+      ],
+      correct: 1,
+      feedback: '✅ Correcto. El Consejo de Europa (2023) especifica que la IA educativa debe estar centrada en el desarrollo humano integral, NO en la optimización de métricas.',
+    },
+    {
+      q: '¿Qué riesgo describe la "erosión del pensamiento crítico por exceso de dependencia en la IA"?',
+      opts: ['Sesgo Algorítmico', 'Equidad Digital', 'Dependencia Cognitiva', 'Desplazamiento Docente'],
+      correct: 2,
+      feedback: '✅ Correcto. La Dependencia Cognitiva es el riesgo de que los estudiantes dejen de desarrollar habilidades de escritura, análisis y resolución sin la IA.',
+    },
+    {
+      q: '¿Cuál es la sinergia de la IA con el modelo de Aula Invertida (Flipped Classroom)?',
+      opts: [
+        'Reemplazar las clases presenciales totalmente.',
+        'Generar contenido para que el docente tenga más tiempo presencial con los alumnos.',
+        'Evaluar automáticamente todos los proyectos.',
+        'Eliminar la necesidad de tareas para el hogar.',
+      ],
+      correct: 1,
+      feedback: '✅ Exacto. La generación de contenido por IA libera tiempo presencial para que el docente se enfoque en la profundización y el debate en clase.',
+    },
+    {
+      q: '¿Qué sistema integra modelos del dominio, del estudiante y pedagógicos para emular a un tutor experto?',
+      opts: [
+        'Procesamiento de Lenguaje Natural (PLN)',
+        'Redes Neuronales Generativas (GAN)',
+        'Sistemas de Tutoría Inteligente (ITS)',
+        'Algoritmos de Clusterización',
+      ],
+      correct: 2,
+      feedback: '✅ Correcto. Los ITS (Intelligent Tutoring Systems) son la síntesis pedagógica de la IA educativa, combinando qué, quién y cómo enseñar.',
+    },
+    {
+      q: '¿Cuál es el primer paso en la Hoja de Ruta para instituciones educativas?',
+      opts: [
+        'Capacitación Crítica del cuerpo docente',
+        'Cultura y Bienestar',
+        'Gobernanza y Políticas',
+        'Infraestructura y Equidad',
+      ],
+      correct: 3,
+      feedback: '✅ Correcto. Sin conectividad y dispositivos básicos para todos, la adopción tecnológica solo amplifica las desigualdades existentes.',
+    },
+    {
+      q: '¿Qué tendencia del horizonte 2025-2030 describe micro-credenciales verificables que reconocen habilidades informales?',
+      opts: ['Agentes Autónomos', 'Modelos Multimodales', 'Credenciales Blockchain', 'Entornos Inmersivos'],
+      correct: 2,
+      feedback: '✅ Correcto. Las Credenciales Blockchain permiten certificar aprendizajes fuera del sistema formal de manera transparente y verificable.',
+    },
+    {
+      q: '¿Cuál es la metáfora final que usa la presentación para describir la relación entre IA y educación?',
+      opts: [
+        'La IA como el recipiente y el maestro como el líquido.',
+        'La IA como fuelle y el maestro como quien decide qué encender.',
+        'La IA como maestro y el estudiante como programador.',
+        'La IA como motor y el docente como pasajero.',
+      ],
+      correct: 1,
+      feedback: '✅ Perfecto. "El objetivo de la educación no es llenar un recipiente, sino encender una llama. La IA puede ser el mejor fuelle..." — La llama y el Fuelle.',
+    },
+  ];
+
+  let quizCurrentIdx = 0;
+  let quizScore = 0;
+  let quizAnswered = false;
+
+  function initQuiz() {
+    quizCurrentIdx = 0;
+    quizScore = 0;
+    quizAnswered = false;
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = QUESTIONS[quizCurrentIdx];
+    const total = QUESTIONS.length;
+
+    document.getElementById('quiz-bar').style.width = (quizCurrentIdx / total * 100) + '%';
+    document.getElementById('q-num').textContent = `Pregunta ${quizCurrentIdx + 1} de ${total}`;
+    document.getElementById('q-text').textContent = q.q;
+
+    const letters = ['A', 'B', 'C', 'D'];
+    const opts = document.getElementById('q-options');
+    opts.innerHTML = '';
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerHTML = `<span class="opt-letter">${letters[i]}</span> ${opt}`;
+      btn.onclick = () => selectAnswer(i);
+      opts.appendChild(btn);
+    });
+
+    document.getElementById('q-feedback').className = 'quiz-feedback';
+    document.getElementById('q-feedback').textContent = '';
+    document.getElementById('btn-next').style.display = 'none';
+    quizAnswered = false;
+  }
+
+  function selectAnswer(idx) {
+    if (quizAnswered) return;
+    quizAnswered = true;
+
+    const q = QUESTIONS[quizCurrentIdx];
+    const opts = document.querySelectorAll('.quiz-option');
+    opts.forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.correct) btn.classList.add('correct');
+      if (i === idx && idx !== q.correct) btn.classList.add('wrong');
+    });
+
+    const fb = document.getElementById('q-feedback');
+    const isCorrect = idx === q.correct;
+
+    if (isCorrect) {
+      quizScore++;
+      fb.className = 'quiz-feedback show ok';
+      fb.textContent = q.feedback;
+      awardXP(10, `Pregunta ${quizCurrentIdx + 1} correcta`);
+    } else {
+      fb.className = 'quiz-feedback show bad';
+      fb.textContent = '❌ ' + q.feedback.replace('✅ ', '');
+    }
+
+    document.getElementById('btn-next').style.display = 'flex';
+  }
+
+  function nextQuestion() {
+    quizCurrentIdx++;
+    if (quizCurrentIdx >= QUESTIONS.length) {
+      showResults();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function showResults() {
+    document.getElementById('quiz-bar').style.width = '100%';
+    document.getElementById('quiz-container').style.display = 'none';
+    document.getElementById('quiz-results').style.display = 'block';
+
+    document.getElementById('final-score').textContent = `${quizScore}/${QUESTIONS.length}`;
+
+    const pct = quizScore / QUESTIONS.length;
+    let stars, msg, label;
+
+    if (pct === 1)      { stars = '⭐⭐⭐⭐⭐'; msg = '¡Dominio total! Eres un experto en IA Pedagógica.'; label = 'Puntuación Perfecta'; }
+    else if (pct >= .8) { stars = '⭐⭐⭐⭐☆'; msg = '¡Excelente! Tienes una comprensión sólida del tema.'; label = 'Resultado Excelente'; }
+    else if (pct >= .6) { stars = '⭐⭐⭐☆☆'; msg = 'Bien. Te recomendamos revisar las secciones de Ética y Sinergia.'; label = 'Resultado Bueno'; }
+    else if (pct >= .4) { stars = '⭐⭐☆☆☆'; msg = 'Sigue estudiando el contenido y vuelve a intentarlo.'; label = 'En Progreso'; }
+    else                { stars = '⭐☆☆☆☆'; msg = 'Revisa el material completo desde la sección Inicio.'; label = 'Necesita Más Estudio'; }
+
+    document.getElementById('final-stars').textContent = stars;
+    document.getElementById('final-label').textContent = label;
+    document.getElementById('final-msg').textContent = msg;
+
+    state.quizCompleted = true;
+    state.quizScore = Math.max(state.quizScore, quizScore);
+    saveState(state);
+    checkBadges();
+    awardXP(5, 'Completó el Quiz');
+  }
+
+  function restartQuiz() {
+    document.getElementById('quiz-container').style.display = '';
+    document.getElementById('quiz-results').style.display = 'none';
+    initQuiz();
+  }
+
+  /* ==========================================
+     INIT
+     ========================================== */
+  window.addEventListener('DOMContentLoaded', () => {
+    updateXPDisplay();
+    initQuiz();
+    refreshLogros();
+    showSection('hero');
+
+    // Animate first accordion properly
+    const firstAcc = document.querySelector('.acc-item.open .acc-body');
+    if (firstAcc) {
+      setTimeout(() => {
+        firstAcc.style.maxHeight = firstAcc.scrollHeight + 'px';
+      }, 100);
+    }
+  });
+</script>
+</body>
+</html>

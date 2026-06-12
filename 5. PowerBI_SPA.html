@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power View & Power BI · Clase Interactiva</title>
+
+  <!-- Google Fonts: Outfit (display) + JetBrains Mono (code accents) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       DESIGN TOKENS — CSS Variables
+    ═══════════════════════════════════════════════════════════ */
+    :root {
+      --bg:          #EEF2FF;
+      --bg-surface:  #FFFFFF;
+      --bg-alt:      #F1F5FF;
+      --primary:     #4338CA;   /* Indigo 700 */
+      --primary-lt:  #EEF2FF;
+      --primary-dk:  #312E81;
+      --secondary:   #0891B2;   /* Cyan 600 */
+      --accent:      #7C3AED;   /* Violet 600 */
+      --accent-lt:   #EDE9FE;
+      --success:     #059669;
+      --success-lt:  #D1FAE5;
+      --warning:     #D97706;
+      --warning-lt:  #FEF3C7;
+      --danger:      #DC2626;
+      --danger-lt:   #FEE2E2;
+      --text:        #1E293B;
+      --text-muted:  #64748B;
+      --border:      #CBD5E1;
+      --border-lt:   #E2E8F0;
+      --shadow:      0 4px 24px rgba(67,56,202,.12);
+      --shadow-sm:   0 2px 8px  rgba(67,56,202,.08);
+      --radius:      16px;
+      --radius-sm:   10px;
+      --transition:  .25s cubic-bezier(.4,0,.2,1);
+      --font:        'Outfit', sans-serif;
+      --font-mono:   'JetBrains Mono', monospace;
+    }
+    [data-theme="dark"] {
+      --bg:          #0F172A;
+      --bg-surface:  #1E293B;
+      --bg-alt:      #162032;
+      --primary:     #818CF8;
+      --primary-lt:  #1E1B4B;
+      --primary-dk:  #A5B4FC;
+      --secondary:   #22D3EE;
+      --accent:      #A78BFA;
+      --accent-lt:   #2D1B69;
+      --text:        #F1F5F9;
+      --text-muted:  #94A3B8;
+      --border:      #334155;
+      --border-lt:   #1E293B;
+      --shadow:      0 4px 24px rgba(0,0,0,.4);
+      --shadow-sm:   0 2px 8px  rgba(0,0,0,.3);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: background var(--transition), color var(--transition);
+    }
+    a { color: var(--primary); text-decoration: none; }
+    img { max-width: 100%; }
+    button { cursor: pointer; font-family: var(--font); }
+    ul { list-style: none; }
+
+    /* ═══════════════════════════════════════════════════════════
+       NAVIGATION
+    ═══════════════════════════════════════════════════════════ */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-lt);
+      transition: background var(--transition), border-color var(--transition);
+    }
+    [data-theme="dark"] #navbar {
+      background: rgba(15,23,42,.88);
+      border-color: var(--border);
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.5rem; height: 64px;
+    }
+    .nav-logo {
+      font-size: 1.15rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-links {
+      display: flex; gap: .25rem;
+    }
+    .nav-links a {
+      font-size: .85rem; font-weight: 600; color: var(--text-muted);
+      padding: .4rem .8rem; border-radius: 8px;
+      transition: color var(--transition), background var(--transition);
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--primary); background: var(--primary-lt);
+    }
+    .nav-actions { display: flex; align-items: center; gap: .75rem; }
+    .btn-theme {
+      background: var(--bg-alt); border: 1px solid var(--border-lt);
+      border-radius: 10px; padding: .45rem .7rem;
+      font-size: 1rem; color: var(--text-muted);
+      transition: all var(--transition);
+    }
+    .btn-theme:hover { background: var(--primary-lt); color: var(--primary); }
+    .progress-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; font-size: .78rem; font-weight: 700;
+      padding: .3rem .75rem; border-radius: 20px;
+    }
+    /* hamburger */
+    #menu-toggle { display: none; background: none; border: none; font-size: 1.5rem; color: var(--text); }
+    .mobile-menu {
+      display: none; flex-direction: column; padding: .75rem 1.5rem 1rem;
+      border-top: 1px solid var(--border-lt); gap: .25rem;
+    }
+    .mobile-menu a {
+      font-weight: 600; font-size: .95rem; color: var(--text-muted);
+      padding: .5rem .75rem; border-radius: 8px;
+      transition: all var(--transition);
+    }
+    .mobile-menu a:hover { color: var(--primary); background: var(--primary-lt); }
+    .mobile-menu.open { display: flex; }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      #menu-toggle { display: block; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTIONS WRAPPER
+    ═══════════════════════════════════════════════════════════ */
+    .section {
+      padding: 5rem 1.5rem 4rem;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800; margin-bottom: .5rem;
+      line-height: 1.2;
+    }
+    .section-subtitle {
+      color: var(--text-muted); font-size: 1.05rem;
+      margin-bottom: 2.5rem; max-width: 620px;
+    }
+    .tag {
+      display: inline-block; font-size: .75rem; font-weight: 700;
+      padding: .25rem .7rem; border-radius: 20px;
+      background: var(--primary-lt); color: var(--primary);
+      margin-bottom: 1rem; letter-spacing: .04em; text-transform: uppercase;
+    }
+    .tag.secondary { background: #ECFEFF; color: var(--secondary); }
+    [data-theme="dark"] .tag.secondary { background: #0C3B45; }
+    .tag.accent { background: var(--accent-lt); color: var(--accent); }
+
+    /* ═══════════════════════════════════════════════════════════
+       HERO SECTION
+    ═══════════════════════════════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 6rem 1.5rem 3rem;
+      background: linear-gradient(145deg, var(--bg) 0%, var(--primary-lt) 100%);
+      overflow: hidden; position: relative;
+    }
+    #hero::before {
+      content: '';
+      position: absolute; top: -40%; right: -10%;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124,58,237,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 3rem; align-items: center;
+    }
+    .hero-label {
+      font-size: .8rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: .75rem;
+    }
+    .hero-title {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 900; line-height: 1.1;
+      margin-bottom: 1.25rem;
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-desc {
+      color: var(--text-muted); font-size: 1.1rem;
+      max-width: 480px; margin-bottom: 2rem;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; font-weight: 700; font-size: 1rem;
+      padding: .8rem 1.75rem; border-radius: var(--radius-sm);
+      border: none; box-shadow: 0 4px 16px rgba(67,56,202,.35);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(67,56,202,.45); }
+    .btn-outline {
+      background: transparent; color: var(--primary); font-weight: 700; font-size: 1rem;
+      padding: .8rem 1.75rem; border-radius: var(--radius-sm);
+      border: 2px solid var(--primary);
+      transition: all var(--transition);
+    }
+    .btn-outline:hover { background: var(--primary-lt); }
+
+    /* ──────── 3D CSS CUBE ──────── */
+    .cube-scene {
+      width: 240px; height: 240px;
+      perspective: 800px;
+      margin: 0 auto;
+    }
+    .cube {
+      width: 100%; height: 100%;
+      position: relative; transform-style: preserve-3d;
+      animation: rotateCube 14s linear infinite;
+    }
+    .cube:hover { animation-play-state: paused; }
+    @keyframes rotateCube {
+      0%   { transform: rotateX(10deg) rotateY(0deg); }
+      100% { transform: rotateX(10deg) rotateY(360deg); }
+    }
+    .face {
+      position: absolute; width: 240px; height: 240px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border-radius: 18px; border: 2px solid rgba(255,255,255,.3);
+      font-weight: 700; text-align: center;
+      padding: 1.2rem; gap: .4rem;
+    }
+    .face-emoji { font-size: 2.4rem; }
+    .face-title { font-size: .9rem; color: #fff; line-height: 1.3; }
+    .face-sub { font-size: .72rem; color: rgba(255,255,255,.8); }
+    .face.front  { background: linear-gradient(135deg,#4338CA,#7C3AED); transform: translateZ(120px); }
+    .face.back   { background: linear-gradient(135deg,#0891B2,#4338CA); transform: rotateY(180deg) translateZ(120px); }
+    .face.left   { background: linear-gradient(135deg,#7C3AED,#EC4899); transform: rotateY(-90deg) translateZ(120px); }
+    .face.right  { background: linear-gradient(135deg,#059669,#0891B2); transform: rotateY(90deg) translateZ(120px); }
+    .face.top    { background: linear-gradient(135deg,#D97706,#EF4444); transform: rotateX(90deg) translateZ(120px); }
+    .face.bottom { background: linear-gradient(135deg,#4338CA,#059669); transform: rotateX(-90deg) translateZ(120px); }
+
+    .hero-cube-label {
+      text-align: center; margin-top: 1.25rem;
+      font-size: .82rem; color: var(--text-muted); font-weight: 500;
+    }
+    .hero-cube-label strong { color: var(--primary); }
+
+    .hero-stats {
+      display: flex; gap: 1.5rem; margin-top: 2rem; flex-wrap: wrap;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat .num {
+      font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-stat .lbl { font-size: .8rem; color: var(--text-muted); font-weight: 500; }
+
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; }
+      .hero-desc { margin: 0 auto 2rem; }
+      .hero-cta { justify-content: center; }
+      .hero-stats { justify-content: center; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       PROGRESS TRACKER
+    ═══════════════════════════════════════════════════════════ */
+    .progress-strip {
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.75rem;
+      display: flex; align-items: center; gap: 1.5rem;
+      margin-bottom: 2.5rem; flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-lt);
+    }
+    .prog-label { font-weight: 700; font-size: .9rem; white-space: nowrap; }
+    .prog-bar-wrap {
+      flex: 1; min-width: 120px;
+      background: var(--bg-alt); border-radius: 100px; height: 10px;
+    }
+    .prog-bar-fill {
+      height: 10px; border-radius: 100px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width .6s cubic-bezier(.4,0,.2,1);
+    }
+    .prog-percent { font-weight: 800; color: var(--primary); font-size: .95rem; white-space: nowrap; }
+    .prog-sections { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .prog-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--border);
+      transition: background var(--transition);
+      title: "";
+    }
+    .prog-dot.done { background: var(--success); }
+
+    /* ═══════════════════════════════════════════════════════════
+       CARDS GRID
+    ═══════════════════════════════════════════════════════════ */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem; margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1px solid var(--border-lt);
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .card-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 1rem;
+    }
+    .card-icon.blue { background: #DBEAFE; }
+    .card-icon.purple { background: var(--accent-lt); }
+    .card-icon.green { background: var(--success-lt); }
+    .card-icon.cyan { background: #ECFEFF; }
+    .card-icon.orange { background: var(--warning-lt); }
+    .card-icon.red { background: var(--danger-lt); }
+    [data-theme="dark"] .card-icon.blue { background: #1E3A5F; }
+    [data-theme="dark"] .card-icon.cyan { background: #0C3B45; }
+    [data-theme="dark"] .card-icon.orange { background: #44250A; }
+    [data-theme="dark"] .card-icon.red { background: #4C1111; }
+    .card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .5rem; }
+    .card p { font-size: .9rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* ═══════════════════════════════════════════════════════════
+       ACCORDION
+    ═══════════════════════════════════════════════════════════ */
+    .accordion { display: flex; flex-direction: column; gap: .75rem; }
+    .acc-item {
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-lt);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .acc-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 1.4rem;
+      font-weight: 700; font-size: 1rem;
+      cursor: pointer; gap: 1rem;
+      background: none; border: none; text-align: left;
+      width: 100%; color: var(--text);
+      transition: background var(--transition);
+    }
+    .acc-header:hover { background: var(--bg-alt); }
+    .acc-header.open { color: var(--primary); }
+    .acc-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--primary-lt); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem; flex-shrink: 0;
+      transition: transform var(--transition), background var(--transition);
+    }
+    .acc-header.open .acc-icon { transform: rotate(45deg); background: var(--primary); color: #fff; }
+    .acc-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height .45s cubic-bezier(.4,0,.2,1);
+    }
+    .acc-body.open { max-height: 2000px; }
+    .acc-content {
+      padding: 0 1.4rem 1.4rem;
+      color: var(--text-muted); font-size: .95rem; line-height: 1.75;
+    }
+    .acc-content ul { list-style: disc; padding-left: 1.25rem; }
+    .acc-content li { margin-bottom: .4rem; }
+    .acc-content strong { color: var(--text); }
+    .acc-left { display: flex; align-items: center; gap: .9rem; }
+    .acc-num {
+      font-family: var(--font-mono); font-size: .75rem; font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       COMPARISON TABLE
+    ═══════════════════════════════════════════════════════════ */
+    .comparison-table {
+      width: 100%; border-collapse: collapse;
+      background: var(--bg-surface);
+      border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-lt);
+    }
+    .comparison-table th {
+      padding: 1rem 1.25rem; font-size: .95rem;
+      font-weight: 800; text-align: left;
+    }
+    .comparison-table th:first-child { background: var(--bg-alt); color: var(--text-muted); }
+    .comparison-table th:nth-child(2) { background: var(--primary-lt); color: var(--primary); }
+    .comparison-table th:nth-child(3) { background: var(--accent-lt); color: var(--accent); }
+    [data-theme="dark"] .comparison-table th:nth-child(2) { background: #1E1B4B; }
+    [data-theme="dark"] .comparison-table th:nth-child(3) { background: #2D1B69; }
+    .comparison-table td {
+      padding: .85rem 1.25rem; font-size: .9rem;
+      border-top: 1px solid var(--border-lt);
+      vertical-align: top;
+    }
+    .comparison-table tr:hover td { background: var(--bg-alt); }
+    .comparison-table td:first-child { font-weight: 700; color: var(--text-muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+    .cmp-yes { color: var(--success); font-weight: 700; }
+    .cmp-no  { color: var(--danger);  font-weight: 700; }
+    .cmp-partial { color: var(--warning); font-weight: 700; }
+
+    /* ═══════════════════════════════════════════════════════════
+       WORKFLOW TIMELINE
+    ═══════════════════════════════════════════════════════════ */
+    .timeline {
+      position: relative; padding-left: 2.5rem;
+    }
+    .timeline::before {
+      content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+      width: 2px; background: linear-gradient(to bottom, var(--primary), var(--accent));
+      border-radius: 2px;
+    }
+    .tl-item {
+      position: relative; margin-bottom: 2rem;
+    }
+    .tl-dot {
+      position: absolute; left: -2.1rem; top: .2rem;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border: 3px solid var(--bg-surface);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    .tl-title { font-size: 1rem; font-weight: 700; margin-bottom: .35rem; }
+    .tl-body { font-size: .9rem; color: var(--text-muted); line-height: 1.65; }
+    .tl-tag {
+      display: inline-block; font-size: .7rem; font-weight: 700;
+      background: var(--primary-lt); color: var(--primary);
+      padding: .15rem .55rem; border-radius: 6px; margin-bottom: .5rem;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       GLOSSARY CHIPS (tooltip)
+    ═══════════════════════════════════════════════════════════ */
+    .glossary-grid {
+      display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem;
+    }
+    .gloss-chip {
+      position: relative; display: inline-flex;
+      align-items: center; gap: .5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-lt);
+      border-radius: 10px; padding: .55rem 1rem;
+      font-size: .85rem; font-weight: 600; cursor: default;
+      transition: all var(--transition); box-shadow: var(--shadow-sm);
+    }
+    .gloss-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .gloss-chip .term { font-family: var(--font-mono); font-size: .82rem; }
+    .gloss-tooltip {
+      visibility: hidden; opacity: 0;
+      position: absolute; bottom: calc(100% + 8px); left: 50%;
+      transform: translateX(-50%);
+      background: var(--text); color: var(--bg-surface);
+      font-size: .78rem; line-height: 1.5; font-family: var(--font);
+      padding: .6rem .9rem; border-radius: 8px; width: 240px;
+      text-align: center; pointer-events: none;
+      transition: opacity var(--transition), visibility var(--transition);
+      z-index: 100; font-weight: 400;
+    }
+    .gloss-tooltip::after {
+      content: ''; position: absolute; top: 100%; left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: var(--text);
+    }
+    .gloss-chip:hover .gloss-tooltip { visibility: visible; opacity: 1; }
+
+    /* ═══════════════════════════════════════════════════════════
+       FLASHCARDS
+    ═══════════════════════════════════════════════════════════ */
+    .flashcard-area {
+      display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+    }
+    .flashcard-scene {
+      width: 100%; max-width: 520px; height: 220px;
+      perspective: 1200px; cursor: pointer;
+    }
+    .flashcard-inner {
+      width: 100%; height: 100%;
+      position: relative; transform-style: preserve-3d;
+      transition: transform .6s cubic-bezier(.4,0,.2,1);
+    }
+    .flashcard-inner.flipped { transform: rotateY(180deg); }
+    .flashcard-front, .flashcard-back {
+      position: absolute; width: 100%; height: 100%;
+      backface-visibility: hidden; border-radius: var(--radius);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 2rem; text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .flashcard-front {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+    }
+    .flashcard-back {
+      background: var(--bg-surface);
+      border: 2px solid var(--primary);
+      transform: rotateY(180deg);
+    }
+    .flashcard-front .fc-label {
+      font-size: .75rem; font-weight: 700; opacity: .8;
+      letter-spacing: .08em; text-transform: uppercase; margin-bottom: .75rem;
+    }
+    .flashcard-front .fc-q { font-size: 1.15rem; font-weight: 700; }
+    .flashcard-back .fc-label {
+      font-size: .75rem; font-weight: 700; color: var(--primary);
+      letter-spacing: .08em; text-transform: uppercase; margin-bottom: .75rem;
+    }
+    .flashcard-back .fc-a { font-size: 1rem; color: var(--text); line-height: 1.6; }
+    .fc-hint { font-size: .82rem; color: var(--text-muted); margin-top: .5rem; }
+    .fc-controls { display: flex; align-items: center; gap: 1rem; }
+    .fc-btn {
+      background: var(--bg-surface); border: 2px solid var(--border-lt);
+      color: var(--text); font-weight: 700; font-size: .9rem;
+      padding: .55rem 1.4rem; border-radius: 10px;
+      transition: all var(--transition);
+    }
+    .fc-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .fc-counter { font-size: .9rem; color: var(--text-muted); font-weight: 600; }
+
+    /* ═══════════════════════════════════════════════════════════
+       QUIZ
+    ═══════════════════════════════════════════════════════════ */
+    .quiz-wrapper {
+      background: var(--bg-surface);
+      border-radius: var(--radius); padding: 2rem;
+      border: 1px solid var(--border-lt);
+      box-shadow: var(--shadow);
+    }
+    .quiz-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .quiz-progress-bar {
+      flex: 1; min-width: 120px;
+      background: var(--bg-alt); border-radius: 100px; height: 8px;
+    }
+    .quiz-progress-fill {
+      height: 8px; border-radius: 100px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width .4s ease;
+    }
+    .quiz-counter { font-size: .88rem; font-weight: 700; color: var(--text-muted); }
+    .question-text {
+      font-size: 1.1rem; font-weight: 700;
+      margin-bottom: 1.5rem; line-height: 1.5;
+    }
+    .options-list { display: flex; flex-direction: column; gap: .75rem; }
+    .option-btn {
+      background: var(--bg-alt); border: 2px solid var(--border-lt);
+      border-radius: var(--radius-sm); padding: .9rem 1.2rem;
+      font-size: .95rem; font-weight: 500; color: var(--text);
+      text-align: left; transition: all var(--transition);
+      display: flex; align-items: center; gap: .8rem;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-lt); }
+    .option-btn.correct { border-color: var(--success); background: var(--success-lt); color: var(--success); }
+    .option-btn.wrong   { border-color: var(--danger);  background: var(--danger-lt);  color: var(--danger);  }
+    .option-btn:disabled { cursor: not-allowed; }
+    .opt-letter {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--bg-surface); border: 2px solid var(--border-lt);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .82rem; flex-shrink: 0;
+      transition: all var(--transition);
+    }
+    .option-btn.correct .opt-letter { background: var(--success); border-color: var(--success); color: #fff; }
+    .option-btn.wrong   .opt-letter { background: var(--danger);  border-color: var(--danger);  color: #fff; }
+    .feedback-box {
+      margin-top: 1.25rem; padding: 1rem 1.25rem;
+      border-radius: var(--radius-sm); font-size: .9rem; line-height: 1.6;
+      display: none;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.correct-fb { background: var(--success-lt); border-left: 4px solid var(--success); color: #065F46; }
+    .feedback-box.wrong-fb   { background: var(--danger-lt);  border-left: 4px solid var(--danger);  color: #7F1D1D; }
+    [data-theme="dark"] .feedback-box.correct-fb { color: var(--success-lt); }
+    [data-theme="dark"] .feedback-box.wrong-fb   { color: var(--danger-lt); }
+    .quiz-nav {
+      display: flex; justify-content: flex-end;
+      margin-top: 1.75rem; gap: 1rem;
+    }
+    .btn-next {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; font-weight: 700; font-size: 1rem;
+      padding: .75rem 1.75rem; border-radius: var(--radius-sm);
+      border: none; transition: all var(--transition);
+      box-shadow: 0 4px 12px rgba(67,56,202,.3);
+    }
+    .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(67,56,202,.4); }
+    .btn-next:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+    /* Quiz result */
+    .quiz-result {
+      text-align: center; padding: 2rem 1rem;
+    }
+    .result-score {
+      font-size: 5rem; font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .result-label { font-size: 1.1rem; color: var(--text-muted); margin: .5rem 0 1.5rem; }
+    .result-badge {
+      display: inline-block;
+      font-size: 3.5rem; margin-bottom: 1rem;
+    }
+    .result-msg { font-size: 1.15rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .btn-retry {
+      background: var(--bg-alt); border: 2px solid var(--border-lt);
+      color: var(--text); font-weight: 700; font-size: .95rem;
+      padding: .7rem 1.5rem; border-radius: 10px;
+      transition: all var(--transition); margin-right: .75rem;
+    }
+    .btn-retry:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ═══════════════════════════════════════════════════════════
+       ACHIEVEMENTS / GAMIFICATION
+    ═══════════════════════════════════════════════════════════ */
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .achievement {
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      border: 2px solid var(--border-lt);
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition);
+      opacity: .45; filter: grayscale(80%);
+      position: relative; overflow: hidden;
+    }
+    .achievement.unlocked {
+      opacity: 1; filter: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-lt), var(--shadow);
+    }
+    [data-theme="dark"] .achievement.unlocked { box-shadow: 0 0 0 4px #1E1B4B, var(--shadow); }
+    .achievement.unlocked::before {
+      content: '✓';
+      position: absolute; top: .5rem; right: .75rem;
+      font-size: .75rem; font-weight: 900; color: var(--success);
+    }
+    .ach-icon { font-size: 2.5rem; margin-bottom: .75rem; }
+    .ach-title { font-size: .9rem; font-weight: 700; margin-bottom: .3rem; }
+    .ach-desc  { font-size: .78rem; color: var(--text-muted); line-height: 1.5; }
+
+    /* Points counter */
+    .points-panel {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: var(--radius); padding: 1.75rem 2rem;
+      color: #fff; text-align: center; margin-bottom: 2rem;
+    }
+    .points-panel .pts-num {
+      font-size: 3.5rem; font-weight: 900; line-height: 1;
+    }
+    .points-panel .pts-lbl { font-size: 1rem; opacity: .85; }
+    .points-history {
+      margin-top: 1rem; font-size: .82rem; opacity: .8;
+    }
+
+    /* Notes area */
+    .notes-area {
+      background: var(--bg-surface);
+      border-radius: var(--radius); padding: 1.75rem;
+      border: 1px solid var(--border-lt); box-shadow: var(--shadow-sm);
+      margin-top: 2rem;
+    }
+    .notes-header { font-weight: 700; font-size: 1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: .6rem; }
+    .notes-textarea {
+      width: 100%; min-height: 140px; resize: vertical;
+      background: var(--bg-alt); border: 1.5px solid var(--border-lt);
+      border-radius: var(--radius-sm); padding: 1rem;
+      font-family: var(--font); font-size: .9rem; color: var(--text);
+      transition: border-color var(--transition);
+      outline: none;
+    }
+    .notes-textarea:focus { border-color: var(--primary); }
+    .notes-actions { display: flex; gap: .75rem; margin-top: .75rem; }
+    .btn-save {
+      background: var(--primary); color: #fff; font-weight: 700;
+      font-size: .85rem; padding: .5rem 1.2rem; border-radius: 8px;
+      border: none; transition: all var(--transition);
+    }
+    .btn-save:hover { background: var(--primary-dk); }
+    .btn-clear-notes {
+      background: var(--danger-lt); color: var(--danger); font-weight: 700;
+      font-size: .85rem; padding: .5rem 1.2rem; border-radius: 8px;
+      border: none; transition: all var(--transition);
+    }
+    .notes-saved { font-size: .8rem; color: var(--success); font-weight: 600; opacity: 0; transition: opacity .3s; }
+    .notes-saved.show { opacity: 1; }
+
+    /* ═══════════════════════════════════════════════════════════
+       TOAST NOTIFICATIONS
+    ═══════════════════════════════════════════════════════════ */
+    #toast-container {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      z-index: 9999; display: flex; flex-direction: column; gap: .75rem;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--text); color: var(--bg-surface);
+      border-radius: 12px; padding: .85rem 1.25rem;
+      font-size: .9rem; font-weight: 600;
+      display: flex; align-items: center; gap: .75rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      animation: slideInToast .35s cubic-bezier(.4,0,.2,1) forwards;
+      pointer-events: auto;
+      min-width: 240px; max-width: 340px;
+    }
+    .toast.fading { animation: fadeOutToast .35s ease forwards; }
+    @keyframes slideInToast {
+      from { transform: translateX(110%); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+    @keyframes fadeOutToast {
+      from { transform: translateX(0);    opacity: 1; }
+      to   { transform: translateX(110%); opacity: 0; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       HIGHLIGHT BOX
+    ═══════════════════════════════════════════════════════════ */
+    .highlight-box {
+      background: linear-gradient(135deg, var(--primary-lt), var(--accent-lt));
+      border-left: 4px solid var(--primary);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 1.25rem 1.5rem; margin: 1.5rem 0;
+      font-size: .95rem; color: var(--text); line-height: 1.7;
+    }
+    [data-theme="dark"] .highlight-box { background: linear-gradient(135deg, #1E1B4B, #2D1B69); }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION DIVIDER
+    ═══════════════════════════════════════════════════════════ */
+    .section-divider {
+      border: none; border-top: 2px dashed var(--border-lt);
+      margin: 1rem 0 2rem;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ═══════════════════════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════════════════════ */
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-lt);
+      text-align: center; padding: 2.5rem 1.5rem;
+      color: var(--text-muted); font-size: .88rem;
+      margin-top: 4rem;
+    }
+    footer strong { color: var(--primary); }
+
+    /* ═══════════════════════════════════════════════════════════
+       SCROLL REVEAL
+    ═══════════════════════════════════════════════════════════ */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ═══════════════════════════════════════════════════════════
+       MISCELLANEOUS UTILITIES
+    ═══════════════════════════════════════════════════════════ */
+    .mt-1 { margin-top: .75rem; }
+    .mt-2 { margin-top: 1.5rem;  }
+    .mb-2 { margin-bottom: 1.5rem; }
+    .text-center { text-align: center; }
+    .chip {
+      display: inline-block; font-size: .78rem; font-weight: 700;
+      background: var(--bg-alt); color: var(--text-muted);
+      padding: .2rem .6rem; border-radius: 6px;
+      border: 1px solid var(--border-lt); margin: .15rem;
+    }
+    .info-row {
+      display: flex; align-items: flex-start; gap: .75rem;
+      padding: .65rem 0; border-bottom: 1px solid var(--border-lt);
+      font-size: .9rem;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row .ir-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: .1rem; }
+    .info-row .ir-label { font-weight: 700; color: var(--text-muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+    .info-row .ir-val { color: var(--text); }
+
+    /* ════════════════════
+       ETL ANIMATION STRIP
+    ════════════════════ */
+    .etl-flow {
+      display: flex; align-items: center;
+      gap: 0; overflow-x: auto; margin: 1.5rem 0;
+      padding-bottom: .5rem;
+    }
+    .etl-node {
+      flex-shrink: 0; text-align: center;
+      background: var(--bg-surface); border: 2px solid var(--border-lt);
+      border-radius: 12px; padding: 1rem .9rem;
+      min-width: 100px;
+      transition: all var(--transition);
+    }
+    .etl-node:hover { border-color: var(--primary); transform: translateY(-3px); }
+    .etl-node .en-icon { font-size: 1.8rem; }
+    .etl-node .en-label { font-size: .78rem; font-weight: 700; margin-top: .4rem; color: var(--text-muted); }
+    .etl-node .en-name  { font-size: .85rem; font-weight: 800; color: var(--text); margin-top: .2rem; }
+    .etl-arrow {
+      flex-shrink: 0; color: var(--primary); font-size: 1.4rem;
+      padding: 0 .4rem; animation: arrowPulse 1.5s ease infinite;
+    }
+    @keyframes arrowPulse {
+      0%,100% { transform: translateX(0); opacity: .7; }
+      50%      { transform: translateX(4px); opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ══════════════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">📊 BI Academy</div>
+    <div class="nav-links">
+      <a href="#hero"        class="active">Inicio</a>
+      <a href="#power-view"         >Power View</a>
+      <a href="#power-bi"           >Power BI</a>
+      <a href="#comparativa"        >Comparativa</a>
+      <a href="#flashcards"         >Repaso</a>
+      <a href="#quiz"               >Quiz</a>
+      <a href="#logros"             >Logros</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-theme" id="themeToggle" title="Cambiar tema" aria-label="Modo oscuro">🌙</button>
+      <div class="progress-badge" id="navPoints">0 pts</div>
+      <button class="btn-theme" id="menu-toggle" aria-label="Menú">☰</button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#hero"       >🏠 Inicio</a>
+    <a href="#power-view" >📈 Power View</a>
+    <a href="#power-bi"   >⚡ Power BI</a>
+    <a href="#comparativa">🔄 Comparativa</a>
+    <a href="#flashcards" >🃏 Repaso Rápido</a>
+    <a href="#quiz"       >📝 Quiz</a>
+    <a href="#logros"     >🏆 Logros</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-inner">
+    <!-- Left: text -->
+    <div>
+      <div class="hero-label">Clase 5 · Inteligencia de Negocios</div>
+      <h1 class="hero-title">
+        <span>Power View</span><br>
+        &amp; Power BI
+      </h1>
+      <p class="hero-desc">
+        Aprende a transformar datos en conocimiento. Explora, practica y evalúa tu comprensión de las principales herramientas de Business Intelligence de Microsoft.
+      </p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="document.getElementById('power-view').scrollIntoView({behavior:'smooth'})">
+          Comenzar →
+        </button>
+        <button class="btn-outline" onclick="document.getElementById('quiz').scrollIntoView({behavior:'smooth'})">
+          Ir al Quiz
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">2</div><div class="lbl">Herramientas BI</div></div>
+        <div class="hero-stat"><div class="num">10</div><div class="lbl">Preguntas</div></div>
+        <div class="hero-stat"><div class="num">7</div><div class="lbl">Logros</div></div>
+      </div>
+    </div>
+
+    <!-- Right: 3D Cube -->
+    <div>
+      <div class="cube-scene">
+        <div class="cube">
+          <div class="face front">
+            <div class="face-emoji">🖥️</div>
+            <div class="face-title">Power BI<br>Desktop</div>
+            <div class="face-sub">Herramienta de desarrollo</div>
+          </div>
+          <div class="face back">
+            <div class="face-emoji">☁️</div>
+            <div class="face-title">Servicio<br>Power BI</div>
+            <div class="face-sub">Plataforma SaaS en la nube</div>
+          </div>
+          <div class="face left">
+            <div class="face-emoji">📱</div>
+            <div class="face-title">Power BI<br>Mobile</div>
+            <div class="face-sub">Acceso en cualquier lugar</div>
+          </div>
+          <div class="face right">
+            <div class="face-emoji">🔌</div>
+            <div class="face-title">Power BI<br>Gateway</div>
+            <div class="face-sub">Datos locales ↔ Nube</div>
+          </div>
+          <div class="face top">
+            <div class="face-emoji">📡</div>
+            <div class="face-title">Power BI<br>Embedded</div>
+            <div class="face-sub">Integrado en tus apps</div>
+          </div>
+          <div class="face bottom">
+            <div class="face-emoji">💎</div>
+            <div class="face-title">Power BI<br>Premium</div>
+            <div class="face-sub">Capacidad dedicada</div>
+          </div>
+        </div>
+      </div>
+      <p class="hero-cube-label"><strong>Hover</strong> para pausar · Los 6 componentes de Power BI</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     POWER VIEW
+══════════════════════════════════════════════ -->
+<div id="power-view" style="padding-top:64px; margin-top:-64px;">
+<section class="section">
+  <div class="tag">Módulo 1</div>
+  <h2 class="section-title">Power View</h2>
+  <p class="section-subtitle">Visualización de datos dinámica e interactiva integrada en el ecosistema Microsoft.</p>
+
+  <!-- Progress strip -->
+  <div class="progress-strip reveal" id="progressStrip">
+    <span class="prog-label">📚 Tu progreso</span>
+    <div class="prog-bar-wrap"><div class="prog-bar-fill" id="progFill" style="width:0%"></div></div>
+    <span class="prog-percent" id="progPercent">0%</span>
+    <div class="prog-sections" id="progDots"></div>
+  </div>
+
+  <!-- Cards overview -->
+  <div class="cards-grid reveal">
+    <div class="card">
+      <div class="card-icon blue">📊</div>
+      <h3>¿Qué es Power View?</h3>
+      <p>Tecnología de visualización interactiva para crear informes dinámicos desde modelos de datos en Excel, SharePoint y SSRS, sin conocimientos avanzados de TI.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon purple">🎯</div>
+      <h3>Su propósito</h3>
+      <p>Permite a usuarios empresariales explorar datos de forma visual y atractiva. Hace que el descubrimiento de ideas sea más rápido y accesible para todos.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon green">🔗</div>
+      <h3>No es independiente</h3>
+      <p>Power View es un componente integrado en Excel (Power Pivot), SharePoint Server y SQL Server Reporting Services (SSRS), no una aplicación autónoma.</p>
+    </div>
+  </div>
+
+  <!-- Accordion: contenido detallado -->
+  <div class="accordion reveal">
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="0">
+        <div class="acc-left">
+          <span class="acc-num">01</span>
+          <span>Fuentes de Datos y Modelos</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <p>Power View consume datos de <strong>modelos tabulares ya creados</strong>, no crea sus propias bases de datos. Sus fuentes principales son:</p>
+          <ul>
+            <li>Modelos de datos de <strong>Power Pivot en Excel</strong></li>
+            <li>Modelos tabulares de <strong>SQL Server Analysis Services (SSAS)</strong></li>
+            <li>Base de datos de <strong>Microsoft Azure SQL Database</strong> (vía SSAS)</li>
+            <li>Informes basados en modelos de <strong>SSRS</strong></li>
+          </ul>
+          <div class="highlight-box mt-2">
+            💡 <strong>Clave conceptual:</strong> Power View es un visualizador, no un motor de datos. Siempre depende de un modelo pre-construido para funcionar.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="1">
+        <div class="acc-left">
+          <span class="acc-num">02</span>
+          <span>Interfaz de Usuario y Principio de Trabajo</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <p>La interfaz de Power View se basa en el principio de <strong>arrastrar y soltar (drag & drop)</strong>. Los usuarios pueden:</p>
+          <ul>
+            <li>Seleccionar campos de datos de un panel lateral</li>
+            <li>Verlos transformarse instantáneamente en visualizaciones</li>
+            <li>Cambiar el tipo de gráfico con un clic</li>
+            <li>Reorganizar elementos sin escribir código</li>
+          </ul>
+          <p class="mt-1">Este enfoque intuitivo reduce la curva de aprendizaje para usuarios no técnicos.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="2">
+        <div class="acc-left">
+          <span class="acc-num">03</span>
+          <span>Tipos de Visualizaciones</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <div class="two-col">
+            <div>
+              <strong>Visualizaciones Básicas</strong>
+              <ul class="mt-1">
+                <li>📋 Tablas (simples, tabulares, de matriz)</li>
+                <li>📊 Gráficos de columnas y barras</li>
+                <li>📈 Gráficos de líneas</li>
+                <li>🥧 Gráficos circulares</li>
+                <li>🗃️ Tarjetas (métricas clave)</li>
+              </ul>
+            </div>
+            <div>
+              <strong>Visualizaciones Avanzadas</strong>
+              <ul class="mt-1">
+                <li>🗺️ Mapas (análisis geoespacial)</li>
+                <li>🫧 Gráficos de burbujas (3 dimensiones)</li>
+                <li>⚡ Gráficos de dispersión (correlaciones)</li>
+                <li>🔲 Multiplicadores (comparar categorías)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="3">
+        <div class="acc-left">
+          <span class="acc-num">04</span>
+          <span>Interactividad, Filtros y HTML5</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <p>Los informes son <strong>altamente interactivos</strong>. Los usuarios pueden:</p>
+          <ul>
+            <li>Hacer clic en elementos para <strong>filtrar dinámicamente</strong> otros elementos del informe</li>
+            <li>Utilizar <strong>segmentaciones</strong> para filtrar datos específicos</li>
+            <li>Ordenar y agrupar información sobre la marcha</li>
+          </ul>
+          <div class="highlight-box mt-2">
+            🌐 <strong>Renderizado HTML5:</strong> Los informes se renderizan en HTML5, haciéndolos accesibles desde cualquier dispositivo y navegador moderno sin plugins adicionales. Esto facilita la colaboración multiplataforma.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="4">
+        <div class="acc-left">
+          <span class="acc-num">05</span>
+          <span>Ventajas y Limitaciones</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <div class="two-col">
+            <div>
+              <strong style="color:var(--success)">✅ Ventajas</strong>
+              <ul class="mt-1">
+                <li>Descubrimiento de datos intuitivo</li>
+                <li>No requiere conocimientos de TI</li>
+                <li>Informes altamente interactivos</li>
+                <li>Integración fluida con herramientas Microsoft</li>
+                <li>Fácil colaboración y compartición</li>
+              </ul>
+            </div>
+            <div>
+              <strong style="color:var(--danger)">⚠️ Limitaciones</strong>
+              <ul class="mt-1">
+                <li>No es una aplicación independiente</li>
+                <li>Depende de modelos pre-existentes</li>
+                <li>Funciones avanzadas limitadas vs Power BI</li>
+                <li>Microsoft ha priorizado Power BI como sucesor</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="5">
+        <div class="acc-left">
+          <span class="acc-num">06</span>
+          <span>Casos de Uso Potenciales</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <div class="info-row">
+            <span class="ir-icon">📑</span>
+            <div>
+              <div class="ir-label">Extensiones Excel</div>
+              <div class="ir-val">Para usuarios que ya tienen modelos en Power Pivot y necesitan visualizaciones interactivas sin migrar a otra plataforma.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="ir-icon">🏢</span>
+            <div>
+              <div class="ir-label">Paneles de SharePoint</div>
+              <div class="ir-val">Para integrar análisis interactivos directamente en portales empresariales y wikis corporativos.</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="ir-icon">🔧</span>
+            <div>
+              <div class="ir-label">Informes SSRS Modernos</div>
+              <div class="ir-val">Para mejorar la interactividad de los informes tradicionales de SQL Server Reporting Services con visualizaciones modernas.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /accordion -->
+
+  <!-- Glosario Power View -->
+  <h3 class="mt-2" style="font-weight:700; font-size:1.1rem; margin-bottom:.25rem;">📖 Glosario de términos clave</h3>
+  <p style="color:var(--text-muted); font-size:.88rem; margin-bottom:.5rem;">Pasa el cursor sobre cada término para ver su definición.</p>
+  <div class="glossary-grid reveal">
+    <div class="gloss-chip">
+      <span>🗄️</span><span class="term">SSAS</span>
+      <div class="gloss-tooltip">SQL Server Analysis Services: Motor analítico de Microsoft para modelado OLAP y tabular que sirve como fuente de datos para Power View.</div>
+    </div>
+    <div class="gloss-chip">
+      <span>📋</span><span class="term">SSRS</span>
+      <div class="gloss-tooltip">SQL Server Reporting Services: Plataforma de informes de Microsoft instalada en servidor, que puede alojar informes de Power View.</div>
+    </div>
+    <div class="gloss-chip">
+      <span>⚡</span><span class="term">Power Pivot</span>
+      <div class="gloss-tooltip">Complemento de Excel que permite crear modelos de datos tabulares con millones de filas. Es la base sobre la que Power View construye visualizaciones.</div>
+    </div>
+    <div class="gloss-chip">
+      <span>🌐</span><span class="term">HTML5</span>
+      <div class="gloss-tooltip">Estándar web que usa Power View para renderizar sus visualizaciones, permitiendo acceso sin plugins desde cualquier navegador moderno.</div>
+    </div>
+    <div class="gloss-chip">
+      <span>🔪</span><span class="term">Segmentación</span>
+      <div class="gloss-tooltip">Control visual (slicer) que permite filtrar los datos de un informe de forma interactiva haciendo clic en valores específicos.</div>
+    </div>
+    <div class="gloss-chip">
+      <span>🗺️</span><span class="term">Geoespacial</span>
+      <div class="gloss-tooltip">Análisis que combina datos con ubicaciones geográficas. Power View puede mostrar datos en mapas interactivos de Bing Maps.</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     POWER BI
+══════════════════════════════════════════════ -->
+<div id="power-bi" style="padding-top:64px; margin-top:-64px; background: var(--bg-alt);">
+<section class="section">
+  <div class="tag secondary">Módulo 2</div>
+  <h2 class="section-title">Power BI</h2>
+  <p class="section-subtitle">La plataforma completa de Business Intelligence de Microsoft: conectar, transformar, modelar y compartir datos.</p>
+
+  <!-- Components cards -->
+  <div class="cards-grid reveal">
+    <div class="card">
+      <div class="card-icon blue">🖥️</div>
+      <h3>Power BI Desktop</h3>
+      <p>Herramienta de escritorio gratuita para crear y diseñar informes completos. Es el punto de partida para analistas y desarrolladores.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon cyan">☁️</div>
+      <h3>Servicio Power BI</h3>
+      <p>Plataforma SaaS en la nube (app.powerbi.com) para publicar, compartir y colaborar en informes y dashboards en tiempo real.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon purple">📱</div>
+      <h3>Power BI Mobile</h3>
+      <p>Aplicaciones para iOS, Android y Windows. Acceso a informes y paneles en cualquier lugar para decisiones ágiles sobre KPIs.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon green">🔌</div>
+      <h3>Power BI Gateway</h3>
+      <p>Puente seguro entre datos locales (on-premise) y servicios en la nube. Permite actualización de datos en tiempo real sin exponer servidores.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon orange">🏠</div>
+      <h3>Report Server</h3>
+      <p>Para organizaciones que deben mantener informes en entornos locales por políticas de seguridad o regulaciones de datos.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon red">💎</div>
+      <h3>Power BI Premium</h3>
+      <p>Capacidad dedicada para mayor rendimiento, volúmenes de datos más grandes y distribución amplia dentro y fuera de la organización.</p>
+    </div>
+  </div>
+
+  <!-- Workflow ETL timeline -->
+  <h3 class="reveal" style="font-weight:800; font-size:1.2rem; margin-bottom:1rem;">⚡ Flujo de Trabajo en Power BI</h3>
+  <div class="etl-flow reveal">
+    <div class="etl-node">
+      <div class="en-icon">🗄️</div>
+      <div class="en-label">Paso 1</div>
+      <div class="en-name">Orígenes</div>
+    </div>
+    <div class="etl-arrow">→</div>
+    <div class="etl-node">
+      <div class="en-icon">🔧</div>
+      <div class="en-label">Paso 2</div>
+      <div class="en-name">Power Query</div>
+    </div>
+    <div class="etl-arrow">→</div>
+    <div class="etl-node">
+      <div class="en-icon">🔗</div>
+      <div class="en-label">Paso 3</div>
+      <div class="en-name">Modelado</div>
+    </div>
+    <div class="etl-arrow">→</div>
+    <div class="etl-node">
+      <div class="en-icon">📊</div>
+      <div class="en-label">Paso 4</div>
+      <div class="en-name">Visualizar</div>
+    </div>
+    <div class="etl-arrow">→</div>
+    <div class="etl-node">
+      <div class="en-icon">📤</div>
+      <div class="en-label">Paso 5</div>
+      <div class="en-name">Publicar</div>
+    </div>
+    <div class="etl-arrow">→</div>
+    <div class="etl-node">
+      <div class="en-icon">🤝</div>
+      <div class="en-label">Paso 6</div>
+      <div class="en-name">Compartir</div>
+    </div>
+  </div>
+  <p class="reveal" style="color:var(--text-muted); font-size:.85rem; margin-bottom:2rem;">
+    Power BI puede conectarse a <strong>cientos</strong> de orígenes: SQL Server, Oracle, Azure, Salesforce, Excel, CSV, APIs web y más.
+  </p>
+
+  <!-- Detailed accordion: Power BI -->
+  <div class="accordion reveal">
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="6">
+        <div class="acc-left">
+          <span class="acc-num">01</span>
+          <span>Power Query: Motor ETL</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <p>Power Query es el motor de <strong>Extracción, Transformación y Carga (ETL)</strong> de Power BI. Sus capacidades incluyen:</p>
+          <ul>
+            <li><strong>Extracción:</strong> Conectarse a cientos de fuentes de datos heterogéneas</li>
+            <li><strong>Transformación:</strong> Limpiar datos sucios, eliminar duplicados, cambiar tipos</li>
+            <li><strong>Combinación:</strong> Unir tablas de distintas fuentes en un único modelo</li>
+            <li><strong>Carga:</strong> Enviar los datos limpios al modelo de datos para análisis</li>
+          </ul>
+          <div class="highlight-box mt-2">
+            🔑 Todo el proceso de transformación se registra como pasos auditables. Cada cambio puede deshacerse o modificarse sin perder los datos originales.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="7">
+        <div class="acc-left">
+          <span class="acc-num">02</span>
+          <span>Modelado de Datos</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <p>Un modelo bien diseñado es la base del rendimiento y la precisión. El modelado en Power BI incluye:</p>
+          <ul>
+            <li>Definir <strong>relaciones entre tablas</strong> (1:N, N:N, etc.)</li>
+            <li>Elegir el <strong>esquema de estrella</strong> (tabla de hechos + dimensiones) para optimizar consultas</li>
+            <li>Gestionar la <strong>cardinalidad</strong> y la dirección del filtro de relación</li>
+            <li>Crear <strong>medidas y columnas calculadas</strong> con DAX</li>
+          </ul>
+          <p class="mt-1">Un modelo eficaz mejora la velocidad de consulta y garantiza la precisión de los informes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="8">
+        <div class="acc-left">
+          <span class="acc-num">03</span>
+          <span>Lenguaje DAX</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <p><strong>DAX (Data Analysis Expressions)</strong> es el lenguaje de fórmulas de Power BI. Permite realizar cálculos complejos y dinámicos sobre los datos.</p>
+          <div class="two-col mt-1">
+            <div>
+              <strong>📐 Medidas</strong>
+              <p style="font-size:.88rem; color:var(--text-muted); margin-top:.4rem;">Cálculos dinámicos evaluados según el contexto del informe. Ej: <code style="background:var(--bg-alt);padding:.1rem .35rem;border-radius:4px;font-family:var(--font-mono)">Venta Total = SUM(Ventas[Monto])</code></p>
+            </div>
+            <div>
+              <strong>🗂️ Columnas Calculadas</strong>
+              <p style="font-size:.88rem; color:var(--text-muted); margin-top:.4rem;">Nuevas columnas calculadas fila por fila al cargar los datos. Ej: <code style="background:var(--bg-alt);padding:.1rem .35rem;border-radius:4px;font-family:var(--font-mono)">Ganancia = Venta - Costo</code></p>
+            </div>
+          </div>
+          <div class="highlight-box mt-2">
+            ⚠️ <strong>Diferencia clave:</strong> Las medidas se calculan en tiempo de consulta (más eficientes en memoria); las columnas calculadas se almacenan en el modelo (consumen espacio pero son más rápidas de filtrar).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="9">
+        <div class="acc-left">
+          <span class="acc-num">04</span>
+          <span>Diseño de Informes y Filtros</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <p>El diseño efectivo considera:</p>
+          <ul>
+            <li><strong>Audiencia:</strong> ¿Quién consume el informe? ¿Gerentes o analistas técnicos?</li>
+            <li><strong>Narrativa de datos:</strong> Construir una historia con los gráficos, no solo mostrar números</li>
+            <li><strong>Jerarquía visual:</strong> Lo más importante debe destacar visualmente</li>
+            <li><strong>Consistencia:</strong> Paleta de colores y tipografía uniforme en todo el informe</li>
+          </ul>
+          <p class="mt-1">Los <strong>filtros y segmentaciones (slicers)</strong> permiten a los usuarios explorar los datos desde múltiples perspectivas sin crear informes separados.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="10">
+        <div class="acc-left">
+          <span class="acc-num">05</span>
+          <span>Paneles, Colaboración y Seguridad</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-tag">Publicación</div>
+              <div class="tl-title">Del Desktop al Servicio</div>
+              <div class="tl-body">Un clic publica el informe al Servicio Power BI en la nube, donde puede ser accedido por colaboradores autorizados.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-tag">Dashboards</div>
+              <div class="tl-title">Paneles de Control</div>
+              <div class="tl-body">Resúmenes de una sola página que combina visualizaciones de múltiples informes. Ideales para monitorear KPIs de un vistazo.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-tag">Seguridad RLS</div>
+              <div class="tl-title">Row-Level Security</div>
+              <div class="tl-body">Permite que distintos usuarios vean solo los datos a los que tienen permiso, dentro del mismo informe. Esencial para datos confidenciales.</div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-tag">Embedded</div>
+              <div class="tl-title">Power BI Embedded</div>
+              <div class="tl-body">Permite integrar informes y paneles en aplicaciones propias, sitios web o portales, ofreciendo una experiencia fluida sin salir de tu app.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc-item">
+      <button class="acc-header" onclick="toggleAcc(this)" data-sec="11">
+        <div class="acc-left">
+          <span class="acc-num">06</span>
+          <span>Casos de Uso y Roles</span>
+        </div>
+        <div class="acc-icon">+</div>
+      </button>
+      <div class="acc-body">
+        <div class="acc-content">
+          <div class="two-col">
+            <div>
+              <strong>🎯 Casos de Uso Comunes</strong>
+              <ul class="mt-1">
+                <li>📈 Análisis de Ventas y Marketing</li>
+                <li>💰 Gestión Financiera</li>
+                <li>⚙️ Operaciones y Cadena de Suministro</li>
+                <li>👥 Recursos Humanos y Análisis de Personal</li>
+              </ul>
+            </div>
+            <div>
+              <strong>👤 Roles en un Proyecto</strong>
+              <ul class="mt-1">
+                <li>📊 Analistas de Datos (crean informes)</li>
+                <li>🔗 Expertos en Modelado (estructuran datos)</li>
+                <li>🔐 Administradores (seguridad y entorno)</li>
+                <li>👁️ Usuarios Finales (consumen información)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="highlight-box mt-2">
+            🌐 <strong>Ecosistema Microsoft:</strong> Power BI se integra perfectamente con Excel, Azure, SharePoint, Microsoft Teams y Dynamics 365, creando un ecosistema de datos unificado.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /accordion Power BI -->
+
+  <!-- Glosario Power BI -->
+  <h3 class="mt-2" style="font-weight:700; font-size:1.1rem; margin-bottom:.25rem;">📖 Glosario Power BI</h3>
+  <p style="color:var(--text-muted); font-size:.88rem; margin-bottom:.5rem;">Términos esenciales para dominar Power BI.</p>
+  <div class="glossary-grid reveal">
+    <div class="gloss-chip"><span>⚙️</span><span class="term">ETL</span><div class="gloss-tooltip">Extracción, Transformación y Carga. Proceso de obtener datos de fuentes, limpiarlos/transformarlos y cargarlos al modelo final para análisis.</div></div>
+    <div class="gloss-chip"><span>🧮</span><span class="term">DAX</span><div class="gloss-tooltip">Data Analysis Expressions. Lenguaje de fórmulas de Power BI para crear medidas y columnas calculadas, similar a las funciones de Excel pero más potente.</div></div>
+    <div class="gloss-chip"><span>⭐</span><span class="term">Esquema estrella</span><div class="gloss-tooltip">Diseño de modelo de datos con una tabla de hechos central (transacciones) rodeada de tablas de dimensiones (fechas, clientes, productos). Optimiza el rendimiento.</div></div>
+    <div class="gloss-chip"><span>🔒</span><span class="term">RLS</span><div class="gloss-tooltip">Row-Level Security (Seguridad a Nivel de Fila). Restricción que permite que distintos usuarios vean solo los registros a los que tienen autorización.</div></div>
+    <div class="gloss-chip"><span>📊</span><span class="term">KPI</span><div class="gloss-tooltip">Key Performance Indicator (Indicador Clave de Rendimiento). Métrica cuantificable que refleja el grado de cumplimiento de un objetivo estratégico.</div></div>
+    <div class="gloss-chip"><span>☁️</span><span class="term">SaaS</span><div class="gloss-tooltip">Software as a Service. Modelo donde el software se entrega vía internet sin instalación local. El Servicio Power BI opera bajo este modelo.</div></div>
+    <div class="gloss-chip"><span>🔢</span><span class="term">Cardinalidad</span><div class="gloss-tooltip">En modelado de datos, la cardinalidad describe la relación numérica entre tablas: uno-a-uno (1:1), uno-a-muchos (1:N) o muchos-a-muchos (N:N).</div></div>
+    <div class="gloss-chip"><span>📐</span><span class="term">Medida</span><div class="gloss-tooltip">Cálculo en DAX que se evalúa dinámicamente según el contexto del informe (filtros, segmentaciones activos). No ocupa espacio en el modelo hasta que se consulta.</div></div>
+  </div>
+</section>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     COMPARATIVA
+══════════════════════════════════════════════ -->
+<div id="comparativa" style="padding-top:64px; margin-top:-64px;">
+<section class="section">
+  <div class="tag accent">Comparativa</div>
+  <h2 class="section-title">Power View vs. Power BI</h2>
+  <p class="section-subtitle">Una visión lado a lado de ambas herramientas para entender cuándo usar cada una.</p>
+
+  <div class="reveal" style="overflow-x:auto;">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Criterio</th>
+          <th>📊 Power View</th>
+          <th>⚡ Power BI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Tipo</td><td>Componente integrado</td><td>Plataforma completa independiente</td></tr>
+        <tr><td>¿Aplicación independiente?</td><td class="cmp-no">✗ No (requiere Excel/SSRS/SharePoint)</td><td class="cmp-yes">✓ Sí (Power BI Desktop)</td></tr>
+        <tr><td>Motor ETL propio</td><td class="cmp-no">✗ No</td><td class="cmp-yes">✓ Sí (Power Query)</td></tr>
+        <tr><td>Lenguaje de fórmulas</td><td class="cmp-partial">Limitado (MDX/DAX básico)</td><td class="cmp-yes">✓ DAX completo</td></tr>
+        <tr><td>Colaboración en la nube</td><td class="cmp-partial">Vía SharePoint</td><td class="cmp-yes">✓ Servicio Power BI (SaaS)</td></tr>
+        <tr><td>App móvil dedicada</td><td class="cmp-no">✗ No</td><td class="cmp-yes">✓ iOS, Android, Windows</td></tr>
+        <tr><td>Renderizado</td><td>HTML5</td><td>HTML5 + DirectQuery + Import</td></tr>
+        <tr><td>Seguridad a nivel de fila (RLS)</td><td class="cmp-no">✗ Limitada</td><td class="cmp-yes">✓ Sí (avanzada)</td></tr>
+        <tr><td>Estado actual de Microsoft</td><td class="cmp-partial">Legacy / mantenimiento</td><td class="cmp-yes">✓ Plataforma principal</td></tr>
+        <tr><td>Integraciones</td><td>Excel, SharePoint, SSRS</td><td>+100 conectores: Azure, Salesforce, APIs…</td></tr>
+        <tr><td>Costo base</td><td>Incluido en licencias existentes</td><td>Desktop gratis / Pro $10 USD/usuario/mes</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="highlight-box reveal mt-2">
+    🔑 <strong>Conclusión estratégica:</strong> Power View sigue siendo útil en contextos de integración heredados con SharePoint o SSRS. Sin embargo, Power BI es la apuesta de Microsoft para el futuro, con una hoja de ruta activa de mejoras, mayor potencia analítica y una comunidad de usuarios mucho más amplia.
+  </div>
+</section>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     FLASHCARDS
+══════════════════════════════════════════════ -->
+<div id="flashcards" style="padding-top:64px; margin-top:-64px; background:var(--bg-alt);">
+<section class="section">
+  <div class="tag">Repaso Rápido</div>
+  <h2 class="section-title">Tarjetas de Estudio</h2>
+  <p class="section-subtitle">Haz clic en cada tarjeta para ver la respuesta. Repasa los conceptos antes del quiz.</p>
+
+  <div class="flashcard-area reveal">
+    <div class="flashcard-scene" id="flashcardEl" onclick="flipCard()">
+      <div class="flashcard-inner" id="flashcardInner">
+        <div class="flashcard-front">
+          <div class="fc-label">Pregunta <span id="fcNum">1</span> / <span id="fcTotal">8</span></div>
+          <div class="fc-q" id="fcQuestion">¿Qué es Power View?</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="fc-label">Respuesta</div>
+          <div class="fc-a" id="fcAnswer">...</div>
+        </div>
+      </div>
+    </div>
+    <p class="fc-hint">👆 Haz clic para voltear la tarjeta</p>
+    <div class="fc-controls">
+      <button class="fc-btn" onclick="prevCard()">← Anterior</button>
+      <span class="fc-counter" id="fcCounter">1 / 8</span>
+      <button class="fc-btn" onclick="nextCard()">Siguiente →</button>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     QUIZ
+══════════════════════════════════════════════ -->
+<div id="quiz" style="padding-top:64px; margin-top:-64px;">
+<section class="section">
+  <div class="tag">Evaluación</div>
+  <h2 class="section-title">Quiz Interactivo</h2>
+  <p class="section-subtitle">Pon a prueba tu conocimiento. Obtendrás retroalimentación inmediata en cada pregunta.</p>
+
+  <div class="quiz-wrapper reveal" id="quizWrapper">
+    <!-- Header -->
+    <div class="quiz-header">
+      <span class="quiz-counter" id="quizCounter">Pregunta 1 de 10</span>
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="quizProgFill" style="width:10%"></div>
+      </div>
+      <span class="quiz-counter" id="quizScore">⭐ 0 pts</span>
+    </div>
+
+    <!-- Question area -->
+    <div id="questionArea">
+      <div class="question-text" id="questionText"></div>
+      <div class="options-list" id="optionsList"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+      <div class="quiz-nav">
+        <button class="btn-next" id="nextBtn" onclick="nextQuestion()" disabled>
+          Siguiente →
+        </button>
+      </div>
+    </div>
+
+    <!-- Result screen (hidden initially) -->
+    <div class="quiz-result" id="resultArea" style="display:none;">
+      <div class="result-badge" id="resultBadge">🏅</div>
+      <div class="result-score" id="resultScore">0%</div>
+      <div class="result-label" id="resultLabel">correctas de 10 preguntas</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div style="margin-top:1rem;">
+        <button class="btn-retry" onclick="restartQuiz()">🔄 Repetir Quiz</button>
+        <button class="btn-primary" onclick="document.getElementById('logros').scrollIntoView({behavior:'smooth'})">Ver Logros 🏆</button>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     LOGROS & GAMIFICACIÓN
+══════════════════════════════════════════════ -->
+<div id="logros" style="padding-top:64px; margin-top:-64px; background:var(--bg-alt);">
+<section class="section">
+  <div class="tag accent">Gamificación</div>
+  <h2 class="section-title">Mis Logros</h2>
+  <p class="section-subtitle">Tu progreso se guarda automáticamente. ¡Desbloquea todas las medallas!</p>
+
+  <!-- Points panel -->
+  <div class="points-panel reveal">
+    <div class="pts-num" id="totalPoints">0</div>
+    <div class="pts-lbl">Puntos acumulados</div>
+    <div class="points-history" id="pointsHistory">Comienza a explorar para ganar puntos.</div>
+  </div>
+
+  <!-- Achievements grid -->
+  <div class="achievements-grid reveal" id="achievementsGrid">
+    <!-- Rendered by JS -->
+  </div>
+
+  <!-- Notes area -->
+  <div class="notes-area reveal">
+    <div class="notes-header">📝 Mis Notas de Estudio <span style="font-weight:400; font-size:.82rem; color:var(--text-muted)">(guardadas automáticamente)</span></div>
+    <textarea class="notes-textarea" id="notesTextarea" placeholder="Escribe aquí tus apuntes, dudas o ideas clave..."></textarea>
+    <div class="notes-actions">
+      <button class="btn-save" onclick="saveNotes()">💾 Guardar notas</button>
+      <button class="btn-clear-notes" onclick="clearNotes()">🗑️ Borrar</button>
+      <span class="notes-saved" id="notesSaved">✓ Notas guardadas</span>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>📊 BI Academy</strong> · Clase 5: Power View y Power BI<br>
+  <span style="font-size:.8rem; margin-top:.5rem; display:block;">Contenido educativo generado a partir del material de clase. Tu progreso se guarda localmente en este navegador.</span>
+</footer>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+  // ─────────────────────────────────────────────
+  // THEME TOGGLE
+  // ─────────────────────────────────────────────
+  const themeToggle = document.getElementById('themeToggle');
+  let isDark = localStorage.getItem('bi-theme') === 'dark';
+  applyTheme();
+
+  themeToggle.addEventListener('click', () => {
+    isDark = !isDark;
+    localStorage.setItem('bi-theme', isDark ? 'dark' : 'light');
+    applyTheme();
+  });
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    themeToggle.textContent = isDark ? '☀️' : '🌙';
+  }
+
+  // ─────────────────────────────────────────────
+  // MOBILE MENU
+  // ─────────────────────────────────────────────
+  document.getElementById('menu-toggle').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  });
+  document.querySelectorAll('.mobile-menu a').forEach(a =>
+    a.addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('open'))
+  );
+
+  // ─────────────────────────────────────────────
+  // ACTIVE NAV LINK (scroll spy)
+  // ─────────────────────────────────────────────
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const sections = ['hero','power-view','power-bi','comparativa','flashcards','quiz','logros'];
+
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY + 100;
+    let active = sections[0];
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= scrollY) active = id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + active);
+    });
+  });
+
+  // ─────────────────────────────────────────────
+  // SCROLL REVEAL
+  // ─────────────────────────────────────────────
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ─────────────────────────────────────────────
+  // ACCORDION
+  // ─────────────────────────────────────────────
+  function toggleAcc(btn) {
+    const body  = btn.nextElementSibling;
+    const isOpen = body.classList.contains('open');
+    // close all in same accordion
+    btn.closest('.accordion').querySelectorAll('.acc-body.open').forEach(b => {
+      b.classList.remove('open');
+      b.previousElementSibling.classList.remove('open');
+    });
+    if (!isOpen) {
+      body.classList.add('open');
+      btn.classList.add('open');
+      // mark progress
+      const sec = parseInt(btn.dataset.sec);
+      markSectionRead(sec);
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // PROGRESS TRACKER
+  // ─────────────────────────────────────────────
+  const TOTAL_SECTIONS = 12; // 0-11
+  let readSections = JSON.parse(localStorage.getItem('bi-read') || '[]');
+
+  // Init dots
+  const dotsContainer = document.getElementById('progDots');
+  for (let i = 0; i < TOTAL_SECTIONS; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'prog-dot' + (readSections.includes(i) ? ' done' : '');
+    dot.title = `Sección ${i + 1}`;
+    dotsContainer.appendChild(dot);
+  }
+
+  function markSectionRead(idx) {
+    if (!readSections.includes(idx)) {
+      readSections.push(idx);
+      localStorage.setItem('bi-read', JSON.stringify(readSections));
+      updateProgress();
+      addPoints(5, '📖 Sección explorada');
+      // unlock achievements
+      if (idx <= 5) checkAchievement('explorer');
+      if (idx >= 6) checkAchievement('analyst');
+    }
+  }
+
+  function updateProgress() {
+    const pct = Math.round((readSections.length / TOTAL_SECTIONS) * 100);
+    document.getElementById('progFill').style.width = pct + '%';
+    document.getElementById('progPercent').textContent = pct + '%';
+    const dots = dotsContainer.querySelectorAll('.prog-dot');
+    readSections.forEach(i => { if (dots[i]) dots[i].classList.add('done'); });
+  }
+  updateProgress();
+
+  // ─────────────────────────────────────────────
+  // POINTS & GAMIFICATION
+  // ─────────────────────────────────────────────
+  let points = parseInt(localStorage.getItem('bi-points') || '0');
+  let pointLog = JSON.parse(localStorage.getItem('bi-log') || '[]');
+  let unlockedAch = JSON.parse(localStorage.getItem('bi-ach') || '[]');
+
+  // Visit tracking
+  let visits = parseInt(localStorage.getItem('bi-visits') || '0');
+  visits++;
+  localStorage.setItem('bi-visits', visits);
+  if (visits > 1) checkAchievement('consistent');
+
+  const ACHIEVEMENTS = [
+    { id: 'explorer',   icon: '🌟', title: 'Explorador Digital',   desc: 'Abriste tu primera sección de Power View.' },
+    { id: 'analyst',    icon: '🚀', title: 'Analista de Datos',     desc: 'Exploraste contenido de Power BI.' },
+    { id: 'quizzer',    icon: '🧠', title: 'Estudiante Aplicado',   desc: 'Completaste el quiz por primera vez.' },
+    { id: 'good_score', icon: '🏅', title: 'Buen Puntaje',          desc: 'Obtuviste 70% o más en el quiz.' },
+    { id: 'master',     icon: '🥇', title: 'Maestro del BI',        desc: 'Obtuviste 90% o más en el quiz.' },
+    { id: 'perfect',    icon: '💎', title: 'Perfección Total',       desc: '¡100%! Dominas Power View y Power BI.' },
+    { id: 'consistent', icon: '🔥', title: 'Constancia',             desc: 'Regresaste a estudiar más de una vez.' },
+  ];
+
+  function renderAchievements() {
+    const grid = document.getElementById('achievementsGrid');
+    grid.innerHTML = '';
+    ACHIEVEMENTS.forEach(a => {
+      const div = document.createElement('div');
+      div.className = 'achievement' + (unlockedAch.includes(a.id) ? ' unlocked' : '');
+      div.innerHTML = `<div class="ach-icon">${a.icon}</div>
+                       <div class="ach-title">${a.title}</div>
+                       <div class="ach-desc">${a.desc}</div>`;
+      grid.appendChild(div);
+    });
+  }
+  renderAchievements();
+
+  function checkAchievement(id) {
+    if (!unlockedAch.includes(id)) {
+      unlockedAch.push(id);
+      localStorage.setItem('bi-ach', JSON.stringify(unlockedAch));
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      if (a) {
+        showToast(`${a.icon} ¡Logro desbloqueado! ${a.title}`);
+        addPoints(25, `${a.icon} Logro: ${a.title}`);
+        renderAchievements();
+      }
+    }
+  }
+
+  function addPoints(n, reason) {
+    points += n;
+    localStorage.setItem('bi-points', points);
+    pointLog.unshift({ pts: n, reason, ts: Date.now() });
+    if (pointLog.length > 10) pointLog.pop();
+    localStorage.setItem('bi-log', JSON.stringify(pointLog));
+    updatePointsUI();
+  }
+
+  function updatePointsUI() {
+    document.getElementById('totalPoints').textContent = points;
+    document.getElementById('navPoints').textContent = points + ' pts';
+    const hist = pointLog.slice(0, 4)
+      .map(l => `+${l.pts} ${l.reason}`)
+      .join(' · ');
+    document.getElementById('pointsHistory').textContent = hist || 'Empieza a explorar para ganar puntos.';
+  }
+  updatePointsUI();
+
+  // ─────────────────────────────────────────────
+  // TOAST
+  // ─────────────────────────────────────────────
+  function showToast(msg) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = msg;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.add('fading');
+      setTimeout(() => container.removeChild(toast), 400);
+    }, 3200);
+  }
+
+  // ─────────────────────────────────────────────
+  // FLASHCARDS
+  // ─────────────────────────────────────────────
+  const FLASHCARDS = [
+    { q: '¿Qué es Power View?', a: 'Tecnología de visualización interactiva integrada en Excel, SharePoint y SSRS para crear informes dinámicos sin conocimientos técnicos.' },
+    { q: '¿Qué significa el acrónimo ETL?', a: 'Extracción, Transformación y Carga. Proceso central de Power Query para preparar datos de múltiples fuentes.' },
+    { q: '¿Qué es DAX?', a: 'Data Analysis Expressions. Lenguaje de fórmulas de Power BI para crear medidas, columnas calculadas y tablas calculadas.' },
+    { q: 'Diferencia entre Medida y Columna Calculada en DAX', a: 'Las Medidas se calculan dinámicamente según el contexto (filtros activos). Las Columnas Calculadas se evalúan fila por fila al cargar los datos y se almacenan en el modelo.' },
+    { q: '¿Para qué sirve el Power BI Gateway?', a: 'Actúa como puente seguro entre datos locales (on-premise) y el Servicio Power BI en la nube, permitiendo actualización de datos en tiempo real.' },
+    { q: '¿Qué es RLS en Power BI?', a: 'Row-Level Security (Seguridad a Nivel de Fila). Garantiza que cada usuario solo vea los datos a los que tiene acceso autorizado.' },
+    { q: '¿Cuáles son los 5 componentes principales de Power BI?', a: 'Power BI Desktop, Servicio Power BI (SaaS), Power BI Mobile, Power BI Gateway y Power BI Report Server.' },
+    { q: '¿Qué tecnología usa Power View para renderizar informes?', a: 'HTML5, lo que los hace accesibles desde cualquier dispositivo y navegador moderno sin necesidad de plugins adicionales.' },
+  ];
+
+  let currentCard = 0;
+  let cardFlipped  = false;
+
+  function renderCard() {
+    const card = FLASHCARDS[currentCard];
+    document.getElementById('fcQuestion').textContent = card.q;
+    document.getElementById('fcAnswer').textContent = card.a;
+    document.getElementById('fcNum').textContent = currentCard + 1;
+    document.getElementById('fcTotal').textContent = FLASHCARDS.length;
+    document.getElementById('fcCounter').textContent = (currentCard + 1) + ' / ' + FLASHCARDS.length;
+    if (cardFlipped) {
+      document.getElementById('flashcardInner').classList.remove('flipped');
+      cardFlipped = false;
+    }
+  }
+
+  function flipCard() {
+    cardFlipped = !cardFlipped;
+    document.getElementById('flashcardInner').classList.toggle('flipped', cardFlipped);
+    if (cardFlipped) addPoints(2, '🃏 Tarjeta revisada');
+  }
+
+  function nextCard() {
+    currentCard = (currentCard + 1) % FLASHCARDS.length;
+    cardFlipped = false;
+    renderCard();
+  }
+
+  function prevCard() {
+    currentCard = (currentCard - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+    cardFlipped = false;
+    renderCard();
+  }
+
+  renderCard();
+
+  // ─────────────────────────────────────────────
+  // QUIZ
+  // ─────────────────────────────────────────────
+  const QUESTIONS = [
+    {
+      q: '¿En cuál de estos entornos se integra Power View directamente?',
+      opts: ['Google Sheets', 'Excel con Power Pivot', 'Tableau Desktop', 'Power BI Desktop'],
+      correct: 1,
+      feedback: 'Power View se integra en Excel (a través de Power Pivot), SharePoint Server y SQL Server Reporting Services (SSRS). No es una aplicación independiente.'
+    },
+    {
+      q: '¿Qué tecnología usa Power View para renderizar sus informes y hacerlos accesibles en navegadores?',
+      opts: ['Adobe Flash', 'Java Applets', 'HTML5', 'Microsoft Silverlight'],
+      correct: 2,
+      feedback: 'Power View renderiza en HTML5, lo que permite acceder a los informes desde cualquier navegador moderno y dispositivo sin necesidad de plugins adicionales.'
+    },
+    {
+      q: '¿Cuál es el lenguaje de fórmulas nativo de Power BI para crear medidas y columnas calculadas?',
+      opts: ['SQL', 'Python', 'DAX', 'MDX'],
+      correct: 2,
+      feedback: 'DAX (Data Analysis Expressions) es el lenguaje de fórmulas de Power BI. Permite crear cálculos complejos como medidas dinámicas y columnas calculadas.'
+    },
+    {
+      q: '¿Qué significa el acrónimo ETL en el contexto de Power Query?',
+      opts: ['Enterprise Transaction Language', 'Extracción, Transformación y Carga', 'Export, Transfer, Launch', 'Edit, Test, Load'],
+      correct: 1,
+      feedback: 'ETL = Extracción, Transformación y Carga. Power Query es el motor ETL de Power BI: extrae datos de múltiples fuentes, los transforma/limpia y los carga al modelo.'
+    },
+    {
+      q: '¿Cuál de estos NO es un componente oficial de Power BI?',
+      opts: ['Power BI Desktop', 'Power BI Mobile', 'Power BI View Designer', 'Power BI Gateway'],
+      correct: 2,
+      feedback: '"Power BI View Designer" no existe. Los componentes reales son: Desktop, Servicio (nube), Mobile, Gateway, Report Server y Premium.'
+    },
+    {
+      q: 'En modelado de datos de Power BI, ¿qué esquema se recomienda para optimizar el rendimiento de las consultas?',
+      opts: ['Esquema de copo de nieve', 'Esquema de estrella', 'Esquema relacional normalizado', 'Esquema de red'],
+      correct: 1,
+      feedback: 'El esquema de estrella (tabla de hechos central + tablas de dimensiones) es el modelo recomendado en Power BI porque optimiza la velocidad de consulta y facilita el uso.'
+    },
+    {
+      q: '¿Para qué sirve el Power BI Gateway?',
+      opts: ['Crear dashboards móviles optimizados', 'Conectar datos locales con servicios en la nube de Power BI', 'Diseñar visualizaciones avanzadas 3D', 'Administrar licencias de usuarios Premium'],
+      correct: 1,
+      feedback: 'El Gateway actúa como puente seguro entre datos on-premise (servidores locales, archivos en red) y el Servicio Power BI en la nube, permitiendo actualización en tiempo real.'
+    },
+    {
+      q: 'Las Medidas en DAX se diferencian de las Columnas Calculadas principalmente en que:',
+      opts: ['Las medidas se calculan fila por fila al cargar datos', 'Las medidas son cálculos dinámicos que se evalúan según el contexto del informe', 'Las columnas calculadas son más eficientes en memoria', 'No existe diferencia significativa entre ambas'],
+      correct: 1,
+      feedback: 'Las Medidas se calculan en tiempo de consulta, adaptándose a los filtros activos (dinámicas). Las Columnas Calculadas se evalúan fila por fila al cargar los datos y se almacenan en el modelo.'
+    },
+    {
+      q: '¿Qué función cumple RLS (Row-Level Security) en Power BI?',
+      opts: ['Acelerar la velocidad de carga de informes', 'Renderizar informes en dispositivos móviles iOS', 'Garantizar que los usuarios solo vean los datos a los que tienen permiso', 'Comprimir el tamaño del modelo para reducir costos de almacenamiento'],
+      correct: 2,
+      feedback: 'RLS (Seguridad a Nivel de Fila) permite que distintos usuarios vean subconjuntos diferentes de los mismos datos dentro de un mismo informe, según sus roles y permisos asignados.'
+    },
+    {
+      q: '¿Cuál plataforma de Microsoft ha asumido el rol principal de Power View como solución de Business Intelligence?',
+      opts: ['SQL Server Reporting Services (SSRS)', 'Microsoft Fabric Analytics Studio', 'Power BI', 'Excel Power Pivot'],
+      correct: 2,
+      feedback: 'Power BI ha asumido el rol principal de BI en Microsoft, ofreciendo una experiencia más robusta, completa y con hoja de ruta activa de mejoras. Power View sigue disponible pero en modo legacy.'
+    },
+  ];
+
+  let currentQ = 0;
+  let quizPoints = 0;
+  let answered = false;
+  let correctCount = 0;
+  let quizStarted = false;
+
+  function renderQuestion() {
+    const q = QUESTIONS[currentQ];
+    document.getElementById('questionText').textContent = q.q;
+    document.getElementById('quizCounter').textContent = `Pregunta ${currentQ + 1} de ${QUESTIONS.length}`;
+    document.getElementById('quizProgFill').style.width = `${((currentQ + 1) / QUESTIONS.length) * 100}%`;
+    document.getElementById('quizScore').textContent = `⭐ ${quizPoints} pts`;
+
+    const list = document.getElementById('optionsList');
+    const letters = ['A', 'B', 'C', 'D'];
+    list.innerHTML = '';
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = `<span class="opt-letter">${letters[i]}</span> ${opt}`;
+      btn.onclick = () => selectOption(i, btn);
+      list.appendChild(btn);
+    });
+
+    document.getElementById('feedbackBox').classList.remove('show', 'correct-fb', 'wrong-fb');
+    document.getElementById('nextBtn').disabled = true;
+    answered = false;
+  }
+
+  function selectOption(idx, btn) {
+    if (answered) return;
+    answered = true;
+    const q = QUESTIONS[currentQ];
+    const allBtns = document.querySelectorAll('.option-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('feedbackBox');
+    if (idx === q.correct) {
+      btn.classList.add('correct');
+      fb.className = 'feedback-box show correct-fb';
+      fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.feedback}`;
+      quizPoints += 10;
+      correctCount++;
+      addPoints(10, `✅ Respuesta correcta #${currentQ + 1}`);
+    } else {
+      btn.classList.add('wrong');
+      allBtns[q.correct].classList.add('correct');
+      fb.className = 'feedback-box show wrong-fb';
+      fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.feedback}`;
+    }
+
+    document.getElementById('quizScore').textContent = `⭐ ${quizPoints} pts`;
+    document.getElementById('nextBtn').disabled = false;
+  }
+
+  function nextQuestion() {
+    if (currentQ < QUESTIONS.length - 1) {
+      currentQ++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById('questionArea').style.display = 'none';
+    const resultArea = document.getElementById('resultArea');
+    resultArea.style.display = 'block';
+
+    const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+    document.getElementById('resultScore').textContent = pct + '%';
+    document.getElementById('resultLabel').textContent = `${correctCount} correctas de ${QUESTIONS.length} preguntas`;
+
+    let badge, msg;
+    if (pct === 100) { badge = '💎'; msg = '¡Perfección total! Dominas Power View y Power BI al 100%.'; }
+    else if (pct >= 90) { badge = '🥇'; msg = '¡Excelente! Tienes un dominio avanzado del tema.'; }
+    else if (pct >= 70) { badge = '🏅'; msg = '¡Muy bien! Tienes una base sólida. Repasa los temas en los que fallaste.'; }
+    else if (pct >= 50) { badge = '📚'; msg = 'Vas por buen camino. Te recomendamos repasar las flashcards antes de volver a intentar.'; }
+    else { badge = '💪'; msg = 'Sigue estudiando. Explora las secciones de contenido y usa las tarjetas de repaso.'; }
+
+    document.getElementById('resultBadge').textContent = badge;
+    document.getElementById('resultMsg').textContent = msg;
+
+    // Unlock achievements
+    checkAchievement('quizzer');
+    if (pct >= 70) checkAchievement('good_score');
+    if (pct >= 90) checkAchievement('master');
+    if (pct === 100) checkAchievement('perfect');
+  }
+
+  function restartQuiz() {
+    currentQ = 0; quizPoints = 0; correctCount = 0; answered = false;
+    document.getElementById('questionArea').style.display = 'block';
+    document.getElementById('resultArea').style.display = 'none';
+    renderQuestion();
+  }
+
+  // Init quiz
+  renderQuestion();
+
+  // ─────────────────────────────────────────────
+  // NOTES
+  // ─────────────────────────────────────────────
+  const notesEl = document.getElementById('notesTextarea');
+  notesEl.value = localStorage.getItem('bi-notes') || '';
+
+  notesEl.addEventListener('input', () => {
+    localStorage.setItem('bi-notes', notesEl.value);
+  });
+
+  function saveNotes() {
+    localStorage.setItem('bi-notes', notesEl.value);
+    const saved = document.getElementById('notesSaved');
+    saved.classList.add('show');
+    addPoints(3, '📝 Notas guardadas');
+    setTimeout(() => saved.classList.remove('show'), 2000);
+  }
+
+  function clearNotes() {
+    if (confirm('¿Seguro que quieres borrar tus notas?')) {
+      notesEl.value = '';
+      localStorage.setItem('bi-notes', '');
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // INITIAL WELCOME TOAST
+  // ─────────────────────────────────────────────
+  setTimeout(() => {
+    if (visits === 1) {
+      showToast('👋 ¡Bienvenido a BI Academy! Explora el contenido para ganar puntos.');
+    } else {
+      showToast(`🔥 ¡De vuelta! Visita #${visits}. Tienes ${points} pts acumulados.`);
+    }
+  }, 1200);
+
+</script>
+
+</body>
+</html>

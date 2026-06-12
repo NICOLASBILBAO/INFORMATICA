@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Encrucijada Ética: Ingeniería de Prompts + IA</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- A-Frame CDN para elemento 3D inmersivo (ligero) -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fef9f0;  /* base pastel cálido */
+            color: #1e2a3e;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* contenedor principal */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+        }
+
+        /* header hero */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 1rem 0.5rem;
+            background: linear-gradient(135deg, #f3e9dc 0%, #fff4e8 100%);
+            border-radius: 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #2c3e66, #4f6f8f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.01em;
+        }
+        .hero .sub {
+            font-size: 1.2rem;
+            color: #4a627a;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+        .hero p {
+            max-width: 700px;
+            margin: 1rem auto 0;
+            color: #3a546d;
+        }
+
+        /* Layout flexible */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        .main-content {
+            flex: 2.5;
+            min-width: 260px;
+        }
+        .sidebar {
+            flex: 1.2;
+            min-width: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+
+        /* tarjetas estilo pastel */
+        .card {
+            background: #ffffffdd;
+            backdrop-filter: blur(2px);
+            background: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid #ffe6cf;
+        }
+        .card:hover {
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08);
+        }
+        .card h2, .card h3 {
+            font-weight: 600;
+            letter-spacing: -0.2px;
+            margin-bottom: 1rem;
+            color: #2c3e4e;
+            border-left: 5px solid #f7b787;
+            padding-left: 0.9rem;
+        }
+        .badge-icon {
+            color: #e9b35f;
+        }
+
+        /* acordeón */
+        .accordion-item {
+            margin-bottom: 1rem;
+            border-radius: 1rem;
+            background: #fffcf7;
+            border: 1px solid #ffe3cf;
+            overflow: hidden;
+        }
+        .accordion-header {
+            background: #fff4ea;
+            padding: 1rem 1.2rem;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.05rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+            color: #2c3e4e;
+        }
+        .accordion-header i {
+            transition: transform 0.3s;
+            color: #e9b35f;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease-out;
+            padding: 0 1.2rem;
+            background: white;
+        }
+        .accordion-content.show {
+            max-height: 800px;
+            padding: 1rem 1.2rem 1.5rem;
+        }
+        .tech-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .tech-list li {
+            margin-bottom: 0.7rem;
+            padding-left: 1.4rem;
+            position: relative;
+        }
+        .tech-list li:before {
+            content: "▹";
+            color: #e9b35f;
+            position: absolute;
+            left: 0;
+        }
+        .badge-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .puntos {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #da7b3c;
+        }
+        .medalla {
+            background: #fdebd0;
+            padding: 0.4rem 0.8rem;
+            border-radius: 2rem;
+            font-weight: 600;
+        }
+        .quiz-question {
+            background: #fef7f0;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #f7b787;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin: 0.8rem 0;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: white;
+            padding: 0.5rem 0.8rem;
+            border-radius: 2rem;
+            border: 1px solid #ffe0ca;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .option.selected {
+            background: #ffedd7;
+            border-color: #e9b35f;
+        }
+        .btn-check {
+            background: #4f6f8f;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 0.3rem;
+            transition: 0.2s;
+        }
+        .btn-check:hover {
+            background: #2c3e66;
+        }
+        .feedback {
+            margin-top: 0.6rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .reset-btn {
+            background: none;
+            border: 1px solid #e2c7b3;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+        }
+        .vr-container {
+            border-radius: 1.2rem;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            background: #e4ded5;
+        }
+        a-scene {
+            height: 280px;
+            width: 100%;
+        }
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #7e8c9e;
+            border-top: 1px solid #ffecd9;
+            padding-top: 2rem;
+        }
+        @media (max-width: 800px) {
+            .container {
+                padding: 1rem;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+        }
+        button, .option, .accordion-header {
+            user-select: none;
+        }
+        .highlight {
+            background-color: #fff1e0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1><i class="fas fa-balance-scale"></i> La Encrucijada Ética</h1>
+        <div class="sub">Ingeniería de Prompts y el Juicio Humano en la Era de la IA</div>
+        <p>Síntesis del Informe Integral: códigos, dilemas y el futuro del razonamiento artificial.</p>
+    </div>
+
+    <div class="dashboard">
+        <!-- COLUMNA PRINCIPAL: contenido educativo estructurado -->
+        <div class="main-content">
+            <div class="card">
+                <h2><i class="fas fa-graduation-cap"></i>  Área de Estudio</h2>
+                <p style="margin-bottom: 1rem;"><strong>El reto:</strong> La IA estandariza respuestas éticas, pero carece de flexibilidad cognitiva y empatía. <strong>El camino:</strong> Enfoque Híbrido (IA consistente + supervisión humana).</p>
+                
+                <!-- Acordeones para organizar el contenido del PPT -->
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span><i class="fas fa-brain"></i>  Fundamentos: Código Moral vs. Prompts Éticos</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="accordion-content">
+                        <ul class="tech-list">
+                            <li><strong>Código Moral (Humano):</strong> Principios y valores que guían el comportamiento, arraigados en empatía y contexto.</li>
+                            <li><strong>Prompts Éticos (Tecnología):</strong> Directrices programables que emulan estándares humanos en la toma de decisiones de la IA.</li>
+                            <li><strong>Juicio Humano (Diferencia):</strong> Capacidad única de evaluar con intuición, experiencia acumulada y adaptación moral.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span><i class="fas fa-chart-line"></i>  Capacidades y Limitaciones de la IA</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="accordion-content">
+                        <div style="display:flex; flex-wrap:wrap; gap:1rem;">
+                            <div style="flex:1; background:#e6f4ea; padding:0.8rem; border-radius:1rem;">
+                                <i class="fas fa-thumbs-up" style="color:#2b7e3a;"></i> <strong>A favor:</strong><br>
+                                - Excelente en reglas claras (finanzas, medicina básica).<br>
+                                - Reduce sesgos aleatorios humanos.
+                            </div>
+                            <div style="flex:1; background:#ffe6e5; padding:0.8rem; border-radius:1rem;">
+                                <i class="fas fa-exclamation-triangle" style="color:#c43e2c;"></i> <strong>En contra:</strong><br>
+                                - Falla ante ambigüedad moral (ej. "Problema del tranvía").<br>
+                                - 40% de inconsistencia ante variaciones sutiles.<br>
+                                - Ética dinámica vs códigos estáticos.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span><i class="fas fa-code"></i>  Ingeniería de Prompts: Mejores Prácticas</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="accordion-content">
+                        <p><strong>Basado en 26 principios científicos:</strong></p>
+                        <ul class="tech-list">
+                            <li><strong>Estructura y Claridad:</strong> Uso de delimitadores (####), comandos directos.</li>
+                            <li><strong>Especificidad:</strong> Definir la audiencia ("explícame como a niño de 5 años").</li>
+                            <li><strong>Técnicas Avanzadas:</strong> Etiquetas <XML>, asignación de roles ("Eres un experto en..."), configuración de effort (calibración inteligencia vs gasto).</li>
+                        </ul>
+                        <p class="highlight" style="padding:0.5rem; border-radius:1rem;">💡 La ética por diseño debe implementarse desde el inicio, no como un parche final.</p>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span><i class="fas fa-layer-group"></i>  Arsenal Técnico: Zero-Shot, Few-Shot, CoT</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="accordion-content">
+                        <div style="display:grid; grid-template-columns: 1fr; gap:0.8rem;">
+                            <div><i class="fas fa-bolt"></i> <strong>Zero-Shot:</strong> Cero ejemplos previos → tareas sencillas, conocimiento general.</div>
+                            <div><i class="fas fa-list"></i> <strong>Few-Shot:</strong> 1 a 5 ejemplos de guía → formatos específicos, jerga técnica.</div>
+                            <div><i class="fas fa-brain"></i> <strong>Chain-of-Thought (CoT):</strong> "Piensa en voz alta" paso a paso → lógica, matemáticas, problemas complejos.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span><i class="fas fa-robot"></i>  Riesgos: Automatización del Prejuicio</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="accordion-content">
+                        <p><i class="fas fa-skull-crosswalk"></i> Humanos confiando a ciegas en la máquina → <strong>Solución:</strong> "Ética por Diseño" desde el inicio.</p>
+                        <p><strong>Direcciones Futuras:</strong></p>
+                        <ul>
+                            <li>✔ Incertidumbre Programada: IAs diseñadas para pedir ayuda humana ante la duda.</li>
+                            <li>✔ Aprendizaje de Valores: Ética evolutiva, no estática.</li>
+                            <li>✔ Neurociencia Cognitiva: Usar fMRI humano para inspirar mejores prompts.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span><i class="fas fa-chalkboard-user"></i>  Conclusión Final</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="accordion-content">
+                        <p><strong>Conclusión:</strong> La IA ofrece consistencia y escalabilidad, pero el juicio humano (empatía, contexto) sigue siendo insustituible. El enfoque híbrido —IA supervisada, prompts éticos y gobernanza— es la brújula para navegar la encrucijada moral de la era digital.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRA LATERAL: Gamificación, Cuestionario y VR/3D -->
+        <div class="sidebar">
+            <!-- Panel de puntos y medallas (LocalStorage) -->
+            <div class="card">
+                <h3><i class="fas fa-trophy"></i>  Logros & Puntos</h3>
+                <div class="badge-container">
+                    <div><span class="puntos" id="puntajeTotal">0</span> pts</div>
+                    <div class="medalla" id="medallaActual"><i class="fas fa-medal"></i> Sin medalla</div>
+                </div>
+                <div id="mensajeMedalla" style="font-size:0.8rem; margin-top: 0.5rem;"></div>
+                <button id="resetProgresoBtn" class="reset-btn"><i class="fas fa-undo-alt"></i> Reiniciar progreso</button>
+                <p style="font-size:0.7rem; margin-top:0.5rem;"><i class="fas fa-database"></i> Guardado localmente</p>
+            </div>
+
+            <!-- Cuestionario interactivo (6 preguntas) -->
+            <div class="card">
+                <h3><i class="fas fa-question-circle"></i> Evaluación Ética IA</h3>
+                <div id="quiz-container"></div>
+                <div id="feedbackGlobal" style="margin-top:0.5rem; font-size:0.8rem;"></div>
+            </div>
+
+            <!-- Elemento Inmersivo 3D con A-Frame (Simulación conceptual) -->
+            <div class="card">
+                <h3><i class="fas fa-vr-cardboard"></i> Simbiosis 3D: Encrucijada Ética</h3>
+                <div class="vr-container">
+                    <a-scene embedded arjs="sourceType: webcam;" style="height: 250px;" vr-mode-ui="enabled: false">
+                        <!-- Escena simple con cubo simbólico: la balanza entre código y humanidad -->
+                        <a-box position="0 1.2 -3" rotation="0 45 45" color="#E9B35F" opacity="0.9" material="roughness:0.3; metalness:0.1">
+                            <a-entity text="value: IA + HUMANO; color: #2C3E4E; align: center; width: 2.5" position="0 0 0.52"></a-entity>
+                        </a-box>
+                        <a-sphere position="-1.2 0.6 -2.5" radius="0.5" color="#F7B787" material="shader: flat"></a-sphere>
+                        <a-torus position="1.3 0.8 -3" radius="0.6" tube="0.08" color="#4F6F8F" rotation="90 0 0"></a-torus>
+                        <a-entity light="type: ambient; color: #FFF4E8; intensity: 0.8"></a-entity>
+                        <a-entity light="type: directional; color: #FFFFFF; intensity: 0.6" position="1 2 1"></a-entity>
+                        <a-sky color="#faeedf"></a-sky>
+                    </a-scene>
+                </div>
+                <p style="margin-top: 0.5rem; font-size:0.75rem; text-align:center;">🌀 Representación simbólica: equilibrio entre código e intuición ética.</p>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-balance-scale"></i> Síntesis del Informe Integral | Ingeniería de Prompts + Juicio humano | EduGame & Ética IA
+    </footer>
+</div>
+
+<script>
+    // ---------- PREGUNTAS DEL CUESTIONARIO ----------
+    const preguntas = [
+        {
+            id: 0,
+            texto: "¿Cuál es uno de los principales problemas de la IA en la toma de decisiones éticas?",
+            opciones: ["Es demasiado rápida", "Falla ante la ambigüedad moral", "No tiene acceso a datos", "No puede procesar texto"],
+            correcta: 1,
+            explicacion: "La IA falla ante dilemas morales ambiguos (ej. problema del tranvía) porque no posee empatía contextual."
+        },
+        {
+            id: 1,
+            texto: "¿Qué técnica de prompting implica 'Piensa en voz alta paso a paso'?",
+            opciones: ["Zero-Shot", "Few-Shot", "Chain-of-Thought (CoT)", "Role-playing"],
+            correcta: 2,
+            explicacion: "Chain-of-Thought (CoT) guía al modelo a razonar paso a paso, ideal para lógica y matemáticas."
+        },
+        {
+            id: 2,
+            texto: "Según la presentación, ¿qué porcentaje de inconsistencia puede mostrar la IA ante variaciones sutiles?",
+            opciones: ["10%", "40%", "70%", "90%"],
+            correcta: 1,
+            explicacion: "El informe indica 40% de inconsistencia ante variaciones sutiles en entornos éticos."
+        },
+        {
+            id: 3,
+            texto: "¿Cuál es la solución propuesta para evitar la 'automatización del prejuicio'?",
+            opciones: ["Eliminar supervisión humana", "Ética por diseño desde el inicio", "Prompts más largos", "Más datos de entrenamiento"],
+            correcta: 1,
+            explicacion: "Ética por diseño integra valores éticos desde la fase de desarrollo, no como un parche final."
+        },
+        {
+            id: 4,
+            texto: "¿Qué elemento distingue al juicio humano del IA en la encrucijada ética?",
+            opciones: ["Consistencia algorítmica", "Escalabilidad", "Empatía e intuición", "Velocidad de proceso"],
+            correcta: 2,
+            explicacion: "La empatía, la intuición y la experiencia acumulada son únicas del juicio humano."
+        },
+        {
+            id: 5,
+            texto: "¿Cuál es una dirección futura mencionada para la IA ética?",
+            opciones: ["Eliminar la supervisión humana", "Incertidumbre programada (IA pide ayuda)", "IA sin valores", "Exclusividad Zero-Shot"],
+            correcta: 1,
+            explicacion: "'Incertidumbre programada' permite que la IA solicite ayuda humana ante dilemas complejos."
+        }
+    ];
+
+    // ---------- ESTADO DE GAMIFICACIÓN (LocalStorage) ----------
+    let puntosTotales = 0;
+    let preguntasAcertadas = []; // almacenar IDs de preguntas ya acertadas
+    const STORAGE_KEY = "ethic_ia_quiz";
+
+    function cargarEstado() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if(stored) {
+            try {
+                const data = JSON.parse(stored);
+                puntosTotales = data.puntos || 0;
+                preguntasAcertadas = data.acertadas || [];
+            } catch(e) { console.warn(e); }
+        }
+        actualizarUIpuntosMedalla();
+    }
+
+    function guardarEstado() {
+        const estado = {
+            puntos: puntosTotales,
+            acertadas: preguntasAcertadas
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+        actualizarUIpuntosMedalla();
+    }
+
+    function actualizarUIpuntosMedalla() {
+        document.getElementById("puntajeTotal").innerText = puntosTotales;
+        let medalla = "";
+        let mensaje = "";
+        if(puntosTotales >= 60) {
+            medalla = "🏅 MEDALLA DE ORO | Maestr@ Ético IA";
+            mensaje = "¡Excelente! Dominas la ética y la ingeniería de prompts.";
+        } else if(puntosTotales >= 45) {
+            medalla = "🥈 MEDALLA DE PLATA | Pensamiento Crítico";
+            mensaje = "Muy bien, sigues aprendiendo. ¡Alcanza 60 pts para el oro!";
+        } else if(puntosTotales >= 25) {
+            medalla = "🥉 MEDALLA DE BRONCE | Explorador Ético";
+            mensaje = "Buen inicio, sigue practicando para mejorar.";
+        } else {
+            medalla = "🌟 Sin medalla aún | Responde preguntas correctamente";
+            mensaje = "Completa el cuestionario, cada acierto suma 10 puntos.";
+        }
+        document.getElementById("medallaActual").innerHTML = `<i class="fas fa-award"></i> ${medalla}`;
+        document.getElementById("mensajeMedalla").innerHTML = mensaje;
+    }
+
+    function anadirPuntos(preguntaId) {
+        if(!preguntasAcertadas.includes(preguntaId)) {
+            preguntasAcertadas.push(preguntaId);
+            puntosTotales += 10;
+            guardarEstado();
+            return true;
+        }
+        return false;
+    }
+
+    // Reiniciar progreso
+    function resetProgreso() {
+        puntosTotales = 0;
+        preguntasAcertadas = [];
+        guardarEstado();
+        // también limpiar selecciones visuales de quiz y re-renderizar para mostrar feedback reiniciado
+        renderQuiz();
+        document.getElementById("feedbackGlobal").innerHTML = "<i class='fas fa-sync-alt'></i> Progreso reiniciado. ¡Vuelve a intentarlo!";
+        setTimeout(() => {
+            document.getElementById("feedbackGlobal").innerHTML = "";
+        }, 2500);
+    }
+
+    // renderizar todas las preguntas
+    let selectedAnswers = new Array(preguntas.length).fill(null); // almacena indice opción seleccionada por pregunta
+    let feedbackPreguntas = new Array(preguntas.length).fill(""); // feedback adicional
+
+    function renderQuiz() {
+        const container = document.getElementById("quiz-container");
+        if(!container) return;
+        let html = "";
+        preguntas.forEach((preg, idx) => {
+            const yaAcertada = preguntasAcertadas.includes(preg.id);
+            const deshabilitado = yaAcertada ? "style='opacity:0.7;'" : "";
+            html += `
+                <div class="quiz-question" data-qid="${preg.id}">
+                    <strong><i class="fas fa-question"></i> ${preg.texto}</strong>
+                    <div class="options" id="opts-${idx}">
+                        ${preg.opciones.map((opt, optIdx) => {
+                            const isSelected = (selectedAnswers[idx] === optIdx);
+                            const selectedClass = isSelected ? "selected" : "";
+                            return `<div class="option ${selectedClass}" data-qidx="${idx}" data-optidx="${optIdx}">${String.fromCharCode(65+optIdx)}. ${opt}</div>`;
+                        }).join('')}
+                    </div>
+                    <button class="btn-check" data-qidx="${idx}" ${deshabilitado ? "disabled" : ""}>✓ Verificar respuesta</button>
+                    <div class="feedback" id="fb-${idx}">${feedbackPreguntas[idx] || (yaAcertada ? "✅ Ya respondiste correctamente esta pregunta." : "")}</div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+
+        // agregar event listeners a opciones y botones
+        preguntas.forEach((_, idx) => {
+            const optsDiv = document.getElementById(`opts-${idx}`);
+            if(optsDiv) {
+                const opts = optsDiv.querySelectorAll('.option');
+                opts.forEach(opt => {
+                    opt.removeEventListener('click', opt._listener);
+                    const clickHandler = (e) => {
+                        if(preguntasAcertadas.includes(preguntas[idx].id)) return; // bloqueado si ya acertada
+                        // quitar selected de todas
+                        opts.forEach(o => o.classList.remove('selected'));
+                        opt.classList.add('selected');
+                        const optIdx = parseInt(opt.getAttribute('data-optidx'));
+                        selectedAnswers[idx] = optIdx;
+                    };
+                    opt.addEventListener('click', clickHandler);
+                    opt._listener = clickHandler;
+                });
+            }
+            const btn = document.querySelector(`.btn-check[data-qidx="${idx}"]`);
+            if(btn) {
+                btn.removeEventListener('click', btn._listener);
+                const checkHandler = () => {
+                    if(preguntasAcertadas.includes(preguntas[idx].id)) {
+                        document.getElementById(`fb-${idx}`).innerHTML = "⚠️ Ya sumaste puntos por esta pregunta.";
+                        return;
+                    }
+                    const seleccionado = selectedAnswers[idx];
+                    if(seleccionado === null || seleccionado === undefined) {
+                        document.getElementById(`fb-${idx}`).innerHTML = "❌ Selecciona una opción primero.";
+                        return;
+                    }
+                    const esCorrecta = (seleccionado === preguntas[idx].correcta);
+                    const fbDiv = document.getElementById(`fb-${idx}`);
+                    if(esCorrecta) {
+                        const added = anadirPuntos(preguntas[idx].id);
+                        if(added) {
+                            fbDiv.innerHTML = `✅ ¡Correcto! +10 puntos. ${preguntas[idx].explicacion}`;
+                            // deshabilitar botón visual
+                            btn.disabled = true;
+                            btn.style.opacity = "0.6";
+                            // actualizar medalla general
+                            actualizarUIpuntosMedalla();
+                            // actualizar estado
+                            guardarEstado();
+                            // refrescar quiz para mostrar pregunta bloqueada y mensaje
+                            renderQuiz(); // re-render limpia y mantiene puntos actualizados
+                        } else {
+                            fbDiv.innerHTML = `ℹ️ Ya habías respondido bien esta pregunta.`;
+                        }
+                    } else {
+                        fbDiv.innerHTML = `❌ Incorrecto. Respuesta correcta: ${preguntas[idx].opciones[preguntas[idx].correcta]}. ${preguntas[idx].explicacion}`;
+                    }
+                };
+                btn.addEventListener('click', checkHandler);
+                btn._listener = checkHandler;
+            }
+        });
+        // actualizar feedback global al final
+        const todasAcertadas = preguntas.every(p => preguntasAcertadas.includes(p.id));
+        if(todasAcertadas && preguntas.length>0 && puntosTotales === preguntas.length*10) {
+            document.getElementById("feedbackGlobal").innerHTML = "🎉 ¡Felicidades! Completaste todo el cuestionario ético. Eres un experto en prompts y juicio moral.";
+        } else {
+            if(preguntasAcertadas.length>0 && puntosTotales>0) document.getElementById("feedbackGlobal").innerHTML = `📚 Progreso: ${preguntasAcertadas.length}/${preguntas.length} respuestas correctas. Sigue así.`;
+            else document.getElementById("feedbackGlobal").innerHTML = "🤖 Responde las preguntas y gana puntos + medallas.";
+        }
+    }
+
+    // Inicializar acordeones manualmente
+    function initAccordions() {
+        const headers = document.querySelectorAll('.accordion-header');
+        headers.forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling;
+                const icon = header.querySelector('i.fa-chevron-down, i.fa-chevron-up');
+                if(content.classList.contains('show')) {
+                    content.classList.remove('show');
+                    if(icon) icon.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                } else {
+                    content.classList.add('show');
+                    if(icon) icon.classList.replace('fa-chevron-down', 'fa-chevron-up');
+                }
+            });
+            // establecer icono inicial
+            const icon = header.querySelector('i');
+            if(icon && icon.classList.contains('fa-chevron-down')) {
+                const content = header.nextElementSibling;
+                if(content && content.classList.contains('show')) icon.classList.replace('fa-chevron-down', 'fa-chevron-up');
+            }
+        });
+        // abrir primer acordeón por defecto para vista educativa
+        const firstContent = document.querySelector('.accordion-content');
+        if(firstContent && !firstContent.classList.contains('show')) {
+            firstContent.classList.add('show');
+            const firstHeaderIcon = document.querySelector('.accordion-header i');
+            if(firstHeaderIcon && firstHeaderIcon.classList.contains('fa-chevron-down')) firstHeaderIcon.classList.replace('fa-chevron-down', 'fa-chevron-up');
+        }
+    }
+
+    // Reset button
+    document.addEventListener('DOMContentLoaded', () => {
+        cargarEstado();
+        renderQuiz();
+        initAccordions();
+        const resetBtn = document.getElementById("resetProgresoBtn");
+        if(resetBtn) resetBtn.addEventListener('click', () => {
+            resetProgreso();
+            selectedAnswers.fill(null);
+            feedbackPreguntas.fill("");
+            renderQuiz();
+        });
+        // evento extra para que si no hay preguntas acertadas, se sincronice
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CiberBot — Asistente de Confianza Cero</title>
+<style>
+/* ──────────────────────────────────────────
+   VARIABLES Y RESET
+────────────────────────────────────────── */
+:root {
+  --bg:          #f0f4ff;
+  --surface:     #ffffff;
+  --surface2:    #f8faff;
+  --border:      #dde4f5;
+  --bot-bubble:  #ffffff;
+  --usr-bubble:  #dbeafe;
+  --usr-text:    #1e3a5f;
+  --primary:     #2563eb;
+  --primary-dk:  #1d4ed8;
+  --accent:      #0ea5e9;
+  --success:     #10b981;
+  --warn:        #f59e0b;
+  --danger:      #ef4444;
+  --text-main:   #1e293b;
+  --text-muted:  #64748b;
+  --text-light:  #94a3b8;
+  --chip-bg:     #eff6ff;
+  --chip-bd:     #bfdbfe;
+  --chip-text:   #1d4ed8;
+  --shadow:      0 2px 16px rgba(37,99,235,.10);
+  --shadow-lg:   0 8px 32px rgba(37,99,235,.15);
+  --radius:      16px;
+  --radius-sm:   10px;
+  --font-main:   'DM Sans', 'Nunito', 'Segoe UI', sans-serif;
+  --font-mono:   'DM Mono', 'Fira Code', monospace;
+  --transition:  .18s cubic-bezier(.4,0,.2,1);
+}
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg);
+  color: var(--text-main);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Patrón de fondo sutil */
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(37,99,235,.06) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(14,165,233,.05) 0%, transparent 50%);
+}
+
+/* ──────────────────────────────────────────
+   HEADER
+────────────────────────────────────────── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bot-avatar-header {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+  flex-shrink: 0;
+}
+
+.header-info h1 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.header-info p {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  margin-right: 5px;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .7; transform: scale(.85); }
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Contador de preguntas */
+.qa-counter {
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-bd);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--chip-text);
+  white-space: nowrap;
+}
+
+/* Botón reiniciar */
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: var(--transition);
+}
+
+.btn-icon:hover {
+  background: var(--chip-bg);
+  border-color: var(--chip-bd);
+  color: var(--primary);
+  transform: rotate(-15deg);
+}
+
+/* ──────────────────────────────────────────
+   ÁREA DE MENSAJES
+────────────────────────────────────────── */
+#chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scroll-behavior: smooth;
+}
+
+/* Scrollbar personalizado */
+#chat-area::-webkit-scrollbar { width: 5px; }
+#chat-area::-webkit-scrollbar-track { background: transparent; }
+#chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+/* ── BURBUJAS ── */
+.msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  animation: msg-in .25s cubic-bezier(.4,0,.2,1);
+}
+
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.msg-row.bot { flex-direction: row; }
+.msg-row.usr { flex-direction: row-reverse; }
+
+/* Avatar del bot */
+.bot-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(37,99,235,.25);
+}
+
+/* Contenido burbuja */
+.bubble-wrap {
+  max-width: min(72%, 560px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bubble {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  font-size: 14.5px;
+  line-height: 1.65;
+  word-break: break-word;
+  position: relative;
+}
+
+/* Burbuja bot */
+.msg-row.bot .bubble {
+  background: var(--bot-bubble);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+  color: var(--text-main);
+  box-shadow: var(--shadow);
+}
+
+/* Burbuja usuario */
+.msg-row.usr .bubble {
+  background: var(--usr-bubble);
+  border: 1px solid #bfdbfe;
+  border-bottom-right-radius: 4px;
+  color: var(--usr-text);
+  font-weight: 500;
+}
+
+/* Timestamp */
+.bubble-time {
+  font-size: 11px;
+  color: var(--text-light);
+  padding: 0 4px;
+}
+.msg-row.usr .bubble-time { text-align: right; }
+
+/* ── CHIPS DE RESPUESTA RÁPIDA (sugerencias en burbuja) ── */
+.quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.chip {
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-bd);
+  border-radius: 20px;
+  padding: 5px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--chip-text);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.chip:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(37,99,235,.3);
+}
+
+/* ── ANIMACIÓN DE ESCRIBIENDO ── */
+.typing-bubble {
+  padding: 14px 18px;
+}
+.typing-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.typing-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: .4;
+  animation: typing-bounce 1.2s infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: .2s; }
+.typing-dots span:nth-child(3) { animation-delay: .4s; }
+
+@keyframes typing-bounce {
+  0%, 80%, 100% { transform: scale(1); opacity: .4; }
+  40% { transform: scale(1.35); opacity: 1; }
+}
+
+/* ── SEPARADOR DE CATEGORÍA ── */
+.divider-label {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-light);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.divider-label::before,
+.divider-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ──────────────────────────────────────────
+   BARRA DE CATEGORÍAS
+────────────────────────────────────────── */
+#category-bar {
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+#category-bar::-webkit-scrollbar { display: none; }
+
+.cat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cat-chip:hover,
+.cat-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(37,99,235,.25);
+}
+
+/* ──────────────────────────────────────────
+   INPUT AREA
+────────────────────────────────────────── */
+#input-area {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  box-shadow: 0 -2px 12px rgba(37,99,235,.06);
+}
+
+#user-input {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  padding: 11px 18px;
+  font-family: var(--font-main);
+  font-size: 14.5px;
+  color: var(--text-main);
+  background: var(--surface2);
+  outline: none;
+  transition: var(--transition);
+  resize: none;
+}
+
+#user-input::placeholder { color: var(--text-light); }
+
+#user-input:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+}
+
+#send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  border: none;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  flex-shrink: 0;
+  box-shadow: 0 3px 12px rgba(37,99,235,.35);
+}
+
+#send-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 5px 18px rgba(37,99,235,.45);
+}
+
+#send-btn:active { transform: scale(.95); }
+
+/* ──────────────────────────────────────────
+   BADGE DE CATEGORÍA EN BURBUJA
+────────────────────────────────────────── */
+.cat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-bottom: 6px;
+  letter-spacing: .04em;
+}
+
+.cat-badge.cat-0 { background:#dbeafe; color:#1d4ed8; }
+.cat-badge.cat-1 { background:#d1fae5; color:#065f46; }
+.cat-badge.cat-2 { background:#fef3c7; color:#92400e; }
+.cat-badge.cat-3 { background:#ede9fe; color:#4c1d95; }
+.cat-badge.cat-4 { background:#fce7f3; color:#9d174d; }
+
+/* ──────────────────────────────────────────
+   HIGHLIGHT de palabras clave
+────────────────────────────────────────── */
+.keyword {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 4px;
+  padding: 0 3px;
+  font-weight: 600;
+}
+
+/* ──────────────────────────────────────────
+   RESPONSIVE
+────────────────────────────────────────── */
+@media (max-width: 500px) {
+  .bubble { font-size: 14px; padding: 10px 13px; }
+  .bubble-wrap { max-width: 85%; }
+  .header-info h1 { font-size: 14px; }
+  .qa-counter { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="header-left">
+    <div class="bot-avatar-header">🛡️</div>
+    <div class="header-info">
+      <h1>CiberBot</h1>
+      <p><span class="status-dot"></span>Asistente · Confianza Cero &amp; Ciberseguridad</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="qa-counter" id="qa-counter">0 preguntas</div>
+    <button class="btn-icon" id="reset-btn" title="Reiniciar chat" aria-label="Reiniciar chat">↺</button>
+  </div>
+</header>
+
+<!-- ══ ÁREA DE MENSAJES ══ -->
+<div id="chat-area" role="log" aria-live="polite" aria-label="Conversación"></div>
+
+<!-- ══ BARRA DE CATEGORÍAS ══ -->
+<div id="category-bar" role="navigation" aria-label="Categorías temáticas"></div>
+
+<!-- ══ INPUT ══ -->
+<div id="input-area">
+  <input
+    type="text"
+    id="user-input"
+    placeholder="Escribe tu pregunta sobre ciberseguridad…"
+    autocomplete="off"
+    maxlength="200"
+    aria-label="Campo de pregunta"
+  />
+  <button id="send-btn" aria-label="Enviar mensaje">➤</button>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   BASE DE CONOCIMIENTO — 25 Q&A en 5 categorías
+   Cada pregunta tiene: pregunta, respuesta, categoría,
+   palabras clave y 3 variantes de escritura (sinónimos).
+══════════════════════════════════════════════════════════ */
+const KB = {
+
+  /* ── CATEGORÍA 0: Tríada CIA ── */
+  cat0: {
+    id: 0,
+    nombre: "Tríada CIA",
+    icono: "🔐",
+    preguntas: [
+      {
+        id: "cia_1",
+        pregunta: "¿Qué es la Tríada CIA?",
+        variantes: ["explica la triada cia", "que significa cia en seguridad", "pilares de seguridad de la información"],
+        keywords: ["triada", "cia", "pilares", "confidencialidad integridad disponibilidad", "principios seguridad"],
+        respuesta: "La <span class='keyword'>Tríada CIA</span> es el modelo fundacional de la seguridad de la información, compuesto por tres pilares: <strong>Confidencialidad</strong>, <strong>Integridad</strong> y <strong>Disponibilidad</strong>. Cada pilar protege un aspecto esencial de los datos y los sistemas, y juntos forman la base de cualquier estrategia de seguridad moderna."
+      },
+      {
+        id: "cia_2",
+        pregunta: "¿Qué es la Confidencialidad?",
+        variantes: ["para qué sirve la confidencialidad", "define confidencialidad en ciberseguridad", "que protege la confidencialidad"],
+        keywords: ["confidencialidad", "acceso restringido", "datos privados", "fuga de información", "secreto"],
+        respuesta: "La <span class='keyword'>Confidencialidad</span> garantiza que la información sea accesible únicamente al personal autorizado, previniendo fugas y accesos no autorizados. Se implementa mediante cifrado, control de accesos, autenticación robusta y políticas de clasificación de datos."
+      },
+      {
+        id: "cia_3",
+        pregunta: "¿Qué es la Integridad?",
+        variantes: ["define integridad de datos", "qué garantiza la integridad", "integridad de la información"],
+        keywords: ["integridad", "datos alterados", "modificación", "exactitud", "no repudio", "hash", "checksum"],
+        respuesta: "La <span class='keyword'>Integridad</span> garantiza que los datos son precisos y no han sido modificados de forma no autorizada o malintencionada. Se protege mediante hashes criptográficos, firmas digitales y controles de acceso estrictos que registran cualquier modificación."
+      },
+      {
+        id: "cia_4",
+        pregunta: "¿Qué es la Disponibilidad?",
+        variantes: ["qué significa disponibilidad en seguridad", "define disponibilidad", "para qué sirve la disponibilidad"],
+        keywords: ["disponibilidad", "accesible", "sistemas operativos", "ddos", "continuidad", "uptime", "servicio"],
+        respuesta: "La <span class='keyword'>Disponibilidad</span> garantiza que los sistemas y datos sean accesibles y utilizables cuando el usuario los requiera. Se protege con redundancia, backups, planes de continuidad de negocio (BCP) y defensas contra ataques de denegación de servicio (DDoS)."
+      },
+      {
+        id: "cia_5",
+        pregunta: "¿Cómo aplica la Tríada CIA en entornos OT vs IT?",
+        variantes: ["diferencia ot it triada cia", "cia en sistemas industriales", "prioridad cia entorno industrial"],
+        keywords: ["ot", "it", "industrial", "operacional", "scada", "planta", "prioridad cia"],
+        respuesta: "En entornos <span class='keyword'>IT</span> la prioridad suele ser la Confidencialidad, mientras que en entornos <span class='keyword'>OT</span> (industriales/SCADA) la Disponibilidad es crítica: una interrupción puede costar vidas humanas o generar desastres físicos catastróficos. Por eso la seguridad OT/IT debe diseñarse con enfoques diferenciados."
+      }
+    ]
+  },
+
+  /* ── CATEGORÍA 1: Arquitectura Confianza Cero (ZTA) ── */
+  cat1: {
+    id: 1,
+    nombre: "Confianza Cero (ZTA)",
+    icono: "🌐",
+    preguntas: [
+      {
+        id: "zta_1",
+        pregunta: "¿Qué es la Arquitectura de Confianza Cero?",
+        variantes: ["explica zero trust", "que es zta", "qué significa confianza cero"],
+        keywords: ["confianza cero", "zero trust", "zta", "never trust", "siempre verificar", "arquitectura"],
+        respuesta: "La <span class='keyword'>Arquitectura de Confianza Cero (ZTA)</span> es un modelo de seguridad que elimina la confianza implícita dentro de la red. Su principio fundamental es <strong>'Nunca confiar, siempre verificar'</strong>: cada solicitud de acceso debe autenticarse y autorizarse explícitamente, independientemente de si proviene de dentro o fuera del perímetro."
+      },
+      {
+        id: "zta_2",
+        pregunta: "¿Cuáles son los principios fundamentales de ZTA?",
+        variantes: ["principios zero trust", "pilares de confianza cero", "bases de zta"],
+        keywords: ["principios zta", "privilegio mínimo", "validación continua", "visibilidad total", "decisión riesgo"],
+        respuesta: "Los cuatro principios de <span class='keyword'>ZTA</span> son: <strong>Validación Continua</strong> (cada acceso se verifica de nuevo), <strong>Privilegio Mínimo</strong> (solo el acceso necesario), <strong>Visibilidad Total</strong> (monitoreo de todo el tráfico, incluido el lateral Este-Oeste) y <strong>Decisión Basada en Riesgo</strong> (la confianza se calcula dinámicamente según el contexto)."
+      },
+      {
+        id: "zta_3",
+        pregunta: "¿Qué se verifica en ZTA: identidad, dispositivo o contexto?",
+        variantes: ["componentes verificacion zta", "qué verifica zero trust", "autenticacion zero trust"],
+        keywords: ["identidad", "dispositivo", "contexto", "mfa", "biometria", "postura seguridad", "flujo"],
+        respuesta: "ZTA verifica tres componentes: <strong>Identidad</strong> (MFA y biometría obligatoria), <strong>Dispositivo</strong> (evaluación de la postura de seguridad del hardware antes de permitir el acceso) y <strong>Flujo/Contexto</strong> (análisis de patrones de red y telemetría en tiempo real para detectar anomalías)."
+      },
+      {
+        id: "zta_4",
+        pregunta: "¿Cómo aplica ZTA en entornos híbridos y multi-nube?",
+        variantes: ["zero trust en la nube", "confianza cero cloud", "zta aws azure google"],
+        keywords: ["nube", "cloud", "hibrido", "aws", "azure", "google cloud", "multi-nube", "on-premise", "vpn"],
+        respuesta: "En entornos <span class='keyword'>híbridos</span>, ZTA aplica políticas consistentes en AWS, Azure y Google Cloud (multi-nube), protege recursos locales sin depender de VPNs tradicionales y garantiza seguridad para el trabajador remoto y los socios de negocio mediante microsegmentación y acceso contextual."
+      },
+      {
+        id: "zta_5",
+        pregunta: "¿Qué son las fases Crawl, Walk y Run en ZTA?",
+        variantes: ["madurez zero trust", "etapas de implementacion zta", "fases confianza cero"],
+        keywords: ["crawl", "walk", "run", "madurez", "fases", "etapas", "visibilidad enforcement gobernanza"],
+        respuesta: "La madurez en ZTA es un viaje incremental de tres fases: <strong>Crawl</strong> (visibilidad inicial — saber qué existe), <strong>Walk</strong> (enforcement — aplicar políticas y controles) y <strong>Run</strong> (gobernanza avanzada — automatización y control adaptativo pleno). No es un evento único, sino una evolución continua."
+      }
+    ]
+  },
+
+  /* ── CATEGORÍA 2: NIST SP 1800-35 ── */
+  cat2: {
+    id: 2,
+    nombre: "NIST SP 1800-35",
+    icono: "📘",
+    preguntas: [
+      {
+        id: "nist_1",
+        pregunta: "¿Qué es el NIST SP 1800-35?",
+        variantes: ["explica nist 1800-35", "para qué sirve nist sp 1800-35", "qué contiene el nist 1800"],
+        keywords: ["nist", "1800-35", "guia", "publicacion especial", "zero trust nist"],
+        respuesta: "<span class='keyword'>NIST SP 1800-35</span> es la guía de implementación práctica de Arquitecturas de Confianza Cero publicada por el NIST (Instituto Nacional de Estándares y Tecnología de EE.UU.). Lleva la teoría a la implementación técnica mediante 19 modelos de referencia con tecnologías comerciales COTS, desarrollados en colaboración con 24 empresas tecnológicas líderes."
+      },
+      {
+        id: "nist_2",
+        pregunta: "¿Cuántos modelos de referencia tiene NIST SP 1800-35?",
+        variantes: ["modelos nist 1800", "cuantos escenarios nist zero trust", "referencia nist cots"],
+        keywords: ["19 modelos", "modelos referencia", "cots", "comercial", "tecnologias"],
+        respuesta: "<span class='keyword'>NIST SP 1800-35</span> presenta <strong>19 modelos de referencia</strong> de implementación con tecnologías comerciales listas para usar (COTS). Estos modelos cubren escenarios reales como acceso desde Wi-Fi público, oficinas remotas y entornos multi-nube, facilitando la adopción práctica de ZTA."
+      },
+      {
+        id: "nist_3",
+        pregunta: "¿Qué escenarios reales cubre NIST SP 1800-35?",
+        variantes: ["casos de uso nist 1800", "escenarios zero trust nist", "situaciones nist sp 1800"],
+        keywords: ["escenarios", "wifi publico", "remoto", "teletrabajo", "multi-nube", "proveedor"],
+        respuesta: "La guía <span class='keyword'>NIST SP 1800-35</span> aborda escenarios como acceso desde <strong>Wi-Fi públicos</strong>, <strong>oficinas remotas y teletrabajo</strong>, conexiones de socios externos y entornos <strong>multi-nube</strong>. Incluye diagramas de referencia para empresas que adquieren servicios de proveedores ICT/IoT."
+      },
+      {
+        id: "nist_4",
+        pregunta: "¿Qué es el NIST CSF y cómo se diferencia del SP 1800-35?",
+        variantes: ["diferencia nist csf 1800", "nist cybersecurity framework vs 1800", "que es nist csf"],
+        keywords: ["nist csf", "cybersecurity framework", "infraestructura critica", "diferencia", "framework"],
+        respuesta: "El <span class='keyword'>NIST CSF</span> (Cybersecurity Framework) es un marco de gestión de riesgos de ciberseguridad para infraestructuras críticas de aplicación técnica/operativa. El <span class='keyword'>SP 1800-35</span> es más específico: es una guía práctica de implementación para Arquitecturas de Confianza Cero con ejemplos técnicos detallados."
+      },
+      {
+        id: "nist_5",
+        pregunta: "¿Qué cita Alper Kerman sobre Confianza Cero?",
+        variantes: ["frase alper kerman", "cita nist zero trust", "perspectiva estrategica confianza cero"],
+        keywords: ["alper kerman", "cita", "frase", "perspectiva", "cambio profundo", "quién accede"],
+        respuesta: "Alper Kerman, co-autor de <span class='keyword'>NIST SP 1800-35</span>, afirmó: <em>'Cambiar de la protección tradicional a la confianza cero requiere un cambio profundo: entender quién accede a qué recursos y por qué.'</em> Esta frase resume la transformación cultural y técnica que implica adoptar ZTA más allá de simplemente instalar herramientas."
+      }
+    ]
+  },
+
+  /* ── CATEGORÍA 3: Marcos Normativos y Gobernanza ── */
+  cat3: {
+    id: 3,
+    nombre: "Marcos Normativos",
+    icono: "📋",
+    preguntas: [
+      {
+        id: "gov_1",
+        pregunta: "¿Qué es ISO/IEC 27001?",
+        variantes: ["explica iso 27001", "para qué sirve iso iec 27001", "iso 27001 sgsi"],
+        keywords: ["iso 27001", "iec 27001", "sgsi", "sistema gestion seguridad", "estandar internacional", "certificacion"],
+        respuesta: "<span class='keyword'>ISO/IEC 27001</span> es el estándar internacional para implementar Sistemas de Gestión de Seguridad de la Información (SGSI). Define requisitos para establecer, implementar, mantener y mejorar continuamente la seguridad, y se aplica a organizaciones de cualquier tipo o tamaño a nivel global corporativo."
+      },
+      {
+        id: "gov_2",
+        pregunta: "¿Qué es el MSPI de Colombia?",
+        variantes: ["que es el mspi", "modelo seguridad privacidad colombia", "mintic mspi"],
+        keywords: ["mspi", "colombia", "mintic", "sector publico", "modelo seguridad privacidad", "gobierno"],
+        respuesta: "El <span class='keyword'>MSPI</span> (Modelo de Seguridad y Privacidad de la Información) es el marco del MinTIC de Colombia para el sector público. Define lineamientos, controles y buenas prácticas de seguridad y privacidad que deben implementar las entidades gubernamentales colombianas para proteger la información ciudadana."
+      },
+      {
+        id: "gov_3",
+        pregunta: "¿Qué es el Ciclo PHVA?",
+        variantes: ["explica ciclo phva", "que es planear hacer verificar actuar", "mejora continua phva"],
+        keywords: ["phva", "planear", "hacer", "verificar", "actuar", "deming", "mejora continua", "ciclo"],
+        respuesta: "El <span class='keyword'>Ciclo PHVA</span> (Planear-Hacer-Verificar-Actuar) es el modelo de mejora continua aplicado a la seguridad de la información. Se compone de: <strong>Planear</strong> (definir objetivos y valorar riesgos), <strong>Hacer</strong> (implementar controles), <strong>Verificar</strong> (auditar efectividad) y <strong>Actuar</strong> (ejecutar acciones correctivas)."
+      },
+      {
+        id: "gov_4",
+        pregunta: "¿Cómo se relaciona ISO 27001 con ZTA?",
+        variantes: ["iso 27001 y zero trust", "sgsi confianza cero", "integrar iso con zta"],
+        keywords: ["iso 27001 zta", "sgsi zero trust", "alinear", "integrar", "complementar"],
+        respuesta: "ISO/IEC 27001 y ZTA son complementarios: el <span class='keyword'>SGSI de ISO 27001</span> provee el marco de gobernanza y gestión administrativa, mientras que <span class='keyword'>ZTA</span> aporta la arquitectura técnica de acceso seguro. La Acción 3 recomendada es alinear el SGSI con los principios de confianza cero para una seguridad integral."
+      },
+      {
+        id: "gov_5",
+        pregunta: "¿Qué son los próximos pasos para implementar ZTA?",
+        variantes: ["como implementar zero trust", "primeros pasos confianza cero", "plan implementacion zta"],
+        keywords: ["implementar", "proximos pasos", "accion", "piloto", "auditoria", "activos criticos", "superficie"],
+        respuesta: "Los tres próximos pasos recomendados son: <strong>Acción 1</strong> — auditar activos críticos y definir perímetros de superficie; <strong>Acción 2</strong> — iniciar un piloto de ZTA con verificación de identidad y dispositivo; <strong>Acción 3</strong> — alinear el SGSI (ISO 27001) con los principios de Confianza Cero para una gobernanza unificada."
+      }
+    ]
+  },
+
+  /* ── CATEGORÍA 4: Gestión de Riesgos e Incidentes ── */
+  cat4: {
+    id: 4,
+    nombre: "Riesgos e Incidentes",
+    icono: "⚠️",
+    preguntas: [
+      {
+        id: "risk_1",
+        pregunta: "¿Cuál es la fórmula del riesgo?",
+        variantes: ["formula riesgo ciberseguridad", "como se calcula el riesgo", "riesgo probabilidad impacto"],
+        keywords: ["formula riesgo", "r = p x i", "probabilidad impacto", "calculo riesgo", "nivel riesgo"],
+        respuesta: "La <span class='keyword'>Fórmula del Riesgo</span> es <strong>R = P × I</strong>, donde P es la Probabilidad (función de la amenaza y la vulnerabilidad) e I es el Impacto (severidad de la materialización de la amenaza). Esta fórmula permite priorizar controles según el nivel de riesgo resultante de cada activo."
+      },
+      {
+        id: "risk_2",
+        pregunta: "¿Qué es una amenaza en gestión de riesgos?",
+        variantes: ["define amenaza ciberseguridad", "que es una amenaza informatica", "tipos de amenazas"],
+        keywords: ["amenaza", "causa potencial", "incidente", "externa interna", "vector ataque"],
+        respuesta: "Una <span class='keyword'>Amenaza</span> es la causa potencial de un incidente de seguridad, que puede ser de origen externo (hackers, malware, desastres naturales) o interno (errores humanos, empleados deshonestos). Las amenazas se evalúan en función de su probabilidad de ocurrencia y el daño que podrían causar."
+      },
+      {
+        id: "risk_3",
+        pregunta: "¿Qué es una vulnerabilidad?",
+        variantes: ["define vulnerabilidad", "que es una debilidad en seguridad", "vulnerabilidad vs amenaza"],
+        keywords: ["vulnerabilidad", "debilidad", "activo", "explotable", "fallo", "brecha"],
+        respuesta: "Una <span class='keyword'>Vulnerabilidad</span> es la debilidad intrínseca de un activo de información (software desactualizado, configuración incorrecta, falta de cifrado) que puede ser explotada por una amenaza para causar daño. A diferencia de la amenaza, la vulnerabilidad es interna al sistema y puede ser corregida."
+      },
+      {
+        id: "risk_4",
+        pregunta: "¿Qué es el CSIRT/IRT y cuál es su rol?",
+        variantes: ["que hace el csirt", "equipo respuesta incidentes", "que es irt ciberseguridad"],
+        keywords: ["csirt", "irt", "equipo respuesta", "incidentes", "contencion", "erradicacion", "recuperacion"],
+        respuesta: "El <span class='keyword'>CSIRT</span> (Computer Security Incident Response Team) o IRT es un equipo especializado que centraliza la coordinación de acciones de <strong>contención, erradicación y recuperación</strong> ante incidentes de seguridad digital. Sus capacidades clave son la detección temprana y la mitigación de daños para reducir el impacto en la organización."
+      },
+      {
+        id: "risk_5",
+        pregunta: "¿Qué diferencia hay entre Seguridad de la Información y Ciberseguridad?",
+        variantes: ["infosec vs ciberseguridad", "diferencia seguridad informacion ciberseguridad", "que cubre cada disciplina"],
+        keywords: ["seguridad informacion", "ciberseguridad", "diferencia", "fisico digital", "infosec", "cybersecurity"],
+        respuesta: "La <span class='keyword'>Seguridad de la Información</span> (InfoSec) es un concepto más amplio: protege datos en cualquier medio, ya sea físico (documentos en papel, archivos físicos) o digital. La <span class='keyword'>Ciberseguridad</span> es un subconjunto que se enfoca específicamente en la infraestructura computacional y los datos digitales. Ambas son vitales y sinérgicas para la integridad organizacional."
+      }
+    ]
+  }
+};
+
+/* ══════════════════════════════════════════════════════════
+   ESTADO GLOBAL
+══════════════════════════════════════════════════════════ */
+// Contador persistente en localStorage
+let totalRespondidas = parseInt(localStorage.getItem('ciberbot_total') || '0');
+
+/* ══════════════════════════════════════════════════════════
+   UTILIDADES
+══════════════════════════════════════════════════════════ */
+
+/** Normaliza texto: minúsculas, sin tildes, sin puntuación */
+function normalizar(texto) {
+  return texto
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // quitar tildes
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Calcula puntaje de coincidencia entre input y pregunta */
+function calcularPuntaje(inputNorm, pregunta) {
+  let puntaje = 0;
+  const inputTokens = inputNorm.split(' ');
+
+  // Coincidencia exacta variantes
+  for (const variante of pregunta.variantes) {
+    if (normalizar(variante) === inputNorm) return 100;
+    if (inputNorm.includes(normalizar(variante)) || normalizar(variante).includes(inputNorm)) puntaje += 50;
+  }
+
+  // Coincidencia en keywords
+  for (const kw of pregunta.keywords) {
+    const kwNorm = normalizar(kw);
+    if (inputNorm.includes(kwNorm)) puntaje += 15;
+    // Coincidencia parcial por token
+    const kwTokens = kwNorm.split(' ');
+    for (const kwt of kwTokens) {
+      if (kwt.length >= 4 && inputTokens.some(it => it.includes(kwt) || kwt.includes(it))) {
+        puntaje += 5;
+      }
+    }
+  }
+
+  // Coincidencia en la pregunta principal
+  const pregNorm = normalizar(pregunta.pregunta);
+  if (inputNorm.includes(pregNorm.substring(0, 12))) puntaje += 20;
+  const pregTokens = pregNorm.split(' ');
+  for (const pt of pregTokens) {
+    if (pt.length >= 5 && inputTokens.includes(pt)) puntaje += 8;
+  }
+
+  return puntaje;
+}
+
+/** Busca la mejor respuesta en la base de conocimiento */
+function buscarRespuesta(userInput) {
+  const inputNorm = normalizar(userInput);
+  let mejorPuntaje = 0;
+  let mejorPregunta = null;
+  let mejorCat = null;
+
+  for (const catKey of Object.keys(KB)) {
+    const cat = KB[catKey];
+    for (const p of cat.preguntas) {
+      const puntaje = calcularPuntaje(inputNorm, p);
+      if (puntaje > mejorPuntaje) {
+        mejorPuntaje = puntaje;
+        mejorPregunta = p;
+        mejorCat = cat;
+      }
+    }
+  }
+
+  // Umbral mínimo de confianza
+  if (mejorPuntaje >= 10) {
+    return { encontrado: true, pregunta: mejorPregunta, cat: mejorCat, puntaje: mejorPuntaje };
+  }
+  return { encontrado: false };
+}
+
+/** Formatea la hora actual HH:MM */
+function horaActual() {
+  const now = new Date();
+  return now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+}
+
+/** Actualiza el contador en localStorage y en el DOM */
+function actualizarContador() {
+  totalRespondidas++;
+  localStorage.setItem('ciberbot_total', totalRespondidas);
+  const el = document.getElementById('qa-counter');
+  el.textContent = totalRespondidas === 1 ? '1 pregunta' : `${totalRespondidas} preguntas`;
+}
+
+/** Scroll al último mensaje */
+function scrollAbajo() {
+  const area = document.getElementById('chat-area');
+  area.scrollTop = area.scrollHeight;
+}
+
+/* ══════════════════════════════════════════════════════════
+   RENDERIZADO DE MENSAJES
+══════════════════════════════════════════════════════════ */
+
+/**
+ * Agrega un mensaje del bot o del usuario al chat.
+ * @param {string} texto - HTML o texto del mensaje
+ * @param {'bot'|'usr'} tipo
+ * @param {object|null} opciones - chips, badge, etc.
+ */
+function agregarMensaje(texto, tipo, opciones = {}) {
+  const area = document.getElementById('chat-area');
+  const row = document.createElement('div');
+  row.className = `msg-row ${tipo}`;
+
+  if (tipo === 'bot') {
+    // Avatar
+    const avatar = document.createElement('div');
+    avatar.className = 'bot-avatar';
+    avatar.textContent = '🛡️';
+    row.appendChild(avatar);
+  }
+
+  // Wrap
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble-wrap';
+
+  // Badge de categoría (opcional)
+  if (opciones.catId !== undefined) {
+    const badge = document.createElement('div');
+    badge.className = `cat-badge cat-${opciones.catId}`;
+    badge.textContent = `${opciones.catIcono} ${opciones.catNombre}`;
+    wrap.appendChild(badge);
+  }
+
+  // Burbuja
+  const burbuja = document.createElement('div');
+  burbuja.className = 'bubble';
+  burbuja.innerHTML = texto;
+
+  // Chips de sugerencia dentro de la burbuja (opcional)
+  if (opciones.chips && opciones.chips.length) {
+    const chipRow = document.createElement('div');
+    chipRow.className = 'quick-chips';
+    opciones.chips.forEach(chip => {
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.textContent = chip;
+      btn.addEventListener('click', () => enviarMensaje(chip));
+      chipRow.appendChild(btn);
+    });
+    burbuja.appendChild(chipRow);
+  }
+
+  wrap.appendChild(burbuja);
+
+  // Timestamp
+  const ts = document.createElement('div');
+  ts.className = 'bubble-time';
+  ts.textContent = horaActual();
+  wrap.appendChild(ts);
+
+  row.appendChild(wrap);
+  area.appendChild(row);
+  scrollAbajo();
+  return row;
+}
+
+/** Muestra el indicador de "escribiendo..." y lo reemplaza con la respuesta real */
+function responderConDelay(texto, tipo, opciones, delay = 600) {
+  const area = document.getElementById('chat-area');
+
+  // Burbuja de typing
+  const typingRow = document.createElement('div');
+  typingRow.className = 'msg-row bot';
+  typingRow.innerHTML = `
+    <div class="bot-avatar">🛡️</div>
+    <div class="bubble-wrap">
+      <div class="bubble typing-bubble">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>`;
+  area.appendChild(typingRow);
+  scrollAbajo();
+
+  return new Promise(resolve => {
+    setTimeout(() => {
+      typingRow.remove();
+      agregarMensaje(texto, tipo, opciones);
+      resolve();
+    }, delay);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   LÓGICA PRINCIPAL DEL CHATBOT
+══════════════════════════════════════════════════════════ */
+
+/** Genera chips de sugerencia por categoría (3 por categoría activa) */
+function obtenerChipsSugerencia(catId) {
+  const cat = KB[`cat${catId}`];
+  // Toma las primeras 2 preguntas como sugerencias
+  return cat.preguntas.slice(0, 2).map(p => p.pregunta);
+}
+
+/** Respuesta cuando no hay coincidencia */
+function generarRespuestaNoEncontrada() {
+  const categorias = Object.values(KB).map(c => c.nombre);
+  const catChips = Object.values(KB).map(c => `${c.icono} ${c.nombre}`);
+  return {
+    texto: `No encontré una respuesta exacta a tu pregunta. Puedo ayudarte con los siguientes temas — haz clic en una categoría para explorar:`,
+    chips: catChips
+  };
+}
+
+/** Proceso principal de envío y respuesta */
+async function enviarMensaje(texto) {
+  texto = texto.trim();
+  if (!texto) return;
+
+  // Deshabilitar input mientras procesa
+  const input = document.getElementById('user-input');
+  const btn = document.getElementById('send-btn');
+  input.disabled = true;
+  btn.disabled = true;
+
+  // Mostrar mensaje del usuario
+  agregarMensaje(texto, 'usr');
+  input.value = '';
+
+  // Verificar si es una categoría directa (desde chips)
+  const catDirecta = Object.values(KB).find(c => `${c.icono} ${c.nombre}` === texto);
+  if (catDirecta) {
+    const chips = catDirecta.preguntas.map(p => p.pregunta);
+    await responderConDelay(
+      `Aquí están los temas de <strong>${catDirecta.nombre}</strong>. ¿Sobre qué quieres aprender?`,
+      'bot',
+      { chips },
+      400
+    );
+    input.disabled = false; btn.disabled = false; input.focus(); return;
+  }
+
+  // Buscar respuesta en KB
+  const resultado = buscarRespuesta(texto);
+
+  if (resultado.encontrado) {
+    actualizarContador();
+    // Obtener 2 sugerencias relacionadas de la misma categoría (excluyendo la actual)
+    const sugerencias = resultado.cat.preguntas
+      .filter(p => p.id !== resultado.pregunta.id)
+      .slice(0, 2)
+      .map(p => p.pregunta);
+
+    await responderConDelay(
+      resultado.pregunta.respuesta,
+      'bot',
+      {
+        catId: resultado.cat.id,
+        catNombre: resultado.cat.nombre,
+        catIcono: resultado.cat.icono,
+        chips: sugerencias
+      },
+      650
+    );
+  } else {
+    // Respuesta por defecto con sugerencias de temas
+    const fallback = generarRespuestaNoEncontrada();
+    await responderConDelay(fallback.texto, 'bot', { chips: fallback.chips }, 400);
+  }
+
+  input.disabled = false;
+  btn.disabled = false;
+  input.focus();
+}
+
+/* ══════════════════════════════════════════════════════════
+   BARRA DE CATEGORÍAS
+══════════════════════════════════════════════════════════ */
+function renderizarBarraCategorias() {
+  const bar = document.getElementById('category-bar');
+  bar.innerHTML = '';
+
+  // Chip "Todos los temas"
+  const todoBtn = document.createElement('button');
+  todoBtn.className = 'cat-chip';
+  todoBtn.textContent = '📚 Todos los temas';
+  todoBtn.addEventListener('click', () => {
+    // Quitar active de todos
+    document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+    todoBtn.classList.add('active');
+    mostrarTodosTemas();
+  });
+  bar.appendChild(todoBtn);
+
+  // Una chip por categoría
+  Object.values(KB).forEach(cat => {
+    const chip = document.createElement('button');
+    chip.className = 'cat-chip';
+    chip.dataset.catId = cat.id;
+    chip.innerHTML = `${cat.icono} ${cat.nombre}`;
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      enviarMensaje(`${cat.icono} ${cat.nombre}`);
+    });
+    bar.appendChild(chip);
+  });
+}
+
+/** Muestra todas las categorías como chips en una burbuja */
+async function mostrarTodosTemas() {
+  const catChips = Object.values(KB).map(c => `${c.icono} ${c.nombre}`);
+  await responderConDelay(
+    '¡Claro! Aquí tienes todas las categorías disponibles. Haz clic en cualquiera para explorar sus preguntas:',
+    'bot',
+    { chips: catChips },
+    300
+  );
+}
+
+/* ══════════════════════════════════════════════════════════
+   MENSAJE DE BIENVENIDA
+══════════════════════════════════════════════════════════ */
+function mensajeBienvenida() {
+  const area = document.getElementById('chat-area');
+  area.innerHTML = '';
+
+  // Separador
+  const div = document.createElement('div');
+  div.className = 'divider-label';
+  div.textContent = 'Inicio de conversación';
+  area.appendChild(div);
+
+  // Actualizar contador en header
+  const el = document.getElementById('qa-counter');
+  el.textContent = totalRespondidas === 0 ? '0 preguntas'
+    : totalRespondidas === 1 ? '1 pregunta' : `${totalRespondidas} preguntas`;
+
+  // Mensaje 1: bienvenida
+  const texto1 = `¡Hola! Soy <strong>CiberBot</strong> 🛡️, tu asistente de <strong>Ciberseguridad y Arquitectura de Confianza Cero</strong>.
+    <br><br>
+    Puedo responderte sobre:
+    <ul style="margin:10px 0 0 18px;line-height:1.9">
+      <li>🔐 La <strong>Tríada CIA</strong> (Confidencialidad, Integridad, Disponibilidad)</li>
+      <li>🌐 <strong>Zero Trust Architecture</strong> (ZTA y NIST SP 1800-35)</li>
+      <li>📘 Guía <strong>NIST SP 1800-35</strong> y sus modelos de referencia</li>
+      <li>📋 <strong>Marcos normativos</strong>: ISO 27001, MSPI, NIST CSF</li>
+      <li>⚠️ <strong>Gestión de riesgos</strong> e incidentes (CSIRT, R=P×I)</li>
+    </ul>
+    <br>¿Por dónde quieres empezar?`;
+
+  const catChips = Object.values(KB).map(c => `${c.icono} ${c.nombre}`);
+
+  setTimeout(() => {
+    agregarMensaje(texto1, 'bot', { chips: catChips });
+  }, 300);
+}
+
+/* ══════════════════════════════════════════════════════════
+   EVENT LISTENERS
+══════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  // Renderizar barra de categorías
+  renderizarBarraCategorias();
+
+  // Mensaje inicial
+  mensajeBienvenida();
+
+  // Botón enviar
+  document.getElementById('send-btn').addEventListener('click', () => {
+    const v = document.getElementById('user-input').value;
+    if (v.trim()) enviarMensaje(v);
+  });
+
+  // Enter para enviar (Shift+Enter = nueva línea, pero es input no textarea)
+  document.getElementById('user-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      const v = document.getElementById('user-input').value;
+      if (v.trim()) enviarMensaje(v);
+    }
+  });
+
+  // Botón reiniciar
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    // Quitar active de categorías
+    document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+    mensajeBienvenida();
+  });
+});
+</script>
+</body>
+</html>

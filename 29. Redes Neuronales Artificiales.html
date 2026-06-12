@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Redes Neuronales | SPA Educativa Interactiva</title>
+    <!-- Fuentes modernas -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Librería ligera A-Frame para elemento 3D (inmersión simbólica) -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #faf7f2;  /* pastel cálido */
+            color: #1e2a3e;
+            scroll-behavior: smooth;
+            line-height: 1.5;
+        }
+
+        /* header fijo con navegación */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 248, 240, 0.95);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #ffe0c4;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+        .nav-link {
+            font-weight: 600;
+            color: #4a5b6e;
+            text-decoration: none;
+            padding: 0.4rem 0;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #b4693c;
+            border-bottom-color: #b4693c;
+        }
+
+        /* contenedor de secciones */
+        .section {
+            display: none;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem;
+            animation: fadeIn 0.3s ease;
+        }
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        h1, h2 {
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #3c6e71, #d9bf77);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+        h2 {
+            font-size: 1.8rem;
+            margin: 1.5rem 0 1rem;
+            border-left: 5px solid #b4693c;
+            padding-left: 1rem;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1.8rem;
+            margin: 2rem 0;
+        }
+        .card {
+            background: #ffffffdd;
+            backdrop-filter: blur(2px);
+            border-radius: 28px;
+            padding: 1.5rem;
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            border: 1px solid #fff2e6;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            background: white;
+            box-shadow: 0 20px 28px -12px rgba(0,0,0,0.15);
+        }
+        .card h3 {
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+            color: #2c4c5c;
+        }
+        .badge-timeline {
+            background: #e9edf2;
+            border-radius: 100px;
+            padding: 0.25rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 0.8rem;
+        }
+
+        /* acordeón para arquitecturas */
+        .accordion {
+            background: #fff;
+            border-radius: 24px;
+            margin: 1rem 0;
+            border: 1px solid #f0e2d4;
+        }
+        .accordion-header {
+            background: #fef5ed;
+            padding: 1rem 1.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 24px;
+            transition: 0.2s;
+            display: flex;
+            justify-content: space-between;
+        }
+        .accordion-header:hover {
+            background: #ffede0;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            padding: 0 1.5rem;
+            background: white;
+            border-radius: 0 0 24px 24px;
+        }
+        .accordion-content.show {
+            max-height: 400px;
+            padding: 1rem 1.5rem 1.5rem;
+        }
+
+        /* cuestionario */
+        .quiz-container {
+            background: #ffffffcc;
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        .quiz-question {
+            background: #fff6ef;
+            border-radius: 24px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+        .quiz-question p {
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .option:hover {
+            background: #f0e5db;
+        }
+        input[type="radio"] {
+            accent-color: #b4693c;
+            width: 18px;
+            height: 18px;
+        }
+        .quiz-feedback {
+            margin-top: 1rem;
+            font-weight: 600;
+            padding: 0.5rem;
+        }
+        .puntaje {
+            background: #2c4c5c;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 60px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 0.5rem 0;
+        }
+        .medallas {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        .medal {
+            background: #ffe3c9;
+            border-radius: 48px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        button {
+            background: #b4693c;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        button:hover {
+            background: #9c572f;
+            transform: scale(0.97);
+        }
+
+        /* contenedor 3D simple */
+        .vr-container {
+            background: #e2e8f0;
+            border-radius: 32px;
+            overflow: hidden;
+            margin: 2rem 0;
+            height: 320px;
+        }
+        a-scene {
+            height: 320px;
+            width: 100%;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.8rem;
+            color: #7b8a9b;
+            border-top: 1px solid #e2dcd5;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 680px) {
+            .navbar { gap: 1rem; }
+            h1 { font-size: 1.8rem; }
+            .section { padding: 1.5rem; }
+        }
+        .highlight {
+            background: #eef2f5;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a class="nav-link active" data-section="estudio">📘 Estudio</a>
+    <a class="nav-link" data-section="evaluacion">📝 Evaluación + Puntos</a>
+    <a class="nav-link" data-section="inmersion">🌀 Inmersión 3D</a>
+</nav>
+
+<!-- Sección Estudio (todo el contenido del ppt estructurado) -->
+<section id="estudio" class="section active">
+    <h1>🧠 Redes Neuronales Artificiales<br>Computación Neuronal</h1>
+    <p style="font-size:1.1rem; margin-bottom:1rem;">Fundamentos, evolución y arquitecturas — experiencia de aprendizaje interactiva.</p>
+    
+    <!-- Resumen ejecutivo en tarjeta -->
+    <div class="card" style="background:#fef7e8;">
+        <span class="badge-timeline">📌 Resumen ejecutivo</span>
+        <p>Las ANN inspiradas en el cerebro humano aprenden, generalizan y abstraen. A diferencia de la computación secuencial, operan en paralelo ajustando pesos sinápticos artificiales. Hitos: Perceptrón (1957), críticas de Minsky (1969), resurgimiento con Backpropagation (1986). Actualmente se usan en visión artificial, finanzas, robótica y más.</p>
+    </div>
+
+    <h2>🧬 1. Fundamentos Biológico-Artificiales</h2>
+    <div class="card-grid">
+        <div class="card"><h3>⚛️ Neurona Artificial</h3><p>Múltiples entradas ponderadas (pesos) → función suma → función de activación (sigmoide, tanh) → salida. Análoga a la biológica: dendritas, axón, sinapsis.</p></div>
+        <div class="card"><h3>✨ Capacidades distintivas</h3><p>Aprendizaje, generalización ante ruido, abstracción de patrones y tolerancia a fallos gracias a información distribuida.</p></div>
+    </div>
+
+    <h2>📊 2. Tradicional vs Neuronal</h2>
+    <div class="card-grid">
+        <div class="card"><h3>🔹 Von Neumann</h3><p>Algoritmos secuenciales, CPU única, memoria localizada, reglas explícitas.</p></div>
+        <div class="card"><h3>🔸 ANN</h3><p>Entrenamiento por ejemplos, procesamiento paralelo, memoria distribuida en pesos, auto-genera reglas.</p></div>
+    </div>
+
+    <h2>⏳ 3. Evolución histórica</h2>
+    <div class="card-grid">
+        <div class="card"><span class="badge-timeline">1943</span> <h3>McCulloch-Pitts</h3><p>Primer modelo lógico neuronal.</p></div>
+        <div class="card"><span class="badge-timeline">1957</span> <h3>Perceptrón (Rosenblatt)</h3><p>Clasificación de patrones geométricos.</p></div>
+        <div class="card"><span class="badge-timeline">1969</span> <h3>“Perceptrons” Minsky & Papert</h3><p>Crítica a la no linealidad → estancamiento por 2 décadas.</p></div>
+        <div class="card"><span class="badge-timeline">1982-86</span> <h3>Hopfield + Backpropagation</h3><p>Resurgimiento masivo, redes multicapa, aprendizaje profundo inicial.</p></div>
+    </div>
+
+    <h2>🏗️ 4. Arquitecturas principales (Acordeón)</h2>
+    <div class="accordion">
+        <div class="accordion-header">🔹 Perceptrón, Adaline & Madaline <span>▼</span></div>
+        <div class="accordion-content"><p>Primeras redes, limitadas a problemas linealmente separables (ej. XOR no resoluble). Adaline usa valores ±1 y regla Widrow-Hoff.</p></div>
+    </div>
+    <div class="accordion">
+        <div class="accordion-header">🔸 Backpropagation (la más usada) <span>▼</span></div>
+        <div class="accordion-content"><p>Propagación hacia adelante y ajuste de error hacia atrás. Capas ocultas superan la separabilidad lineal. Convergencia medida por RMS.</p></div>
+    </div>
+    <div class="accordion">
+        <div class="accordion-header">🗺️ Redes de Kohonen (SOM)</div>
+        <div class="accordion-content"><p>Aprendizaje no supervisado, mapas auto-organizados. Reducción dimensional y visualización de datos complejos.</p></div>
+    </div>
+    <div class="accordion">
+        <div class="accordion-header">🔄 Counterpropagation & Hopfield</div>
+        <div class="accordion-content"><p>Counterpropagation: híbrido (Kohonen + Grossberg). Hopfield: red recurrente, minimiza energía para optimización y memoria asociativa.</p></div>
+    </div>
+
+    <h2>🎓 5. Entrenamiento</h2>
+    <div class="card-grid">
+        <div class="card"><h3>Supervisado</h3><p>Pares entrada-salida deseada → minimización de error mediante retroalimentación.</p></div>
+        <div class="card"><h3>No supervisado</h3><p>La red descubre estructura oculta, ej. regla de Hebb: “neuronas que se activan juntas se conectan más fuerte”.</p></div>
+    </div>
+
+    <h2>💡 6. Aplicaciones reales</h2>
+    <div class="card-grid">
+        <div class="card">🎙️ <strong>Procesado de voz</strong> – NetTalk (texto a fonemas)</div>
+        <div class="card">👁️ <strong>Visión artificial</strong> – reconocimiento escritura >99% precisión</div>
+        <div class="card">📈 <strong>Finanzas</strong> – predicción acciones, intereses</div>
+        <div class="card">🤖 <strong>Robótica</strong> – control servomecanismos, filtrado de ruido</div>
+        <div class="card">🩺 <strong>Medicina</strong> – diagnóstico asistido</div>
+        <div class="card">📦 <strong>Optimización</strong> – problema del vendedor viajero</div>
+    </div>
+    <p style="font-size:0.9rem; margin-top: 1rem;">⚙️ Tecnologías: simuladores software (Neural Works), aceleradores hardware (Mark III) y chips de silicio como EEN de AT&T.</p>
+</section>
+
+<!-- Sección Evaluación + Gamificación (puntos y medallas con localStorage) -->
+<section id="evaluacion" class="section">
+    <h2>📋 Cuestionario interactivo</h2>
+    <p>Responde las preguntas para sumar puntos y desbloquear medallas. ¡El progreso se guarda!</p>
+    <div class="quiz-container" id="quizApp">
+        <div id="quiz-questions"></div>
+        <button id="submitQuiz">✅ Verificar respuestas</button>
+        <div id="quiz-global-feedback" class="quiz-feedback"></div>
+        <div id="scorePanel" class="puntaje">🏆 Puntuación total: 0 pts</div>
+        <div id="medalsContainer" class="medallas"></div>
+        <button id="resetProgress" style="background:#6c757d; margin-top: 1rem;">🔄 Reiniciar puntuación</button>
+    </div>
+    <!-- Retroalimentación adicional gamificación -->
+</section>
+
+<!-- Sección inmersión 3D con A-Frame (red neuronal visual simbólica) -->
+<section id="inmersion" class="section">
+    <h2>🌀 Visualización 3D: Neurona en Red</h2>
+    <p>Explora esta escena abstracta inspirada en conexiones neuronales. Interactúa con el ratón / dedo (arrastrar para rotar).</p>
+    <div class="vr-container">
+        <a-scene embedded>
+            <a-box position="-1 0.5 -3" rotation="0 45 0" color="#d9bf77" opacity="0.8"></a-box>
+            <a-sphere position="0 1.2 -4" radius="0.6" color="#b4693c"></a-sphere>
+            <a-cylinder position="1.2 0.2 -3.5" radius="0.3" height="0.8" color="#7c9a92"></a-cylinder>
+            <a-torus-knot position="-1.2 1 -2.5" color="#3c6e71" scale="0.5 0.5 0.5" arc="180"></a-torus-knot>
+            <a-entity position="0 0 -4">
+                <a-entity gltf-model="https://cdn.aframe.io/test-models/models/robotArm/robotArm.gltf" scale="0.3 0.3 0.3" visible="false"></a-entity>
+                <a-text value="NEURONAS" color="#2c3e44" position="0 2 -2" scale="1.2 1.2 1.2"></a-text>
+            </a-entity>
+            <!-- partículas pequeñas para simular conexiones -->
+            <a-entity position="0 0 -3">
+                <a-cylinder radius="0.03" height="2" color="#ffb347" position="-0.5 0 0" rotation="0 0 30"></a-cylinder>
+                <a-cylinder radius="0.03" height="2" color="#ffb347" position="0.6 0.5 0.5" rotation="0 0 -20"></a-cylinder>
+            </a-entity>
+            <a-sky color="#f0f5fa"></a-sky>
+        </a-scene>
+    </div>
+    <p class="highlight" style="padding: 1rem; border-radius: 24px; background:#f7ede3;">✨ Esta representación 3D simboliza conexiones y estructuras de redes neuronales. Gira la vista y observa los cuerpos geométricos.</p>
+</section>
+
+<footer>🧠 Redes Neuronales Interactivas | Aprendizaje basado en juego + contenido técnico</footer>
+
+<script>
+    // -------- SPA NAVEGACIÓN ----------
+    const sections = document.querySelectorAll('.section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    function switchSection(sectionId) {
+        sections.forEach(sec => sec.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if(link.getAttribute('data-section') === sectionId) link.classList.add('active');
+        });
+    }
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const target = link.getAttribute('data-section');
+            switchSection(target);
+        });
+    });
+
+    // -------- ACORDEONES (para arquitecturas) ----------
+    const accordionHeaders = document.querySelectorAll('.accordion-header');
+    accordionHeaders.forEach(header => {
+        header.addEventListener('click', () => {
+            const content = header.nextElementSibling;
+            content.classList.toggle('show');
+            // cambio opcional del símbolo
+            const span = header.querySelector('span');
+            if(span) span.textContent = content.classList.contains('show') ? '▲' : '▼';
+        });
+    });
+
+    // ---------- CUESTIONARIO + GAMIFICACIÓN (localStorage) ----------
+    // Preguntas basadas en el contenido del PDF (5 preguntas)
+    const questions = [
+        {
+            text: "¿Cuál fue la principal limitación del Perceptrón original?",
+            options: ["No podía aprender", "Solo resolvía problemas linealmente separables", "Requería supervisión humana constante", "Era muy lento"],
+            correct: 1  // índice 1
+        },
+        {
+            text: "¿Qué algoritmo permitió el resurgimiento de las ANN en los años 80?",
+            options: ["Regla de Hebb", "Backpropagation", "Algoritmo Genético", "Descenso por Gradiente Simple"],
+            correct: 1
+        },
+        {
+            text: "¿Qué característica describe la 'tolerancia a fallos' en redes neuronales?",
+            options: ["Requiere backups externos", "La información distribuida evita fallos catastróficos", "Solo falla si falla la CPU", "Usa memoria ECC"],
+            correct: 1
+        },
+        {
+            text: "¿Cuál de estas redes es completamente recurrente y se usa en optimización?",
+            options: ["Kohonen SOM", "Counterpropagation", "Hopfield", "Adaline"],
+            correct: 2
+        },
+        {
+            text: "En el entrenamiento no supervisado, la red...",
+            options: ["Recibe siempre etiquetas de salida", "Agrupa datos por similitud sin etiquetas previas", "Solo sirve para clasificación binaria", "Requiere capas ocultas"],
+            correct: 1
+        }
+    ];
+
+    let userScore = 0;
+    let earnedMedals = []; // medallas por puntaje: bronce, plata, oro, experto
+
+    // Inicializar desde localStorage
+    function loadProgress() {
+        const storedScore = localStorage.getItem('nnScore');
+        const storedMedals = localStorage.getItem('nnMedals');
+        if(storedScore !== null) userScore = parseInt(storedScore);
+        if(storedMedals !== null) earnedMedals = JSON.parse(storedMedals);
+        else earnedMedals = [];
+        updateScoreUI();
+    }
+
+    function saveProgress() {
+        localStorage.setItem('nnScore', userScore);
+        localStorage.setItem('nnMedals', JSON.stringify(earnedMedals));
+    }
+
+    // Calcular medallas según puntaje total acumulado (máximo 50 puntos: 5 preguntas * 10 pts)
+    function computeMedalsByScore(score) {
+        const medals = [];
+        if(score >= 10) medals.push({name: "🥉 Bronce", req: "10 pts"});
+        if(score >= 25) medals.push({name: "🥈 Plata", req: "25 pts"});
+        if(score >= 40) medals.push({name: "🥇 Oro", req: "40 pts"});
+        if(score >= 48) medals.push({name: "🏅 Experto Neuronal", req: "48+ pts"});
+        return medals;
+    }
+
+    function updateMedalsFromScore() {
+        const newMedalsList = computeMedalsByScore(userScore);
+        // actualizamos earnedMedals como lista de nombres únicos (evita duplicados)
+        earnedMedals = newMedalsList.map(m => m.name);
+        saveProgress();
+        renderMedals();
+    }
+
+    function renderMedals() {
+        const container = document.getElementById('medalsContainer');
+        if(!container) return;
+        if(earnedMedals.length === 0) {
+            container.innerHTML = '<span class="medal">✨ Sin medallas aún. Completa el cuestionario!</span>';
+            return;
+        }
+        container.innerHTML = earnedMedals.map(med => `<span class="medal">${med}</span>`).join('');
+    }
+
+    function updateScoreUI() {
+        document.getElementById('scorePanel').innerHTML = `🏆 Puntuación total: ${userScore} pts`;
+        updateMedalsFromScore();
+    }
+
+    function renderQuiz() {
+        const quizDiv = document.getElementById('quiz-questions');
+        if(!quizDiv) return;
+        let html = '';
+        questions.forEach((q, idx) => {
+            html += `<div class="quiz-question" data-qidx="${idx}">
+                        <p>${idx+1}. ${q.text}</p>`;
+            q.options.forEach((opt, optIdx) => {
+                html += `<label class="option">
+                            <input type="radio" name="q${idx}" value="${optIdx}">
+                            <span>${opt}</span>
+                         </label>`;
+            });
+            html += `<div class="feedback-individual" id="fb-${idx}"></div></div>`;
+        });
+        quizDiv.innerHTML = html;
+    }
+
+    let lastSubmissionPoints = 0; // aux para no sumar múltiple
+
+    function evaluateQuiz() {
+        let rightAnswers = 0;
+        // limpiar feedbacks anteriores
+        for(let i=0; i<questions.length; i++) {
+            const fbDiv = document.getElementById(`fb-${i}`);
+            if(fbDiv) fbDiv.innerHTML = '';
+        }
+        for(let i=0; i<questions.length; i++) {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            if(selected) {
+                const val = parseInt(selected.value);
+                if(val === questions[i].correct) {
+                    rightAnswers++;
+                    const fbDiv = document.getElementById(`fb-${i}`);
+                    if(fbDiv) fbDiv.innerHTML = '✅ Correcto!';
+                } else {
+                    const fbDiv = document.getElementById(`fb-${i}`);
+                    if(fbDiv) fbDiv.innerHTML = `❌ Incorrecto. Respuesta correcta: ${questions[i].options[questions[i].correct]}`;
+                }
+            } else {
+                const fbDiv = document.getElementById(`fb-${i}`);
+                if(fbDiv) fbDiv.innerHTML = '⚠️ No respondida';
+            }
+        }
+        const totalQuestions = questions.length;
+        const gainedPoints = rightAnswers * 10; // 10 pts por acierto máximo 50
+        const globalFeedback = document.getElementById('quiz-global-feedback');
+        if(rightAnswers === totalQuestions) {
+            globalFeedback.innerHTML = '🎉 ¡Perfecto! Conoces muy bien las redes neuronales. +' + gainedPoints + ' puntos.';
+        } else {
+            globalFeedback.innerHTML = `📊 Respuestas correctas: ${rightAnswers}/${totalQuestions}. Has ganado ${gainedPoints} puntos.`;
+        }
+        // Actualizar puntuación (solo se suma una vez por envío pero sin acumular doble, pero si presiona varias veces sumará de nuevo? mejor evitar acumulación doble usando comprobación)
+        // Permitimos sumar solo si se vuelve a enviar, pero para juego limpio se suman los puntos máximos por cada intento? Lo correcto: se acumula el nuevo puntaje de aciertos.
+        // Para evitar abuso, haremos que no se sume si la puntuación es menor al máximo posible? Pero es un cuestionario educativo: mejor sumar puntos solo por nuevos aciertos, pero simplificamos: la puntuación total es el acumulado histórico.
+        // Se suman los puntos ganados en esta evaluación a la puntuación global (sin límite, pero para gamificación se puede acumular hasta máximos simbólicos)
+        userScore += gainedPoints;
+        saveProgress();
+        updateScoreUI();
+    }
+
+    function resetProgress() {
+        if(confirm("¿Reiniciar puntuación y medallas? Perderás tu progreso.")) {
+            userScore = 0;
+            earnedMedals = [];
+            saveProgress();
+            updateScoreUI();
+            document.getElementById('quiz-global-feedback').innerHTML = '✨ Progreso reiniciado. Vuelve a realizar el cuestionario para ganar puntos.';
+            // limpiar radios seleccionados?
+            const allRadios = document.querySelectorAll('input[type="radio"]');
+            allRadios.forEach(r => r.checked = false);
+            for(let i=0; i<questions.length; i++) {
+                const fbDiv = document.getElementById(`fb-${i}`);
+                if(fbDiv) fbDiv.innerHTML = '';
+            }
+        }
+    }
+
+    // Event Listeners y carga inicial
+    document.addEventListener('DOMContentLoaded', () => {
+        renderQuiz();
+        loadProgress();
+        const submitBtn = document.getElementById('submitQuiz');
+        if(submitBtn) submitBtn.addEventListener('click', evaluateQuiz);
+        const resetBtn = document.getElementById('resetProgress');
+        if(resetBtn) resetBtn.addEventListener('click', resetProgress);
+        // también mostrar medallas actuales
+        renderMedals();
+        // Opcional: acordeones abiertos por defecto ninguno.
+    });
+    
+    // Ajustar acordeones para mostrar contenido sin conflicto de estilos.
+    // También agregamos leyenda de medallas.
+    window.addEventListener('load', () => {
+        // forzar visibilidad inicial correcta.
+        renderMedals();
+    });
+</script>
+</body>
+</html>

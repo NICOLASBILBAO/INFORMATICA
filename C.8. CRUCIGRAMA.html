@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciber-Crucigrama: IA en SST</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a1a;
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff00c8;
+            --glass-bg: rgba(16, 20, 40, 0.7);
+            --glass-border: rgba(0, 243, 255, 0.4);
+            --text-main: #e0e0ff;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 50%, #12142b 0%, #05050f 100%);
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(var(--glass-border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--glass-border) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.05;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 15px rgba(0, 243, 255, 0.6);
+            font-size: 3rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+            margin-top: 0.5rem;
+        }
+
+        main {
+            display: flex;
+            gap: 2rem;
+            max-width: 1400px;
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            z-index: 1;
+        }
+
+        #crossword-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 2rem;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15), inset 0 0 20px rgba(0, 243, 255, 0.05);
+            display: inline-flex;
+            flex-direction: column;
+            overflow: auto;
+            max-width: 100%;
+        }
+
+        .grid-row {
+            display: flex;
+        }
+
+        .cell {
+            width: 45px;
+            height: 45px;
+            position: relative;
+            margin: 1px;
+        }
+
+        .cell.empty {
+            visibility: hidden;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            text-align: center;
+            font-size: 1.5rem;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+
+        .cell input:focus {
+            outline: none;
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 15px var(--neon-pink), inset 0 0 10px rgba(255, 0, 200, 0.3);
+            background: rgba(255, 0, 200, 0.1);
+            z-index: 10;
+            position: relative;
+        }
+
+        .cell .number {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        #clues-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
+            width: 400px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        /* Scrollbar styles */
+        #clues-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #clues-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        #clues-container::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 4px;
+        }
+
+        .clue-section {
+            margin-bottom: 2rem;
+        }
+
+        .clue-section h2 {
+            color: var(--neon-pink);
+            font-family: 'Orbitron', sans-serif;
+            border-bottom: 2px solid var(--neon-pink);
+            padding-bottom: 0.5rem;
+            margin-top: 0;
+            text-shadow: 0 0 10px rgba(255, 0, 200, 0.5);
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            padding: 0.8rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+
+        li:hover {
+            background: rgba(0, 243, 255, 0.1);
+            border-left: 3px solid var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+
+        strong {
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .controls {
+            margin-top: 3rem;
+            display: flex;
+            gap: 1.5rem;
+            z-index: 1;
+        }
+
+        button {
+            background: rgba(0, 243, 255, 0.05);
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 1rem 2rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            backdrop-filter: blur(5px);
+        }
+
+        button:hover {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--neon-cyan);
+            transform: translateY(-2px);
+        }
+
+        button#new-btn {
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+            background: rgba(255, 0, 200, 0.05);
+        }
+
+        button#new-btn:hover {
+            background: var(--neon-pink);
+            color: #fff;
+            box-shadow: 0 0 20px var(--neon-pink);
+        }
+
+        .correct {
+            border-color: #00ff00 !important;
+            color: #00ff00 !important;
+            text-shadow: 0 0 8px #00ff00;
+            box-shadow: inset 0 0 15px rgba(0, 255, 0, 0.3) !important;
+            background: rgba(0, 255, 0, 0.1) !important;
+        }
+
+        .incorrect {
+            border-color: #ff0055 !important;
+            color: #ff0055 !important;
+            text-shadow: 0 0 8px #ff0055;
+            box-shadow: inset 0 0 15px rgba(255, 0, 85, 0.3) !important;
+            background: rgba(255, 0, 85, 0.1) !important;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 900px) {
+            main {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            #clues-container {
+                width: 100%;
+                max-width: 600px;
+            }
+
+            .cell {
+                width: 35px;
+                height: 35px;
+            }
+
+            .cell input {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>IA en Seguridad y Salud Laboral</h1>
+        <p>Resuelve el Ciber-Crucigrama y descifra los términos clave del futuro de la prevención.</p>
+    </header>
+    <main>
+        <div id="crossword-container">
+            <!-- Grid generated by JS -->
+        </div>
+        <aside id="clues-container">
+            <div class="clue-section">
+                <h2>Horizontales</h2>
+                <ul id="across-clues"></ul>
+            </div>
+            <div class="clue-section">
+                <h2>Verticales</h2>
+                <ul id="down-clues"></ul>
+            </div>
+        </aside>
+    </main>
+    <div class="controls">
+        <button id="check-btn">Verificar Datos</button>
+        <button id="new-btn">Regenerar Matriz</button>
+    </div>
+
+    <script>
+        const wordsData = [
+            { word: "PREDICTIVO", clue: "Análisis o modelo algorítmico que anticipa posibles accidentes laborales basándose en datos históricos." },
+            { word: "MONITORIZACION", clue: "Vigilancia continua en tiempo real del entorno laboral y signos vitales mediante biosensores e IA." },
+            { word: "ROBOTICA", clue: "Uso de máquinas automatizadas y exoesqueletos para realizar tareas peligrosas, reduciendo riesgos humanos." },
+            { word: "SIMULACION", clue: "Creación de un entorno virtual inmersivo (VR/AR) para entrenar a los trabajadores en situaciones de alto riesgo." },
+            { word: "SINIESTRALIDAD", clue: "Frecuencia, proporción o índice estadístico de accidentes que ocurren en el lugar de trabajo." },
+            { word: "PREVENCION", clue: "Conjunto de medidas tecnológicas y humanas enfocadas a evitar que se materialicen los riesgos laborales." },
+            { word: "PRIVACIDAD", clue: "Derecho a la protección de datos personales y biométricos de los trabajadores al implementar sistemas de vigilancia de IA." },
+            { word: "SESGOS", clue: "Errores sistemáticos en algoritmos que pueden llevar a decisiones injustas, discriminatorias o fallos de seguridad." }
+        ];
+
+        let currentPlacements = [];
+
+        function generateCrossword() {
+            const grid_size = 40;
+
+            for (let attempt = 0; attempt < 500; attempt++) {
+                let grid = Array.from({ length: grid_size }, () => Array(grid_size).fill(' '));
+                let placements = [];
+                // Clone and sort descending by length
+                let words = JSON.parse(JSON.stringify(wordsData)).sort((a, b) => b.word.length - a.word.length);
+
+                function canPlace(word, row, col, dr, dc) {
+                    if (row < 0 || row >= grid_size || col < 0 || col >= grid_size) return false;
+                    if (row + dr * (word.length - 1) >= grid_size || row + dr * (word.length - 1) < 0) return false;
+                    if (col + dc * (word.length - 1) >= grid_size || col + dc * (word.length - 1) < 0) return false;
+
+                    let intersects = false;
+                    for (let i = 0; i < word.length; i++) {
+                        let r = row + dr * i;
+                        let c = col + dc * i;
+                        if (grid[r][c] === word[i]) {
+                            intersects = true;
+                        } else if (grid[r][c] !== ' ') {
+                            return false;
+                        } else {
+                            // Check adjacent cells so words don't touch unless intersecting
+                            if (dr === 0) {
+                                if (r > 0 && grid[r - 1][c] !== ' ') return false;
+                                if (r < grid_size - 1 && grid[r + 1][c] !== ' ') return false;
+                            }
+                            if (dc === 0) {
+                                if (c > 0 && grid[r][c - 1] !== ' ') return false;
+                                if (c < grid_size - 1 && grid[r][c + 1] !== ' ') return false;
+                            }
+                        }
+                    }
+                    // Check before and after word
+                    if (dr === 0) {
+                        if (col > 0 && grid[row][col - 1] !== ' ') return false;
+                        if (col + word.length < grid_size && grid[row][col + word.length] !== ' ') return false;
+                    }
+                    if (dc === 0) {
+                        if (row > 0 && grid[row - 1][col] !== ' ') return false;
+                        if (row + word.length < grid_size && grid[row + word.length][col] !== ' ') return false;
+                    }
+                    return intersects;
+                }
+
+                function placeWord(wordObj, row, col, dr, dc) {
+                    let word = wordObj.word;
+                    for (let i = 0; i < word.length; i++) {
+                        grid[row + dr * i][col + dc * i] = word[i];
+                    }
+                    placements.push({ ...wordObj, row, col, dr, dc });
+                }
+
+                let firstWord = words[0];
+                placeWord(firstWord, Math.floor(grid_size / 2), Math.floor(grid_size / 2) - Math.floor(firstWord.word.length / 2), 0, 1);
+
+                let allPlaced = true;
+                for (let i = 1; i < words.length; i++) {
+                    let wordObj = words[i];
+                    let word = wordObj.word;
+                    let placed = false;
+
+                    for (let retries = 0; retries < 150; retries++) {
+                        let possible = [];
+                        for (let r = 0; r < grid_size; r++) {
+                            for (let c = 0; c < grid_size; c++) {
+                                if (word.includes(grid[r][c])) {
+                                    for (let char_idx = 0; char_idx < word.length; char_idx++) {
+                                        if (word[char_idx] === grid[r][c]) {
+                                            if (canPlace(word, r, c - char_idx, 0, 1)) {
+                                                possible.push({ r: r, c: c - char_idx, dr: 0, dc: 1 });
+                                            }
+                                            if (canPlace(word, r - char_idx, c, 1, 0)) {
+                                                possible.push({ r: r - char_idx, c: c, dr: 1, dc: 0 });
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (possible.length > 0) {
+                            let choice = possible[Math.floor(Math.random() * possible.length)];
+                            placeWord(wordObj, choice.r, choice.c, choice.dr, choice.dc);
+                            placed = true;
+                            break;
+                        }
+                    }
+                    if (!placed) {
+                        allPlaced = false;
+                        break;
+                    }
+                }
+
+                if (allPlaced) {
+                    let min_r = Math.min(...placements.map(p => p.row));
+                    let max_r = Math.max(...placements.map(p => p.row + p.dr * (p.word.length - 1)));
+                    let min_c = Math.min(...placements.map(p => p.col));
+                    let max_c = Math.max(...placements.map(p => p.col + p.dc * (p.word.length - 1)));
+
+                    let finalPlacements = placements.map(p => ({
+                        ...p,
+                        row: p.row - min_r,
+                        col: p.col - min_c
+                    }));
+
+                    let finalGrid = [];
+                    for (let r = min_r; r <= max_r; r++) {
+                        finalGrid.push(grid[r].slice(min_c, max_c + 1));
+                    }
+
+                    return { grid: finalGrid, placements: finalPlacements };
+                }
+            }
+            return null;
+        }
+
+        function initGame() {
+            const data = generateCrossword();
+            if (!data) {
+                alert("Error calculando la matriz algorítmica. Intentando de nuevo...");
+                initGame();
+                return;
+            }
+
+            currentPlacements = data.placements;
+            renderGrid(data.grid, data.placements);
+            renderClues(data.placements);
+        }
+
+        function renderGrid(grid, placements) {
+            const container = document.getElementById('crossword-container');
+            container.innerHTML = '';
+
+            let startCells = {};
+            let num = 1;
+            placements.forEach(p => {
+                let key = `${p.row},${p.col}`;
+                if (!startCells[key]) {
+                    startCells[key] = num++;
+                }
+                p.number = startCells[key];
+            });
+
+            grid.forEach((row, rIdx) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'grid-row';
+                row.forEach((cellChar, cIdx) => {
+                    const cellDiv = document.createElement('div');
+                    cellDiv.className = 'cell';
+
+                    if (cellChar === ' ') {
+                        cellDiv.classList.add('empty');
+                    } else {
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.dataset.r = rIdx;
+                        input.dataset.c = cIdx;
+                        input.autocomplete = "off";
+
+                        input.addEventListener('input', function (e) {
+                            this.value = this.value.toUpperCase();
+                            this.classList.remove('correct', 'incorrect');
+                            if (this.value.length === 1) {
+                                autoAdvance(this);
+                            }
+                        });
+
+                        input.addEventListener('keydown', function (e) {
+                            if (e.key === 'Backspace' && this.value === '') {
+                                autoBack(this);
+                            } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                                navigateGrid(this, e.key);
+                                e.preventDefault();
+                            }
+                        });
+
+                        cellDiv.appendChild(input);
+
+                        let key = `${rIdx},${cIdx}`;
+                        if (startCells[key]) {
+                            const numSpan = document.createElement('span');
+                            numSpan.className = 'number';
+                            numSpan.textContent = startCells[key];
+                            cellDiv.appendChild(numSpan);
+                        }
+                    }
+                    rowDiv.appendChild(cellDiv);
+                });
+                container.appendChild(rowDiv);
+            });
+        }
+
+        function autoAdvance(currentInput) {
+            let r = parseInt(currentInput.dataset.r);
+            let c = parseInt(currentInput.dataset.c);
+
+            // Prefer horizontal if possible, else vertical
+            let nextR = r, nextC = c + 1;
+            let nextInput = document.querySelector(`input[data-r="${nextR}"][data-c="${nextC}"]`);
+
+            if (!nextInput) {
+                nextR = r + 1; nextC = c;
+                nextInput = document.querySelector(`input[data-r="${nextR}"][data-c="${nextC}"]`);
+            }
+            if (nextInput) {
+                nextInput.focus();
+            }
+        }
+
+        function autoBack(currentInput) {
+            let r = parseInt(currentInput.dataset.r);
+            let c = parseInt(currentInput.dataset.c);
+
+            let prevR = r, prevC = c - 1;
+            let prevInput = document.querySelector(`input[data-r="${prevR}"][data-c="${prevC}"]`);
+
+            if (!prevInput) {
+                prevR = r - 1; prevC = c;
+                prevInput = document.querySelector(`input[data-r="${prevR}"][data-c="${prevC}"]`);
+            }
+            if (prevInput) {
+                prevInput.focus();
+            }
+        }
+
+        function navigateGrid(currentInput, key) {
+            let r = parseInt(currentInput.dataset.r);
+            let c = parseInt(currentInput.dataset.c);
+
+            if (key === 'ArrowRight') c++;
+            if (key === 'ArrowLeft') c--;
+            if (key === 'ArrowDown') r++;
+            if (key === 'ArrowUp') r--;
+
+            let nextInput = document.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+            if (nextInput) nextInput.focus();
+        }
+
+        function renderClues(placements) {
+            const acrossList = document.getElementById('across-clues');
+            const downList = document.getElementById('down-clues');
+            acrossList.innerHTML = '';
+            downList.innerHTML = '';
+
+            let sortedPlacements = [...placements].sort((a, b) => a.number - b.number);
+
+            sortedPlacements.forEach(p => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${p.number}.</strong> ${p.clue}`;
+
+                li.addEventListener('mouseenter', () => highlightWord(p, true));
+                li.addEventListener('mouseleave', () => highlightWord(p, false));
+
+                if (p.dr === 0) {
+                    acrossList.appendChild(li);
+                } else {
+                    downList.appendChild(li);
+                }
+            });
+        }
+
+        function highlightWord(placement, active) {
+            for (let i = 0; i < placement.word.length; i++) {
+                let r = placement.row + placement.dr * i;
+                let c = placement.col + placement.dc * i;
+                let input = document.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+                if (input) {
+                    if (active) {
+                        input.style.backgroundColor = "rgba(0, 243, 255, 0.2)";
+                    } else {
+                        input.style.backgroundColor = "";
+                    }
+                }
+            }
+        }
+
+        function checkAnswers() {
+            let allCorrect = true;
+            let inputs = document.querySelectorAll('.cell input');
+            inputs.forEach(input => input.classList.remove('correct', 'incorrect'));
+
+            currentPlacements.forEach(p => {
+                for (let i = 0; i < p.word.length; i++) {
+                    let r = p.row + p.dr * i;
+                    let c = p.col + p.dc * i;
+                    let input = document.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+                    if (input) {
+                        if (input.value.toUpperCase() === p.word[i]) {
+                            input.classList.add('correct');
+                        } else {
+                            input.classList.add('incorrect');
+                            allCorrect = false;
+                        }
+                    }
+                }
+            });
+
+            if (allCorrect) {
+                setTimeout(() => {
+                    alert("¡SISTEMA ASEGURADO! Has resuelto el Ciber-Crucigrama con éxito.");
+                }, 300);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initGame();
+            document.getElementById('check-btn').addEventListener('click', checkAnswers);
+            document.getElementById('new-btn').addEventListener('click', initGame);
+        });
+    </script>
+</body>
+
+</html>

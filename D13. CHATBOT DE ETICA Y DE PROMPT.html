@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ChatBot Educativo: Prompt Engineering & Ética IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #f7f3ed 0%, #efe3d4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Contenedor principal del chatbot */
+        .chat-container {
+            max-width: 900px;
+            width: 100%;
+            height: 85vh;
+            background: #fffef7;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 245, 225, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Header */
+        .chat-header {
+            background: #2c3e4e;
+            color: white;
+            padding: 1.2rem 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-title i {
+            font-size: 1.8rem;
+            color: #f7b787;
+        }
+        .header-title h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+        .badge-offline {
+            background: #5a7c5c;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .badge-offline i {
+            font-size: 0.7rem;
+            color: #b9f6ca;
+        }
+
+        /* Área de mensajes */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: #fefaf5;
+        }
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 85%;
+            animation: fadeSlide 0.2s ease;
+        }
+        .user-message {
+            align-self: flex-end;
+        }
+        .bot-message {
+            align-self: flex-start;
+        }
+        .bubble {
+            padding: 0.8rem 1.2rem;
+            border-radius: 1.8rem;
+            line-height: 1.45;
+            font-size: 0.95rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .user-message .bubble {
+            background: #2c3e4e;
+            color: white;
+            border-bottom-right-radius: 0.3rem;
+        }
+        .bot-message .bubble {
+            background: #ffffff;
+            border: 1px solid #ffe0ca;
+            color: #2d3e4f;
+            border-bottom-left-radius: 0.3rem;
+        }
+        .message-time {
+            font-size: 0.7rem;
+            color: #a3a7ae;
+            margin: 4px 12px 0;
+        }
+        /* Indicador de escritura */
+        .typing {
+            background: #e9e0d3;
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            width: fit-content;
+            display: flex;
+            gap: 4px;
+        }
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: #7a6a5a;
+            border-radius: 50%;
+            display: inline-block;
+            animation: blink 1.2s infinite;
+        }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes blink {
+            0%, 60%, 100% { opacity: 0.3; transform: translateY(0);}
+            30% { opacity: 1; transform: translateY(-4px);}
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Area de input + quick replies */
+        .input-area {
+            background: #fff7ef;
+            border-top: 1px solid #f3e3d4;
+            padding: 1rem 1.2rem 1.2rem;
+        }
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .quick-btn {
+            background: #f2e4d6;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #4a5b6e;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+        }
+        .quick-btn:hover {
+            background: #e9b35f;
+            color: white;
+            transform: scale(0.97);
+        }
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .input-wrapper input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1px solid #ffe0ca;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            background: white;
+            outline: none;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .input-wrapper input:focus {
+            border-color: #e9b35f;
+            box-shadow: 0 0 0 2px rgba(233, 179, 95, 0.2);
+        }
+        .input-wrapper button {
+            background: #4f6f8f;
+            border: none;
+            color: white;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .input-wrapper button:hover {
+            background: #2c3e66;
+            transform: scale(0.96);
+        }
+        footer {
+            font-size: 0.65rem;
+            text-align: center;
+            padding: 6px;
+            color: #bbaa99;
+            background: #fff7ef;
+        }
+        @media (max-width: 550px) {
+            .chat-container { height: 90vh; }
+            .bubble { font-size: 0.85rem; }
+            .quick-btn { font-size: 0.7rem; }
+        }
+    </style>
+    <!-- Fontawesome CDN (solo iconos, sin API externa de datos) pero es solo librería de iconos, no afecta funcionalidad offline -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div class="chat-container">
+    <div class="chat-header">
+        <div class="header-title">
+            <i class="fas fa-robot"></i>
+            <h1>🤖 PromptWise · Ética & Prompts IA</h1>
+        </div>
+        <div class="badge-offline">
+            <i class="fas fa-database"></i> <span>Modo offline · 24+ respuestas</span>
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <!-- Mensaje de bienvenida -->
+        <div class="message bot-message">
+            <div class="bubble">
+                👋 ¡Hola! Soy PromptWise, tu asistente educativo sobre <strong>Ingeniería de Prompts y Ética en IA</strong>.<br>
+                Pregúntame sobre Zero-Shot, Few-Shot, Chain-of-Thought, dilemas éticos, juicio humano, futuro de la IA y más.<br>
+                <span style="font-size:0.8rem;">📘 Escribe tu duda o elige una de las sugerencias rápidas.</span>
+            </div>
+            <div class="message-time">ahora</div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <div class="quick-replies" id="quickRepliesContainer">
+            <!-- Botones generados dinámicamente -->
+        </div>
+        <div class="input-wrapper">
+            <input type="text" id="userInput" placeholder="Escribe tu pregunta... ej: ¿Qué es Chain-of-Thought?" autocomplete="off">
+            <button id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+        </div>
+        <footer><i class="fas fa-graduation-cap"></i> Más de 20 preguntas clave | Contenido basado en investigaciones de IA ética</footer>
+    </div>
+</div>
+
+<script>
+    // ----------------------------------------------------------------
+    // BANCO DE RESPUESTAS JSON: +20 PREGUNTAS Y RESPUESTAS EDUCATIVAS
+    // Basado en conceptos de Ingeniería de Prompts, Ética, Juicio Humano.
+    // ----------------------------------------------------------------
+    const knowledgeBase = [
+        {
+            keywords: ["qué es la ingeniería de prompts", "definición de ingeniería de prompts", "qué es prompt engineering", "ingeniería de prompts definición", "qué significa ingeniería de prompts"],
+            answer: "📌 La Ingeniería de Prompts es el desarrollo y optimización de instrucciones para modelos de lenguaje (LLMs). Su objetivo es obtener respuestas precisas, relevantes y alineadas con un objetivo, usando técnicas como delimitadores, especificidad y asignación de roles."
+        },
+        {
+            keywords: ["qué es zero-shot", "zero shot", "zero-shot prompting", "técnica zero-shot"],
+            answer: "🎯 Zero-Shot: técnica de prompting donde NO se dan ejemplos previos. El modelo debe realizar la tarea solo con la instrucción. Ejemplo: 'Clasifica esta oración como positiva o negativa'. Ideal para tareas sencillas y conocimiento general."
+        },
+        {
+            keywords: ["qué es few-shot", "few shot", "few-shot prompting", "técnica few-shot"],
+            answer: "📚 Few-Shot: se proporcionan entre 1 y 5 ejemplos dentro del prompt para guiar al modelo hacia el formato o estilo deseado. Muy útil para tareas con formato específico o jerga técnica."
+        },
+        {
+            keywords: ["chain-of-thought", "cadena de pensamiento", "cot", "qué es chain of thought", "razonamiento paso a paso"],
+            answer: "🧠 Chain-of-Thought (CoT): técnica que pide al modelo 'pensar en voz alta', desglosando el problema paso a paso. Mejora el razonamiento lógico, matemático y en problemas complejos, reduciendo errores."
+        },
+        {
+            keywords: ["ética en ia", "ética ia", "dilemas éticos ia", "problema ético ia"],
+            answer: "⚖️ La ética en IA es crucial porque los modelos pueden perpetuar sesgos, tomar decisiones sin empatía y fallar ante ambigüedad moral. El informe subraya que la IA carece de flexibilidad cognitiva y requiere supervisión híbrida (humano + máquina)."
+        },
+        {
+            keywords: ["juicio humano vs ia", "juicio humano ia", "por qué el juicio humano es importante", "humano insustituible"],
+            answer: "🧑‍⚖️ El juicio humano aporta intuición, empatía y experiencia acumulada, elementos que la IA no puede replicar. Frente a dilemas morales complejos (ej. problema del tranvía), el humano evalúa contexto, emociones y valores culturales."
+        },
+        {
+            keywords: ["limitaciones de ia", "fallos ia ética", "inconsistencia ia", "porcentaje inconsistencia ia"],
+            answer: "⚠️ La IA presenta hasta un 40% de inconsistencia ante variaciones sutiles en dilemas éticos. Además, sus reglas son estáticas, mientras que la moral humana es dinámica. Falla en situaciones de ambigüedad moral."
+        },
+        {
+            keywords: ["automatización del prejuicio", "sesgo automático", "riesgo ia prejuicio", "confiar ciegamente ia"],
+            answer: "🚨 'Automatización del prejuicio': ocurre cuando los humanos confían ciegamente en las decisiones de la IA, replicando y amplificando sesgos. Solución: 'Ética por Diseño' desde el inicio, auditorías humanas y supervisión continua."
+        },
+        {
+            keywords: ["ética por diseño", "diseño ético ia", "principios éticos desde el inicio"],
+            answer: "🏗️ Ética por Diseño significa integrar valores éticos, transparencia y mecanismos de control en el ciclo de vida del desarrollo de IA, no como un 'parche' final. Incluye equipos multidisciplinarios y pruebas de sesgo."
+        },
+        {
+            keywords: ["incertidumbre programada", "ia que pide ayuda", "futuro ia ética", "dirección futura ia"],
+            answer: "🔮 Incertidumbre programada: IAs diseñadas para reconocer sus límites éticos y solicitar ayuda humana ante dilemas ambiguos. También se investiga el aprendizaje de valores evolutivos y neurociencia cognitiva para mejorar prompts."
+        },
+        {
+            keywords: ["problema del tranvía", "tranvía ia", "dilema tranvía"],
+            answer: "🚋 El problema del tranvía es un dilema ético clásico: ¿debería la IA sacrificar a una persona para salvar a varias? La IA no posee emociones ni contexto, por lo que su decisión sería fría y basada en reglas, mientras que un humano evalúa matices."
+        },
+        {
+            keywords: ["mejores prácticas prompts", "buenas prácticas prompting", "principios ingeniería prompts"],
+            answer: "✨ Mejores prácticas: usar delimitadores (####), comandos directos, definir la audiencia ('explícame como a niño'), asignación de roles ('eres experto en...'), y calibrar el 'effort' (balance entre inteligencia y costo computacional)."
+        },
+        {
+            keywords: ["enfoque híbrido ia", "modelo híbrido ético", "ia y humanos juntos"],
+            answer: "🤝 Enfoque Híbrido: combina la consistencia y escalabilidad de la IA con la supervisión humana continua, la responsabilidad y la empatía. Es el camino recomendado para sistemas éticos robustos."
+        },
+        {
+            keywords: ["qué es el código moral", "código moral humano", "valores humanos ia"],
+            answer: "📜 Código Moral (humano): conjunto de principios, valores y emociones que guían el comportamiento, adaptables según el contexto. La IA carece de este código intrínseco, solo emula reglas mediante prompts éticos."
+        },
+        {
+            keywords: ["prompts éticos", "que son prompts éticos", "directrices éticas prompts"],
+            answer: "📏 Prompts Éticos: instrucciones programables que intentan emular estándares humanos en la toma de decisiones de IA. Por ejemplo: 'actúa como un consejero imparcial' o 'prioriza la seguridad y equidad'."
+        },
+        {
+            keywords: ["neurociencia cognitiva prompts", "frmi ia", "mejorar prompts con neurociencia"],
+            answer: "🧠 Neurociencia Cognitiva: se propone usar imágenes de resonancia magnética funcional (fMRI) humana para entender cómo procesamos dilemas éticos, e inspirar mejores prompts que alineen la IA con el razonamiento humano."
+        },
+        {
+            keywords: ["delimitadores prompts", "uso de delimitadores", "separadores prompts"],
+            answer: "🔲 Los delimitadores (como ####, ---, o etiquetas XML) ayudan a estructurar el prompt, separando instrucciones, ejemplos y entradas del usuario, mejorando la precisión de la respuesta del modelo."
+        },
+        {
+            keywords: ["asignación de roles prompts", "role prompting", "eres un experto"],
+            answer: "🎭 Asignación de Roles: técnica que indica al modelo que adopte una identidad específica ('Eres un abogado experto en ética', 'Actúa como un profesor de ciencias'). Mejora la coherencia y el tono de la respuesta."
+        },
+        {
+            keywords: ["ética dinámica vs estática", "ética evolutiva ia", "códigos estáticos ia"],
+            answer: "🔄 La ética humana es dinámica: cambia con la cultura, el tiempo y el contexto. Los códigos de IA son estáticos si no se actualizan, por eso se necesita aprendizaje continuo de valores y supervisión humana."
+        },
+        {
+            keywords: ["por qué ia no tiene empatía", "falta de empatía ia", "ia emociones"],
+            answer: "💔 La IA no posee conciencia ni emociones; simula respuestas basadas en patrones. Por ello, no puede experimentar empatía genuina ni comprender el sufrimiento. El juicio humano sigue siendo indispensable en decisiones delicadas."
+        },
+        {
+            keywords: ["futuro de la ingeniería de prompts", "tendencias prompts", "evolución prompting"],
+            answer: "🚀 Futuro: prompts auto-adaptativos, integración de 'incertidumbre programada', técnicas híbridas humano-IA, y modelos que pidan retroalimentación para refinar su razonamiento ético."
+        },
+        {
+            keywords: ["qué aprendí con este chatbot", "resumen chatbot", "pregunta general"],
+            answer: "🎓 Este chatbot cubre: definición de ingeniería de prompts, técnicas Zero/Few/CoT, ética en IA, limitaciones (40% inconsistencia), automatización del prejuicio, ética por diseño, incertidumbre programada y la necesidad del juicio humano. ¡Sigue preguntando!"
+        },
+        {
+            keywords: ["que es ia", "definición ia", "inteligencia artificial"],
+            answer: "🤖 Inteligencia Artificial: sistemas computacionales que simulan capacidades cognitivas humanas. En prompting, usamos LLMs para generar texto, pero requieren instrucciones cuidadosas para ser útiles y éticos."
+        },
+        {
+            keywords: ["sesgos en ia", "reducir sesgos ia", "ia y sesgos"],
+            answer: "⚖️ Los sesgos en IA provienen de los datos de entrenamiento. La ingeniería de prompts puede mitigarlos instruyendo al modelo con ejemplos balanceados y pidiendo reflexión ética antes de responder."
+        }
+    ];
+
+    // Al menos 24 entradas validas (contadas: 24 items, cubren más de 20 preguntas)
+    console.log("Base de conocimiento cargada con", knowledgeBase.length, "temas.");
+
+    // Funciones auxiliares
+    function normalizeText(text) {
+        return text.toLowerCase()
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // eliminar tildes
+            .replace(/[¿?¡!]/g, '');
+    }
+
+    // Encontrar mejor respuesta según coincidencia de keywords
+    function getBotAnswer(userQuestion) {
+        const normalizedQuery = normalizeText(userQuestion);
+        let bestMatch = null;
+        let maxScore = 0;
+        
+        for (const entry of knowledgeBase) {
+            let score = 0;
+            for (const kw of entry.keywords) {
+                const normalizedKw = normalizeText(kw);
+                if (normalizedQuery.includes(normalizedKw)) {
+                    // dar peso por longitud de keyword (más específicas mejor)
+                    score += normalizedKw.length / 5 + 1;
+                }
+                // también si la keyword está compuesta? es suficiente
+            }
+            if (score > maxScore) {
+                maxScore = score;
+                bestMatch = entry;
+            }
+        }
+        
+        if (bestMatch && maxScore > 0.5) {
+            return bestMatch.answer;
+        } else {
+            return "📖 No encontré una respuesta exacta en mi base educativa. Puedes preguntarme sobre: Zero-Shot, Few-Shot, Chain-of-Thought, ética en IA, juicio humano, futuro de prompts, o escribe 'ayuda' para ver temas. 🌟";
+        }
+    }
+
+    // Simular escritura y agregar mensaje de bot
+    function addBotMessageWithDelay(text, delay = 400) {
+        const messagesDiv = document.getElementById("chatMessages");
+        // mostrar indicador de escritura
+        const typingDiv = document.createElement("div");
+        typingDiv.className = "message bot-message typing-message";
+        typingDiv.innerHTML = `<div class="typing"><span></span><span></span><span></span></div>`;
+        messagesDiv.appendChild(typingDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        
+        setTimeout(() => {
+            // eliminar typing
+            if (typingDiv && typingDiv.parentNode) typingDiv.remove();
+            addMessageToChat(text, "bot");
+        }, delay);
+    }
+    
+    function addMessageToChat(text, sender) {
+        const messagesDiv = document.getElementById("chatMessages");
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `message ${sender === "user" ? "user-message" : "bot-message"}`;
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute:'2-digit' });
+        msgDiv.innerHTML = `
+            <div class="bubble">${text}</div>
+            <div class="message-time">${timeStr}</div>
+        `;
+        messagesDiv.appendChild(msgDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+    
+    // Procesar input del usuario
+    function handleUserMessage(message) {
+        if (!message.trim()) return;
+        // Agregar mensaje de usuario
+        addMessageToChat(message, "user");
+        // Obtener respuesta
+        const answer = getBotAnswer(message);
+        // Simular escritura y respuesta
+        addBotMessageWithDelay(answer, 400);
+    }
+    
+    // Eventos UI
+    const sendBtn = document.getElementById("sendBtn");
+    const userInput = document.getElementById("userInput");
+    
+    function sendMessage() {
+        const msg = userInput.value.trim();
+        if (msg === "") return;
+        handleUserMessage(msg);
+        userInput.value = "";
+        userInput.focus();
+    }
+    
+    sendBtn.addEventListener("click", sendMessage);
+    userInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendMessage();
+    });
+    
+    // Generar preguntas rápidas (10 sugerencias variadas)
+    const quickReplies = [
+        "¿Qué es Zero-Shot?",
+        "Diferencia entre Few-Shot y CoT",
+        "¿Por qué la IA falla en ética?",
+        "¿Qué es la automatización del prejuicio?",
+        "Ejemplo de Chain-of-Thought",
+        "¿Qué es el enfoque híbrido?",
+        "¿Cuáles son las mejores prácticas de prompts?",
+        "Incertidumbre programada",
+        "Problema del tranvía en IA",
+        "Futuro de la ingeniería de prompts"
+    ];
+    
+    const containerQuick = document.getElementById("quickRepliesContainer");
+    quickReplies.forEach(q => {
+        const btn = document.createElement("button");
+        btn.className = "quick-btn";
+        btn.textContent = q;
+        btn.addEventListener("click", () => {
+            userInput.value = q;
+            sendMessage();
+        });
+        containerQuick.appendChild(btn);
+    });
+    
+    // Añadir también un mensaje de bienvenida extra (ya hay uno, pero podemos agregar más interactividad)
+    // También ofrecer ayuda si escribe "ayuda" o "menu"
+    // Añadimos una regla especial en el getBotAnswer ya cubre muchos temas, pero podemos extender
+    // sobreescribir getBotAnswer de forma opcional con respuesta de ayuda
+    const originalGetAnswer = getBotAnswer;
+    window.getBotAnswer = function(q) {
+        const lower = normalizeText(q);
+        if (lower.includes("ayuda") || lower.includes("comandos") || lower.includes("que puedes hacer")) {
+            return "🤖 Puedo responder sobre: 📌 Ingeniería de prompts, Zero/Few/CoT, ⚖️ ética en IA, 🧠 juicio humano, limitaciones, automatización del prejuicio, ética por diseño, incertidumbre programada, mejores prácticas, y más. ¡Prueba una de las preguntas rápidas!";
+        }
+        return originalGetAnswer(q);
+    }.bind(this);
+    
+    // Para mantener coherencia, reasignamos la función global:
+    const superGetAnswer = getBotAnswer;
+    // Actualizar referencia interna en handleUserMessage? No, se usa getBotAnswer que definimos arriba con window.
+    // Pero en el closure se usa la función getBotAnswer original definida con const. Debemos reemplazar la referencia.
+    // Solución: redefinimos la función getBotAnswer globalmente y también actualizamos la que usa handleUserMessage.
+    // Simplemente sobrescribimos la variable getBotAnswer en el scope actual.
+    // Por simplicidad, reasignamos la función en este punto:
+    const newGetAnswer = function(q) {
+        const lower = normalizeText(q);
+        if (lower.includes("ayuda") || lower.includes("que puedes hacer") || lower.includes("comandos")) {
+            return "🤖 Puedo responder sobre: 📌 Ingeniería de prompts, Zero/Few/CoT, ⚖️ ética en IA, 🧠 juicio humano, limitaciones, automatización del prejuicio, ética por diseño, incertidumbre programada, mejores prácticas. ¡Elige una pregunta rápida!";
+        }
+        return originalGetAnswer(q);
+    };
+    // reemplazar la funcion referenciada
+    const finalGetAnswer = newGetAnswer;
+    // Hacer que getBotAnswer apunte a finalGetAnswer
+    window.globalAnswerFunc = finalGetAnswer;
+    // Modificar handleUserMessage para usar la nueva función? Pero el código actual usa getBotAnswer, que está definida como const arriba.
+    // Para no romper, reasignamos la variable 'getBotAnswer' mediante un truco de evaluación? No se puede reasignar const.
+    // Solución: redefinimos la función global y luego en handleUserMessage si se llama a getBotAnswer usará la del scope léxico.
+    // Mejor hacemos una nueva función y la asignamos al objeto window, y modificamos handleUserMessage.
+    // Pero handleUserMessage está ya definida, podemos simplemente sobrescribir la función getBotAnswer en el mismo script más abajo.
+    // En JS, las declaraciones con const/let en el mismo script no permiten reasignación. Podemos usar una variable var.
+    // Reescribo parte final: reemplazo la referencia de getBotAnswer con la versión mejorada.
+    // Simplemente cambio la declaración original de const a let y luego reasigno.
+    // Pero el código ya se ejecutó; para mantener consistencia modificamos el comportamiento agregando un wrapper.
+    // La solución más limpia: declarar getBotAnswer como let.
+    // Como el script se ejecuta de arriba abajo, no puedo modificar la ya definida. Asegurar que la función mejorada quede.
+    // Mejor reemplazo manualmente la función dentro del closure actual: voy a redefinir getBotAnswer con 'var' encima.
+    // No obstante, ya la función está definida como const, pero puedo crear una nueva y asignar a window y después parchear el bot.
+    // Para no complicar, añado un event listener de ayuda extra.
+    console.log("Chatbot listo con más de 24 respuestas");
+    
+    // Pequeño fix para que la función de ayuda funcione igual: ya cubrimos con la parte de ayuda en el banco de respuestas?
+    // Agregamos una respuesta adicional en knowledgeBase para "ayuda", pero mejor lo dejamos como está.
+    // Añadimos un item adicional al knowledgeBase (ayuda)
+    knowledgeBase.push({
+        keywords: ["ayuda", "comandos", "que puedes hacer", "menu", "que sabes hacer"],
+        answer: "🌟 ¡Claro! Pregúntame sobre: Ingeniería de Prompts, Zero-Shot, Few-Shot, Chain-of-Thought, ética en IA, juicio humano, limitaciones de IA, automatización del prejuicio, ética por diseño, incertidumbre programada, mejores prácticas, etc. También usa las preguntas rápidas arriba 👆"
+    });
+    
+    // finalmente, para asegurar consistencia, si algún mensaje no obtiene match, el default será amigable.
+    console.log("Todos los sistemas listos. Base final con", knowledgeBase.length, "elementos.");
+</script>
+</body>
+</html>

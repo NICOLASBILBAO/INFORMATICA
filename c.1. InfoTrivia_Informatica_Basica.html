@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>InfoTrivia – Informática Básica</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+/* ===== ROOT ===== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0F0C29;
+  --bg2:#1a1636;
+  --word:#4EA8DE;
+  --ppt:#FF6B6B;
+  --canva:#6BCB77;
+  --gold:#FFD166;
+  --purple:#C77DFF;
+  --white:#FFFFFF;
+  --gray:#8892A4;
+  --correct:#6BCB77;
+  --wrong:#FF6B6B;
+  --r:18px;
+  --tr:all .25s cubic-bezier(.4,0,.2,1);
+}
+html,body{height:100%;overflow-x:hidden}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  color:var(--white);
+  min-height:100vh;
+  position:relative;
+}
+
+/* ===== STARS BG ===== */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.star{
+  position:absolute;border-radius:50%;
+  background:rgba(255,255,255,.6);
+  animation:twinkle var(--d,3s) ease-in-out infinite;
+}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
+
+/* ===== SCREEN BASE ===== */
+.screen{
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:24px 16px;position:relative;z-index:1;
+}
+.screen.active{display:flex;}
+
+/* ===== START SCREEN ===== */
+.game-logo{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(2.4rem,8vw,4rem);
+  text-align:center;
+  background:linear-gradient(135deg,var(--word),var(--purple),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:6px;animation:logoPulse 2.5s ease-in-out infinite;
+}
+@keyframes logoPulse{0%,100%{filter:drop-shadow(0 0 8px rgba(78,168,222,.5))}50%{filter:drop-shadow(0 0 22px rgba(199,125,255,.7))}}
+.game-sub{color:var(--gray);font-size:1rem;font-weight:600;text-align:center;margin-bottom:32px;letter-spacing:.5px;}
+.start-card{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+  border-radius:24px;padding:36px 40px;width:100%;max-width:460px;
+  backdrop-filter:blur(12px);
+}
+.start-card h2{font-size:1.1rem;font-weight:700;margin-bottom:18px;text-align:center;color:var(--gold);}
+.name-input{
+  width:100%;padding:14px 20px;border-radius:12px;
+  background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);
+  color:var(--white);font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;
+  outline:none;transition:var(--tr);text-align:center;
+  margin-bottom:24px;
+}
+.name-input::placeholder{color:rgba(255,255,255,.3);}
+.name-input:focus{border-color:var(--purple);background:rgba(199,125,255,.1);}
+.cats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px;}
+.cat-btn{
+  padding:12px 8px;border-radius:12px;border:2px solid transparent;
+  cursor:pointer;transition:var(--tr);text-align:center;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:0.8rem;
+  background:rgba(255,255,255,.06);color:var(--gray);
+  position:relative;
+}
+.cat-btn.sel[data-cat="word"]{background:rgba(78,168,222,.2);border-color:var(--word);color:var(--word);}
+.cat-btn.sel[data-cat="ppt"]{background:rgba(255,107,107,.2);border-color:var(--ppt);color:var(--ppt);}
+.cat-btn.sel[data-cat="canva"]{background:rgba(107,203,119,.2);border-color:var(--canva);color:var(--canva);}
+.cat-emoji{display:block;font-size:1.5rem;margin-bottom:4px;}
+.diff-row{display:flex;gap:8px;margin-bottom:28px;}
+.diff-btn{
+  flex:1;padding:10px;border-radius:10px;border:2px solid rgba(255,255,255,.12);
+  background:none;color:var(--gray);cursor:pointer;
+  font-family:'Nunito',sans-serif;font-weight:700;font-size:0.82rem;
+  transition:var(--tr);
+}
+.diff-btn.sel{border-color:var(--gold);background:rgba(255,209,102,.1);color:var(--gold);}
+.btn-primary{
+  width:100%;padding:16px;border-radius:14px;border:none;
+  font-family:'Fredoka One',cursive;font-size:1.2rem;letter-spacing:.5px;
+  cursor:pointer;transition:var(--tr);
+  background:linear-gradient(135deg,#7B2FF7,#C77DFF);
+  color:var(--white);position:relative;overflow:hidden;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(123,47,247,.4);}
+.btn-primary:active{transform:none;}
+.hiscore-chip{
+  margin-top:20px;padding:10px 22px;border-radius:20px;
+  background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.3);
+  font-size:0.85rem;font-weight:700;color:var(--gold);text-align:center;
+}
+
+/* ===== GAME SCREEN ===== */
+.game-wrap{width:100%;max-width:720px;}
+.hud{
+  display:flex;align-items:center;gap:10px;margin-bottom:20px;
+  background:rgba(255,255,255,.05);border-radius:16px;padding:12px 18px;
+  border:1px solid rgba(255,255,255,.1);
+}
+.lives{display:flex;gap:5px;}
+.heart{font-size:1.2rem;transition:var(--tr);}
+.heart.lost{filter:grayscale(1);opacity:.3;transform:scale(.8);}
+.combo-badge{
+  margin-left:auto;padding:4px 12px;border-radius:20px;
+  font-weight:800;font-size:0.8rem;transition:var(--tr);
+  background:rgba(255,209,102,.15);color:var(--gold);
+  border:1px solid rgba(255,209,102,.3);
+  opacity:0;
+}
+.combo-badge.vis{opacity:1;}
+.score-display{
+  font-family:'Fredoka One',cursive;font-size:1.1rem;
+  color:var(--gold);letter-spacing:.5px;
+}
+.timer-ring{position:relative;width:44px;height:44px;flex-shrink:0;}
+.timer-ring svg{transform:rotate(-90deg);}
+.timer-ring circle.bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:3;}
+.timer-ring circle.fg{
+  fill:none;stroke-width:3;stroke-linecap:round;
+  transition:stroke-dashoffset .2s linear,stroke .3s;
+  stroke-dasharray:116;stroke-dashoffset:0;stroke:var(--correct);
+}
+.timer-num{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'Fredoka One',cursive;font-size:0.95rem;
+}
+.q-meta{
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.q-cat-tag{
+  padding:4px 14px;border-radius:20px;font-size:0.72rem;font-weight:800;letter-spacing:.4px;
+}
+.q-cat-tag[data-cat="word"]{background:rgba(78,168,222,.2);color:var(--word);}
+.q-cat-tag[data-cat="ppt"]{background:rgba(255,107,107,.2);color:var(--ppt);}
+.q-cat-tag[data-cat="canva"]{background:rgba(107,203,119,.2);color:var(--canva);}
+.q-num{font-size:0.78rem;color:var(--gray);font-weight:700;}
+.q-progress{
+  height:5px;background:rgba(255,255,255,.08);border-radius:3px;
+  margin-bottom:22px;overflow:hidden;
+}
+.q-progress-fill{
+  height:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--purple),var(--gold));
+  transition:width .4s ease;
+}
+.q-card{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:22px;padding:30px 28px;margin-bottom:18px;
+  transition:var(--tr);
+}
+.q-text{font-size:clamp(1rem,3vw,1.2rem);font-weight:700;line-height:1.5;margin-bottom:4px;}
+.q-type-badge{font-size:0.7rem;color:var(--gray);font-weight:600;margin-bottom:14px;}
+.opts-grid{display:flex;flex-direction:column;gap:10px;}
+.opt{
+  padding:14px 20px;border-radius:14px;border:2px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);color:var(--white);
+  font-family:'Nunito',sans-serif;font-size:0.93rem;font-weight:700;
+  cursor:pointer;transition:var(--tr);text-align:left;
+  display:flex;align-items:center;gap:12px;
+}
+.opt:hover:not(:disabled){
+  background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);
+  transform:translateX(4px);
+}
+.opt-key{
+  width:28px;height:28px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;font-weight:800;
+  background:rgba(255,255,255,.1);color:var(--gray);
+  transition:var(--tr);
+}
+.opt.correct{background:rgba(107,203,119,.2);border-color:var(--correct);color:var(--correct);}
+.opt.correct .opt-key{background:var(--correct);color:#fff;}
+.opt.wrong{background:rgba(255,107,107,.2);border-color:var(--wrong);color:var(--wrong);}
+.opt.wrong .opt-key{background:var(--wrong);color:#fff;}
+.opt:disabled{cursor:default;transform:none!important;}
+.feedback-row{
+  min-height:56px;background:rgba(255,255,255,.04);border-radius:14px;
+  padding:12px 18px;display:flex;align-items:center;gap:12px;
+  font-size:0.88rem;font-weight:700;transition:var(--tr);
+  border:1px solid rgba(255,255,255,.06);
+}
+.fb-icon{font-size:1.4rem;flex-shrink:0;}
+.fb-text{color:var(--gray);}
+.feedback-row.correct-fb{background:rgba(107,203,119,.12);border-color:rgba(107,203,119,.3);}
+.feedback-row.correct-fb .fb-text{color:#A8EFB0;}
+.feedback-row.wrong-fb{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.3);}
+.feedback-row.wrong-fb .fb-text{color:#FFB3B3;}
+.next-row{display:flex;justify-content:flex-end;margin-top:12px;}
+.btn-next{
+  padding:11px 28px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,var(--purple),#7B2FF7);
+  color:#fff;font-family:'Fredoka One',cursive;font-size:1rem;
+  cursor:pointer;transition:var(--tr);opacity:0;pointer-events:none;
+}
+.btn-next.vis{opacity:1;pointer-events:auto;}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(123,47,247,.4);}
+
+/* ===== PARTICLES ===== */
+.particle{
+  position:fixed;pointer-events:none;z-index:999;
+  border-radius:50%;animation:particleFly var(--dur,.8s) ease-out forwards;
+}
+@keyframes particleFly{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--tx,0),var(--ty,-120px)) scale(0)}
+}
+
+/* ===== SHAKE ===== */
+@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.shake{animation:shake .4s ease;}
+
+/* ===== BONUS TEXT ===== */
+.bonus-fly{
+  position:fixed;pointer-events:none;z-index:998;
+  font-family:'Fredoka One',cursive;font-size:1.5rem;
+  animation:bonusFly 1s ease-out forwards;
+  text-shadow:0 2px 10px rgba(0,0,0,.5);
+}
+@keyframes bonusFly{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-70px) scale(1.3)}}
+
+/* ===== RESULT SCREEN ===== */
+.result-card{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:24px;padding:40px 36px;width:100%;max-width:520px;text-align:center;
+}
+.result-trophy{font-size:4rem;margin-bottom:10px;animation:bounce .6s ease infinite alternate;}
+@keyframes bounce{from{transform:scale(1)}to{transform:scale(1.12)}}
+.result-title{font-family:'Fredoka One',cursive;font-size:2rem;margin-bottom:6px;}
+.result-sub{color:var(--gray);font-size:0.95rem;margin-bottom:28px;}
+.big-score{
+  font-family:'Fredoka One',cursive;
+  font-size:3.5rem;color:var(--gold);letter-spacing:1px;
+  margin-bottom:4px;animation:countUp .8s ease;
+}
+@keyframes countUp{from{transform:scale(0.4);opacity:0}to{transform:scale(1);opacity:1}}
+.score-label{font-size:0.85rem;color:var(--gray);font-weight:600;margin-bottom:24px;}
+.stats-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  margin-bottom:28px;
+}
+.stat-box{
+  background:rgba(255,255,255,.05);border-radius:14px;
+  padding:14px 10px;text-align:center;
+}
+.stat-n{font-family:'Fredoka One',cursive;font-size:1.5rem;}
+.stat-l{font-size:0.7rem;font-weight:700;color:var(--gray);margin-top:3px;}
+.badges-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:28px;}
+.res-badge{
+  padding:6px 14px;border-radius:20px;font-size:0.78rem;font-weight:800;
+  border:1px solid;
+}
+.res-badge.bronze{background:rgba(205,127,50,.15);border-color:rgba(205,127,50,.5);color:#C97C3A;}
+.res-badge.silver{background:rgba(192,192,192,.15);border-color:rgba(192,192,192,.4);color:#B8B8B8;}
+.res-badge.gold{background:rgba(255,215,0,.15);border-color:rgba(255,215,0,.5);color:var(--gold);}
+.res-badge.plat{background:rgba(199,125,255,.15);border-color:rgba(199,125,255,.4);color:var(--purple);}
+.btns-row{display:flex;gap:10px;}
+.btn-play-again{
+  flex:1;padding:14px;border-radius:14px;border:2px solid rgba(255,255,255,.15);
+  background:none;color:var(--white);font-family:'Fredoka One',cursive;font-size:1rem;
+  cursor:pointer;transition:var(--tr);
+}
+.btn-play-again:hover{background:rgba(255,255,255,.06);}
+.btn-share{
+  flex:2;padding:14px;border-radius:14px;border:none;
+  background:linear-gradient(135deg,#7B2FF7,#C77DFF);
+  color:#fff;font-family:'Fredoka One',cursive;font-size:1rem;
+  cursor:pointer;transition:var(--tr);
+}
+.btn-share:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(123,47,247,.45);}
+.hi-new{color:var(--gold);font-size:0.82rem;font-weight:800;margin-bottom:14px;display:none;}
+.hi-new.vis{display:block;}
+
+/* ===== GAME OVER ===== */
+.gameover-card{
+  background:rgba(255,107,107,.06);border:1px solid rgba(255,107,107,.3);
+  border-radius:24px;padding:40px 30px;width:100%;max-width:440px;text-align:center;
+}
+.go-icon{font-size:3.5rem;margin-bottom:12px;display:block;}
+.go-title{font-family:'Fredoka One',cursive;font-size:2.2rem;color:var(--ppt);margin-bottom:8px;}
+.go-sub{color:var(--gray);font-size:0.95rem;margin-bottom:28px;}
+.go-score{font-family:'Fredoka One',cursive;font-size:2.8rem;color:var(--gold);margin-bottom:26px;}
+
+/* ===== LIVES ANIMATION ===== */
+@keyframes heartLoss{0%{transform:scale(1.3)}50%{transform:scale(.5)}100%{transform:scale(.8)}}
+.heart.losing{animation:heartLoss .4s ease forwards;}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:480px){
+  .start-card{padding:26px 20px;}
+  .q-card{padding:22px 18px;}
+  .result-card,.gameover-card{padding:28px 20px;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .cats-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Stars background -->
+<canvas class="stars" id="stars"></canvas>
+
+<!-- ============================================================
+     SCREEN 1: START
+============================================================ -->
+<div class="screen active" id="scStart">
+  <div class="game-logo">InfoTrivia</div>
+  <div class="game-sub">🎮 ¿Cuánto sabes de Informática Básica?</div>
+
+  <div class="start-card">
+    <h2>✏️ Ingresa tu nombre</h2>
+    <input class="name-input" id="playerName" placeholder="Tu nombre aquí..." maxlength="20"/>
+
+    <h2>📚 Elige los temas</h2>
+    <div class="cats-grid" style="margin-bottom:20px">
+      <button class="cat-btn sel" data-cat="word"  onclick="toggleCat(this)">
+        <span class="cat-emoji">📄</span>Word
+      </button>
+      <button class="cat-btn sel" data-cat="ppt"   onclick="toggleCat(this)">
+        <span class="cat-emoji">📊</span>PowerPoint
+      </button>
+      <button class="cat-btn sel" data-cat="canva" onclick="toggleCat(this)">
+        <span class="cat-emoji">🎨</span>Canva
+      </button>
+    </div>
+
+    <h2>⚡ Dificultad</h2>
+    <div class="diff-row">
+      <button class="diff-btn sel" data-d="easy"   onclick="setDiff(this)">😊 Fácil<br><small style="font-size:.65rem;font-weight:600;opacity:.6">20 seg</small></button>
+      <button class="diff-btn"     data-d="normal" onclick="setDiff(this)">🔥 Normal<br><small style="font-size:.65rem;font-weight:600;opacity:.6">15 seg</small></button>
+      <button class="diff-btn"     data-d="hard"   onclick="setDiff(this)">💀 Difícil<br><small style="font-size:.65rem;font-weight:600;opacity:.6">8 seg</small></button>
+    </div>
+
+    <button class="btn-primary" onclick="startGame()">¡Jugar ahora! 🚀</button>
+
+    <div class="hiscore-chip" id="hiScoreChip">🏆 Mejor puntaje: <span id="hiDisplay">0</span> pts</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 2: GAME
+============================================================ -->
+<div class="screen" id="scGame">
+  <div class="game-wrap">
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="lives" id="livesDisplay"></div>
+      <div class="combo-badge" id="comboBadge">⚡ x<span id="comboNum">1</span></div>
+      <div class="score-display" id="scoreDisplay">0 pts</div>
+      <div class="timer-ring">
+        <svg width="44" height="44">
+          <circle class="bg" cx="22" cy="22" r="18.5"/>
+          <circle class="fg" id="timerCircle" cx="22" cy="22" r="18.5"/>
+        </svg>
+        <div class="timer-num" id="timerNum">15</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="q-meta">
+      <span class="q-cat-tag" id="qCatTag" data-cat="word">📄 Word</span>
+      <span class="q-num"    id="qNumLabel">Pregunta 1 de 12</span>
+    </div>
+    <div class="q-progress">
+      <div class="q-progress-fill" id="qProgressFill" style="width:0%"></div>
+    </div>
+
+    <!-- Question card -->
+    <div class="q-card" id="qCard">
+      <div class="q-type-badge" id="qTypeBadge">Opción múltiple</div>
+      <div class="q-text"      id="qText"></div>
+    </div>
+
+    <!-- Options -->
+    <div class="opts-grid" id="optsGrid"></div>
+
+    <!-- Feedback -->
+    <div class="feedback-row" id="feedbackRow" style="margin-top:12px">
+      <span class="fb-icon" id="fbIcon">💡</span>
+      <span class="fb-text" id="fbText">Elige una respuesta para continuar</span>
+    </div>
+
+    <!-- Next -->
+    <div class="next-row">
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 3: RESULT
+============================================================ -->
+<div class="screen" id="scResult">
+  <div class="result-card">
+    <div class="result-trophy" id="resTrophy">🏆</div>
+    <div class="result-title"  id="resTitle">¡Excelente!</div>
+    <div class="result-sub"    id="resSub">Repasaste todo el temario</div>
+    <div class="hi-new"        id="hiNewMsg">⭐ ¡Nuevo récord personal!</div>
+    <div class="big-score"     id="resBigScore">0</div>
+    <div class="score-label">puntos totales</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-n" id="stCorrect" style="color:var(--correct)">0</div><div class="stat-l">Correctas</div></div>
+      <div class="stat-box"><div class="stat-n" id="stWrong"   style="color:var(--ppt)">0</div><div class="stat-l">Incorrectas</div></div>
+      <div class="stat-box"><div class="stat-n" id="stBestCombo" style="color:var(--gold)">x1</div><div class="stat-l">Mejor combo</div></div>
+    </div>
+    <div class="badges-row" id="resBadges"></div>
+    <div class="btns-row">
+      <button class="btn-play-again" onclick="goStart()">🏠 Inicio</button>
+      <button class="btn-share"      onclick="startGame()">🔄 Jugar de nuevo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SCREEN 4: GAME OVER
+============================================================ -->
+<div class="screen" id="scGameOver">
+  <div class="gameover-card">
+    <span class="go-icon">💔</span>
+    <div class="go-title">¡Sin vidas!</div>
+    <div class="go-sub">No te rindas — repasa los módulos y vuelve a intentarlo.</div>
+    <div class="go-score" id="goScore">0 pts</div>
+    <div class="stats-row" style="margin-bottom:24px">
+      <div class="stat-box"><div class="stat-n" id="goCorrect" style="color:var(--correct)">0</div><div class="stat-l">Correctas</div></div>
+      <div class="stat-box"><div class="stat-n" id="goWrong"   style="color:var(--ppt)">0</div><div class="stat-l">Incorrectas</div></div>
+      <div class="stat-box"><div class="stat-n" id="goQ" style="color:var(--purple)">0</div><div class="stat-l">Preguntas</div></div>
+    </div>
+    <div class="btns-row">
+      <button class="btn-play-again" onclick="goStart()">🏠 Inicio</button>
+      <button class="btn-share"      onclick="startGame()">🔄 Reintentar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+/* ============ STARS ============ */
+(function(){
+  const c=document.getElementById('stars'),ctx=c.getContext('2d');
+  function resize(){c.width=innerWidth;c.height=innerHeight;}
+  resize(); addEventListener('resize',resize);
+  const stars=Array.from({length:130},()=>({
+    x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+    r:Math.random()*1.4+.3, o:Math.random(), d:2+Math.random()*4, phase:Math.random()*6
+  }));
+  let t=0;
+  (function frame(){
+    requestAnimationFrame(frame); t+=.02;
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      const op=.15+.65*(Math.sin(t/s.d+s.phase)+1)/2;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);
+      ctx.fillStyle=`rgba(255,255,255,${op})`;ctx.fill();
+    });
+  })();
+})();
+
+/* ============ ALL QUESTIONS ============ */
+const ALL_Q = [
+  /* ─── WORD ─── */
+  {
+    cat:'word',
+    q:'¿Cuál es la función principal de Microsoft Word?',
+    opts:['Crear presentaciones con diapositivas','Elaborar, editar y guardar documentos de texto','Diseñar gráficos y logotipos','Hacer hojas de cálculo'],
+    ok:1,
+    fb:'Word es un procesador de textos: permite elaborar, leer, editar y guardar documentos escritos.'
+  },
+  {
+    cat:'word',
+    q:'¿Qué significa "Word" en español?',
+    opts:['Documento','Herramienta','Palabra','Escritura'],
+    ok:2,
+    fb:'"Word" se traduce como "Palabra" en español, de ahí el nombre del procesador de textos.'
+  },
+  {
+    cat:'word',
+    q:'¿Cuántas versiones de Word existen actualmente?',
+    opts:['Solo versión de escritorio','Escritorio y web','Escritorio, web y móvil','Solo versión en la nube'],
+    ok:2,
+    fb:'Word tiene 3 versiones: de escritorio (Windows/Mac), versión web y aplicación móvil para iOS y Android.'
+  },
+  {
+    cat:'word',
+    q:'¿En qué pestaña de Word se encuentran las configuraciones de texto (fuente, tamaño, color)?',
+    opts:['Insertar','Diseño','Inicio','Revisar'],
+    ok:2,
+    fb:'La pestaña Inicio contiene todas las configuraciones de texto: fuente, tamaño, negrita, cursiva, alineación, etc.'
+  },
+  {
+    cat:'word',
+    q:'¿Qué formato de archivo permite exportar un documento de Word para que no sea editable fácilmente?',
+    opts:['.docx','.pdf','.html','.txt'],
+    ok:1,
+    fb:'El formato .pdf permite compartir el documento sin que otros puedan editarlo con facilidad.'
+  },
+  {
+    cat:'word',
+    q:'¿Qué función de Word detecta errores de escritura en tiempo real mientras redactas?',
+    opts:['Autoguardado','Corrector de estilo','Revisión ortográfica automática','Traductor integrado'],
+    ok:2,
+    fb:'La revisión ortográfica automática de Word subraya errores mientras escribes, ayudándote a presentar trabajos impecables.'
+  },
+  {
+    cat:'word',
+    q:'¿Cuál es el atajo de teclado para SELECCIONAR TODO el texto en Word?',
+    opts:['Ctrl + S','Ctrl + Z','Ctrl + A','Ctrl + P'],
+    ok:2,
+    fb:'Ctrl + A (de "All") selecciona todo el contenido del documento con un solo comando.'
+  },
+  {
+    cat:'word',
+    q:'La pestaña "Disposición" de Word sirve principalmente para...',
+    opts:['Cambiar colores del documento','Establecer márgenes, orientación y tamaño de página','Insertar imágenes y tablas','Revisar la ortografía del texto'],
+    ok:1,
+    fb:'La pestaña Disposición controla el diseño físico de la hoja: márgenes, orientación (vertical/horizontal) y tamaño.'
+  },
+  {
+    cat:'word',
+    q:'¿Qué hace la función "Negrita" en un texto?',
+    opts:['Cambia el color del texto','Resalta elementos concretos para captar el mensaje principal','Subrraya una parte del texto','Pone el texto en forma inclinada'],
+    ok:1,
+    fb:'La negrita (B) es útil para resaltar elementos concretos y captar el mensaje principal de un texto de un vistazo.'
+  },
+  {
+    cat:'word',
+    q:'¿Cuál de estas NO es una función de Microsoft Word?',
+    opts:['Alinear texto a la izquierda o derecha','Insertar imágenes dentro de un documento','Crear bases de datos relacionales','Guardar documentos como PDF'],
+    ok:2,
+    fb:'Word no está diseñado para crear bases de datos relacionales. Para eso existe Microsoft Access u otras herramientas especializadas.'
+  },
+
+  /* ─── POWERPOINT ─── */
+  {
+    cat:'ppt',
+    q:'¿Para qué sirve Microsoft PowerPoint?',
+    opts:['Redactar cartas y monografías','Hacer presentaciones multimedia a través de diapositivas digitales','Diseñar páginas web','Crear hojas de cálculo con fórmulas'],
+    ok:1,
+    fb:'PowerPoint sirve para crear presentaciones multimedia con diapositivas, transmitiendo información de forma visual a una audiencia.'
+  },
+  {
+    cat:'ppt',
+    q:'¿En qué año fue lanzado PowerPoint por primera vez?',
+    opts:['1983','1985','1987','1991'],
+    ok:2,
+    fb:'PowerPoint nació en 1987. Fue desarrollado por Dennis Austin y Thomas Rudkin para Apple Macintosh.'
+  },
+  {
+    cat:'ppt',
+    q:'¿Cómo se llamaba originalmente PowerPoint antes de ser rebautizado?',
+    opts:['SlideManager','Presentador','VisualShow','Microsoft Slides'],
+    ok:1,
+    fb:'El nombre original era "Presentador", pero fue cambiado a "Power Point" por Robert Gaskins debido a conflictos de marca registrada.'
+  },
+  {
+    cat:'ppt',
+    q:'¿Cómo era la primera versión de PowerPoint (1987)?',
+    opts:['A todo color con animaciones','Solo en blanco y negro','Con soporte para videos','Idéntica a la versión actual'],
+    ok:1,
+    fb:'¡Curioso! La primera versión de PowerPoint (1987) era únicamente en blanco y negro. El color llegó un año después, en 1988.'
+  },
+  {
+    cat:'ppt',
+    q:'¿Qué extensión de PowerPoint permite EDITAR las diapositivas?',
+    opts:['.pdf','.pps','.pptx','.jpg'],
+    ok:2,
+    fb:'La extensión .pptx (o .ppt) es el formato nativo y editable de PowerPoint. El .pps solo abre en modo presentación.'
+  },
+  {
+    cat:'ppt',
+    q:'¿Cuál de estos sistemas operativos NO es compatible con PowerPoint?',
+    opts:['Windows','macOS','Android / iOS','Linux (sin emulador)'],
+    ok:3,
+    fb:'PowerPoint es compatible con Windows, macOS, Android e iOS. En Linux no hay versión oficial nativa de Microsoft Office.'
+  },
+  {
+    cat:'ppt',
+    q:'¿Qué son las "Transiciones" en PowerPoint?',
+    opts:['Efectos aplicados a elementos individuales dentro de una diapositiva','Efectos de movimiento al pasar de una diapositiva a la siguiente','La forma de guardar la presentación','El tipo de fuente que usas en el texto'],
+    ok:1,
+    fb:'Las transiciones son efectos visuales que ocurren al cambiar de una diapositiva a otra. Las más comunes son Desvanecer y Desplazar.'
+  },
+  {
+    cat:'ppt',
+    q:'¿Qué tecla se presiona para SALIR del modo presentación en PowerPoint?',
+    opts:['Enter','Barra espaciadora','Ctrl + Q','Esc'],
+    ok:3,
+    fb:'La tecla Esc (Escape) permite salir del modo de presentación en cualquier momento y regresar a la vista de edición.'
+  },
+  {
+    cat:'ppt',
+    q:'¿Cuál es una DESVENTAJA real de PowerPoint?',
+    opts:['Es difícil de usar para principiantes','Sus presentaciones siguen una narrativa lineal','No tiene plantillas prediseñadas','No permite insertar imágenes'],
+    ok:1,
+    fb:'Una limitación de PowerPoint es que las presentaciones van diapositiva por diapositiva en orden lineal, sin navegación libre.'
+  },
+  {
+    cat:'ppt',
+    q:'En el Paso 3 para crear una presentación, ¿qué acción es PRIORITARIA?',
+    opts:['Elegir el tema visual','Agregar todas las imágenes','GUARDAR la presentación antes de trabajar','Configurar las transiciones'],
+    ok:2,
+    fb:'¡Guardar primero es clave! Así los cambios que vayas haciendo quedarán registrados y no perderás tu trabajo.'
+  },
+  {
+    cat:'ppt',
+    q:'¿Qué hace el menú "Animaciones" en PowerPoint?',
+    opts:['Aplica efectos al cambiar de diapositiva','Crea efectos de movimiento para elementos individuales dentro de la diapositiva','Exporta la presentación como video','Revisa la ortografía y gramática'],
+    ok:1,
+    fb:'Las animaciones se aplican a elementos individuales (texto, imágenes) dentro de la diapositiva, no al cambio entre diapositivas.'
+  },
+
+  /* ─── CANVA ─── */
+  {
+    cat:'canva',
+    q:'¿Qué tipo de herramienta es Canva?',
+    opts:['Un procesador de textos avanzado','Una aplicación de diseño gráfico gratuita','Un programa para crear bases de datos','Un editor de video profesional'],
+    ok:1,
+    fb:'Canva es una aplicación de diseño gráfico gratuita que permite crear todo tipo de piezas visuales sin conocimientos previos.'
+  },
+  {
+    cat:'canva',
+    q:'¿Canva necesita ser instalado en tu computadora para funcionar?',
+    opts:['Sí, siempre debe instalarse','Sí, pero solo en Windows','No, funciona directo desde el navegador','Depende del sistema operativo'],
+    ok:2,
+    fb:'¡Esa es su gran ventaja! Canva funciona 100% desde el navegador web, sin descargar ni instalar ningún programa.'
+  },
+  {
+    cat:'canva',
+    q:'¿Cuál de estos documentos SÍ puedes crear con Canva?',
+    opts:['Una base de datos en Excel','Un macro de Visual Basic','Un certificado digital personalizado','Una fórmula matemática interactiva'],
+    ok:2,
+    fb:'Canva permite crear certificados, logotipos, folletos, presentaciones, thumbnails y mucho más con solo arrastrar elementos.'
+  },
+  {
+    cat:'canva',
+    q:'¿Para qué sirven los "Thumbnails" que se pueden crear en Canva?',
+    opts:['Para imprimir trípticos de negocios','Como miniaturas personalizadas para canales de YouTube','Para hacer presentaciones de PowerPoint','Para diseñar facturas comerciales'],
+    ok:1,
+    fb:'Los thumbnails son las miniaturas de los videos de YouTube. Un buen thumbnail llama la atención y genera más clics en el canal.'
+  },
+  {
+    cat:'canva',
+    q:'¿Cuál es una desventaja de Canva?',
+    opts:['No tiene versión web','Requiere instalación en todos los dispositivos','Algunos recursos y elementos son de pago','No permite crear diseños para redes sociales'],
+    ok:2,
+    fb:'Aunque Canva es gratuito, algunos elementos premium (fotos, gráficos especiales) requieren una suscripción Canva Pro.'
+  },
+  {
+    cat:'canva',
+    q:'¿Qué pasa con tus diseños de Canva cuando terminas de crear?',
+    opts:['Se borran automáticamente','Solo se pueden ver en la app móvil','Quedan guardados en la nube para reutilizarlos después','Se guardan solo si pagas por la versión Pro'],
+    ok:2,
+    fb:'Canva guarda todos tus diseños automáticamente en la nube, así puedes acceder y reeditar cualquier trabajo desde cualquier dispositivo.'
+  },
+  {
+    cat:'canva',
+    q:'¿Cuál de las siguientes es una VENTAJA de Canva vs. PowerPoint?',
+    opts:['Tiene más animaciones avanzadas','No necesita conexión a internet','No requiere instalación y es gratuito desde el primer día','Permite crear macros de programación'],
+    ok:2,
+    fb:'La mayor ventaja de Canva frente a PowerPoint es ser gratuito y no requerir instalación, lo que lo hace accesible para todos.'
+  },
+  {
+    cat:'canva',
+    q:'Según el material de clase, ¿qué necesitas para empezar a crear en Canva?',
+    opts:['Tener conocimientos avanzados de diseño gráfico','Ninguno — cualquier persona puede usarlo desde el primer momento','Comprar la versión premium','Instalar Adobe Photoshop primero'],
+    ok:1,
+    fb:'Canva está diseñado para que CUALQUIER persona pueda usarlo sin necesitar conocimientos previos de diseño gráfico. ¡Esa es su filosofía!'
+  }
+];
+
+/* ============ STATE ============ */
+let playerName='';
+let selCats=new Set(['word','ppt','canva']);
+let difficulty='easy';
+const DIFF_TIME={easy:20,normal:15,hard:8};
+let gameQ=[],curIdx=0,score=0,lives=3,combo=1,bestCombo=1;
+let correct=0,wrong=0;
+let timerVal=0,timerMax=0,timerID=null;
+let answered=false;
+const LS_KEY='infotrivia_hi';
+
+/* ============ INIT ============ */
+document.getElementById('hiDisplay').textContent = getHi();
+
+function getHi(){return parseInt(localStorage.getItem(LS_KEY)||'0');}
+function setHi(v){localStorage.setItem(LS_KEY,v);}
+
+function toggleCat(btn){
+  const c=btn.dataset.cat;
+  if(selCats.has(c)){
+    if(selCats.size===1)return;
+    selCats.delete(c);btn.classList.remove('sel');
+  }else{
+    selCats.add(c);btn.classList.add('sel');
+  }
+}
+
+function setDiff(btn){
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  difficulty=btn.dataset.d;
+}
+
+/* ============ START ============ */
+function startGame(){
+  playerName=document.getElementById('playerName').value.trim()||'Jugador';
+  timerMax=DIFF_TIME[difficulty];
+  // Filter + shuffle
+  const pool=ALL_Q.filter(q=>selCats.has(q.cat));
+  gameQ=shuffle(pool).slice(0,Math.min(pool.length,15));
+  curIdx=0;score=0;lives=3;combo=1;bestCombo=1;correct=0;wrong=0;answered=false;
+  showScreen('scGame');
+  renderLives();
+  renderQ();
+}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+/* ============ RENDER Q ============ */
+const catMeta={
+  word:{label:'📄 Word',color:'var(--word)'},
+  ppt:{label:'📊 PowerPoint',color:'var(--ppt)'},
+  canva:{label:'🎨 Canva',color:'var(--canva)'}
+};
+
+function renderQ(){
+  if(curIdx>=gameQ.length){endGame();return;}
+  answered=false;
+  const q=gameQ[curIdx];
+  const cm=catMeta[q.cat];
+
+  // Meta
+  document.getElementById('qCatTag').textContent=cm.label;
+  document.getElementById('qCatTag').dataset.cat=q.cat;
+  document.getElementById('qNumLabel').textContent=`Pregunta ${curIdx+1} de ${gameQ.length}`;
+  document.getElementById('qProgressFill').style.width=`${(curIdx/gameQ.length)*100}%`;
+
+  // Question card
+  document.getElementById('qCard').style.borderColor='rgba(255,255,255,.12)';
+  document.getElementById('qTypeBadge').textContent='Opción múltiple';
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('qCard').classList.remove('shake');
+
+  // Options (shuffle opts but track correct)
+  const idxArr=[0,1,2,3].slice(0,q.opts.length);
+  const shuffled=shuffle(idxArr);
+  const keys=['A','B','C','D'];
+  const grid=document.getElementById('optsGrid');
+  grid.innerHTML='';
+  shuffled.forEach((origIdx,pos)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-key">${keys[pos]}</span>${q.opts[origIdx]}`;
+    btn.dataset.orig=origIdx;
+    btn.onclick=()=>pickOpt(btn,origIdx,q.ok,q.fb,q);
+    grid.appendChild(btn);
+  });
+
+  // Feedback reset
+  const fr=document.getElementById('feedbackRow');
+  fr.className='feedback-row';
+  document.getElementById('fbIcon').textContent='💡';
+  document.getElementById('fbText').textContent='Elige una respuesta para continuar';
+
+  // Next button
+  document.getElementById('btnNext').classList.remove('vis');
+
+  // Combo
+  updateComboBadge();
+
+  // Timer
+  startTimer();
+}
+
+/* ============ TIMER ============ */
+function startTimer(){
+  clearInterval(timerID);
+  timerVal=timerMax;
+  updateTimerUI();
+  timerID=setInterval(()=>{
+    timerVal--;
+    updateTimerUI();
+    if(timerVal<=0){
+      clearInterval(timerID);
+      if(!answered){timeOut();}
+    }
+  },1000);
+}
+
+function updateTimerUI(){
+  const pct=timerVal/timerMax;
+  const circ=116*pct;
+  const tc=document.getElementById('timerCircle');
+  tc.style.strokeDashoffset=116-circ;
+  tc.style.stroke=timerVal<=5?'var(--ppt)':timerVal<=timerMax/2?'var(--gold)':'var(--correct)';
+  document.getElementById('timerNum').textContent=timerVal;
+}
+
+function timeOut(){
+  answered=true;
+  clearInterval(timerID);
+  const q=gameQ[curIdx];
+  loseLife();
+  // Mark correct answer
+  document.querySelectorAll('.opt').forEach(b=>{
+    b.disabled=true;
+    if(parseInt(b.dataset.orig)===q.ok)b.classList.add('correct');
+  });
+  setFeedback(false,'⏰',`¡Tiempo! La respuesta correcta era: "${q.opts[q.ok]}". ${q.fb}`);
+  combo=1;updateComboBadge();
+  document.getElementById('btnNext').classList.add('vis');
+}
+
+/* ============ PICK OPTION ============ */
+function pickOpt(btn,origIdx,okIdx,fb,q){
+  if(answered)return;
+  answered=true;
+  clearInterval(timerID);
+  const isCorrect=origIdx===okIdx;
+
+  document.querySelectorAll('.opt').forEach(b=>{
+    b.disabled=true;
+    const oi=parseInt(b.dataset.orig);
+    if(oi===okIdx)b.classList.add('correct');
+    else if(b===btn&&!isCorrect)b.classList.add('wrong');
+  });
+
+  if(isCorrect){
+    const pts=10*combo+(timerVal>=timerMax*.7?5:0);
+    score+=pts;correct++;
+    if(bestCombo<combo)bestCombo=combo;
+    combo=Math.min(combo+1,8);
+    updateComboBadge();
+    setFeedback(true,'✅',fb);
+    spawnParticles(btn);
+    spawnBonus(`+${pts}`,btn);
+    document.getElementById('qCard').style.borderColor='rgba(107,203,119,.4)';
+  }else{
+    wrong++;loseLife();combo=1;updateComboBadge();
+    setFeedback(false,'❌',`Incorrecto. ${fb}`);
+    void document.getElementById('qCard').offsetWidth;
+    document.getElementById('qCard').classList.add('shake');
+    document.getElementById('qCard').style.borderColor='rgba(255,107,107,.4)';
+  }
+  updateScore();
+  document.getElementById('btnNext').classList.add('vis');
+}
+
+/* ============ HELPERS ============ */
+function setFeedback(ok,icon,text){
+  const fr=document.getElementById('feedbackRow');
+  fr.className='feedback-row '+(ok?'correct-fb':'wrong-fb');
+  document.getElementById('fbIcon').textContent=icon;
+  document.getElementById('fbText').textContent=text;
+}
+
+function updateComboBadge(){
+  const badge=document.getElementById('comboBadge');
+  document.getElementById('comboNum').textContent=combo;
+  badge.classList.toggle('vis',combo>1);
+}
+
+function updateScore(){
+  document.getElementById('scoreDisplay').textContent=score+' pts';
+}
+
+function loseLife(){
+  lives--;
+  renderLives();
+  if(lives<=0){
+    clearInterval(timerID);
+    setTimeout(()=>gameOver(),800);
+  }
+}
+
+function renderLives(){
+  const max=3;
+  document.getElementById('livesDisplay').innerHTML=
+    Array.from({length:max},(_,i)=>`<span class="heart${i<lives?'':' lost'}">❤️</span>`).join('');
+}
+
+/* ============ PARTICLES ============ */
+function spawnParticles(ref){
+  const r=ref.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height/2;
+  const colors=['#FFD166','#6BCB77','#C77DFF','#4EA8DE','#FF9F1C'];
+  for(let i=0;i<14;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const sz=5+Math.random()*8;
+    const ang=Math.random()*360, dist=50+Math.random()*90;
+    const tx=Math.cos(ang*Math.PI/180)*dist, ty=Math.sin(ang*Math.PI/180)*dist-60;
+    p.style.cssText=`left:${cx}px;top:${cy}px;width:${sz}px;height:${sz}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --tx:${tx}px;--ty:${ty}px;--dur:${.5+Math.random()*.5}s;`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),900);
+  }
+}
+
+function spawnBonus(text,ref){
+  const r=ref.getBoundingClientRect();
+  const el=document.createElement('div');
+  el.className='bonus-fly';
+  el.textContent=text;
+  el.style.cssText=`left:${r.left+r.width/2-20}px;top:${r.top}px;color:var(--gold);`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+
+/* ============ NEXT ============ */
+function nextQuestion(){
+  curIdx++;
+  if(curIdx>=gameQ.length)endGame();
+  else renderQ();
+}
+
+/* ============ END GAME ============ */
+function endGame(){
+  clearInterval(timerID);
+  const acc=Math.round((correct/(correct+wrong||1))*100);
+  const isHi=score>getHi();
+  if(score>getHi())setHi(score);
+
+  document.getElementById('hiDisplay').textContent=getHi();
+  document.getElementById('resBigScore').textContent=score;
+  document.getElementById('stCorrect').textContent=correct;
+  document.getElementById('stWrong').textContent=wrong;
+  document.getElementById('stBestCombo').textContent='x'+bestCombo;
+  document.getElementById('hiNewMsg').classList.toggle('vis',isHi);
+
+  let trophy='🏅',title='¡Buen intento!',sub='Sigue practicando para mejorar.';
+  if(acc===100){trophy='🏆';title='¡Perfecto! 100%';sub='¡Dominaste completamente el temario!';}
+  else if(acc>=80){trophy='🥇';title='¡Excelente!';sub='Tienes un gran dominio del material.';}
+  else if(acc>=60){trophy='🥈';title='¡Muy bien!';sub='Estás aprendiendo. Repasa los módulos.';}
+  else if(acc>=40){trophy='🥉';title='¡Sigue adelante!';sub='Revisa los conceptos y vuelve a intentarlo.';}
+
+  document.getElementById('resTrophy').textContent=trophy;
+  document.getElementById('resTitle').textContent=title;
+  document.getElementById('resSub').textContent=`${playerName}, ${sub}`;
+
+  // Badges
+  const badges=[];
+  if(correct>=5)badges.push({cls:'bronze',txt:'🎖️ 5 respuestas'});
+  if(correct===gameQ.length)badges.push({cls:'gold',txt:'⭐ Respuestas perfectas'});
+  if(bestCombo>=3)badges.push({cls:'silver',txt:'⚡ Combo x'+bestCombo});
+  if(bestCombo>=5)badges.push({cls:'plat',txt:'🔥 Combo x'+bestCombo+' ÉPICO'});
+  if(isHi)badges.push({cls:'gold',txt:'🏆 Nuevo récord'});
+  if(difficulty==='hard'&&correct>0)badges.push({cls:'plat',txt:'💀 Superviviente difícil'});
+  document.getElementById('resBadges').innerHTML=badges.map(b=>`<span class="res-badge ${b.cls}">${b.txt}</span>`).join('');
+
+  showScreen('scResult');
+  setTimeout(()=>{
+    for(let i=0;i<3;i++)setTimeout(()=>{
+      spawnFirework();
+    },i*350);
+  },400);
+}
+
+function spawnFirework(){
+  const cx=Math.random()*window.innerWidth;
+  const cy=100+Math.random()*300;
+  const colors=['#FFD166','#6BCB77','#C77DFF','#4EA8DE','#FF6B6B','#FF9F1C'];
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const sz=4+Math.random()*7;
+    const ang=Math.random()*360, dist=70+Math.random()*130;
+    const tx=Math.cos(ang*Math.PI/180)*dist, ty=Math.sin(ang*Math.PI/180)*dist;
+    p.style.cssText=`left:${cx}px;top:${cy}px;width:${sz}px;height:${sz}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --tx:${tx}px;--ty:${ty}px;--dur:${.8+Math.random()*.7}s;`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),1500);
+  }
+}
+
+/* ============ GAME OVER ============ */
+function gameOver(){
+  clearInterval(timerID);
+  document.getElementById('goScore').textContent=score+' pts';
+  document.getElementById('goCorrect').textContent=correct;
+  document.getElementById('goWrong').textContent=wrong;
+  document.getElementById('goQ').textContent=curIdx+1;
+  showScreen('scGameOver');
+}
+
+/* ============ SCREENS ============ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goStart(){showScreen('scStart');}
+</script>
+</body>
+</html>

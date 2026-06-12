@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataQuest 3D – Visualización de Datos</title>
+<style>
+  /* === ESTILOS GLOBALES === */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0a0a1a;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    color: #fff;
+  }
+
+  /* === CANVAS 3D === */
+  #gameCanvas { display: block; width: 100%; height: 100%; }
+
+  /* === PANTALLA DE INICIO === */
+  #pantalla-inicio {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0a0a1a 0%, #0d1b3e 50%, #0a0a1a 100%);
+    z-index: 10;
+  }
+  #pantalla-inicio h1 {
+    font-size: 3rem; font-weight: 700;
+    background: linear-gradient(90deg, #00d4ff, #7b5fff, #ff6b9d);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem; text-align: center;
+  }
+  #pantalla-inicio .subtitulo {
+    font-size: 1.1rem; color: #8899cc;
+    margin-bottom: 2.5rem; text-align: center;
+  }
+  .instrucciones-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 1.5rem 2rem;
+    max-width: 520px; width: 90%;
+    margin-bottom: 2rem;
+  }
+  .instrucciones-box h2 {
+    font-size: 1rem; color: #00d4ff;
+    margin-bottom: 1rem; letter-spacing: 2px; text-transform: uppercase;
+  }
+  .instrucciones-box ul {
+    list-style: none; display: flex; flex-direction: column; gap: 0.6rem;
+  }
+  .instrucciones-box ul li {
+    font-size: 0.92rem; color: #ccd6f6;
+    display: flex; align-items: flex-start; gap: 0.5rem;
+  }
+  .instrucciones-box ul li::before { content: "▸"; color: #7b5fff; flex-shrink: 0; }
+  .btn-jugar {
+    background: linear-gradient(135deg, #7b5fff, #00d4ff);
+    border: none; border-radius: 50px;
+    padding: 1rem 3rem; font-size: 1.2rem; font-weight: 700;
+    color: #fff; cursor: pointer; letter-spacing: 1px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 30px rgba(123,95,255,0.4);
+  }
+  .btn-jugar:hover { transform: scale(1.05); box-shadow: 0 0 45px rgba(0,212,255,0.5); }
+  .estrellas { font-size: 2.5rem; margin-bottom: 1.5rem; animation: flotar 3s ease-in-out infinite; }
+  @keyframes flotar { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  /* === HUD (Cabecera del juego) === */
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: none; justify-content: space-between; align-items: center;
+    padding: 12px 24px;
+    background: rgba(10,10,26,0.85);
+    border-bottom: 1px solid rgba(123,95,255,0.3);
+    z-index: 5;
+  }
+  .hud-bloque { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .hud-label { font-size: 0.65rem; color: #8899cc; letter-spacing: 2px; text-transform: uppercase; }
+  .hud-valor { font-size: 1.3rem; font-weight: 700; color: #fff; }
+  #hud-vidas span { font-size: 1.3rem; }
+  .hud-nivel-badge {
+    background: linear-gradient(135deg, #7b5fff44, #00d4ff44);
+    border: 1px solid #7b5fff88;
+    border-radius: 8px; padding: 4px 14px;
+    font-size: 0.8rem; color: #ccd6f6;
+  }
+
+  /* === PREGUNTA ACTIVA === */
+  #pregunta-panel {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    display: none; flex-direction: column; align-items: center;
+    padding: 14px 20px;
+    background: rgba(10,10,26,0.92);
+    border-top: 1px solid rgba(0,212,255,0.3);
+    z-index: 5;
+  }
+  #pregunta-texto {
+    font-size: 1rem; font-weight: 600; color: #e6f0ff;
+    text-align: center; margin-bottom: 4px;
+  }
+  #pregunta-hint {
+    font-size: 0.75rem; color: #8899cc;
+  }
+
+  /* === PANTALLA FIN === */
+  #pantalla-fin {
+    position: absolute; inset: 0;
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0a0a1a 0%, #0d1b3e 100%);
+    z-index: 10;
+  }
+  #pantalla-fin h2 {
+    font-size: 2rem; margin-bottom: 0.5rem;
+    background: linear-gradient(90deg, #ffd700, #ffaa00);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  #medalla-display { font-size: 5rem; margin: 1rem 0; animation: flotar 2s ease-in-out infinite; }
+  #puntaje-final-texto {
+    font-size: 1.1rem; color: #ccd6f6; margin-bottom: 0.3rem;
+  }
+  #puntaje-final-num {
+    font-size: 3rem; font-weight: 700; color: #fff; margin-bottom: 1.5rem;
+  }
+  #mensaje-medalla {
+    font-size: 1rem; color: #8899cc; margin-bottom: 2rem; text-align: center;
+    max-width: 400px;
+  }
+
+  /* === FEEDBACK VISUAL === */
+  #feedback {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    font-size: 2.5rem; font-weight: 900;
+    pointer-events: none; z-index: 20;
+    opacity: 0; transition: opacity 0.1s;
+  }
+  #feedback.correcto { color: #00ff88; }
+  #feedback.incorrecto { color: #ff4466; }
+  @keyframes feedback-anim {
+    0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    50%  { opacity: 1; transform: translate(-50%, -80%) scale(1.3); }
+    100% { opacity: 0; transform: translate(-50%, -120%) scale(0.8); }
+  }
+  .feedback-show { animation: feedback-anim 0.9s ease-out forwards !important; }
+
+  /* === PARTÍCULAS CSS === */
+  .particula {
+    position: absolute; width: 8px; height: 8px;
+    border-radius: 50%; pointer-events: none; z-index: 15;
+    animation: particula-anim 0.8s ease-out forwards;
+  }
+  @keyframes particula-anim {
+    0%   { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+  }
+
+  /* === BARRA DE PROGRESO === */
+  #barra-progreso {
+    position: absolute; top: 68px; left: 50%; transform: translateX(-50%);
+    width: 300px; height: 4px;
+    background: rgba(255,255,255,0.1); border-radius: 2px; z-index: 5;
+    display: none;
+  }
+  #barra-fill {
+    height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, #7b5fff, #00d4ff);
+    transition: width 0.4s ease;
+  }
+
+  /* === OVERLAY ENTRE NIVELES === */
+  #nivel-overlay {
+    position: absolute; inset: 0;
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(10,10,26,0.92); z-index: 10;
+  }
+  #nivel-overlay h2 { font-size: 2.5rem; color: #00d4ff; margin-bottom: 0.5rem; }
+  #nivel-overlay p { font-size: 1rem; color: #8899cc; }
+</style>
+</head>
+<body>
+
+<!-- ===== PANTALLA DE INICIO ===== -->
+<div id="pantalla-inicio">
+  <div class="estrellas">🌌</div>
+  <h1>DataQuest 3D</h1>
+  <p class="subtitulo">Visualización de Datos &amp; Análisis en Tiempo Real</p>
+  <div class="instrucciones-box">
+    <h2>📋 Instrucciones</h2>
+    <ul>
+      <li>Mueve tu esfera con <strong>W A S D</strong> o las <strong>teclas de flecha</strong></li>
+      <li>Toca el cubo <span style="color:#00ff88">VERDE</span> con la respuesta CORRECTA</li>
+      <li>Evita los cubos <span style="color:#ff4466">ROJOS</span> con respuestas incorrectas</li>
+      <li>Tienes <strong>3 vidas</strong> – ¡úsalas bien!</li>
+      <li>3 niveles: estático → rotante → ¡en movimiento!</li>
+    </ul>
+  </div>
+  <button class="btn-jugar" onclick="iniciarJuego()">🚀 ¡JUGAR!</button>
+</div>
+
+<!-- ===== CANVAS THREE.JS ===== -->
+<canvas id="gameCanvas"></canvas>
+
+<!-- ===== HUD ===== -->
+<div id="hud">
+  <div class="hud-bloque">
+    <span class="hud-label">Puntaje</span>
+    <span class="hud-valor" id="hud-puntaje">0</span>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+    <div class="hud-nivel-badge" id="hud-nivel">Nivel 1</div>
+    <span class="hud-label" style="font-size:0.6rem" id="hud-prog">1/5</span>
+  </div>
+  <div class="hud-bloque">
+    <span class="hud-label">Vidas</span>
+    <div id="hud-vidas"><span>❤️</span><span>❤️</span><span>❤️</span></div>
+  </div>
+</div>
+
+<!-- ===== BARRA DE PROGRESO ===== -->
+<div id="barra-progreso"><div id="barra-fill" style="width:0%"></div></div>
+
+<!-- ===== PREGUNTA ACTIVA ===== -->
+<div id="pregunta-panel">
+  <div id="pregunta-texto">Cargando pregunta...</div>
+  <div id="pregunta-hint">Acércate al cubo con la respuesta correcta</div>
+</div>
+
+<!-- ===== FEEDBACK ===== -->
+<div id="feedback">¡CORRECTO!</div>
+
+<!-- ===== OVERLAY ENTRE NIVELES ===== -->
+<div id="nivel-overlay">
+  <h2 id="nivel-overlay-titulo">Nivel 2</h2>
+  <p id="nivel-overlay-desc">Velocidad media – los cubos rotan</p>
+</div>
+
+<!-- ===== PANTALLA DE FIN ===== -->
+<div id="pantalla-fin">
+  <div id="medalla-display">🥇</div>
+  <h2>¡Juego Terminado!</h2>
+  <p id="puntaje-final-texto">Tu puntaje final:</p>
+  <div id="puntaje-final-num">0</div>
+  <p id="mensaje-medalla"></p>
+  <button class="btn-jugar" onclick="reiniciarJuego()">🔄 Reintentar</button>
+</div>
+
+<!-- ===== THREE.JS CDN ===== -->
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+
+<script>
+/* ============================================================
+   BANCO DE PREGUNTAS – 15 preguntas sobre el contenido del PDF
+   Cada pregunta: texto, respuesta correcta, 2 incorrectas
+   ============================================================ */
+const PREGUNTAS = [
+  {
+    texto: "¿Qué sistema de mensajería se usa como 'bus de eventos' en arquitecturas streaming?",
+    correcta: "Apache Kafka",
+    incorrectas: ["MySQL Cluster", "Redis Queue"]
+  },
+  {
+    texto: "¿Qué motor de procesamiento analiza datos en movimiento en tiempo real?",
+    correcta: "Apache Flink",
+    incorrectas: ["Microsoft Excel", "Google Forms"]
+  },
+  {
+    texto: "¿Quién inventó los primeros gráficos de barras y sectores en el siglo XVIII?",
+    correcta: "William Playfair",
+    incorrectas: ["John Snow", "Florence Nightingale"]
+  },
+  {
+    texto: "¿Qué famosa visualización del siglo XIX representó la campaña rusa de Napoleón?",
+    correcta: "Gráfico de Minard",
+    incorrectas: ["Diagrama de Snow", "Rosa de Nightingale"]
+  },
+  {
+    texto: "¿Qué normativa protege los datos médicos en los EE.UU.?",
+    correcta: "HIPAA",
+    incorrectas: ["GDPR", "ISO 27001"]
+  },
+  {
+    texto: "¿Qué herramienta usó la Universidad Johns Hopkins para gestionar el COVID-19?",
+    correcta: "Dashboard interactivo",
+    incorrectas: ["Hojas de cálculo", "Llamadas telefónicas"]
+  },
+  {
+    texto: "¿Qué atributo del diseño de información 'motiva al usuario a usar la info'?",
+    correcta: "Atributo afectivo",
+    incorrectas: ["Atributo físico", "Atributo cognitivo"]
+  },
+  {
+    texto: "¿Qué tipo de diagrama identifica cuellos de botella en flujo hospitalario?",
+    correcta: "Diagrama de Sankey",
+    incorrectas: ["Gráfico de pie", "Diagrama de Venn"]
+  },
+  {
+    texto: "¿Qué herramienta de presentación se enfoca en jerarquías visuales no lineales?",
+    correcta: "Prezi",
+    incorrectas: ["Microsoft Word", "Google Sheets"]
+  },
+  {
+    texto: "¿Cómo se llama el proceso de limpieza y transformación de datos antes del análisis?",
+    correcta: "ETL",
+    incorrectas: ["API REST", "CRUD"]
+  },
+  {
+    texto: "¿Qué normativa europea regula la protección de datos de los ciudadanos?",
+    correcta: "GDPR",
+    incorrectas: ["HIPAA", "SOX"]
+  },
+  {
+    texto: "¿Qué herramienta de BI se menciona para análisis de ventas en el sector automotriz?",
+    correcta: "Power BI",
+    incorrectas: ["AutoCAD", "SAP ERP"]
+  },
+  {
+    texto: "¿Qué metodología ayuda a controlar costos en arquitecturas distribuidas?",
+    correcta: "DevOps",
+    incorrectas: ["Scrum clásico", "Waterfall"]
+  },
+  {
+    texto: "¿Qué término describe el exceso de elementos visuales innecesarios en un gráfico?",
+    correcta: "Chartjunk",
+    incorrectas: ["Data noise", "Pixel waste"]
+  },
+  {
+    texto: "¿Qué figura del siglo XIX usó mapas para relacionar el cólera con el agua contaminada?",
+    correcta: "John Snow",
+    incorrectas: ["Charles Minard", "Edward Tufte"]
+  }
+];
+
+/* ============================================================
+   ESTADO DEL JUEGO
+   ============================================================ */
+const ESTADO = {
+  nivel: 1,           // nivel actual (1-3)
+  preguntaIdx: 0,     // índice global de la pregunta actual (0-14)
+  preguntaEnNivel: 0, // índice dentro del nivel actual (0-4)
+  puntaje: 0,
+  vidas: 3,
+  activo: false,      // si el juego está en marcha
+  esperando: false,   // si estamos en pausa post-respuesta
+  preguntasOrden: []  // orden aleatorizado de preguntas
+};
+
+/* ============================================================
+   VARIABLES THREE.JS
+   ============================================================ */
+let escena, camara, renderizador;
+let esfera, esferaMesh;
+let cubos = [];         // [{mesh, etiqueta, correcto}]
+let vel = { x: 0, z: 0 };
+let teclas = {};
+const VELOCIDADES = [0, 0.08, 0.13, 0.18]; // por nivel
+const RADIO_COLISION = 1.4;
+
+/* ============================================================
+   INICIALIZAR THREE.JS
+   ============================================================ */
+function inicializarThree() {
+  const canvas = document.getElementById('gameCanvas');
+  const w = window.innerWidth, h = window.innerHeight;
+
+  // Escena
+  escena = new THREE.Scene();
+  escena.fog = new THREE.Fog(0x0a0a1a, 20, 60);
+
+  // Cámara
+  camara = new THREE.PerspectiveCamera(60, w / h, 0.1, 200);
+  camara.position.set(0, 14, 18);
+  camara.lookAt(0, 0, 0);
+
+  // Renderizador
+  renderizador = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderizador.setSize(w, h);
+  renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderizador.shadowMap.enabled = true;
+
+  // Iluminación
+  const luzAmbiente = new THREE.AmbientLight(0x334477, 0.8);
+  escena.add(luzAmbiente);
+  const luzDirec = new THREE.DirectionalLight(0xffffff, 1.0);
+  luzDirec.position.set(10, 20, 10);
+  luzDirec.castShadow = true;
+  escena.add(luzDirec);
+  const luzPunto = new THREE.PointLight(0x7b5fff, 1.5, 40);
+  luzPunto.position.set(0, 10, 0);
+  escena.add(luzPunto);
+
+  // Suelo (cuadrícula)
+  crearSuelo();
+
+  // Esfera del jugador
+  const geoEsfera = new THREE.SphereGeometry(0.7, 32, 32);
+  const matEsfera = new THREE.MeshPhongMaterial({
+    color: 0x00d4ff, emissive: 0x003344, shininess: 120
+  });
+  esferaMesh = new THREE.Mesh(geoEsfera, matEsfera);
+  esferaMesh.position.set(0, 0.7, 0);
+  esferaMesh.castShadow = true;
+  escena.add(esferaMesh);
+
+  // Halo de la esfera
+  const geoHalo = new THREE.SphereGeometry(0.85, 32, 32);
+  const matHalo = new THREE.MeshBasicMaterial({ color: 0x00d4ff, wireframe: true, opacity: 0.2, transparent: true });
+  const halo = new THREE.Mesh(geoHalo, matHalo);
+  esferaMesh.add(halo);
+
+  // Partículas de fondo (estrellas)
+  crearEstrellas();
+
+  // Redimensionar
+  window.addEventListener('resize', () => {
+    camara.aspect = window.innerWidth / window.innerHeight;
+    camara.updateProjectionMatrix();
+    renderizador.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // Controles de teclado
+  window.addEventListener('keydown', e => { teclas[e.code] = true; });
+  window.addEventListener('keyup',   e => { teclas[e.code] = false; });
+
+  // Loop de renderizado
+  animar();
+}
+
+/* ============================================================
+   SUELO CON CUADRÍCULA
+   ============================================================ */
+function crearSuelo() {
+  // Plano base
+  const geoSuelo = new THREE.PlaneGeometry(40, 40);
+  const matSuelo = new THREE.MeshPhongMaterial({ color: 0x0d1030, shininess: 10 });
+  const suelo = new THREE.Mesh(geoSuelo, matSuelo);
+  suelo.rotation.x = -Math.PI / 2;
+  suelo.receiveShadow = true;
+  escena.add(suelo);
+
+  // Cuadrícula
+  const grilla = new THREE.GridHelper(40, 20, 0x223366, 0x112244);
+  grilla.position.y = 0.01;
+  escena.add(grilla);
+}
+
+/* ============================================================
+   ESTRELLAS EN EL FONDO
+   ============================================================ */
+function crearEstrellas() {
+  const geoPuntos = new THREE.BufferGeometry();
+  const posiciones = [];
+  for (let i = 0; i < 600; i++) {
+    posiciones.push(
+      (Math.random() - 0.5) * 200,
+      Math.random() * 80 + 20,
+      (Math.random() - 0.5) * 200
+    );
+  }
+  geoPuntos.setAttribute('position', new THREE.Float32BufferAttribute(posiciones, 3));
+  const matPuntos = new THREE.PointsMaterial({ color: 0xffffff, size: 0.2, transparent: true, opacity: 0.6 });
+  escena.add(new THREE.Points(geoPuntos, matPuntos));
+}
+
+/* ============================================================
+   CREAR CUBOS PARA UNA PREGUNTA
+   ============================================================ */
+function crearCubos(pregunta) {
+  // Eliminar cubos anteriores
+  limpiarCubos();
+
+  // Mezclar respuestas: 1 correcta + 2 incorrectas
+  const opciones = [
+    { texto: pregunta.correcta, correcto: true },
+    { texto: pregunta.incorrectas[0], correcto: false },
+    { texto: pregunta.incorrectas[1], correcto: false }
+  ];
+  // Barajar
+  for (let i = opciones.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opciones[i], opciones[j]] = [opciones[j], opciones[i]];
+  }
+
+  // Posiciones de los cubos (distribución triangular)
+  const posicionesCubos = [
+    { x: -7, z: -8 },
+    { x:  7, z: -8 },
+    { x:  0, z: -14 }
+  ];
+
+  opciones.forEach((opc, i) => {
+    const pos = posicionesCubos[i];
+    const color = opc.correcto ? 0x00cc55 : 0xcc2244;
+    const emissive = opc.correcto ? 0x003311 : 0x330011;
+
+    // Cubo principal
+    const geoCubo = new THREE.BoxGeometry(2.5, 2.5, 2.5);
+    const matCubo = new THREE.MeshPhongMaterial({ color, emissive, shininess: 80 });
+    const cubo = new THREE.Mesh(geoCubo, matCubo);
+    cubo.position.set(pos.x, 1.5, pos.z);
+    cubo.castShadow = true;
+    escena.add(cubo);
+
+    // Bordes del cubo
+    const geoEdge = new THREE.EdgesGeometry(geoCubo);
+    const matEdge = new THREE.LineBasicMaterial({ color: opc.correcto ? 0x00ff88 : 0xff4466, linewidth: 2 });
+    const edges = new THREE.LineSegments(geoEdge, matEdge);
+    cubo.add(edges);
+
+    // Etiqueta como sprite
+    const sprite = crearSprite(opc.texto, opc.correcto);
+    sprite.position.set(pos.x, 4.2, pos.z);
+    escena.add(sprite);
+
+    cubos.push({ mesh: cubo, sprite, correcto: opc.correcto });
+  });
+}
+
+/* ============================================================
+   CREAR SPRITE DE TEXTO
+   ============================================================ */
+function crearSprite(texto, correcto) {
+  const canvas2d = document.createElement('canvas');
+  canvas2d.width = 512; canvas2d.height = 128;
+  const ctx = canvas2d.getContext('2d');
+
+  // Fondo redondeado
+  ctx.fillStyle = correcto ? 'rgba(0,180,80,0.85)' : 'rgba(180,30,60,0.85)';
+  ctx.roundRect(4, 4, 504, 120, 16);
+  ctx.fill();
+
+  // Borde
+  ctx.strokeStyle = correcto ? '#00ff88' : '#ff4466';
+  ctx.lineWidth = 3;
+  ctx.roundRect(4, 4, 504, 120, 16);
+  ctx.stroke();
+
+  // Texto
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 28px Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  // Ajustar texto largo
+  const maxW = 470;
+  const palabras = texto.split(' ');
+  let linea = '', lineas = [];
+  for (const pal of palabras) {
+    const prueba = linea ? linea + ' ' + pal : pal;
+    if (ctx.measureText(prueba).width > maxW) {
+      if (linea) lineas.push(linea);
+      linea = pal;
+    } else { linea = prueba; }
+  }
+  lineas.push(linea);
+
+  if (lineas.length === 1) {
+    ctx.fillText(lineas[0], 256, 64);
+  } else {
+    lineas.forEach((l, i) => {
+      ctx.fillText(l, 256, 64 + (i - (lineas.length-1)/2) * 36);
+    });
+  }
+
+  const textura = new THREE.CanvasTexture(canvas2d);
+  const matSprite = new THREE.SpriteMaterial({ map: textura, transparent: true });
+  const sprite = new THREE.Sprite(matSprite);
+  sprite.scale.set(6, 1.5, 1);
+  return sprite;
+}
+
+/* ============================================================
+   LIMPIAR CUBOS DE LA ESCENA
+   ============================================================ */
+function limpiarCubos() {
+  cubos.forEach(c => {
+    escena.remove(c.mesh);
+    escena.remove(c.sprite);
+    c.mesh.geometry.dispose();
+    c.sprite.material.dispose();
+  });
+  cubos = [];
+}
+
+/* ============================================================
+   LOOP DE ANIMACIÓN
+   ============================================================ */
+function animar() {
+  requestAnimationFrame(animar);
+
+  if (ESTADO.activo && !ESTADO.esperando) {
+    moverEsfera();
+    animarCubos();
+    verificarColisiones();
+  }
+
+  // Rotar la esfera siempre (efecto visual)
+  if (esferaMesh) {
+    esferaMesh.rotation.x += 0.02;
+    esferaMesh.rotation.z += 0.015;
+  }
+
+  renderizador.render(escena, camara);
+}
+
+/* ============================================================
+   MOVER ESFERA CON INERCIA
+   ============================================================ */
+function moverEsfera() {
+  const spd = VELOCIDADES[ESTADO.nivel];
+  const inercia = 0.85;
+  const limite = 17;
+
+  if (teclas['KeyW'] || teclas['ArrowUp'])    vel.z -= spd;
+  if (teclas['KeyS'] || teclas['ArrowDown'])  vel.z += spd;
+  if (teclas['KeyA'] || teclas['ArrowLeft'])  vel.x -= spd;
+  if (teclas['KeyD'] || teclas['ArrowRight']) vel.x += spd;
+
+  // Límite de velocidad
+  const maxVel = 0.3;
+  vel.x = Math.max(-maxVel, Math.min(maxVel, vel.x));
+  vel.z = Math.max(-maxVel, Math.min(maxVel, vel.z));
+
+  esferaMesh.position.x = Math.max(-limite, Math.min(limite, esferaMesh.position.x + vel.x));
+  esferaMesh.position.z = Math.max(-limite, Math.min(limite, esferaMesh.position.z + vel.z));
+
+  vel.x *= inercia;
+  vel.z *= inercia;
+
+  // Cámara sigue a la esfera suavemente
+  const camObj = {
+    x: esferaMesh.position.x * 0.3,
+    y: 14,
+    z: esferaMesh.position.z + 18
+  };
+  camara.position.x += (camObj.x - camara.position.x) * 0.05;
+  camara.position.y += (camObj.y - camara.position.y) * 0.05;
+  camara.position.z += (camObj.z - camara.position.z) * 0.05;
+  camara.lookAt(esferaMesh.position.x * 0.2, 0, esferaMesh.position.z - 4);
+}
+
+/* ============================================================
+   ANIMACIÓN DE CUBOS SEGÚN NIVEL
+   ============================================================ */
+const t0 = Date.now();
+function animarCubos() {
+  const t = (Date.now() - t0) / 1000;
+  cubos.forEach((c, i) => {
+    if (ESTADO.nivel >= 2) {
+      // Nivel 2+: rotar
+      c.mesh.rotation.y += 0.02 * ESTADO.nivel;
+      c.mesh.rotation.x += 0.01;
+    }
+    if (ESTADO.nivel === 3) {
+      // Nivel 3: movimiento orbital
+      const radio = 3;
+      const base = [[-7, -8], [7, -8], [0, -14]];
+      c.mesh.position.x = base[i][0] + Math.sin(t * (0.5 + i * 0.3)) * radio;
+      c.mesh.position.z = base[i][1] + Math.cos(t * (0.4 + i * 0.2)) * radio;
+      c.sprite.position.x = c.mesh.position.x;
+      c.sprite.position.z = c.mesh.position.z;
+    }
+    // Efecto flotante sutil
+    c.mesh.position.y = 1.5 + Math.sin(t * 1.5 + i * 2) * 0.3;
+    c.sprite.position.y = 4.2 + Math.sin(t * 1.5 + i * 2) * 0.3;
+  });
+}
+
+/* ============================================================
+   VERIFICAR COLISIONES
+   ============================================================ */
+function verificarColisiones() {
+  cubos.forEach(c => {
+    const dx = esferaMesh.position.x - c.mesh.position.x;
+    const dz = esferaMesh.position.z - c.mesh.position.z;
+    const dist = Math.sqrt(dx*dx + dz*dz);
+
+    if (dist < RADIO_COLISION) {
+      if (c.correcto) {
+        acierto();
+      } else {
+        fallo();
+      }
+    }
+  });
+}
+
+/* ============================================================
+   RESPUESTA CORRECTA
+   ============================================================ */
+function acierto() {
+  if (ESTADO.esperando) return;
+  ESTADO.esperando = true;
+
+  const puntos = ESTADO.nivel * 100;
+  ESTADO.puntaje += puntos;
+  actualizarHUD();
+
+  mostrarFeedback(true, `+${puntos}`);
+  emitirParticulas(true);
+
+  ESTADO.preguntaEnNivel++;
+  ESTADO.preguntaIdx++;
+
+  setTimeout(() => {
+    ESTADO.esperando = false;
+    avanzar();
+  }, 1000);
+}
+
+/* ============================================================
+   RESPUESTA INCORRECTA
+   ============================================================ */
+function fallo() {
+  if (ESTADO.esperando) return;
+  ESTADO.esperando = true;
+
+  ESTADO.vidas--;
+  actualizarHUD();
+  mostrarFeedback(false, '✗ Incorrecto');
+  emitirParticulas(false);
+
+  // Rebotar esfera
+  vel.x = -vel.x * 3;
+  vel.z = -vel.z * 3;
+
+  if (ESTADO.vidas <= 0) {
+    setTimeout(() => finJuego(), 1200);
+    return;
+  }
+
+  ESTADO.preguntaEnNivel++;
+  ESTADO.preguntaIdx++;
+
+  setTimeout(() => {
+    ESTADO.esperando = false;
+    avanzar();
+  }, 1000);
+}
+
+/* ============================================================
+   AVANZAR: siguiente pregunta o nivel
+   ============================================================ */
+function avanzar() {
+  if (ESTADO.preguntaIdx >= 15) {
+    finJuego();
+    return;
+  }
+
+  // Cambiar nivel
+  const nivelNuevo = Math.floor(ESTADO.preguntaIdx / 5) + 1;
+  if (nivelNuevo !== ESTADO.nivel) {
+    ESTADO.nivel = nivelNuevo;
+    ESTADO.preguntaEnNivel = 0;
+    mostrarOverlayNivel(nivelNuevo);
+    return;
+  }
+
+  cargarPregunta(ESTADO.preguntaIdx);
+  actualizarHUD();
+}
+
+/* ============================================================
+   CARGAR PREGUNTA
+   ============================================================ */
+function cargarPregunta(idx) {
+  const preg = PREGUNTAS[ESTADO.preguntasOrden[idx]];
+  document.getElementById('pregunta-texto').textContent = preg.texto;
+  crearCubos(preg);
+  // Resetear posición de esfera
+  esferaMesh.position.set(0, 0.7, 4);
+  vel.x = 0; vel.z = 0;
+  // Barra de progreso
+  const pct = (ESTADO.preguntaIdx / 15) * 100;
+  document.getElementById('barra-fill').style.width = pct + '%';
+}
+
+/* ============================================================
+   ACTUALIZAR HUD
+   ============================================================ */
+function actualizarHUD() {
+  document.getElementById('hud-puntaje').textContent = ESTADO.puntaje;
+  document.getElementById('hud-nivel').textContent = 'Nivel ' + ESTADO.nivel;
+  document.getElementById('hud-prog').textContent = (ESTADO.preguntaEnNivel + 1) + '/5';
+
+  // Vidas
+  const vidasEl = document.getElementById('hud-vidas');
+  let vidasHTML = '';
+  for (let i = 0; i < 3; i++) {
+    vidasHTML += `<span>${i < ESTADO.vidas ? '❤️' : '🖤'}</span>`;
+  }
+  vidasEl.innerHTML = vidasHTML;
+}
+
+/* ============================================================
+   FEEDBACK VISUAL
+   ============================================================ */
+function mostrarFeedback(correcto, texto) {
+  const el = document.getElementById('feedback');
+  el.textContent = texto;
+  el.className = correcto ? 'correcto' : 'incorrecto';
+  el.classList.add('feedback-show');
+  setTimeout(() => { el.className = ''; }, 1000);
+}
+
+/* ============================================================
+   PARTÍCULAS CSS
+   ============================================================ */
+function emitirParticulas(correcto) {
+  const color = correcto ? '#00ff88' : '#ff4466';
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('div');
+    p.className = 'particula';
+    const angulo = (i / 14) * Math.PI * 2;
+    const dist = 60 + Math.random() * 80;
+    p.style.cssText = `
+      left: ${cx}px; top: ${cy}px;
+      background: ${color};
+      --dx: ${Math.cos(angulo)*dist}px;
+      --dy: ${Math.sin(angulo)*dist}px;
+    `;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 850);
+  }
+}
+
+/* ============================================================
+   OVERLAY ENTRE NIVELES
+   ============================================================ */
+const DESCR_NIVEL = ['', 'Velocidad lenta – cubos estáticos', 'Velocidad media – cubos rotantes', '¡Velocidad rápida – cubos en movimiento!'];
+function mostrarOverlayNivel(nivel) {
+  const ov = document.getElementById('nivel-overlay');
+  document.getElementById('nivel-overlay-titulo').textContent = '🎯 Nivel ' + nivel;
+  document.getElementById('nivel-overlay-desc').textContent = DESCR_NIVEL[nivel];
+  ov.style.display = 'flex';
+  setTimeout(() => {
+    ov.style.display = 'none';
+    cargarPregunta(ESTADO.preguntaIdx);
+    actualizarHUD();
+  }, 2200);
+}
+
+/* ============================================================
+   FIN DEL JUEGO
+   ============================================================ */
+function finJuego() {
+  ESTADO.activo = false;
+  limpiarCubos();
+
+  const pct = ESTADO.puntaje / 1500; // max posible: 15 * 100 * (aprox nivel)
+  let medalla, msg;
+  if (ESTADO.puntaje >= 1000) {
+    medalla = '🥇'; msg = '¡Excelente dominio del tema! Eres un experto en Visualización de Datos.';
+  } else if (ESTADO.puntaje >= 600) {
+    medalla = '🥈'; msg = '¡Buen trabajo! Tienes sólidos conocimientos en análisis de datos.';
+  } else {
+    medalla = '🥉'; msg = 'Sigue practicando. ¡La visualización de datos es una habilidad esencial!';
+  }
+
+  document.getElementById('medalla-display').textContent = medalla;
+  document.getElementById('puntaje-final-num').textContent = ESTADO.puntaje;
+  document.getElementById('mensaje-medalla').textContent = msg;
+
+  // Mostrar HUD y panel pregunta ocultos
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('pregunta-panel').style.display = 'none';
+  document.getElementById('barra-progreso').style.display = 'none';
+  document.getElementById('pantalla-fin').style.display = 'flex';
+}
+
+/* ============================================================
+   INICIAR JUEGO
+   ============================================================ */
+function iniciarJuego() {
+  // Mezclar orden de preguntas
+  ESTADO.preguntasOrden = [...Array(15).keys()];
+  for (let i = 14; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [ESTADO.preguntasOrden[i], ESTADO.preguntasOrden[j]] = [ESTADO.preguntasOrden[j], ESTADO.preguntasOrden[i]];
+  }
+
+  // Resetear estado
+  ESTADO.nivel = 1;
+  ESTADO.preguntaIdx = 0;
+  ESTADO.preguntaEnNivel = 0;
+  ESTADO.puntaje = 0;
+  ESTADO.vidas = 3;
+  ESTADO.activo = true;
+  ESTADO.esperando = false;
+
+  // Ocultar inicio, mostrar HUD
+  document.getElementById('pantalla-inicio').style.display = 'none';
+  document.getElementById('hud').style.display = 'flex';
+  document.getElementById('pregunta-panel').style.display = 'flex';
+  document.getElementById('barra-progreso').style.display = 'block';
+
+  esferaMesh.position.set(0, 0.7, 4);
+  vel.x = 0; vel.z = 0;
+
+  cargarPregunta(0);
+  actualizarHUD();
+}
+
+/* ============================================================
+   REINICIAR JUEGO
+   ============================================================ */
+function reiniciarJuego() {
+  document.getElementById('pantalla-fin').style.display = 'none';
+  iniciarJuego();
+}
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+inicializarThree();
+</script>
+</body>
+</html>

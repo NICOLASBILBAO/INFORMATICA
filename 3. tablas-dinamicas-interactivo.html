@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Curso interactivo de Tablas Dinámicas y Power Query en Excel - Aprende de forma gamificada">
+    <meta property="og:title" content="Tablas Dinámicas Interactivas - Excel Mastery">
+    <meta property="og:description" content="Experiencia de aprendizaje gamificada para dominar tablas dinámicas en Excel">
+    <meta property="og:type" content="website">
+    <title>Tablas Dinámicas Interactivas | Excel Mastery</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Open+Sans:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === RESET Y BASE === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            /* Paleta Spreadsheet Success */
+            --verde-excel: #217346;
+            --verde-claro: #E8F5E9;
+            --azul-datos: #1976D2;
+            --azul-pastel: #E3F2FD;
+            --naranja-logro: #F57C00;
+            --gris-neutro: #455A64;
+            --gris-claro: #ECEFF1;
+            --blanco: #FFFFFF;
+            --negro: #1A1A1A;
+            
+            /* Tipografía */
+            --font-display: 'Poppins', sans-serif;
+            --font-body: 'Open Sans', sans-serif;
+            --font-code: 'Fira Code', monospace;
+            
+            /* Espaciado */
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+            
+            /* Bordes */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            
+            /* Sombras */
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.16);
+            
+            /* Colores dinámicos (para modo oscuro) */
+            --bg-primary: var(--blanco);
+            --bg-secondary: var(--verde-claro);
+            --bg-tertiary: var(--azul-pastel);
+            --text-primary: var(--gris-neutro);
+            --text-secondary: #6B7280;
+            --border-color: var(--gris-claro);
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #121212;
+            --bg-secondary: #1E3A28;
+            --bg-tertiary: #1A2A3A;
+            --text-primary: #E0E0E0;
+            --text-secondary: #B0B0B0;
+            --border-color: #2A2A2A;
+            --gris-claro: #2A2A2A;
+            --verde-claro: #1E3A28;
+            --azul-pastel: #1A2A3A;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* === NAVEGACIÓN === */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: var(--verde-excel);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-lg);
+            z-index: 1000;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .navbar-brand {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .navbar-brand svg {
+            width: 32px;
+            height: 32px;
+        }
+        
+        .navbar-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        
+        .xp-display {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            font-family: var(--font-display);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(180deg);
+        }
+        
+        /* === PROGRESS BAR === */
+        .progress-bar-container {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(33,115,70,0.1);
+            z-index: 999;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--naranja-logro), var(--verde-excel));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        /* === SIDEBAR === */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 74px;
+            width: 280px;
+            height: calc(100vh - 74px);
+            background: var(--bg-secondary);
+            padding: var(--spacing-lg);
+            overflow-y: auto;
+            z-index: 900;
+            transition: transform 0.3s ease;
+            border-right: 2px solid var(--verde-excel);
+        }
+        
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            left: var(--spacing-md);
+            bottom: var(--spacing-md);
+            width: 56px;
+            height: 56px;
+            background: var(--verde-excel);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 1001;
+            box-shadow: var(--shadow-lg);
+            font-size: 1.5rem;
+        }
+        
+        .sidebar h3 {
+            font-family: var(--font-display);
+            color: var(--verde-excel);
+            margin-bottom: var(--spacing-md);
+            font-size: 1.1rem;
+        }
+        
+        .nav-item {
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            background: var(--bg-primary);
+            border-left: 3px solid transparent;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .nav-item:hover {
+            border-left-color: var(--verde-excel);
+            transform: translateX(4px);
+        }
+        
+        .nav-item.active {
+            border-left-color: var(--verde-excel);
+            background: var(--bg-tertiary);
+            font-weight: 600;
+        }
+        
+        .nav-item .check-icon {
+            float: right;
+            color: var(--verde-excel);
+            display: none;
+        }
+        
+        .nav-item.completed .check-icon {
+            display: inline;
+        }
+        
+        /* === MAIN CONTENT === */
+        .main-content {
+            margin-left: 280px;
+            margin-top: 74px;
+            padding: var(--spacing-xl) var(--spacing-lg);
+            min-height: calc(100vh - 74px);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* === HERO SECTION === */
+        .hero {
+            background: linear-gradient(135deg, var(--verde-excel) 0%, var(--azul-datos) 100%);
+            color: white;
+            padding: var(--spacing-xl) var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: var(--spacing-md);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        /* === FLIP CARDS === */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+            margin: var(--spacing-xl) 0;
+        }
+        
+        .flip-card {
+            perspective: 1000px;
+            height: 300px;
+            cursor: pointer;
+        }
+        
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .flip-card:hover .flip-card-inner,
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .flip-card-front,
+        .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .flip-card-front {
+            background: var(--bg-secondary);
+            border: 2px solid var(--verde-excel);
+        }
+        
+        .flip-card-front h3 {
+            font-family: var(--font-display);
+            color: var(--verde-excel);
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .flip-card-front .icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .flip-card-back {
+            background: var(--verde-excel);
+            color: white;
+            transform: rotateY(180deg);
+        }
+        
+        .flip-card-back p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        
+        /* === TIMELINE === */
+        .timeline {
+            position: relative;
+            padding: var(--spacing-lg) 0;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--verde-excel);
+            transform: translateX(-50%);
+        }
+        
+        .timeline-item {
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-content {
+            margin-left: 0;
+            margin-right: 52%;
+        }
+        
+        .timeline-item:nth-child(even) .timeline-content {
+            margin-left: 52%;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 24px;
+            height: 24px;
+            background: var(--naranja-logro);
+            border: 4px solid var(--bg-primary);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+        
+        .timeline-content {
+            background: var(--bg-secondary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-content:hover {
+            box-shadow: var(--shadow-lg);
+            transform: scale(1.02);
+        }
+        
+        .timeline-content h4 {
+            font-family: var(--font-display);
+            color: var(--verde-excel);
+            margin-bottom: var(--spacing-sm);
+            font-size: 1.2rem;
+        }
+        
+        .timeline-content .step-number {
+            display: inline-block;
+            background: var(--naranja-logro);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: 700;
+            margin-right: var(--spacing-sm);
+        }
+        
+        /* === SIMULATOR === */
+        .simulator {
+            background: var(--bg-secondary);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            margin: var(--spacing-xl) 0;
+        }
+        
+        .simulator h2 {
+            font-family: var(--font-display);
+            color: var(--verde-excel);
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+            font-size: 2rem;
+        }
+        
+        .simulator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-xl);
+            margin-top: var(--spacing-lg);
+        }
+        
+        .data-source {
+            background: var(--bg-primary);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-color);
+        }
+        
+        .data-source h3 {
+            font-family: var(--font-display);
+            color: var(--azul-datos);
+            margin-bottom: var(--spacing-md);
+            font-size: 1.1rem;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        
+        .data-table th {
+            background: var(--verde-excel);
+            color: white;
+            padding: 0.5rem;
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+        }
+        
+        .data-table td {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        
+        .field-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+        
+        .field-chip {
+            background: var(--azul-pastel);
+            color: var(--azul-datos);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: move;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border: 2px solid var(--azul-datos);
+        }
+        
+        .field-chip:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .field-chip.dragging {
+            opacity: 0.5;
+        }
+        
+        .pivot-builder {
+            background: var(--bg-primary);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-color);
+        }
+        
+        .pivot-builder h3 {
+            font-family: var(--font-display);
+            color: var(--verde-excel);
+            margin-bottom: var(--spacing-md);
+            font-size: 1.1rem;
+        }
+        
+        .drop-zone {
+            min-height: 60px;
+            background: var(--bg-secondary);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.drag-over {
+            background: var(--verde-claro);
+            border-color: var(--verde-excel);
+            border-style: solid;
+        }
+        
+        .drop-zone-label {
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+        
+        .drop-zone .field-chip {
+            background: var(--verde-claro);
+            border-color: var(--verde-excel);
+            color: var(--verde-excel);
+        }
+        
+        .simulator-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-display);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: var(--verde-excel);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1A5C38;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-secondary {
+            background: var(--gris-claro);
+            color: var(--text-primary);
+        }
+        
+        .btn-secondary:hover {
+            background: #D1D5DB;
+        }
+        
+        /* === QUIZ === */
+        .quiz-container {
+            background: var(--bg-secondary);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .quiz-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .quiz-header h2 {
+            font-family: var(--font-display);
+            color: var(--verde-excel);
+            font-size: 2rem;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .quiz-progress {
+            background: var(--bg-primary);
+            height: 12px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-top: var(--spacing-md);
+        }
+        
+        .quiz-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--verde-excel), var(--azul-datos));
+            transition: width 0.5s ease;
+        }
+        
+        .question {
+            background: var(--bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-lg);
+            display: none;
+        }
+        
+        .question.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .question-number {
+            font-family: var(--font-code);
+            color: var(--naranja-logro);
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-lg);
+            color: var(--text-primary);
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        
+        .option {
+            background: var(--bg-secondary);
+            padding: 1rem var(--spacing-md);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option:hover {
+            border-color: var(--verde-excel);
+            transform: translateX(4px);
+        }
+        
+        .option.selected {
+            border-color: var(--azul-datos);
+            background: var(--azul-pastel);
+        }
+        
+        .option.correct {
+            border-color: var(--verde-excel);
+            background: var(--verde-claro);
+        }
+        
+        .option.incorrect {
+            border-color: #D32F2F;
+            background: #FFEBEE;
+        }
+        
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .feedback {
+            margin-top: var(--spacing-md);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-sm);
+            display: none;
+        }
+        
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .feedback.correct {
+            background: var(--verde-claro);
+            color: var(--verde-excel);
+            border-left: 4px solid var(--verde-excel);
+        }
+        
+        .feedback.incorrect {
+            background: #FFEBEE;
+            color: #D32F2F;
+            border-left: 4px solid #D32F2F;
+        }
+        
+        /* Drag and Drop Question */
+        .sortable-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        
+        .sortable-item {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: move;
+            transition: all 0.3s ease;
+        }
+        
+        .sortable-item:hover {
+            border-color: var(--verde-excel);
+        }
+        
+        .sortable-item.dragging {
+            opacity: 0.5;
+        }
+        
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--spacing-lg);
+        }
+        
+        /* === RESULTS === */
+        .results {
+            display: none;
+            text-align: center;
+        }
+        
+        .results.show {
+            display: block;
+            animation: zoomIn 0.6s ease;
+        }
+        
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .results-score {
+            font-size: 5rem;
+            font-family: var(--font-display);
+            font-weight: 800;
+            color: var(--verde-excel);
+            margin: var(--spacing-lg) 0;
+        }
+        
+        .results-message {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-lg);
+            margin: var(--spacing-xl) 0;
+        }
+        
+        .stat-card {
+            background: var(--bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--verde-excel);
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            margin-top: var(--spacing-sm);
+        }
+        
+        /* === BADGES === */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: var(--spacing-lg);
+            margin: var(--spacing-xl) 0;
+        }
+        
+        .badge-card {
+            background: var(--bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .badge-card.unlocked {
+            border-color: var(--naranja-logro);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .badge-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .badge-card.locked .badge-icon {
+            opacity: 0.3;
+            filter: grayscale(100%);
+        }
+        
+        .badge-name {
+            font-family: var(--font-display);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .badge-description {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        /* === TOAST NOTIFICATIONS === */
+        .toast-container {
+            position: fixed;
+            top: 90px;
+            right: var(--spacing-lg);
+            z-index: 1100;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        
+        .toast {
+            background: var(--verde-excel);
+            color: white;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            animation: slideInRight 0.5s ease, slideOutRight 0.5s ease 2.5s;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            min-width: 250px;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+        
+        .toast.xp {
+            background: var(--naranja-logro);
+        }
+        
+        .toast.achievement {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+        }
+        
+        /* === UTILITIES === */
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--verde-excel);
+            margin-bottom: var(--spacing-lg);
+            position: relative;
+            padding-bottom: var(--spacing-sm);
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: var(--naranja-logro);
+            border-radius: 2px;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        /* === RESPONSIVE === */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .sidebar-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .timeline::before {
+                left: 20px;
+            }
+            
+            .timeline-item:nth-child(odd) .timeline-content,
+            .timeline-item:nth-child(even) .timeline-content {
+                margin-left: 60px;
+                margin-right: 0;
+            }
+            
+            .timeline-dot {
+                left: 20px;
+            }
+            
+            .simulator-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+            
+            .xp-display {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* === ACCORDION === */
+        .accordion {
+            margin: var(--spacing-lg) 0;
+        }
+        
+        .accordion-item {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .accordion-header {
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .accordion-header:hover {
+            background: var(--verde-claro);
+        }
+        
+        .accordion-header.active {
+            background: var(--verde-excel);
+            color: white;
+        }
+        
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .accordion-header.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding: 0 var(--spacing-lg);
+        }
+        
+        .accordion-content.show {
+            max-height: 500px;
+            padding: var(--spacing-md) var(--spacing-lg);
+        }
+        
+        /* === ICON CARDS === */
+        .icon-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin: var(--spacing-xl) 0;
+        }
+        
+        .icon-card {
+            background: var(--bg-primary);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .icon-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--verde-excel);
+        }
+        
+        .icon-card-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--verde-claro);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--spacing-md);
+            font-size: 2rem;
+        }
+        
+        .icon-card h3 {
+            font-family: var(--font-display);
+            color: var(--verde-excel);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--verde-excel);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1A5C38;
+        }
+    </style>
+</head>
+<body>
+    <!-- === NAVBAR === -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"/>
+                <rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+            <span>Excel Mastery</span>
+        </div>
+        <div class="navbar-controls">
+            <div class="xp-display">
+                <span>⚡</span>
+                <span id="xp-counter">0 XP</span>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+                <span id="theme-icon">🌙</span>
+            </button>
+        </div>
+    </nav>
+    
+    <!-- === PROGRESS BAR === -->
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="scrollProgress"></div>
+    </div>
+    
+    <!-- === SIDEBAR === -->
+    <aside class="sidebar" id="sidebar">
+        <h3>📚 Contenido del Curso</h3>
+        <div class="nav-item active" data-section="hero">
+            <span>Introducción</span>
+            <span class="check-icon">✓</span>
+        </div>
+        <div class="nav-item" data-section="modulo1">
+            <span>Módulo I: Conceptos</span>
+            <span class="check-icon">✓</span>
+        </div>
+        <div class="nav-item" data-section="modulo2">
+            <span>Módulo II: Procedimiento</span>
+            <span class="check-icon">✓</span>
+        </div>
+        <div class="nav-item" data-section="simulator">
+            <span>🎮 Simulador Interactivo</span>
+            <span class="check-icon">✓</span>
+        </div>
+        <div class="nav-item" data-section="modulo3">
+            <span>Módulo III: Power Query</span>
+            <span class="check-icon">✓</span>
+        </div>
+        <div class="nav-item" data-section="quiz">
+            <span>📝 Evaluación</span>
+            <span class="check-icon">✓</span>
+        </div>
+        <div class="nav-item" data-section="badges">
+            <span>🏆 Logros</span>
+            <span class="check-icon">✓</span>
+        </div>
+    </aside>
+    
+    <!-- === SIDEBAR TOGGLE (MOBILE) === -->
+    <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Abrir menú">
+        ☰
+    </button>
+    
+    <!-- === TOAST CONTAINER === -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- === MAIN CONTENT === -->
+    <main class="main-content">
+        <div class="container">
+            <!-- === HERO === -->
+            <section class="hero section visible" id="hero">
+                <div class="hero-content">
+                    <h1>Tablas Dinámicas Interactivas</h1>
+                    <p>Domina el análisis de datos en Excel a través de una experiencia gamificada e interactiva. Aprende haciendo y desbloquea tus logros.</p>
+                </div>
+            </section>
+            
+            <!-- === MÓDULO I: CONCEPTOS === -->
+            <section class="section" id="modulo1">
+                <h2 class="section-title">Módulo I: ¿Qué son las Tablas Dinámicas?</h2>
+                
+                <div class="cards-grid">
+                    <div class="flip-card" onclick="flipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="icon">📊</div>
+                                <h3>Definición</h3>
+                                <p style="color: var(--text-secondary);">Click para descubrir</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p>Es una herramienta para resumir, organizar y analizar datos de una forma interactiva. Permite agrupar, filtrar y visualizar información de manera flexible.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flip-card" onclick="flipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="icon">🔄</div>
+                                <h3>Característica Clave</h3>
+                                <p style="color: var(--text-secondary);">Click para descubrir</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p>Es como una tabla de resumen que se actualiza automáticamente cuando cambian los datos de origen. ¡Totalmente dinámica!</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flip-card" onclick="flipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                <div class="icon">🎯</div>
+                                <h3>Utilidad Principal</h3>
+                                <p style="color: var(--text-secondary);">Click para descubrir</p>
+                            </div>
+                            <div class="flip-card-back">
+                                <p>Con una tabla dinámica tendrás una gran cantidad de posibilidades de comparación, permitiendo análisis exhaustivo sin crear reportes individuales.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 style="font-family: var(--font-display); color: var(--azul-datos); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-lg); font-size: 1.8rem;">Ventajas de las Tablas Dinámicas</h3>
+                
+                <div class="icon-cards">
+                    <div class="icon-card">
+                        <div class="icon-card-icon">📋</div>
+                        <h3>Resumen y Organización</h3>
+                        <p>Resumen datos de una tabla de origen, organizándolos por filas, columnas y valores de manera clara.</p>
+                    </div>
+                    
+                    <div class="icon-card">
+                        <div class="icon-card-icon">🔍</div>
+                        <h3>Análisis Interactivo</h3>
+                        <p>Permite cambiar la estructura dinámicamente para analizar los datos de diferentes maneras.</p>
+                    </div>
+                    
+                    <div class="icon-card">
+                        <div class="icon-card-icon">🎨</div>
+                        <h3>Filtrado y Segmentación</h3>
+                        <p>Filtra datos por categorías, crea segmentaciones y visualiza con gráficos dinámicos.</p>
+                    </div>
+                    
+                    <div class="icon-card">
+                        <div class="icon-card-icon">♻️</div>
+                        <h3>Adaptabilidad</h3>
+                        <p>Se actualiza automáticamente cuando los datos de origen cambian. Perfecta para datos en constante cambio.</p>
+                    </div>
+                    
+                    <div class="icon-card">
+                        <div class="icon-card-icon">🧮</div>
+                        <h3>Calcular Valores</h3>
+                        <p>Permite calcular sumas, promedios, conteos y otros valores resumidos automáticamente.</p>
+                    </div>
+                </div>
+                
+                <div style="background: var(--bg-tertiary); padding: var(--spacing-lg); border-radius: var(--radius-md); margin-top: var(--spacing-xl); border-left: 4px solid var(--azul-datos);">
+                    <h4 style="font-family: var(--font-display); color: var(--azul-datos); margin-bottom: var(--spacing-sm);">💡 Conceptos Fundamentales</h4>
+                    <p style="margin-bottom: var(--spacing-sm);"><strong style="font-family: var(--font-code); color: var(--verde-excel);">Campo:</strong> Es el espacio que se crea para almacenar información bajo criterios específicos. Ejemplos: Nombre, Edad, Salario, Apellido.</p>
+                    <p><strong style="font-family: var(--font-code); color: var(--verde-excel);">Registros:</strong> Es la información o datos que se registran en cada uno de los campos. Ejemplos: Juan, Luisa, Pérez.</p>
+                </div>
+            </section>
+            
+            <!-- === MÓDULO II: PROCEDIMIENTO === -->
+            <section class="section" id="modulo2">
+                <h2 class="section-title">Módulo II: Procedimiento Paso a Paso</h2>
+                <p style="font-size: 1.1rem; margin-bottom: var(--spacing-xl); color: var(--text-secondary);">Sigue estos 9 pasos para crear tu primera tabla dinámica en Excel:</p>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4><span class="step-number">1</span> Crear Tabla Origen</h4>
+                            <p>Crea una tabla origen de datos con la información correspondiente. Asegúrate de que tenga encabezados claros en la primera fila.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4><span class="step-number">2</span> Seleccionar la Tabla</h4>
+                            <p>Selecciona la tabla origen completa, incluyendo los campos o encabezados. Puedes hacer clic en cualquier celda y presionar Ctrl+A.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4><span class="step-number">3</span> Insertar Tabla Dinámica</h4>
+                            <p>Haz clic en la cinta de opciones <strong style="font-family: var(--font-code);">INSERTAR</strong> y luego en <strong style="font-family: var(--font-code);">Tabla Dinámica</strong>.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4><span class="step-number">4</span> Ventana de Creación</h4>
+                            <p>Aparecerá una ventana con el nombre "Crear tabla dinámica" que muestra el rango de celdas seleccionado.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4><span class="step-number">5</span> Elegir Ubicación</h4>
+                            <p>En la opción "Elija dónde desea colocar el informe de tabla dinámica", selecciona <strong>Nueva hoja de cálculo</strong>.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4><span class="step-number">6</span> Ventana de Campos</h4>
+                            <p>Aparecerá una nueva hoja con el panel "Campos de tabla dinámica" en el lado derecho de la pantalla.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4><span class="step-number">7</span> Panel de Construcción</h4>
+                            <p>Esta ventana muestra todos los campos de tu tabla origen. Verás cuatro áreas: Filtros, Columnas, Filas y Valores.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4><span class="step-number">8</span> Seleccionar Campos</h4>
+                            <p>Arrastra o marca los campos que necesites en las áreas correspondientes para construir tu tabla dinámica.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h4><span class="step-number">9</span> ¡Tabla Creada!</h4>
+                            <p>Una vez seleccionados los campos, la tabla dinámica se crea automáticamente, mostrando el total de registros para cada uno de los campos.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- === SIMULADOR === -->
+            <section class="section" id="simulator">
+                <div class="simulator">
+                    <h2>🎮 Simulador: Constructor de Tabla Dinámica</h2>
+                    <p style="text-align: center; color: var(--text-secondary); margin-bottom: var(--spacing-lg);">Arrastra los campos a las áreas correspondientes para crear tu tabla dinámica</p>
+                    
+                    <div class="simulator-grid">
+                        <div class="data-source">
+                            <h3>📂 Datos de Origen</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Región</th>
+                                        <th>Vendedor</th>
+                                        <th>Ventas</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Laptop</td><td>Norte</td><td>Ana</td><td>$1,200</td></tr>
+                                    <tr><td>Mouse</td><td>Sur</td><td>Carlos</td><td>$25</td></tr>
+                                    <tr><td>Teclado</td><td>Este</td><td>Ana</td><td>$80</td></tr>
+                                    <tr><td>Monitor</td><td>Oeste</td><td>Luis</td><td>$350</td></tr>
+                                    <tr><td>Laptop</td><td>Sur</td><td>María</td><td>$1,150</td></tr>
+                                </tbody>
+                            </table>
+                            
+                            <h4 style="font-family: var(--font-display); color: var(--text-primary); margin-top: var(--spacing-md); margin-bottom: var(--spacing-sm); font-size: 0.95rem;">Campos Disponibles:</h4>
+                            <div class="field-chips" id="availableFields">
+                                <div class="field-chip" draggable="true" data-field="Producto">📦 Producto</div>
+                                <div class="field-chip" draggable="true" data-field="Región">🗺️ Región</div>
+                                <div class="field-chip" draggable="true" data-field="Vendedor">👤 Vendedor</div>
+                                <div class="field-chip" draggable="true" data-field="Ventas">💰 Ventas</div>
+                            </div>
+                        </div>
+                        
+                        <div class="pivot-builder">
+                            <h3>⚙️ Constructor de Tabla Dinámica</h3>
+                            
+                            <div class="drop-zone" id="filtersZone" data-zone="filters">
+                                <div class="drop-zone-label">🔽 FILTROS</div>
+                            </div>
+                            
+                            <div class="drop-zone" id="columnsZone" data-zone="columns">
+                                <div class="drop-zone-label">➡️ COLUMNAS</div>
+                            </div>
+                            
+                            <div class="drop-zone" id="rowsZone" data-zone="rows">
+                                <div class="drop-zone-label">⬇️ FILAS</div>
+                            </div>
+                            
+                            <div class="drop-zone" id="valuesZone" data-zone="values">
+                                <div class="drop-zone-label">🔢 VALORES</div>
+                            </div>
+                            
+                            <p style="margin-top: var(--spacing-md); font-size: 0.85rem; color: var(--text-secondary); font-style: italic;">
+                                💡 Tip: Arrastra "Ventas" a Valores, "Producto" a Filas, y "Región" a Columnas para ver tu primera tabla dinámica
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="simulator-actions">
+                        <button class="btn btn-primary" onclick="validateSimulator()">✓ Validar Configuración</button>
+                        <button class="btn btn-secondary" onclick="resetSimulator()">↻ Reiniciar</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- === MÓDULO III: POWER QUERY === -->
+            <section class="section" id="modulo3">
+                <h2 class="section-title">Módulo III: Power Query</h2>
+                
+                <div style="background: linear-gradient(135deg, var(--azul-datos) 0%, var(--verde-excel) 100%); color: white; padding: var(--spacing-xl); border-radius: var(--radius-lg); margin-bottom: var(--spacing-xl); text-align: center;">
+                    <h3 style="font-family: var(--font-display); font-size: 2rem; margin-bottom: var(--spacing-sm);">⚡ Power Query</h3>
+                    <p style="font-size: 1.2rem; opacity: 0.95;">Herramienta de Microsoft para extraer, transformar y cargar datos (ETL)</p>
+                </div>
+                
+                <p style="font-size: 1.1rem; margin-bottom: var(--spacing-lg);">
+                    Power Query se utiliza para conectar y preparar datos en Excel, Power BI y otros productos de Microsoft. 
+                    Permite importar datos desde diversas fuentes y transformarlos para adecuarlos a las necesidades de análisis.
+                </p>
+                
+                <h3 style="font-family: var(--font-display); color: var(--azul-datos); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-lg); font-size: 1.8rem;">Principales Funciones</h3>
+                
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span><strong>🔌 Conexión a diferentes fuentes de datos</strong></span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <p>Power Query permite conectar a diversas fuentes de datos: bases de datos, archivos de texto, archivos XML, fuentes OData, páginas web, y muchas más. Es extremadamente versátil en la importación de información.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span><strong>🔄 Transformación de datos</strong></span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <p>Permite realizar operaciones como: quitar columnas, cambiar tipos de datos, combinar tablas, filtrar filas, agrupar datos, dividir columnas, reemplazar valores y mucho más. Todo de forma visual e intuitiva.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span><strong>📝 Creación de consultas</strong></span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <p>Las transformaciones de datos se definen como consultas, que luego se pueden reutilizar y actualizar automáticamente para adaptarse a cambios en los datos de origen.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span><strong>🔗 Integración con otras herramientas</strong></span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <p>Las consultas de Power Query se pueden cargar en hojas de cálculo de Excel, en modelos de datos de Excel, o en Power BI para crear informes y dashboards profesionales.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 style="font-family: var(--font-display); color: var(--azul-datos); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-lg); font-size: 1.8rem;">Pasos para utilizar Power Query</h3>
+                
+                <div class="icon-cards">
+                    <div class="icon-card">
+                        <div class="icon-card-icon">1️⃣</div>
+                        <h3>Acceder a Power Query</h3>
+                        <p>En Excel, selecciona la pestaña "Datos" y luego "Obtener y Transformar Datos".</p>
+                    </div>
+                    
+                    <div class="icon-card">
+                        <div class="icon-card-icon">2️⃣</div>
+                        <h3>Seleccionar fuente</h3>
+                        <p>Elige la fuente de datos desde la cual deseas importar la información.</p>
+                    </div>
+                    
+                    <div class="icon-card">
+                        <div class="icon-card-icon">3️⃣</div>
+                        <h3>Dar forma a datos</h3>
+                        <p>En el editor de Power Query, realiza las transformaciones necesarias.</p>
+                    </div>
+                    
+                    <div class="icon-card">
+                        <div class="icon-card-icon">4️⃣</div>
+                        <h3>Cargar la consulta</h3>
+                        <p>Selecciona "Cerrar y cargar" para importar los datos a Excel o modelo de datos.</p>
+                    </div>
+                </div>
+                
+                <h3 style="font-family: var(--font-display); color: var(--verde-excel); margin-top: var(--spacing-xl); margin-bottom: var(--spacing-lg); font-size: 1.8rem;">Ventajas de Power Query</h3>
+                
+                <div class="cards-grid">
+                    <div style="background: var(--verde-claro); padding: var(--spacing-lg); border-radius: var(--radius-md); border-left: 4px solid var(--verde-excel);">
+                        <h4 style="font-family: var(--font-display); color: var(--verde-excel); margin-bottom: var(--spacing-sm);">⏱️ Ahorro de tiempo</h4>
+                        <p>Permite automatizar tareas de preparación de datos, lo que ahorra tiempo y esfuerzo significativos.</p>
+                    </div>
+                    
+                    <div style="background: var(--azul-pastel); padding: var(--spacing-lg); border-radius: var(--radius-md); border-left: 4px solid var(--azul-datos);">
+                        <h4 style="font-family: var(--font-display); color: var(--azul-datos); margin-bottom: var(--spacing-sm);">🎯 Mayor precisión</h4>
+                        <p>Reduce el riesgo de errores en la preparación de datos, aumentando la precisión de los análisis.</p>
+                    </div>
+                    
+                    <div style="background: var(--verde-claro); padding: var(--spacing-lg); border-radius: var(--radius-md); border-left: 4px solid var(--verde-excel);">
+                        <h4 style="font-family: var(--font-display); color: var(--verde-excel); margin-bottom: var(--spacing-sm);">🔧 Mayor flexibilidad</h4>
+                        <p>Permite realizar transformaciones complejas adaptadas a las necesidades específicas de cada análisis.</p>
+                    </div>
+                    
+                    <div style="background: var(--azul-pastel); padding: var(--spacing-lg); border-radius: var(--radius-md); border-left: 4px solid var(--azul-datos);">
+                        <h4 style="font-family: var(--font-display); color: var(--azul-datos); margin-bottom: var(--spacing-sm);">⚡ Mayor eficiencia</h4>
+                        <p>Permite trabajar con grandes volúmenes de datos de forma eficiente y optimizada.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- === QUIZ === -->
+            <section class="section" id="quiz">
+                <div class="quiz-container">
+                    <div class="quiz-header">
+                        <h2>📝 Evaluación de Conocimientos</h2>
+                        <p style="color: var(--text-secondary);">Pon a prueba lo que has aprendido</p>
+                        <div class="quiz-progress">
+                            <div class="quiz-progress-bar" id="quizProgressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="questionsContainer">
+                        <!-- Pregunta 1 -->
+                        <div class="question active" data-question="1">
+                            <div class="question-number">PREGUNTA 1/10</div>
+                            <div class="question-text">¿Qué es una tabla dinámica en Excel?</div>
+                            <div class="options">
+                                <div class="option" data-answer="wrong">Una tabla que no se puede modificar</div>
+                                <div class="option" data-answer="correct">Una herramienta para resumir, organizar y analizar datos de forma interactiva</div>
+                                <div class="option" data-answer="wrong">Un gráfico de barras automático</div>
+                                <div class="option" data-answer="wrong">Una función de Excel para sumar datos</div>
+                            </div>
+                            <div class="feedback">
+                                <p></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pregunta 2 -->
+                        <div class="question" data-question="2">
+                            <div class="question-number">PREGUNTA 2/10</div>
+                            <div class="question-text">¿Cuál es la principal característica de una tabla dinámica?</div>
+                            <div class="options">
+                                <div class="option" data-answer="wrong">Solo funciona con números</div>
+                                <div class="option" data-answer="correct">Se actualiza automáticamente cuando cambian los datos de origen</div>
+                                <div class="option" data-answer="wrong">Solo se puede crear una vez</div>
+                                <div class="option" data-answer="wrong">Requiere programación en VBA</div>
+                            </div>
+                            <div class="feedback">
+                                <p></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pregunta 3 -->
+                        <div class="question" data-question="3">
+                            <div class="question-number">PREGUNTA 3/10</div>
+                            <div class="question-text">¿Qué es un "campo" en el contexto de tablas dinámicas?</div>
+                            <div class="options">
+                                <div class="option" data-answer="wrong">Un archivo de Excel</div>
+                                <div class="option" data-answer="correct">El espacio creado para almacenar información bajo criterios específicos</div>
+                                <div class="option" data-answer="wrong">Una fórmula matemática</div>
+                                <div class="option" data-answer="wrong">Un tipo de gráfico</div>
+                            </div>
+                            <div class="feedback">
+                                <p></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pregunta 4 -->
+                        <div class="question" data-question="4">
+                            <div class="question-number">PREGUNTA 4/10</div>
+                            <div class="question-text">¿Dónde se encuentra la opción para insertar una tabla dinámica en Excel?</div>
+                            <div class="options">
+                                <div class="option" data-answer="wrong">En la pestaña Inicio</div>
+                                <div class="option" data-answer="correct">En la pestaña Insertar</div>
+                                <div class="option" data-answer="wrong">En la pestaña Fórmulas</div>
+                                <div class="option" data-answer="wrong">En la pestaña Vista</div>
+                            </div>
+                            <div class="feedback">
+                                <p></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pregunta 5 -->
+                        <div class="question" data-question="5">
+                            <div class="question-number">PREGUNTA 5/10</div>
+                            <div class="question-text">Las tablas dinámicas permiten realizar todas estas operaciones EXCEPTO:</div>
+                            <div class="options">
+                                <div class="option" data-answer="wrong">Filtrar datos por categorías</div>
+                                <div class="option" data-answer="wrong">Calcular sumas y promedios</div>
+                                <div class="option" data-answer="correct">Editar directamente los datos de origen desde la tabla dinámica</div>
+                                <div class="option" data-answer="wrong">Agrupar información de diferentes maneras</div>
+                            </div>
+                            <div class="feedback">
+                                <p></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pregunta 6 -->
+                        <div class="question" data-question="6">
+                            <div class="question-number">PREGUNTA 6/10</div>
+                            <div class="question-text">¿Verdadero o Falso? Las tablas dinámicas son útiles cuando los datos cambian con frecuencia.</div>
+                            <div class="options">
+                                <div class="option" data-answer="correct">Verdadero</div>
+                                <div class="option" data-answer="wrong">Falso</div>
+                            </div>
+                            <div class="feedback">
+                                <p></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pregunta 7 -->
+                        <div class="question" data-question="7">
+                            <div class="question-number">PREGUNTA 7/10</div>
+                            <div class="question-text">¿Qué es Power Query?</div>
+                            <div class="options">
+                                <div class="option" data-answer="wrong">Un tipo especial de tabla dinámica</div>
+                                <div class="option" data-answer="correct">Una herramienta de Microsoft para extraer, transformar y cargar datos (ETL)</div>
+                                <div class="option" data-answer="wrong">Un complemento de terceros para Excel</div>
+                                <div class="option" data-answer="wrong">Una función avanzada de búsqueda</div>
+                            </div>
+                            <div class="feedback">
+                                <p></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pregunta 8 -->
+                        <div class="question" data-question="8">
+                            <div class="question-number">PREGUNTA 8/10</div>
+                            <div class="question-text">¿Cuál de estas NO es una ventaja de usar Power Query?</div>
+                            <div class="options">
+                                <div class="option" data-answer="wrong">Ahorro de tiempo</div>
+                                <div class="option" data-answer="wrong">Mayor precisión</div>
+                                <div class="option" data-answer="correct">Requiere conocimientos de programación avanzados</div>
+                                <div class="option" data-answer="wrong">Mayor flexibilidad</div>
+                            </div>
+                            <div class="feedback">
+                                <p></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pregunta 9 - Drag & Drop -->
+                        <div class="question" data-question="9">
+                            <div class="question-number">PREGUNTA 9/10</div>
+                            <div class="question-text">Ordena los siguientes pasos para crear una tabla dinámica (arrastra para ordenar):</div>
+                            <div class="sortable-list" id="sortableList">
+                                <div class="sortable-item" draggable="true" data-order="3">
+                                    <strong>Paso:</strong> Insertar tabla dinámica desde la pestaña Insertar
+                                </div>
+                                <div class="sortable-item" draggable="true" data-order="1">
+                                    <strong>Paso:</strong> Crear una tabla origen de datos
+                                </div>
+                                <div class="sortable-item" draggable="true" data-order="4">
+                                    <strong>Paso:</strong> Seleccionar los campos necesarios
+                                </div>
+                                <div class="sortable-item" draggable="true" data-order="2">
+                                    <strong>Paso:</strong> Seleccionar la tabla origen completa
+                                </div>
+                            </div>
+                            <div class="feedback">
+                                <p></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pregunta 10 -->
+                        <div class="question" data-question="10">
+                            <div class="question-number">PREGUNTA 10/10</div>
+                            <div class="question-text">¿Cuántas áreas principales tiene el constructor de tabla dinámica?</div>
+                            <div class="options">
+                                <div class="option" data-answer="wrong">2 (Filas y Columnas)</div>
+                                <div class="option" data-answer="wrong">3 (Filas, Columnas y Valores)</div>
+                                <div class="option" data-answer="correct">4 (Filtros, Columnas, Filas y Valores)</div>
+                                <div class="option" data-answer="wrong">5 (incluyendo Formato)</div>
+                            </div>
+                            <div class="feedback">
+                                <p></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quiz-actions">
+                        <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()" style="display: none;">← Anterior</button>
+                        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Siguiente →</button>
+                        <button class="btn btn-primary" id="submitBtn" onclick="submitQuiz()" style="display: none;">Finalizar Quiz</button>
+                    </div>
+                    
+                    <!-- Resultados -->
+                    <div class="results" id="results">
+                        <h2 style="font-family: var(--font-display); color: var(--verde-excel);">🎉 ¡Quiz Completado!</h2>
+                        <div class="results-score" id="finalScore">0%</div>
+                        <div class="results-message" id="resultsMessage"></div>
+                        
+                        <div class="results-stats">
+                            <div class="stat-card">
+                                <div class="stat-value" id="correctAnswers">0</div>
+                                <div class="stat-label">Respuestas Correctas</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="incorrectAnswers">0</div>
+                                <div class="stat-label">Respuestas Incorrectas</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="xpEarned">0</div>
+                                <div class="stat-label">XP Ganados</div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="restartQuiz()">↻ Reintentar Quiz</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- === BADGES === -->
+            <section class="section" id="badges">
+                <h2 class="section-title">🏆 Logros y Medallas</h2>
+                <p style="font-size: 1.1rem; margin-bottom: var(--spacing-xl); color: var(--text-secondary);">Desbloquea insignias completando objetivos y demuestra tu dominio</p>
+                
+                <div class="badges-grid">
+                    <div class="badge-card locked" id="badge-first-step">
+                        <div class="badge-icon">🌱</div>
+                        <div class="badge-name">Primer Paso</div>
+                        <div class="badge-description">Lee la primera sección del curso</div>
+                    </div>
+                    
+                    <div class="badge-card locked" id="badge-data-explorer">
+                        <div class="badge-icon">📊</div>
+                        <div class="badge-name">Explorador de Datos</div>
+                        <div class="badge-description">Completa el Módulo I</div>
+                    </div>
+                    
+                    <div class="badge-card locked" id="badge-table-engineer">
+                        <div class="badge-icon">⚙️</div>
+                        <div class="badge-name">Ingeniero de Tablas</div>
+                        <div class="badge-description">Completa el Módulo II</div>
+                    </div>
+                    
+                    <div class="badge-card locked" id="badge-power-query">
+                        <div class="badge-icon">⚡</div>
+                        <div class="badge-name">Power Query Master</div>
+                        <div class="badge-description">Completa el Módulo III</div>
+                    </div>
+                    
+                    <div class="badge-card locked" id="badge-simulator">
+                        <div class="badge-icon">🎮</div>
+                        <div class="badge-name">Maestro del Simulador</div>
+                        <div class="badge-description">Completa el simulador correctamente</div>
+                    </div>
+                    
+                    <div class="badge-card locked" id="badge-quiz-perfect">
+                        <div class="badge-icon">🎯</div>
+                        <div class="badge-name">Quiz Perfecto</div>
+                        <div class="badge-description">Obtén 10/10 en el quiz</div>
+                    </div>
+                    
+                    <div class="badge-card locked" id="badge-streak">
+                        <div class="badge-icon">🔥</div>
+                        <div class="badge-name">Racha Imparable</div>
+                        <div class="badge-description">5 respuestas correctas consecutivas</div>
+                    </div>
+                    
+                    <div class="badge-card locked" id="badge-completionist">
+                        <div class="badge-icon">👑</div>
+                        <div class="badge-name">Completista</div>
+                        <div class="badge-description">Desbloquea todos los logros</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <script>
+        /* === VARIABLES GLOBALES === */
+        let xp = 0;
+        let currentQuestion = 1;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let answers = [];
+        let completedSections = new Set();
+        let unlockedBadges = new Set();
+        
+        // Cargar progreso guardado
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            initializeDragAndDrop();
+            initializeSortable();
+            observeSections();
+            updateNavigation();
+        });
+        
+        /* === GAMIFICACIÓN === */
+        function addXP(amount, message = '') {
+            xp += amount;
+            document.getElementById('xp-counter').textContent = `${xp} XP`;
+            saveProgress();
+            
+            if (message) {
+                showToast(`+${amount} XP`, message, 'xp');
+            }
+        }
+        
+        function unlockBadge(badgeId, badgeName) {
+            if (unlockedBadges.has(badgeId)) return;
+            
+            unlockedBadges.add(badgeId);
+            const badgeElement = document.getElementById(badgeId);
+            if (badgeElement) {
+                badgeElement.classList.remove('locked');
+                badgeElement.classList.add('unlocked');
+            }
+            
+            saveProgress();
+            showToast('🏆 ¡Logro Desbloqueado!', badgeName, 'achievement');
+            addXP(50, '¡Insignia obtenida!');
+            
+            // Verificar si se desbloquearon todas las insignias
+            if (unlockedBadges.size === 8) {
+                setTimeout(() => unlockBadge('badge-completionist', 'Completista'), 500);
+            }
+        }
+        
+        function markSectionComplete(sectionId) {
+            if (completedSections.has(sectionId)) return;
+            
+            completedSections.add(sectionId);
+            
+            // Marcar en navegación
+            const navItem = document.querySelector(`.nav-item[data-section="${sectionId}"]`);
+            if (navItem) {
+                navItem.classList.add('completed');
+            }
+            
+            // Dar XP según sección
+            let xpAmount = 100;
+            if (sectionId === 'modulo2') xpAmount = 150;
+            
+            addXP(xpAmount, `Módulo completado`);
+            
+            // Desbloquear badges correspondientes
+            const badgeMap = {
+                'hero': 'badge-first-step',
+                'modulo1': 'badge-data-explorer',
+                'modulo2': 'badge-table-engineer',
+                'modulo3': 'badge-power-query'
+            };
+            
+            if (badgeMap[sectionId]) {
+                unlockBadge(badgeMap[sectionId], document.getElementById(badgeMap[sectionId])?.querySelector('.badge-name')?.textContent);
+            }
+            
+            saveProgress();
+        }
+        
+        function showToast(title, message, type = 'default') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div>
+                    <strong>${title}</strong>
+                    ${message ? `<div style="font-size: 0.9rem; opacity: 0.9;">${message}</div>` : ''}
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        /* === NAVEGACIÓN === */
+        function updateNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const sectionId = item.dataset.section;
+                    const section = document.getElementById(sectionId);
+                    
+                    if (section) {
+                        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        
+                        // Actualizar active
+                        navItems.forEach(i => i.classList.remove('active'));
+                        item.classList.add('active');
+                    }
+                });
+            });
+        }
+        
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+        
+        /* === TEMA === */
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-theme', newTheme);
+            document.getElementById('theme-icon').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            
+            localStorage.setItem('theme', newTheme);
+        }
+        
+        // Cargar tema guardado
+        const savedTheme = localStorage.getItem('theme') || 
+                          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('theme-icon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        
+        /* === FLIP CARDS === */
+        function flipCard(card) {
+            card.classList.toggle('flipped');
+        }
+        
+        /* === ACCORDION === */
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const isActive = header.classList.contains('active');
+            
+            // Cerrar todos
+            document.querySelectorAll('.accordion-header').forEach(h => {
+                h.classList.remove('active');
+                h.nextElementSibling.classList.remove('show');
+            });
+            
+            // Abrir el clickeado si no estaba activo
+            if (!isActive) {
+                header.classList.add('active');
+                content.classList.add('show');
+            }
+        }
+        
+        /* === SIMULADOR DE TABLA DINÁMICA === */
+        function initializeDragAndDrop() {
+            const chips = document.querySelectorAll('.field-chip');
+            const zones = document.querySelectorAll('.drop-zone');
+            
+            chips.forEach(chip => {
+                chip.addEventListener('dragstart', handleDragStart);
+                chip.addEventListener('dragend', handleDragEnd);
+            });
+            
+            zones.forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('drop', handleDrop);
+                zone.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+        
+        let draggedElement = null;
+        
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+        
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+        
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.target.closest('.drop-zone')?.classList.add('drag-over');
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+        
+        function handleDragLeave(e) {
+            e.target.closest('.drop-zone')?.classList.remove('drag-over');
+        }
+        
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            
+            const dropZone = e.target.closest('.drop-zone');
+            dropZone?.classList.remove('drag-over');
+            
+            if (draggedElement && dropZone) {
+                // Clonar el chip y agregarlo a la zona
+                const clone = draggedElement.cloneNode(true);
+                clone.draggable = true;
+                clone.addEventListener('dragstart', handleDragStart);
+                clone.addEventListener('dragend', handleDragEnd);
+                
+                // Agregar botón de eliminar
+                clone.addEventListener('click', function() {
+                    this.remove();
+                });
+                
+                dropZone.appendChild(clone);
+            }
+            
+            return false;
+        }
+        
+        function resetSimulator() {
+            const zones = document.querySelectorAll('.drop-zone');
+            zones.forEach(zone => {
+                // Mantener solo el label
+                const label = zone.querySelector('.drop-zone-label');
+                zone.innerHTML = '';
+                if (label) {
+                    zone.appendChild(label);
+                }
+            });
+        }
+        
+        function validateSimulator() {
+            const valuesZone = document.getElementById('valuesZone');
+            const rowsZone = document.getElementById('rowsZone');
+            
+            const hasValues = valuesZone.querySelectorAll('.field-chip').length > 0;
+            const hasRows = rowsZone.querySelectorAll('.field-chip').length > 0;
+            
+            if (hasValues && hasRows) {
+                showToast('✓ ¡Excelente!', 'Configuración válida de tabla dinámica', 'default');
+                unlockBadge('badge-simulator', 'Maestro del Simulador');
+                markSectionComplete('simulator');
+            } else {
+                showToast('⚠️ Atención', 'Debes tener al menos un campo en VALORES y uno en FILAS', 'default');
+            }
+        }
+        
+        /* === QUIZ === */
+        function nextQuestion() {
+            const currentQ = document.querySelector(`.question[data-question="${currentQuestion}"]`);
+            
+            // Validar respuesta si es pregunta normal (no drag&drop)
+            if (currentQuestion !== 9) {
+                const selected = currentQ.querySelector('.option.selected');
+                if (!selected) {
+                    showToast('⚠️ Atención', 'Por favor selecciona una respuesta', 'default');
+                    return;
+                }
+                
+                // Verificar respuesta
+                const isCorrect = selected.dataset.answer === 'correct';
+                const allOptions = currentQ.querySelectorAll('.option');
+                
+                allOptions.forEach(opt => {
+                    opt.classList.add('disabled');
+                    if (opt.dataset.answer === 'correct') {
+                        opt.classList.add('correct');
+                    }
+                    if (opt === selected && !isCorrect) {
+                        opt.classList.add('incorrect');
+                    }
+                });
+                
+                // Mostrar feedback
+                const feedback = currentQ.querySelector('.feedback');
+                feedback.classList.add('show');
+                feedback.classList.add(isCorrect ? 'correct' : 'incorrect');
+                feedback.querySelector('p').textContent = isCorrect 
+                    ? '✓ ¡Correcto! Excelente respuesta.' 
+                    : '✗ Incorrecto. Revisa el contenido del módulo.';
+                
+                // Actualizar puntuación
+                answers[currentQuestion - 1] = isCorrect;
+                if (isCorrect) {
+                    score++;
+                    streak++;
+                    maxStreak = Math.max(maxStreak, streak);
+                    addXP(50);
+                    
+                    if (streak === 5) {
+                        unlockBadge('badge-streak', 'Racha Imparable');
+                    }
+                } else {
+                    streak = 0;
+                }
+                
+                // Esperar antes de continuar
+                setTimeout(() => {
+                    proceedToNext();
+                }, 1500);
+            } else {
+                // Para pregunta 9 (drag&drop), validar orden
+                const items = document.querySelectorAll('#sortableList .sortable-item');
+                const currentOrder = Array.from(items).map(item => parseInt(item.dataset.order));
+                const correctOrder = [1, 2, 3, 4];
+                const isCorrect = JSON.stringify(currentOrder) === JSON.stringify(correctOrder);
+                
+                const feedback = currentQ.querySelector('.feedback');
+                feedback.classList.add('show');
+                feedback.classList.add(isCorrect ? 'correct' : 'incorrect');
+                feedback.querySelector('p').textContent = isCorrect 
+                    ? '✓ ¡Perfecto! El orden es correcto.' 
+                    : '✗ El orden no es correcto. El procedimiento comienza creando la tabla origen.';
+                
+                answers[currentQuestion - 1] = isCorrect;
+                if (isCorrect) {
+                    score++;
+                    streak++;
+                    maxStreak = Math.max(maxStreak, streak);
+                    addXP(50);
+                    
+                    if (streak === 5) {
+                        unlockBadge('badge-streak', 'Racha Imparable');
+                    }
+                } else {
+                    streak = 0;
+                }
+                
+                setTimeout(() => {
+                    proceedToNext();
+                }, 1500);
+            }
+        }
+        
+        function proceedToNext() {
+            const questions = document.querySelectorAll('.question');
+            questions[currentQuestion - 1].classList.remove('active');
+            
+            currentQuestion++;
+            
+            if (currentQuestion <= 10) {
+                questions[currentQuestion - 1].classList.add('active');
+                updateQuizProgress();
+                updateQuizButtons();
+            }
+        }
+        
+        function previousQuestion() {
+            if (currentQuestion > 1) {
+                const questions = document.querySelectorAll('.question');
+                questions[currentQuestion - 1].classList.remove('active');
+                currentQuestion--;
+                questions[currentQuestion - 1].classList.add('active');
+                updateQuizProgress();
+                updateQuizButtons();
+            }
+        }
+        
+        function updateQuizProgress() {
+            const progress = ((currentQuestion - 1) / 10) * 100;
+            document.getElementById('quizProgressBar').style.width = `${progress}%`;
+        }
+        
+        function updateQuizButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            prevBtn.style.display = currentQuestion > 1 ? 'block' : 'none';
+            
+            if (currentQuestion === 10) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+        }
+        
+        function submitQuiz() {
+            // Validar última pregunta
+            const currentQ = document.querySelector(`.question[data-question="${currentQuestion}"]`);
+            const selected = currentQ.querySelector('.option.selected');
+            
+            if (!selected) {
+                showToast('⚠️ Atención', 'Por favor selecciona una respuesta', 'default');
+                return;
+            }
+            
+            // Verificar última respuesta
+            const isCorrect = selected.dataset.answer === 'correct';
+            const allOptions = currentQ.querySelectorAll('.option');
+            
+            allOptions.forEach(opt => {
+                opt.classList.add('disabled');
+                if (opt.dataset.answer === 'correct') {
+                    opt.classList.add('correct');
+                }
+                if (opt === selected && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+            
+            const feedback = currentQ.querySelector('.feedback');
+            feedback.classList.add('show');
+            feedback.classList.add(isCorrect ? 'correct' : 'incorrect');
+            feedback.querySelector('p').textContent = isCorrect 
+                ? '✓ ¡Correcto! Excelente respuesta.' 
+                : '✗ Incorrecto. Las 4 áreas son: Filtros, Columnas, Filas y Valores.';
+            
+            answers[currentQuestion - 1] = isCorrect;
+            if (isCorrect) {
+                score++;
+                addXP(50);
+            }
+            
+            setTimeout(() => {
+                showResults();
+            }, 1500);
+        }
+        
+        function showResults() {
+            document.getElementById('questionsContainer').style.display = 'none';
+            document.querySelector('.quiz-actions').style.display = 'none';
+            
+            const percentage = (score / 10) * 100;
+            const xpEarned = score * 50;
+            
+            // Bonus por quiz perfecto
+            if (score === 10) {
+                addXP(200, '¡Quiz Perfecto!');
+                unlockBadge('badge-quiz-perfect', 'Quiz Perfecto');
+            }
+            
+            document.getElementById('finalScore').textContent = `${percentage}%`;
+            document.getElementById('correctAnswers').textContent = score;
+            document.getElementById('incorrectAnswers').textContent = 10 - score;
+            document.getElementById('xpEarned').textContent = xpEarned + (score === 10 ? 200 : 0);
+            
+            let message = '';
+            if (percentage === 100) {
+                message = '🏆 ¡Perfecto! Eres un maestro de las Tablas Dinámicas';
+            } else if (percentage >= 80) {
+                message = '🌟 ¡Excelente trabajo! Dominas muy bien el tema';
+            } else if (percentage >= 60) {
+                message = '👍 ¡Buen trabajo! Sigue practicando';
+            } else {
+                message = '📚 Revisa el contenido y vuelve a intentarlo';
+            }
+            
+            document.getElementById('resultsMessage').textContent = message;
+            document.getElementById('results').classList.add('show');
+            
+            markSectionComplete('quiz');
+        }
+        
+        function restartQuiz() {
+            currentQuestion = 1;
+            score = 0;
+            streak = 0;
+            answers = [];
+            
+            // Reset UI
+            document.getElementById('questionsContainer').style.display = 'block';
+            document.querySelector('.quiz-actions').style.display = 'flex';
+            document.getElementById('results').classList.remove('show');
+            
+            // Reset preguntas
+            const questions = document.querySelectorAll('.question');
+            questions.forEach((q, index) => {
+                q.classList.remove('active');
+                if (index === 0) q.classList.add('active');
+                
+                q.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected', 'correct', 'incorrect', 'disabled');
+                });
+                
+                q.querySelector('.feedback').classList.remove('show', 'correct', 'incorrect');
+            });
+            
+            updateQuizProgress();
+            updateQuizButtons();
+        }
+        
+        // Manejar clicks en opciones
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('option') && !e.target.classList.contains('disabled')) {
+                const question = e.target.closest('.question');
+                question.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                e.target.classList.add('selected');
+            }
+        });
+        
+        /* === SORTABLE DRAG & DROP === */
+        function initializeSortable() {
+            const list = document.getElementById('sortableList');
+            if (!list) return;
+            
+            const items = list.querySelectorAll('.sortable-item');
+            
+            items.forEach(item => {
+                item.addEventListener('dragstart', handleSortStart);
+                item.addEventListener('dragover', handleSortOver);
+                item.addEventListener('drop', handleSortDrop);
+                item.addEventListener('dragend', handleSortEnd);
+            });
+        }
+        
+        let sortDraggedElement = null;
+        
+        function handleSortStart(e) {
+            sortDraggedElement = e.target;
+            e.target.classList.add('dragging');
+        }
+        
+        function handleSortOver(e) {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(e.target.parentElement, e.clientY);
+            if (afterElement == null) {
+                e.target.parentElement.appendChild(sortDraggedElement);
+            } else {
+                e.target.parentElement.insertBefore(sortDraggedElement, afterElement);
+            }
+        }
+        
+        function handleSortDrop(e) {
+            e.preventDefault();
+        }
+        
+        function handleSortEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+        
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.sortable-item:not(.dragging)')];
+            
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+        
+        /* === INTERSECTION OBSERVER === */
+        function observeSections() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        
+                        // Marcar como completada si se visualiza más del 80%
+                        if (entry.intersectionRatio > 0.8) {
+                            const sectionId = entry.target.id;
+                            if (sectionId && sectionId !== 'quiz' && sectionId !== 'simulator') {
+                                setTimeout(() => {
+                                    markSectionComplete(sectionId);
+                                }, 2000);
+                            }
+                        }
+                        
+                        // Actualizar navegación activa
+                        const sectionId = entry.target.id;
+                        if (sectionId) {
+                            document.querySelectorAll('.nav-item').forEach(item => {
+                                item.classList.remove('active');
+                                if (item.dataset.section === sectionId) {
+                                    item.classList.add('active');
+                                }
+                            });
+                        }
+                    }
+                });
+            }, { threshold: [0.3, 0.8] });
+            
+            document.querySelectorAll('.section').forEach(section => {
+                observer.observe(section);
+            });
+        }
+        
+        /* === SCROLL PROGRESS === */
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('scrollProgress').style.width = scrolled + '%';
+        });
+        
+        /* === LOCAL STORAGE === */
+        function saveProgress() {
+            const progress = {
+                xp: xp,
+                completedSections: Array.from(completedSections),
+                unlockedBadges: Array.from(unlockedBadges),
+                timestamp: Date.now()
+            };
+            
+            localStorage.setItem('tablasDinamicasProgress', JSON.stringify(progress));
+        }
+        
+        function loadProgress() {
+            const saved = localStorage.getItem('tablasDinamicasProgress');
+            if (saved) {
+                const progress = JSON.parse(saved);
+                xp = progress.xp || 0;
+                completedSections = new Set(progress.completedSections || []);
+                unlockedBadges = new Set(progress.unlockedBadges || []);
+                
+                // Actualizar UI
+                document.getElementById('xp-counter').textContent = `${xp} XP`;
+                
+                // Marcar secciones completadas
+                completedSections.forEach(sectionId => {
+                    const navItem = document.querySelector(`.nav-item[data-section="${sectionId}"]`);
+                    if (navItem) {
+                        navItem.classList.add('completed');
+                    }
+                });
+                
+                // Marcar badges desbloqueadas
+                unlockedBadges.forEach(badgeId => {
+                    const badge = document.getElementById(badgeId);
+                    if (badge) {
+                        badge.classList.remove('locked');
+                        badge.classList.add('unlocked');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

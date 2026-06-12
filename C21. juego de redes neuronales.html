@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuronQuest 3D — Redes Neuronales</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ===================== TOKENS ===================== */
+:root {
+  --bg:       #050A14;
+  --surface:  #0C1628;
+  --panel:    rgba(10,20,45,0.92);
+  --neon-b:   #00C8FF;
+  --neon-g:   #00FF9F;
+  --neon-r:   #FF4466;
+  --neon-y:   #FFD600;
+  --neon-p:   #B060FF;
+  --text:     #E8F4FF;
+  --mute:     #5A7A9A;
+  --radius:   14px;
+  --font-d:   'Orbitron', monospace;
+  --font-b:   'Exo 2', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+
+html, body {
+  width:100%; height:100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-b);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Canvas */
+#canvas-bg {
+  position: fixed; inset:0; z-index:0;
+}
+
+/* ===================== SCREENS ===================== */
+.screen {
+  position: fixed; inset:0; z-index:10;
+  display: flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding: 20px;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.screen.hidden {
+  opacity:0; pointer-events:none; transform: scale(0.97);
+}
+
+/* Glass panel */
+.glass {
+  background: var(--panel);
+  border: 1px solid rgba(0,200,255,0.18);
+  border-radius: 22px;
+  box-shadow: 0 0 60px rgba(0,200,255,0.06), 0 0 0 1px rgba(0,200,255,0.06);
+  backdrop-filter: blur(16px);
+  padding: 40px 44px;
+  max-width: 620px;
+  width:100%;
+  position:relative;
+  overflow:hidden;
+}
+
+.glass::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--neon-b), var(--neon-g), transparent);
+}
+
+/* ===================== TYPOGRAPHY ===================== */
+.logo {
+  font-family: var(--font-d);
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--neon-b), var(--neon-g));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+
+.tagline {
+  font-size: 0.85rem;
+  color: var(--mute);
+  margin-bottom: 28px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h2 {
+  font-family: var(--font-d);
+  font-size: 1.3rem;
+  color: var(--neon-b);
+  margin-bottom: 16px;
+}
+
+p.desc {
+  font-size:0.9rem; color: var(--mute); line-height:1.65; margin-bottom:22px;
+}
+
+/* ===================== BUTTONS ===================== */
+.btn {
+  display: inline-flex; align-items:center; justify-content:center; gap:8px;
+  font-family: var(--font-d);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing:0.1em;
+  padding: 12px 28px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--neon-b), var(--neon-p));
+  color: #000;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(0,200,255,0.4);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--neon-b);
+  color: var(--neon-b);
+}
+.btn-outline:hover {
+  background: rgba(0,200,255,0.1);
+  transform: translateY(-2px);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--neon-r), #FF8800);
+  color:#000;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, var(--neon-g), #00AAFF);
+  color:#000;
+}
+
+.btns-row {
+  display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:10px;
+}
+
+/* ===================== DIFFICULTY BUTTONS ===================== */
+.diff-grid {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:18px 0;
+}
+
+.diff-btn {
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius);
+  padding: 16px 10px;
+  cursor:pointer;
+  transition: all 0.2s;
+  text-align:center;
+}
+
+.diff-btn:hover, .diff-btn.active {
+  transform: translateY(-3px);
+}
+.diff-btn.easy  { border-color: var(--neon-g); }
+.diff-btn.easy:hover, .diff-btn.easy.active { box-shadow: 0 0 24px rgba(0,255,159,0.3); background: rgba(0,255,159,0.06); }
+.diff-btn.med   { border-color: var(--neon-y); }
+.diff-btn.med:hover, .diff-btn.med.active { box-shadow: 0 0 24px rgba(255,214,0,0.3); background: rgba(255,214,0,0.06); }
+.diff-btn.hard  { border-color: var(--neon-r); }
+.diff-btn.hard:hover, .diff-btn.hard.active { box-shadow: 0 0 24px rgba(255,68,102,0.3); background: rgba(255,68,102,0.06); }
+
+.diff-icon { font-size:1.8rem; display:block; margin-bottom:6px; }
+.diff-name { font-family:var(--font-d); font-size:0.7rem; letter-spacing:0.1em; }
+.diff-time { font-size:0.72rem; color:var(--mute); margin-top:3px; }
+
+/* ===================== HUD ===================== */
+#hud {
+  position:fixed; top:0; left:0; right:0; z-index:20;
+  display:flex; align-items:center; gap:16px;
+  padding:12px 20px;
+  background: linear-gradient(to bottom, rgba(5,10,20,0.95), transparent);
+  pointer-events:none;
+}
+
+.hud-logo {
+  font-family:var(--font-d); font-size:0.75rem; font-weight:800;
+  color: var(--neon-b); letter-spacing:0.1em;
+  margin-right:8px;
+}
+
+.hud-item {
+  display:flex; align-items:center; gap:6px;
+  background: rgba(10,20,45,0.8);
+  border: 1px solid rgba(0,200,255,0.15);
+  border-radius:8px; padding:5px 12px;
+  font-family:var(--font-d); font-size:0.72rem;
+}
+
+.hud-label { color:var(--mute); font-size:0.62rem; letter-spacing:0.08em; }
+.hud-val   { color:var(--neon-b); font-weight:600; }
+
+.lives-row { display:flex; gap:3px; }
+.heart { font-size:1rem; transition: transform 0.2s; }
+.heart.lost { opacity:0.25; transform:scale(0.8); }
+
+.hud-timer-val { color:var(--neon-y); }
+.hud-timer-val.urgent { color:var(--neon-r); animation: pulse-r 0.5s infinite alternate; }
+
+@keyframes pulse-r { from{opacity:1} to{opacity:0.5} }
+
+.hud-spacer { flex:1; }
+
+/* Progress dots */
+.q-dots { display:flex; gap:5px; }
+.q-dot {
+  width:10px; height:10px; border-radius:50%;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  transition: all 0.3s;
+}
+.q-dot.done-ok  { background: var(--neon-g); border-color:var(--neon-g); box-shadow:0 0 8px var(--neon-g); }
+.q-dot.done-err { background: var(--neon-r); border-color:var(--neon-r); box-shadow:0 0 8px var(--neon-r); }
+.q-dot.current  { background: var(--neon-b); border-color:var(--neon-b); box-shadow:0 0 8px var(--neon-b); animation: pulse-b 1s infinite alternate; }
+@keyframes pulse-b { from{transform:scale(1)} to{transform:scale(1.4)} }
+
+/* ===================== QUESTION PANEL ===================== */
+#q-panel {
+  position:fixed; bottom:0; left:0; right:0; z-index:20;
+  padding:16px 16px 20px;
+  background: linear-gradient(to top, rgba(5,10,20,0.98) 60%, transparent);
+  transition: transform 0.4s ease;
+}
+
+#q-panel.hidden { transform: translateY(120%); }
+
+.q-box {
+  max-width:760px; margin:0 auto;
+}
+
+.q-text {
+  font-family:var(--font-d); font-size:clamp(0.82rem, 2vw, 1rem);
+  color:var(--text); margin-bottom:12px; line-height:1.5;
+  text-align:center;
+  text-shadow: 0 0 20px rgba(0,200,255,0.3);
+}
+
+.options-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+@media (max-width:500px) { .options-grid { grid-template-columns:1fr; } }
+
+.opt-btn {
+  background: rgba(12,22,40,0.9);
+  border: 1px solid rgba(0,200,255,0.2);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family:var(--font-b); font-size:0.82rem;
+  color:var(--text); cursor:pointer;
+  transition: all 0.2s; text-align:left;
+  display:flex; align-items:center; gap:8px;
+}
+
+.opt-btn:hover:not(:disabled) {
+  border-color:var(--neon-b); background:rgba(0,200,255,0.07);
+  transform:translateX(3px);
+}
+
+.opt-btn .opt-letter {
+  width:22px; height:22px; border-radius:5px;
+  background:rgba(0,200,255,0.1); border:1px solid rgba(0,200,255,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-d); font-size:0.65rem; flex-shrink:0;
+  color:var(--neon-b);
+}
+
+.opt-btn.correct {
+  border-color:var(--neon-g); background:rgba(0,255,159,0.12);
+  color:var(--neon-g);
+}
+.opt-btn.wrong {
+  border-color:var(--neon-r); background:rgba(255,68,102,0.12);
+  color:var(--neon-r);
+}
+.opt-btn:disabled { cursor:not-allowed; }
+
+/* Feedback toast */
+#feedback-toast {
+  position:fixed; top:80px; left:50%; transform:translateX(-50%) translateY(-10px);
+  z-index:30; padding:10px 24px;
+  border-radius:30px; font-family:var(--font-d);
+  font-size:0.75rem; font-weight:600; letter-spacing:0.08em;
+  opacity:0; transition:all 0.35s; pointer-events:none;
+  white-space:nowrap;
+}
+
+#feedback-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+#feedback-toast.ok  { background:rgba(0,255,159,0.15); border:1px solid var(--neon-g); color:var(--neon-g); }
+#feedback-toast.err { background:rgba(255,68,102,0.15); border:1px solid var(--neon-r); color:var(--neon-r); }
+
+/* Explanation popup */
+#exp-box {
+  max-width:760px; margin:8px auto 0;
+  background: rgba(0,200,255,0.05);
+  border:1px solid rgba(0,200,255,0.2);
+  border-radius:10px; padding:10px 14px;
+  font-size:0.78rem; color:#8BC8EE; line-height:1.55;
+  display:none;
+}
+#exp-box.visible { display:block; }
+
+/* ===================== LEVEL BADGE ===================== */
+#level-badge {
+  position:fixed; top:72px; right:20px; z-index:21;
+  background:rgba(10,20,45,0.9); border:1px solid rgba(176,96,255,0.4);
+  border-radius:10px; padding:8px 14px; text-align:center;
+  transition: all 0.4s;
+}
+
+.level-num { font-family:var(--font-d); font-size:1.1rem; color:var(--neon-p); display:block; }
+.level-lbl { font-size:0.6rem; color:var(--mute); letter-spacing:0.1em; text-transform:uppercase; }
+
+/* ===================== END SCREEN ===================== */
+.result-stars { display:flex; justify-content:center; gap:10px; margin:18px 0; }
+.star { font-size:2.2rem; transition:all 0.4s; }
+.star.lit { filter:drop-shadow(0 0 12px var(--neon-y)); }
+.star.dim { opacity:0.2; }
+
+.result-score {
+  font-family:var(--font-d); font-size:3rem; font-weight:800;
+  background:linear-gradient(135deg,var(--neon-b),var(--neon-g));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text; text-align:center; margin-bottom:4px;
+}
+
+.result-table {
+  width:100%; border-collapse:collapse; margin:16px 0; font-size:0.82rem;
+}
+.result-table td { padding:7px 10px; border-bottom:1px solid rgba(255,255,255,0.06); }
+.result-table td:first-child { color:var(--mute); }
+.result-table td:last-child  { text-align:right; color:var(--neon-b); font-family:var(--font-d); font-size:0.75rem; }
+
+/* ===================== NEURAL NET OBJECT LABELS ===================== */
+#obj-label {
+  position:fixed; z-index:15; pointer-events:none;
+  background:rgba(0,200,255,0.12); border:1px solid rgba(0,200,255,0.3);
+  border-radius:8px; padding:5px 12px;
+  font-family:var(--font-d); font-size:0.65rem; color:var(--neon-b);
+  opacity:0; transition:opacity 0.3s;
+  white-space:nowrap;
+}
+
+/* ===================== PARTICLE COUNT DISPLAY ===================== */
+.particle-info {
+  position:fixed; bottom:20px; right:20px; z-index:25;
+  font-size:0.65rem; color:rgba(90,122,154,0.5);
+  font-family:var(--font-d); pointer-events:none;
+}
+
+/* ===================== COMBO INDICATOR ===================== */
+#combo {
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+  z-index:30; font-family:var(--font-d); font-size:2.5rem; font-weight:800;
+  pointer-events:none; opacity:0;
+  text-shadow:0 0 40px currentColor;
+}
+
+/* ===================== SCROLLBAR ===================== */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(0,200,255,0.3); border-radius:2px; }
+
+/* Scanlines overlay */
+body::after {
+  content:''; position:fixed; inset:0; z-index:1; pointer-events:none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent, transparent 2px,
+    rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px
+  );
+}
+
+/* ===================== ANIMATIONS ===================== */
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+@keyframes glow  { 0%,100%{text-shadow:0 0 20px rgba(0,200,255,0.5)} 50%{text-shadow:0 0 40px rgba(0,200,255,1)} }
+@keyframes shake { 0%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} 100%{transform:translateX(0)} }
+@keyframes combo-pop { 0%{opacity:0;transform:translate(-50%,-50%) scale(0.5)} 30%{opacity:1;transform:translate(-50%,-50%) scale(1.2)} 70%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(0.8) translateY(-40px)} }
+@keyframes slide-in { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+<div id="obj-label"></div>
+<div id="feedback-toast"></div>
+<div id="combo"></div>
+
+<!-- ===================== HUD ===================== -->
+<div id="hud" class="hidden">
+  <span class="hud-logo">NQ</span>
+  <div class="hud-item">
+    <span class="hud-label">NIVEL</span>
+    <span class="hud-val" id="hud-level">1</span>
+  </div>
+  <div class="hud-item">
+    <span class="hud-label">PUNTOS</span>
+    <span class="hud-val" id="hud-score">0</span>
+  </div>
+  <div class="hud-item">
+    <span class="hud-label">VIDAS</span>
+    <div class="lives-row" id="hud-lives"></div>
+  </div>
+  <div class="hud-item">
+    <span class="hud-label">TIEMPO</span>
+    <span class="hud-val hud-timer-val" id="hud-timer">--</span>
+  </div>
+  <div class="hud-spacer"></div>
+  <div class="q-dots" id="q-dots"></div>
+</div>
+
+<div id="level-badge" class="hidden">
+  <span class="level-num" id="badge-num">NIV 1</span>
+  <span class="level-lbl">Neurona Base</span>
+</div>
+
+<!-- ===================== SCREEN: INICIO ===================== -->
+<div id="screen-start" class="screen">
+  <div class="glass" style="text-align:center">
+    <div class="logo">NeuronQuest 3D</div>
+    <div class="tagline">Aprende Redes Neuronales · Modo Arcade</div>
+    <p class="desc">
+      Navega por una red neuronal 3D viva y responde preguntas sobre computación neuronal.
+      Cada respuesta correcta activa una neurona. ¿Puedes completar todos los niveles?
+    </p>
+    <h2 style="font-size:1rem;margin-bottom:10px;">Selecciona Dificultad</h2>
+    <div class="diff-grid">
+      <div class="diff-btn easy" onclick="selectDiff('easy',this)">
+        <span class="diff-icon">🟢</span>
+        <div class="diff-name" style="color:#00FF9F">Fácil</div>
+        <div class="diff-time">30 seg/preg.</div>
+      </div>
+      <div class="diff-btn med active" onclick="selectDiff('med',this)">
+        <span class="diff-icon">🟡</span>
+        <div class="diff-name" style="color:#FFD600">Medio</div>
+        <div class="diff-time">20 seg/preg.</div>
+      </div>
+      <div class="diff-btn hard" onclick="selectDiff('hard',this)">
+        <span class="diff-icon">🔴</span>
+        <div class="diff-name" style="color:#FF4466">Difícil</div>
+        <div class="diff-time">12 seg/preg.</div>
+      </div>
+    </div>
+    <div class="btns-row" style="margin-top:20px">
+      <button class="btn btn-primary" onclick="startGame()">▶ INICIAR JUEGO</button>
+    </div>
+    <div style="margin-top:18px;font-size:0.72rem;color:var(--mute)">
+      3 Niveles · 15 Preguntas · Sistema de vidas y combos
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SCREEN: TRANSICIÓN DE NIVEL ===================== -->
+<div id="screen-level" class="screen hidden">
+  <div class="glass" style="text-align:center" id="level-glass">
+    <div style="font-size:3rem;margin-bottom:10px" id="level-icon">🧠</div>
+    <div class="logo" id="level-title" style="font-size:1.6rem">NIVEL 1</div>
+    <div style="font-size:1rem;color:var(--neon-p);margin-bottom:14px;font-family:var(--font-d)" id="level-subtitle">Fundamentos</div>
+    <p class="desc" id="level-desc">Conceptos básicos de las Redes Neuronales Artificiales.</p>
+    <div style="margin:16px 0;padding:14px;background:rgba(0,200,255,0.05);border:1px solid rgba(0,200,255,0.15);border-radius:12px;">
+      <div style="font-size:0.7rem;color:var(--mute);margin-bottom:6px;letter-spacing:0.1em">OBJETIVO DEL NIVEL</div>
+      <div style="font-family:var(--font-d);font-size:0.85rem;color:var(--neon-b)" id="level-objective">Responde 5 preguntas correctamente</div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:10px" onclick="startLevel()">ACTIVAR RED →</button>
+  </div>
+</div>
+
+<!-- ===================== SCREEN: GAME OVER ===================== -->
+<div id="screen-gameover" class="screen hidden">
+  <div class="glass" style="text-align:center">
+    <div style="font-size:2.5rem;margin-bottom:8px">💥</div>
+    <h2 style="color:var(--neon-r)">SISTEMA COLAPSADO</h2>
+    <p class="desc">La red neuronal se ha desconectado. Sin vidas restantes.</p>
+    <div class="result-score" id="go-score">0</div>
+    <div style="font-size:0.8rem;color:var(--mute);margin-bottom:20px">PUNTOS FINALES</div>
+    <div class="btns-row">
+      <button class="btn btn-primary" onclick="resetGame()">↩ REINTENTAR</button>
+      <button class="btn btn-outline" onclick="goToStart()">MENÚ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SCREEN: FIN ===================== -->
+<div id="screen-end" class="screen hidden">
+  <div class="glass" style="text-align:center;max-width:680px">
+    <div style="font-size:2rem;margin-bottom:6px">🏆</div>
+    <div class="logo" style="font-size:1.5rem;margin-bottom:4px">RED COMPLETA</div>
+    <div style="font-size:0.8rem;color:var(--mute);margin-bottom:14px;letter-spacing:0.1em">HAS ENTRENADO LA RED NEURONAL</div>
+    <div class="result-stars" id="end-stars">
+      <span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span>
+    </div>
+    <div class="result-score" id="end-score">0</div>
+    <table class="result-table" id="end-table"></table>
+    <p id="end-msg" class="desc" style="margin-top:10px"></p>
+    <div class="btns-row">
+      <button class="btn btn-success" onclick="resetGame()">JUGAR DE NUEVO</button>
+      <button class="btn btn-outline" onclick="goToStart()">MENÚ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== QUESTION PANEL ===================== -->
+<div id="q-panel" class="hidden">
+  <div class="q-box">
+    <div class="q-text" id="q-text"></div>
+    <div class="options-grid" id="options-grid"></div>
+    <div id="exp-box"></div>
+  </div>
+</div>
+
+<div class="particle-info" id="pinfo">● THREE.js r128</div>
+
+<script>
+/* =============================================
+   QUESTION BANK — 15 preguntas, 3 niveles (5 c/u)
+============================================= */
+const LEVELS = [
+  {
+    id: 1, title: 'NIVEL 1', subtitle: 'Fundamentos Neuronales',
+    icon: '🧠', desc: 'Conceptos básicos de Redes Neuronales Artificiales y su analogía biológica.',
+    objective: 'Responde 5 preguntas para activar la capa de entrada',
+    theme: 0x00C8FF,
+    questions: [
+      {
+        q: '¿Cuál es la unidad fundamental de una Red Neuronal Artificial?',
+        opts: ['El algoritmo', 'El Elemento Procesador (PE)', 'La capa oculta', 'El bias'],
+        ans: 1,
+        exp: 'El Elemento Procesador (PE) es el análogo artificial de la neurona biológica. Recibe entradas ponderadas, las suma y aplica una función de activación.'
+      },
+      {
+        q: '¿Qué estructura biológica equivale a las entradas de una neurona artificial?',
+        opts: ['Axón', 'Núcleo celular', 'Dendritas', 'Mielina'],
+        ans: 2,
+        exp: 'Las dendritas son las ramificaciones que reciben señales de otras neuronas, equivalentes a las entradas (inputs) en una neurona artificial.'
+      },
+      {
+        q: 'La función Sigmoide en una neurona artificial cumple el rol de:',
+        opts: ['Calcular el error', 'Función de transferencia/activación', 'Ajustar los pesos', 'Inicializar la red'],
+        ans: 1,
+        exp: 'La función Sigmoide es una función de transferencia (activación) que transforma la suma ponderada de entradas en una salida entre 0 y 1, introduciendo no-linealidad.'
+      },
+      {
+        q: '¿Qué capacidad permite a una RNA responder correctamente ante entradas con ruido o variaciones?',
+        opts: ['Tolerancia a fallos', 'Aprendizaje', 'Generalización', 'Abstracción'],
+        ans: 2,
+        exp: 'La Generalización es la capacidad de ofrecer respuestas correctas ante entradas nuevas o con variaciones, incluso si no fueron vistas exactamente durante el entrenamiento.'
+      },
+      {
+        q: 'En computación neuronal, ¿dónde está almacenada la "memoria" del sistema?',
+        opts: ['En una base de datos externa', 'En la CPU principal', 'Distribuida en los pesos de las conexiones', 'En el bias de la capa de salida'],
+        ans: 2,
+        exp: 'A diferencia de la computación tradicional, la memoria de una RNA no está en una dirección específica sino distribuida en todos los pesos sinápticos de la red.'
+      }
+    ]
+  },
+  {
+    id: 2, title: 'NIVEL 2', subtitle: 'Historia & Arquitecturas',
+    icon: '⚡', desc: 'Evolución histórica y tipos de redes neuronales principales.',
+    objective: 'Activa la capa oculta respondiendo 5 preguntas',
+    theme: 0xB060FF,
+    questions: [
+      {
+        q: '¿Qué publicación de 1969 paralizó la inversión en redes neuronales por dos décadas?',
+        opts: ['"Artificial Intelligence" de McCarthy', '"Perceptrons" de Minsky y Papert', '"Computing Machinery and Intelligence" de Turing', '"Cybernetics" de Wiener'],
+        ans: 1,
+        exp: 'Minsky y Papert demostraron en "Perceptrons" que esta arquitectura no podía resolver problemas no lineales como el XOR, lo que generó un "invierno de la IA" por ~20 años.'
+      },
+      {
+        q: '¿Cuándo y quién desarrolló el Perceptrón, la primera red neuronal con aprendizaje?',
+        opts: ['McCulloch en 1943', 'Widrow en 1959', 'Rosenblatt en 1957', 'Hopfield en 1982'],
+        ans: 2,
+        exp: 'Frank Rosenblatt desarrolló el Perceptrón en 1957. Era capaz de clasificar patrones geométricos linealmente separables usando valores binarios (0,1).'
+      },
+      {
+        q: '¿Qué aportó el algoritmo Backpropagation (Rumelhart, 1986) que no tenía el Perceptrón?',
+        opts: ['Más velocidad de procesamiento', 'Entrenamiento de capas ocultas superando la no-linealidad', 'Menos consumo de memoria', 'Procesamiento en tiempo real'],
+        ans: 1,
+        exp: 'Backpropagation permitió entrenar capas ocultas propagando el error desde la salida hacia la entrada. Esto superó la limitación de separabilidad lineal del Perceptrón.'
+      },
+      {
+        q: '¿Qué tipo de aprendizaje utiliza la Red de Kohonen (SOM)?',
+        opts: ['Supervisado con etiquetas', 'Por refuerzo positivo', 'No supervisado competitivo', 'Semi-supervisado'],
+        ans: 2,
+        exp: 'Las redes SOM de Kohonen usan aprendizaje no supervisado: organizan mapas topológicos de forma autónoma sin recibir salidas deseadas, agrupando entradas similares.'
+      },
+      {
+        q: 'La Red de Hopfield se caracteriza por ser:',
+        opts: ['Unidireccional y de avance', 'Totalmente interconectada y recursiva', 'No supervisada y competitiva', 'Híbrida Kohonen-Grossberg'],
+        ans: 1,
+        exp: 'La Red de Hopfield es recursiva (la salida se realimenta como entrada) y totalmente interconectada. Busca mínimos de energía, útil en optimización y memoria asociativa.'
+      }
+    ]
+  },
+  {
+    id: 3, title: 'NIVEL 3', subtitle: 'Entrenamiento & Aplicaciones',
+    icon: '🚀', desc: 'Metodologías de entrenamiento y aplicaciones del mundo real.',
+    objective: 'Activa la capa de salida y completa la red',
+    theme: 0x00FF9F,
+    questions: [
+      {
+        q: 'Según la Ley de Hebb, ¿cuándo se refuerza una conexión sináptica?',
+        opts: ['Cuando el error supera el umbral', 'Cuando la tasa de aprendizaje baja a cero', 'Cuando ambas neuronas se activan simultáneamente', 'Cuando se aplica regularización L2'],
+        ans: 2,
+        exp: '"Las conexiones se refuerzan si ambas neuronas conectadas se activan simultáneamente." Esta ley biológica es la base del aprendizaje no supervisado en RNA.'
+      },
+      {
+        q: '¿Cómo se mide la convergencia del entrenamiento en Backpropagation?',
+        opts: ['Por el número de neuronas activadas', 'Por el valor RMS (Root Mean Square) del error', 'Por la precisión del 100%', 'Por el tiempo de ejecución del algoritmo'],
+        ans: 1,
+        exp: 'El valor RMS (Root Mean Square) mide la magnitud promedio del error. Cuando cae por debajo de un umbral definido, la red se considera entrenada (convergida).'
+      },
+      {
+        q: 'El sistema NetTalk demostró la capacidad de las RNA para:',
+        opts: ['Jugar al ajedrez a nivel grandmaster', 'Convertir texto escrito en fonemas con alta inteligibilidad', 'Diagnosticar enfermedades cardíacas', 'Comprimir imágenes con ratio 8:1'],
+        ans: 1,
+        exp: 'NetTalk fue un sistema pionero que convirtió texto escrito en fonemas pronunciables, demostrando la capacidad de las RNA para procesamiento de voz y lenguaje natural.'
+      },
+      {
+        q: '¿Qué chip desarrolló AT&T con 256 neuronas para transmisión de vídeo?',
+        opts: ['Chip Neural Pro', 'El chip EEN', 'Mark III de Hecht-Nielsen', 'TPU v1 de Google'],
+        ans: 1,
+        exp: 'AT&T desarrolló el chip EEN (Electronic Engineering Neural chip) con 256 neuronas integradas, usado para transmisión de vídeo comprimido por líneas telefónicas.'
+      },
+      {
+        q: '¿Cuál es la principal diferencia entre entrenamiento supervisado y no supervisado?',
+        opts: [
+          'El supervisado necesita GPU y el no supervisado no',
+          'El supervisado usa pares entrada-salida deseada; el no supervisado extrae patrones autónomamente',
+          'El no supervisado es siempre más preciso',
+          'Solo el supervisado puede usar redes multicapa'
+        ],
+        ans: 1,
+        exp: 'Supervisado: la red recibe pares (entrada, salida deseada) y ajusta pesos para minimizar el error. No supervisado: la red solo recibe entradas y descubre estructura por sí misma (ej. Ley de Hebb, SOM).'
+      }
+    ]
+  }
+];
+
+/* =============================================
+   GAME STATE
+============================================= */
+const DIFF = {
+  easy: { time:30, multiplier:1, lives:5 },
+  med:  { time:20, multiplier:1.5, lives:3 },
+  hard: { time:12, multiplier:2.5, lives:2 }
+};
+
+let diff = 'med';
+let gameState = null;
+
+function makeState() {
+  return {
+    score: 0, lives: DIFF[diff].lives,
+    currentLevel: 0,   // 0,1,2
+    currentQ: 0,       // within level
+    answers: [],       // true/false per question
+    combo: 0, maxCombo: 0,
+    timers: [],        // time taken per q
+    timerInterval: null,
+    timeLeft: 0,
+    answered: false,
+    levelScores: [0,0,0]
+  };
+}
+
+/* =============================================
+   THREE.JS SCENE
+============================================= */
+let renderer, scene, camera, animFrameId;
+let neuronMeshes = [], edgeMeshes = [], particleSystems = [];
+let clock, sceneState = 'idle'; // idle | playing | celebrate
+
+function initThree() {
+  const canvas = document.getElementById('canvas-bg');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x050A14, 1);
+
+  scene  = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 200);
+  camera.position.set(0, 0, 14);
+  clock  = new THREE.Clock();
+
+  /* Fog */
+  scene.fog = new THREE.FogExp2(0x050A14, 0.035);
+
+  /* Ambient */
+  scene.add(new THREE.AmbientLight(0x112244, 2));
+  const dirLight = new THREE.DirectionalLight(0x00C8FF, 1.5);
+  dirLight.position.set(10, 10, 5);
+  scene.add(dirLight);
+
+  buildNeuralNet();
+  buildStars();
+  animate();
+  window.addEventListener('resize', onResize);
+}
+
+/* Build the neural network visualization */
+function buildNeuralNet() {
+  /* Clear old */
+  neuronMeshes.forEach(m => scene.remove(m));
+  edgeMeshes.forEach(m => scene.remove(m));
+  particleSystems.forEach(m => scene.remove(m));
+  neuronMeshes = []; edgeMeshes = []; particleSystems = [];
+
+  /* Layer layout: input=3, hidden=4, hidden2=3, output=2 */
+  const layers = [3, 4, 3, 2];
+  const layerX = [-6, -2, 2, 6];
+  const colors = [0x00C8FF, 0xB060FF, 0x00FF9F, 0xFFD600];
+
+  layers.forEach((count, li) => {
+    const yStart = -(count - 1) * 1.4;
+    for (let ni = 0; ni < count; ni++) {
+      const y = yStart + ni * 2.8;
+      const geo = new THREE.SphereGeometry(0.38, 24, 24);
+      const mat = new THREE.MeshPhongMaterial({
+        color: colors[li],
+        emissive: colors[li],
+        emissiveIntensity: 0.15,
+        transparent: true, opacity: 0.85,
+        shininess: 80
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(layerX[li], y, (Math.random()-0.5)*0.6);
+      mesh.userData = { li, ni, baseColor: colors[li], baseEmissive: 0.15, active: false };
+      scene.add(mesh);
+      neuronMeshes.push(mesh);
+
+      /* Edge ring glow */
+      const ringGeo = new THREE.TorusGeometry(0.44, 0.04, 8, 24);
+      const ringMat = new THREE.MeshBasicMaterial({ color: colors[li], transparent:true, opacity:0.3 });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.position.copy(mesh.position);
+      ring.userData = { isRing:true, neuronIdx: neuronMeshes.length-1 };
+      scene.add(ring);
+      neuronMeshes.push(ring);
+
+      /* Edges to next layer */
+      if (li < layers.length - 1) {
+        const nextCount = layers[li+1];
+        const nextYStart = -(nextCount - 1) * 1.4;
+        for (let nni = 0; nni < nextCount; nni++) {
+          const ny = nextYStart + nni * 2.8;
+          const pts = [
+            new THREE.Vector3(layerX[li] + 0.38, y, mesh.position.z),
+            new THREE.Vector3(layerX[li+1] - 0.38, ny, 0)
+          ];
+          const eGeo = new THREE.BufferGeometry().setFromPoints(pts);
+          const eMat = new THREE.LineBasicMaterial({ color:0x1A3060, transparent:true, opacity:0.4 });
+          const edge = new THREE.Line(eGeo, eMat);
+          edge.userData = { fromLi:li, toNi:nni };
+          scene.add(edge);
+          edgeMeshes.push(edge);
+        }
+      }
+    }
+  });
+}
+
+function buildStars() {
+  const geo = new THREE.BufferGeometry();
+  const n = 600;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    pos[i*3]   = (Math.random()-0.5)*80;
+    pos[i*3+1] = (Math.random()-0.5)*80;
+    pos[i*3+2] = (Math.random()-0.5)*80 - 20;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ color:0x4488AA, size:0.12, transparent:true, opacity:0.6 });
+  scene.add(new THREE.Points(geo, mat));
+}
+
+function animate() {
+  animFrameId = requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  /* Camera gentle orbit */
+  if (sceneState === 'idle') {
+    camera.position.x = Math.sin(t * 0.18) * 2;
+    camera.position.y = Math.sin(t * 0.12) * 1;
+    camera.lookAt(0, 0, 0);
+  } else if (sceneState === 'playing') {
+    camera.position.x += (0 - camera.position.x) * 0.02;
+    camera.position.y += (0 - camera.position.y) * 0.02;
+    camera.lookAt(0, 0, 0);
+  } else if (sceneState === 'celebrate') {
+    camera.position.x = Math.sin(t * 0.8) * 4;
+    camera.position.y = Math.sin(t * 0.6) * 2;
+    camera.lookAt(0, 0, 0);
+  }
+
+  /* Pulse neurons */
+  neuronMeshes.forEach(m => {
+    if (m.userData.isRing) {
+      m.rotation.x = t * 0.8;
+      m.rotation.y = t * 1.2;
+      const baseMesh = neuronMeshes[m.userData.neuronIdx];
+      if (baseMesh && baseMesh.userData.active) {
+        m.material.opacity = 0.6 + Math.sin(t*3)*0.3;
+      } else {
+        m.material.opacity = 0.15;
+      }
+    } else if (m.isMesh) {
+      m.rotation.y = t * 0.4;
+      if (m.userData.active) {
+        m.material.emissiveIntensity = 0.6 + Math.sin(t*4 + m.userData.ni)*0.3;
+        m.scale.setScalar(1.1 + Math.sin(t*3)*0.05);
+      } else {
+        m.material.emissiveIntensity = 0.08 + Math.sin(t*1.5)*0.04;
+        m.scale.setScalar(1.0);
+      }
+    }
+  });
+
+  /* Edge pulse */
+  edgeMeshes.forEach((e, i) => {
+    e.material.opacity = 0.15 + Math.sin(t*2 + i*0.5)*0.12;
+  });
+
+  renderer.render(scene, camera);
+}
+
+function activateNeuron(li, ni, color) {
+  neuronMeshes.forEach(m => {
+    if (!m.userData.isRing && m.userData.li === li && m.userData.ni === ni) {
+      m.userData.active = true;
+      m.material.color.set(color || m.userData.baseColor);
+      m.material.emissive.set(color || m.userData.baseColor);
+    }
+    if (m.userData.isRing) {
+      const base = neuronMeshes[m.userData.neuronIdx];
+      if (base && base.userData.li === li && base.userData.ni === ni) {
+        m.material.color.set(color || 0x00C8FF);
+      }
+    }
+  });
+}
+
+function activateEdges(fromLi, color) {
+  edgeMeshes.forEach(e => {
+    if (e.userData.fromLi === fromLi) {
+      e.material.color.set(color || 0x00C8FF);
+      e.material.opacity = 0.7;
+    }
+  });
+}
+
+function celebrateAll() {
+  sceneState = 'celebrate';
+  const c = new THREE.Color(0x00FF9F);
+  neuronMeshes.forEach(m => {
+    if (!m.userData.isRing) {
+      m.userData.active = true;
+      m.material.color.copy(c);
+      m.material.emissive.copy(c);
+    }
+  });
+  edgeMeshes.forEach(e => {
+    e.material.color.set(0x00FF9F);
+    e.material.opacity = 0.85;
+  });
+}
+
+function onResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+/* =============================================
+   UI HELPERS
+============================================= */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  const el = document.getElementById('screen-' + id);
+  if (el) { el.classList.remove('hidden'); }
+}
+
+function selectDiff(d, el) {
+  diff = d;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function updateHUD() {
+  const gs = gameState;
+  document.getElementById('hud-level').textContent = gs.currentLevel + 1;
+  document.getElementById('hud-score').textContent = gs.score;
+  /* Lives */
+  const livesEl = document.getElementById('hud-lives');
+  livesEl.innerHTML = '';
+  const maxLives = DIFF[diff].lives;
+  for (let i = 0; i < maxLives; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart' + (i >= gs.lives ? ' lost' : '');
+    h.textContent = '♥';
+    livesEl.appendChild(h);
+  }
+  /* Timer */
+  const timerEl = document.getElementById('hud-timer');
+  timerEl.textContent = gs.timeLeft + 's';
+  timerEl.className = 'hud-val hud-timer-val' + (gs.timeLeft <= 5 ? ' urgent' : '');
+  /* Level badge */
+  document.getElementById('hud-level').textContent = gs.currentLevel + 1;
+}
+
+function updateDots() {
+  const gs = gameState;
+  const lvl = LEVELS[gs.currentLevel];
+  const dotsEl = document.getElementById('q-dots');
+  dotsEl.innerHTML = '';
+  lvl.questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    if (i < gs.answers.length - (gs.currentLevel * 5)) {
+      const correct = gs.answers[gs.currentLevel * 5 + i];
+      d.className = 'q-dot ' + (correct ? 'done-ok' : 'done-err');
+    } else if (i === gs.currentQ - gs.currentLevel * 5) {
+      d.className = 'q-dot current';
+    } else {
+      d.className = 'q-dot';
+    }
+    dotsEl.appendChild(d);
+  });
+}
+
+function showToast(msg, type, duration = 2000) {
+  const t = document.getElementById('feedback-toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._to);
+  t._to = setTimeout(() => { t.className = ''; }, duration);
+}
+
+function showCombo(n) {
+  if (n < 2) return;
+  const el = document.getElementById('combo');
+  el.textContent = n + 'x COMBO!';
+  el.style.color = n >= 4 ? '#FFD600' : n >= 3 ? '#00FF9F' : '#00C8FF';
+  el.style.animation = 'none';
+  el.offsetHeight; // reflow
+  el.style.animation = 'combo-pop 1.2s ease forwards';
+}
+
+/* =============================================
+   GAME FLOW
+============================================= */
+function startGame() {
+  gameState = makeState();
+  sceneState = 'playing';
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('level-badge').classList.remove('hidden');
+  showLevelScreen(0);
+}
+
+function showLevelScreen(li) {
+  const lvl = LEVELS[li];
+  document.getElementById('level-icon').textContent = lvl.icon;
+  document.getElementById('level-title').textContent = lvl.title;
+  document.getElementById('level-subtitle').textContent = lvl.subtitle;
+  document.getElementById('level-desc').textContent = lvl.desc;
+  document.getElementById('level-objective').textContent = lvl.objective;
+  document.getElementById('badge-num').textContent = 'NIV ' + lvl.id;
+  document.querySelector('.level-lbl').textContent = lvl.subtitle;
+  showScreen('level');
+}
+
+function startLevel() {
+  const li = gameState.currentLevel;
+  gameState.currentQ = li * 5;
+  showScreen('none');
+  document.getElementById('q-panel').classList.remove('hidden');
+  updateDots();
+  showQuestion();
+}
+
+function showQuestion() {
+  const gs = gameState;
+  const li = gs.currentLevel;
+  const qi = gs.currentQ - li * 5;
+  const q  = LEVELS[li].questions[qi];
+
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('exp-box').classList.remove('visible');
+  document.getElementById('exp-box').textContent = '';
+
+  const letters = ['A','B','C','D'];
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  gs.answered = false;
+
+  /* Timer */
+  clearInterval(gs.timerInterval);
+  gs.timeLeft = DIFF[diff].time;
+  updateHUD();
+  gs.timerInterval = setInterval(() => {
+    if (gs.answered) return;
+    gs.timeLeft--;
+    updateHUD();
+    if (gs.timeLeft <= 0) {
+      clearInterval(gs.timerInterval);
+      timeOut();
+    }
+  }, 1000);
+
+  updateDots();
+}
+
+function selectAnswer(idx) {
+  const gs = gameState;
+  if (gs.answered) return;
+  gs.answered = true;
+  clearInterval(gs.timerInterval);
+
+  const li = gs.currentLevel;
+  const qi = gs.currentQ - li * 5;
+  const q  = LEVELS[li].questions[qi];
+  const correct = idx === q.ans;
+
+  /* Visual feedback on buttons */
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    if (i === idx && !correct) b.classList.add('wrong');
+  });
+
+  /* Explanation */
+  const expBox = document.getElementById('exp-box');
+  expBox.textContent = q.exp;
+  expBox.classList.add('visible');
+
+  if (correct) {
+    gs.combo++;
+    gs.maxCombo = Math.max(gs.maxCombo, gs.combo);
+    const timeBonus = gs.timeLeft;
+    const comboMult = 1 + (gs.combo - 1) * 0.25;
+    const pts = Math.round((100 + timeBonus * 3) * DIFF[diff].multiplier * comboMult);
+    gs.score += pts;
+    gs.levelScores[li] += pts;
+    gs.answers.push(true);
+    showToast('✓ CORRECTO  +' + pts + ' pts', 'ok');
+    showCombo(gs.combo);
+    /* Activate a neuron visually */
+    activateNeuron(li, qi % 4, LEVELS[li].theme);
+    if (qi === 4) activateEdges(li, LEVELS[li].theme);
+  } else {
+    gs.combo = 0;
+    gs.lives--;
+    gs.answers.push(false);
+    showToast('✗ INCORRECTO  −1 vida', 'err');
+    document.querySelector('.glass') && (document.querySelector('.glass').style.animation = 'shake 0.4s ease');
+    setTimeout(() => {
+      document.querySelector('.glass') && (document.querySelector('.glass').style.animation = '');
+    }, 400);
+  }
+
+  updateHUD();
+  updateDots();
+
+  /* Next question or end */
+  setTimeout(() => {
+    if (gs.lives <= 0) {
+      gameOver();
+      return;
+    }
+    gs.currentQ++;
+    const levelDone = gs.currentQ - li * 5 >= 5;
+    if (levelDone) {
+      /* Level complete */
+      if (li < 2) {
+        gs.currentLevel++;
+        document.getElementById('q-panel').classList.add('hidden');
+        setTimeout(() => showLevelScreen(gs.currentLevel), 400);
+      } else {
+        endGame();
+      }
+    } else {
+      showQuestion();
+    }
+  }, 2200);
+}
+
+function timeOut() {
+  const gs = gameState;
+  gs.combo = 0;
+  gs.lives--;
+  gs.answers.push(false);
+  showToast('⏰ TIEMPO AGOTADO  −1 vida', 'err');
+  updateHUD();
+
+  const li = gs.currentLevel;
+  const qi = gs.currentQ - li * 5;
+  const q  = LEVELS[li].questions[qi];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+  });
+  const expBox = document.getElementById('exp-box');
+  expBox.textContent = q.exp;
+  expBox.classList.add('visible');
+
+  setTimeout(() => {
+    if (gs.lives <= 0) { gameOver(); return; }
+    gs.currentQ++;
+    const levelDone = gs.currentQ - li * 5 >= 5;
+    if (levelDone) {
+      gs.currentLevel++;
+      document.getElementById('q-panel').classList.add('hidden');
+      if (gs.currentLevel < 3) setTimeout(() => showLevelScreen(gs.currentLevel), 400);
+      else endGame();
+    } else {
+      showQuestion();
+    }
+  }, 2200);
+}
+
+function gameOver() {
+  clearInterval(gameState.timerInterval);
+  document.getElementById('q-panel').classList.add('hidden');
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('level-badge').classList.add('hidden');
+  document.getElementById('go-score').textContent = gameState.score;
+  sceneState = 'idle';
+  showScreen('gameover');
+}
+
+function endGame() {
+  clearInterval(gameState.timerInterval);
+  document.getElementById('q-panel').classList.add('hidden');
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('level-badge').classList.add('hidden');
+  celebrateAll();
+
+  const gs = gameState;
+  const totalQ = 15;
+  const correct = gs.answers.filter(Boolean).length;
+  const pct = Math.round((correct / totalQ) * 100);
+  const stars = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
+
+  document.getElementById('end-score').textContent = gs.score;
+
+  const starsEl = document.getElementById('end-stars');
+  starsEl.querySelectorAll('.star').forEach((s, i) => {
+    s.classList.add(i < stars ? 'lit' : 'dim');
+  });
+
+  const msgs = ['¡Repasa los conceptos básicos!', '¡Buen trabajo!', '¡Dominio experto de las RNA!'];
+  document.getElementById('end-msg').textContent = msgs[stars - 1];
+
+  document.getElementById('end-table').innerHTML = `
+    <tr><td>Preguntas correctas</td><td>${correct}/${totalQ}  (${pct}%)</td></tr>
+    <tr><td>Puntos totales</td><td>${gs.score}</td></tr>
+    <tr><td>Combo máximo</td><td>${gs.maxCombo}x</td></tr>
+    <tr><td>Nivel 1 – Fundamentos</td><td>${gs.levelScores[0]} pts</td></tr>
+    <tr><td>Nivel 2 – Historia & Arq.</td><td>${gs.levelScores[1]} pts</td></tr>
+    <tr><td>Nivel 3 – Entrenamiento</td><td>${gs.levelScores[2]} pts</td></tr>
+    <tr><td>Dificultad</td><td>${diff.toUpperCase()}</td></tr>
+  `;
+
+  showScreen('end');
+}
+
+function resetGame() {
+  buildNeuralNet();
+  gameState = null;
+  sceneState = 'playing';
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('level-badge').classList.remove('hidden');
+  gameState = makeState();
+  showLevelScreen(0);
+}
+
+function goToStart() {
+  buildNeuralNet();
+  gameState = null;
+  sceneState = 'idle';
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('level-badge').classList.add('hidden');
+  document.getElementById('q-panel').classList.add('hidden');
+  showScreen('start');
+}
+
+/* =============================================
+   INIT
+============================================= */
+initThree();
+showScreen('start');
+</script>
+</body>
+</html>

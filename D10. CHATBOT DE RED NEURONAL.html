@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🧠 NeuronaBot - Chatbot educativo sobre Redes Neuronales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8edea 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Contenedor principal del chatbot */
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 85vh;
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* Header */
+        .chat-header {
+            background: linear-gradient(135deg, #3c6e71 0%, #2c5a5c 100%);
+            color: white;
+            padding: 1.2rem 1.8rem;
+            text-align: center;
+        }
+        .chat-header h1 {
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .chat-header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        .status {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #6fcf97;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.8);}
+            100% { opacity: 1; transform: scale(1);}
+        }
+
+        /* Área de mensajes */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: #fefcf8;
+        }
+
+        /* Burbujas de chat */
+        .message {
+            display: flex;
+            animation: fadeInUp 0.2s ease;
+            max-width: 85%;
+        }
+        .bot-message {
+            align-self: flex-start;
+        }
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .bubble {
+            padding: 0.8rem 1.2rem;
+            border-radius: 24px;
+            line-height: 1.45;
+            font-size: 0.95rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .bot-message .bubble {
+            background: #e9ecef;
+            color: #1e2a3e;
+            border-bottom-left-radius: 5px;
+            border-top-left-radius: 24px;
+        }
+        .user-message .bubble {
+            background: #3c6e71;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        .avatar {
+            font-size: 1.8rem;
+            margin-right: 8px;
+        }
+        .user-message .avatar {
+            margin-left: 8px;
+            margin-right: 0;
+        }
+
+        /* Área de input */
+        .chat-input-area {
+            padding: 1rem 1.5rem 1.5rem;
+            background: white;
+            border-top: 1px solid #f0e2d4;
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #e2dcd5;
+            border-radius: 40px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .chat-input:focus {
+            border-color: #b4693c;
+        }
+        .send-btn {
+            background: #b4693c;
+            border: none;
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: 0.2s;
+        }
+        .send-btn:hover {
+            background: #9c572f;
+            transform: scale(0.96);
+        }
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 1.5rem 1rem 1.5rem;
+            background: white;
+        }
+        .suggestion-chip {
+            background: #f0ede8;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #4a5b6e;
+        }
+        .suggestion-chip:hover {
+            background: #e0d9cf;
+            transform: translateY(-1px);
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .typing {
+            display: flex;
+            gap: 4px;
+            padding: 0.6rem 1.2rem;
+        }
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: #9aa8b9;
+            border-radius: 50%;
+            animation: blink 1.2s infinite;
+        }
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink {
+            0%, 60%, 100% { opacity: 0.3; transform: translateY(0);}
+            30% { opacity: 1; transform: translateY(-4px);}
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 8px;
+            background: #fff9f2;
+            color: #7c8c9e;
+        }
+        @media (max-width: 550px) {
+            .message { max-width: 95%; }
+            .chat-header h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="chat-header">
+        <h1>
+            <span>🧠</span> NeuronaBot
+            <span class="status"></span>
+        </h1>
+        <p>Pregúntame sobre Redes Neuronales · Aprendizaje · Arquitecturas · Historia</p>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">
+            <div class="avatar">🤖</div>
+            <div class="bubble">¡Hola! Soy NeuronaBot. Pregúntame cualquier cosa sobre redes neuronales: perceptrón, backpropagation, Hopfield, aprendizaje supervisado, aplicaciones... ¡tengo más de 20 respuestas preparadas para ti! 😊</div>
+        </div>
+    </div>
+
+    <div class="suggestions" id="suggestions">
+        <div class="suggestion-chip">❓ ¿Qué es una red neuronal?</div>
+        <div class="suggestion-chip">📜 ¿Quién creó el Perceptrón?</div>
+        <div class="suggestion-chip">⚙️ ¿Qué es Backpropagation?</div>
+        <div class="suggestion-chip">🧩 Diferencia supervisado/no supervisado</div>
+        <div class="suggestion-chip">🏆 ¿Aplicaciones reales?</div>
+    </div>
+
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Escribe tu pregunta..." autocomplete="off">
+        <button id="sendBtn" class="send-btn">➤</button>
+    </div>
+    <footer>📘 Conocimiento offline · Más de 20 preguntas frecuentes sobre ANN</footer>
+</div>
+
+<script>
+    // ---------- BASE DE CONOCIMIENTO (JSON embebido) ----------
+    // Árbol de decisiones simplificado por coincidencia de palabras clave + banco de respuestas.
+    // Incluye 22 pares pregunta-respuesta detallados y precisos según contenido de la presentación.
+    
+    const knowledgeBase = [
+        {
+            keywords: ["qué es una red neuronal", "que es una red neuronal", "definición red neuronal", "qué son las redes neuronales"],
+            answer: "🧠 Una Red Neuronal Artificial (ANN) es un modelo computacional inspirado en el cerebro biológico. Consiste en unidades llamadas neuronas artificiales conectadas mediante pesos sinápticos ajustables. Aprenden de ejemplos, generalizan y son tolerantes a fallos. A diferencia de los algoritmos tradicionales, procesan información en paralelo."
+        },
+        {
+            keywords: ["perceptrón", "perceptron", "quien creo el perceptrón", "creador del perceptrón"],
+            answer: "📅 El Perceptrón fue desarrollado por Frank Rosenblatt en 1957. Fue la primera red neuronal capaz de clasificar patrones geométricos. Sin embargo, Minsky y Papert en 1969 demostraron su incapacidad para resolver problemas no linealmente separables (como el XOR), lo que provocó un estancamiento en la investigación por casi 20 años."
+        },
+        {
+            keywords: ["backpropagation", "retropropagación", "algoritmo backpropagation", "que es backpropagation"],
+            answer: "🔄 Backpropagation (propagación hacia atrás) es el algoritmo que revolucionó las ANN en los 80. Consiste en dos fases: propagación hacia adelante (cálculo de salida) y propagación del error hacia atrás ajustando los pesos. Permite entrenar redes multicapa con capas ocultas, superando la limitación del Perceptrón. Fue popularizado por Rumelhart y el grupo PDP en 1986."
+        },
+        {
+            keywords: ["aprendizaje supervisado", "supervisado", "diferencias supervisado no supervisado"],
+            answer: "📚 Aprendizaje Supervisado: la red recibe pares (entrada, salida deseada) y ajusta pesos para minimizar error. Ejemplo: clasificación de imágenes etiquetadas. Aprendizaje No Supervisado: la red descubre patrones por sí sola sin etiquetas, como en las redes de Kohonen (SOM) o la regla de Hebb ('neuronas que se activan juntas, se conectan')."
+        },
+        {
+            keywords: ["hopfield", "red hopfield", "modelo hopfield"],
+            answer: "🔄 La Red de Hopfield es una red recurrente totalmente interconectada (retroalimentada). Funciona como un sistema que minimiza una función de energía, usada en memoria asociativa y problemas de optimización como el 'problema del vendedor viajero'. Fue propuesta por John Hopfield en 1982 y ayudó al resurgimiento de las ANN."
+        },
+        {
+            keywords: ["kohonen", "mapas autoorganizados", "som", "self organizing maps"],
+            answer: "🗺️ Las redes de Kohonen (Self-Organizing Maps) son redes no supervisadas que aprenden a organizar datos de alta dimensión en mapas topológicos 2D. Ideales para visualización, clustering y reducción de dimensionalidad. Fueron creadas por Teuvo Kohonen."
+        },
+        {
+            keywords: ["aplicaciones redes neuronales", "usos ann", "para qué sirven", "aplicaciones reales"],
+            answer: "💡 Las ANN se usan en: reconocimiento de imágenes (escritura manual >99% precisión), procesamiento de voz (NetTalk), finanzas (predicción de acciones), medicina (diagnóstico), robótica (control de servomecanismos), compresión de imágenes (ratios 8:1), y optimización combinatoria."
+        },
+        {
+            keywords: ["adaline", "madaline", "widrow"],
+            answer: "📟 Adaline y Madaline fueron creadas por Bernard Widrow a finales de los 50. Adaline utiliza valores ±1 y la regla de Widrow-Hoff para ajustar pesos. Se aplicaron en filtros adaptativos para telefonía. Madaline es una versión multicapa."
+        },
+        {
+            keywords: ["historia redes neuronales", "evolución ann", "hitos"],
+            answer: "⏳ Hitos clave: 1943 McCulloch-Pitts (modelo lógico), 1957 Perceptrón, 1969 crítica de Minsky (invierno de la IA), 1982 Hopfield, 1986 Backpropagation (resurgimiento), y actualmente Deep Learning. El documento también menciona a Kohonen y Grossberg manteniendo la investigación en los 70."
+        },
+        {
+            keywords: ["tolerancia a fallos", "fallos", "robustez"],
+            answer: "✅ Las ANN son tolerantes a fallos porque la información está distribuida en todos los pesos de la red. Si algunos elementos procesadores se dañan, la red sigue funcionando parcialmente, degradándose gradualmente en lugar de colapsar por completo."
+        },
+        {
+            keywords: ["función de transferencia", "función activación", "sigmoide", "tanh"],
+            answer: "⚡ La función de transferencia (o activación) transforma la suma ponderada de entradas en una salida. Comunes: Sigmoides (curva en S), Tangente hiperbólica (tanh) y ReLU. Permiten introducir no linealidad, necesaria para aprender problemas complejos."
+        },
+        {
+            keywords: ["memoria distribuida", "distribución pesos"],
+            answer: "💾 En las ANN la memoria es distribuida: el conocimiento se almacena en los valores de los pesos sinápticos (conexiones entre neuronas). No hay una dirección única como en Von Neumann, lo que aporta robustez y capacidad de generalización."
+        },
+        {
+            keywords: ["counterpropagation", "red counterpropagation"],
+            answer: "🔁 Counterpropagation es una arquitectura híbrida que combina una capa oculta de Kohonen (aprendizaje competitivo no supervisado) con una capa de salida de Grossberg (supervisada). Se utiliza para clasificación de patrones y compresión de datos."
+        },
+        {
+            keywords: ["netTalk", "procesamiento voz", "texto a fonemas"],
+            answer: "🗣️ NetTalk es un sistema clásico de red neuronal que convierte texto escrito en fonemas (sonidos del habla). Demostró alta inteligibilidad y fue un hito en el procesamiento de lenguaje natural y voz en los años 80."
+        },
+        {
+            keywords: ["regla de hebb", "hebb", "aprendizaje hebbiano"],
+            answer: "🧬 Regla de Hebb: 'Las neuronas que se activan juntas, se conectan más fuertemente'. Es uno de los principios básicos del aprendizaje no supervisado, que refuerza las conexiones sinápticas cuando existe correlación entre actividad pre y postsináptica."
+        },
+        {
+            keywords: ["problema xor", "xor exclusivo", "limitación perceptrón"],
+            answer: "❌ El problema XOR (OR exclusivo) no es linealmente separable. El Perceptrón simple no puede resolverlo porque sus clases no pueden separarse con una línea recta. Esta limitación fue expuesta por Minsky y Papert, y solo se superó con redes multicapa y Backpropagation."
+        },
+        {
+            keywords: ["ventajas ann vs tradicional", "diferencias computación neuronal"],
+            answer: "✨ Ventajas: aprendizaje a partir de ejemplos, generalización ante ruido, procesamiento masivamente paralelo, tolerancia a fallos, y capacidad para extraer reglas implícitas. La computación tradicional (Von Neumann) sigue algoritmos secuenciales explícitos."
+        },
+        {
+            keywords: ["simuladores software ann", "herramientas implementación"],
+            answer: "🛠️ Tecnologías: Simuladores software como Neural Works, Explore Net o MATLAB; Aceleradores hardware como el Mark III de Hecht-Nielsen; y chips de silicio como el EEN de AT&T con 256 neuronas integradas, usados para vídeo por líneas telefónicas."
+        },
+        {
+            keywords: ["aprendizaje no supervisado", "no supervisado", "aprendizaje competitivo"],
+            answer: "🎯 El aprendizaje no supervisado no necesita etiquetas de salida. La red descubre estructuras ocultas, agrupa datos similares (clustering) mediante reglas como la de Hebb o aprendizaje competitivo. Ejemplo: redes de Kohonen."
+        },
+        {
+            keywords: ["precision reconocimiento", "reconocimiento caracteres", "visión artificial ann"],
+            answer: "👁️ En visión artificial, sistemas basados en ANN alcanzan precisión superior al 99% en reconocimiento de caracteres manuscritos (por ejemplo, sistemas de NEC). También se usan en compresión de imágenes con ratios de hasta 8:1 sin pérdida significativa."
+        },
+        {
+            keywords: ["control servomecanismos", "robótica ann", "filtrado ruido"],
+            answer: "🤖 En ingeniería, las ANN mejoran la exactitud de la posición final en robots mediante control de servomecanismos, y en telecomunicaciones realizan filtrado adaptativo de ruido para señales."
+        },
+        {
+            keywords: ["modelo mcculloch pitts", "1943", "primer modelo neuronal"],
+            answer: "🧪 En 1943, Warren McCulloch y Walter Pitts propusieron el primer modelo matemático de neurona artificial con operaciones lógicas binarias. Sentaron las bases teóricas de la computación neuronal."
+        }
+    ];
+
+    // Función para buscar respuesta según entrada del usuario
+    function getBotResponse(userMessage) {
+        const normalized = userMessage.toLowerCase().trim()
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // eliminar acentos
+        
+        // Eliminar signos de interrogación y comodines
+        const cleanMsg = normalized.replace(/[¿?¡!]/g, '');
+        
+        // Buscar coincidencia por palabras clave
+        for (const item of knowledgeBase) {
+            for (const kw of item.keywords) {
+                // Si la frase contiene la palabra clave o viceversa aproximada
+                if (cleanMsg.includes(kw) || kw.split(" ").some(term => term.length > 3 && cleanMsg.includes(term))) {
+                    return item.answer;
+                }
+            }
+        }
+        
+        // Inteligencia extra: si contiene "hola" o "gracias" saludo
+        if (cleanMsg.includes("hola") || cleanMsg.includes("buenas") || cleanMsg.includes("saludo")) {
+            return "👋 ¡Hola! Soy NeuronaBot. Pregúntame sobre perceptrón, backpropagation, arquitecturas, historia, aplicaciones... ¡estoy aquí para ayudarte!";
+        }
+        if (cleanMsg.includes("gracias") || cleanMsg.includes("thank")) {
+            return "¡De nada! 🧠 Sigue explorando el fascinante mundo de las redes neuronales. ¿Otra pregunta?";
+        }
+        
+        // Respuesta por defecto
+        return "📚 No encontré esa pregunta en mi base. Puedes preguntarme sobre: ¿Qué es una red neuronal?, ¿Backpropagation?, ¿Diferencia supervisado/no supervisado?, ¿Red de Hopfield?, ¿Aplicaciones?, ¡tengo +20 respuestas! ¿Intentas reformular?";
+    }
+
+    // ------ Elementos del DOM ------
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const suggestions = document.querySelectorAll('.suggestion-chip');
+
+    // Funciones auxiliares del chat
+    function addMessage(text, isUser = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        avatar.innerText = isUser ? '👤' : '🤖';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerText = text;
+        messageDiv.appendChild(avatar);
+        messageDiv.appendChild(bubble);
+        chatMessages.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    function showTypingIndicator() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message bot-message';
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = `<div class="avatar">🤖</div><div class="bubble typing"><span></span><span></span><span></span></div>`;
+        chatMessages.appendChild(typingDiv);
+        scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+        const indicator = document.getElementById('typingIndicator');
+        if (indicator) indicator.remove();
+    }
+
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const userText = chatInput.value.trim();
+        if (userText === "") return;
+        
+        // Mostrar mensaje usuario
+        addMessage(userText, true);
+        chatInput.value = "";
+        
+        // Mostrar indicador de escritura
+        showTypingIndicator();
+        
+        // Simular ligera latencia para experiencia natural
+        setTimeout(() => {
+            const botAnswer = getBotResponse(userText);
+            removeTypingIndicator();
+            addMessage(botAnswer, false);
+        }, 400 + Math.random() * 200);
+    }
+
+    // Eventos
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+    
+    // Sugerencias dinámicas: al hacer click en un chip, se envía esa pregunta
+    suggestions.forEach(chip => {
+        chip.addEventListener('click', () => {
+            const questionText = chip.innerText.replace(/^[❓📜⚙️🧩🏆] /, ''); // limpiar emoji inicial
+            chatInput.value = questionText;
+            sendMessage();
+        });
+    });
+    
+    // Pequeña bienvenida adicional con sugerencias contextuales
+    setTimeout(() => {
+        addMessage("💡 Tips: Puedes preguntar '¿Qué es Backpropagation?', 'Historia de las ANN', 'Aplicaciones', 'Red de Hopfield' o 'Diferencia entre aprendizaje supervisado y no supervisado'. ¡También uso árbol de decisiones!", false);
+    }, 1000);
+    
+    // Ajuste de foco inicial
+    chatInput.focus();
+</script>
+</body>
+</html>

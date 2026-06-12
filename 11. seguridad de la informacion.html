@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura de Confianza Cero | SPA Educativa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  /* ===== DESIGN TOKENS ===== */
+  :root {
+    --navy: #0A0F1E;
+    --navy-mid: #111827;
+    --navy-light: #1a2540;
+    --card-bg: #141c2f;
+    --card-border: rgba(255,255,255,0.07);
+    --cyan: #00D4FF;
+    --cyan-dim: rgba(0,212,255,0.15);
+    --lime: #7FFF00;
+    --lime-dim: rgba(127,255,0,0.12);
+    --teal: #00C9A7;
+    --teal-dim: rgba(0,201,167,0.12);
+    --amber: #FFB830;
+    --danger: #FF5C7A;
+    --success: #00D4A3;
+    --text-main: #E8EDF5;
+    --text-muted: #8896B0;
+    --text-dim: #4A5568;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background: var(--navy);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== BACKGROUND GRID ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(10,15,30,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--cyan);
+    letter-spacing: 0.05em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--cyan);
+    background: var(--cyan-dim);
+  }
+  .nav-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pts-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--amber);
+    background: rgba(255,184,48,0.12);
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,184,48,0.2);
+  }
+
+  /* ===== SECTIONS ===== */
+  main { position: relative; z-index: 1; }
+  .section {
+    display: none;
+    min-height: 100vh;
+    padding: 80px 2rem 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease;
+  }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ===== HERO ===== */
+  .hero {
+    text-align: center;
+    padding: 5rem 1rem 4rem;
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #fff 30%, var(--cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    max-width: 560px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: var(--transition);
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--cyan);
+    color: var(--navy);
+  }
+  .btn-primary:hover { background: #33DCFF; transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    color: var(--text-main);
+    border: 1px solid var(--card-border);
+  }
+  .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-lime {
+    background: var(--lime);
+    color: var(--navy);
+  }
+  .btn-lime:hover { background: #9AFF20; transform: translateY(-1px); }
+  .btn-sm { padding: 7px 14px; font-size: 0.8rem; }
+
+  /* ===== SECTION HEADER ===== */
+  .section-header {
+    margin-bottom: 2.5rem;
+  }
+  .section-header .label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 0.5rem;
+  }
+  .section-header h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .section-header p {
+    margin-top: 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    max-width: 620px;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    transition: var(--transition);
+  }
+  .card:hover {
+    border-color: rgba(0,212,255,0.2);
+    transform: translateY(-2px);
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; }
+
+  /* ===== ICON BADGE ===== */
+  .icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+  }
+  .icon-cyan { background: var(--cyan-dim); }
+  .icon-lime { background: var(--lime-dim); }
+  .icon-teal { background: var(--teal-dim); }
+  .icon-amber { background: rgba(255,184,48,0.12); }
+
+  .card h3 {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text-main);
+  }
+  .card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
+  .highlight { color: var(--cyan); font-weight: 500; }
+  .highlight-lime { color: var(--lime); font-weight: 500; }
+
+  /* ===== TOPIC MAP ===== */
+  .topic-map {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: relative;
+    padding-left: 2rem;
+  }
+  .topic-map::before {
+    content: '';
+    position: absolute;
+    left: 0.5rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--cyan), transparent);
+  }
+  .topic-item {
+    display: flex;
+    gap: 1rem;
+    cursor: pointer;
+  }
+  .topic-dot {
+    position: absolute;
+    left: 0.15rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cyan);
+    margin-top: 4px;
+    transition: var(--transition);
+  }
+  .topic-item:hover .topic-dot { transform: scale(1.4); }
+  .topic-content {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    flex: 1;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .topic-content:hover { border-color: rgba(0,212,255,0.25); }
+  .topic-content h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+  .topic-content p { font-size: 0.83rem; color: var(--text-muted); }
+
+  /* ===== ACCORDION ===== */
+  .accordion { display: flex; flex-direction: column; gap: 0.75rem; }
+  .acc-item { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md); overflow: hidden; }
+  .acc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .acc-header:hover { background: rgba(255,255,255,0.03); }
+  .acc-header h4 { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; }
+  .acc-arrow { color: var(--text-muted); transition: transform 0.3s; font-size: 1.1rem; }
+  .acc-item.open .acc-arrow { transform: rotate(180deg); color: var(--cyan); }
+  .acc-body { display: none; padding: 0 1.25rem 1.25rem; }
+  .acc-item.open .acc-body { display: block; }
+  .acc-body p { font-size: 0.87rem; color: var(--text-muted); line-height: 1.7; }
+
+  /* ===== FLIP CARDS ===== */
+  .flip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+  .flip-card { height: 160px; cursor: pointer; perspective: 800px; }
+  .flip-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+  }
+  .flip-front {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+  }
+  .flip-back {
+    background: linear-gradient(135deg, #0c1530, #111c3a);
+    border: 1px solid rgba(0,212,255,0.2);
+    transform: rotateY(180deg);
+  }
+  .flip-front .term { font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: var(--cyan); margin-bottom: 0.4rem; }
+  .flip-front .flip-hint { font-size: 0.72rem; color: var(--text-dim); }
+  .flip-back .definition { font-size: 0.82rem; color: var(--text-main); line-height: 1.55; }
+  .flip-emoji { font-size: 1.5rem; margin-bottom: 0.5rem; }
+
+  /* ===== RISK SIMULATOR ===== */
+  .risk-simulator { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg); padding: 2rem; }
+  .risk-row { margin-bottom: 1.5rem; }
+  .risk-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .risk-label span { font-size: 0.88rem; font-weight: 500; }
+  .risk-label .val { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; color: var(--cyan); }
+  input[type=range] {
+    width: 100%;
+    appearance: none;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--cyan);
+    cursor: pointer;
+    box-shadow: 0 0 0 4px var(--cyan-dim);
+  }
+  .risk-result {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    text-align: center;
+    transition: var(--transition);
+  }
+  .risk-score {
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .risk-label-text { font-size: 0.88rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+  .risk-low { background: rgba(0,212,163,0.15); border: 1px solid rgba(0,212,163,0.25); }
+  .risk-low .risk-score { color: var(--success); }
+  .risk-low .risk-label-text { color: var(--success); }
+  .risk-med { background: rgba(255,184,48,0.15); border: 1px solid rgba(255,184,48,0.25); }
+  .risk-med .risk-score { color: var(--amber); }
+  .risk-med .risk-label-text { color: var(--amber); }
+  .risk-high { background: rgba(255,92,122,0.15); border: 1px solid rgba(255,92,122,0.25); }
+  .risk-high .risk-score { color: var(--danger); }
+  .risk-high .risk-label-text { color: var(--danger); }
+
+  /* ===== ZTA FLOW ===== */
+  .zta-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    padding: 1.5rem;
+  }
+  .zta-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1rem 0.75rem;
+    min-width: 100px;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+  }
+  .zta-node:hover { background: rgba(255,255,255,0.04); }
+  .zta-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 0.6rem;
+    transition: var(--transition);
+  }
+  .zta-node:hover .zta-icon { transform: scale(1.1); }
+  .zta-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+  .zta-arrow {
+    font-size: 1.2rem;
+    color: var(--text-dim);
+    padding: 0 0.25rem;
+    align-self: center;
+    margin-bottom: 1.4rem;
+  }
+  .zta-denied { opacity: 0; transform: translateY(-10px); transition: all 0.4s; }
+  .zta-denied.show { opacity: 1; transform: translateY(0); }
+  .denied-badge {
+    background: rgba(255,92,122,0.15);
+    border: 1px solid rgba(255,92,122,0.3);
+    color: var(--danger);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-top: 0.5rem;
+  }
+  .granted-badge {
+    background: rgba(0,212,163,0.15);
+    border: 1px solid rgba(0,212,163,0.3);
+    color: var(--success);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-top: 0.5rem;
+  }
+
+  /* ===== PHVA TIMELINE ===== */
+  .phva-timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+  .phva-step {
+    position: relative;
+    cursor: pointer;
+  }
+  .phva-num {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 800;
+    opacity: 0.08;
+    position: absolute;
+    top: -0.5rem;
+    right: 0.5rem;
+    line-height: 1;
+    user-select: none;
+  }
+  .phva-content {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    transition: var(--transition);
+    height: 100%;
+  }
+  .phva-step:hover .phva-content { border-color: rgba(0,212,255,0.3); transform: translateY(-3px); }
+  .phva-letter {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+  .phva-content h4 { font-family: var(--font-display); font-weight: 700; margin-bottom: 0.4rem; }
+  .phva-content p { font-size: 0.83rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ===== QUIZ ===== */
+  .quiz-container { max-width: 700px; margin: 0 auto; }
+  .quiz-progress { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--cyan);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .progress-text { font-size: 0.83rem; color: var(--text-muted); white-space: nowrap; }
+  .quiz-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-q { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; line-height: 1.45; margin-bottom: 1.5rem; }
+  .options { display: flex; flex-direction: column; gap: 0.75rem; }
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    background: transparent;
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    text-align: left;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 100%;
+  }
+  .option-btn:hover:not(:disabled) { border-color: rgba(0,212,255,0.3); background: var(--cyan-dim); }
+  .option-btn.correct { border-color: var(--success); background: rgba(0,212,163,0.12); color: var(--success); }
+  .option-btn.wrong { border-color: var(--danger); background: rgba(255,92,122,0.1); color: var(--danger); }
+  .option-btn:disabled { cursor: default; }
+  .opt-letter {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+  .feedback-box {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.87rem;
+    line-height: 1.6;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: rgba(0,212,163,0.1); border: 1px solid rgba(0,212,163,0.2); color: #7FFFD4; }
+  .feedback-box.wrong { background: rgba(255,92,122,0.08); border: 1px solid rgba(255,92,122,0.2); color: #FFB3C0; }
+  .quiz-nav { display: flex; justify-content: flex-end; margin-top: 1rem; }
+
+  /* ===== SCORE RESULT ===== */
+  .score-result {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+  }
+  .score-circle {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: var(--cyan-dim);
+    border: 3px solid var(--cyan);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+  }
+  .score-num { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--cyan); }
+  .score-den { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* ===== BADGES / MEDALS ===== */
+  .badges-section { }
+  .badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+  .badge-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    position: relative;
+    transition: var(--transition);
+  }
+  .badge-card.unlocked { border-color: rgba(127,255,0,0.3); }
+  .badge-card.locked { opacity: 0.4; filter: grayscale(1); }
+  .badge-emoji { font-size: 2.5rem; margin-bottom: 0.5rem; display: block; }
+  .badge-name { font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; margin-bottom: 0.25rem; }
+  .badge-desc { font-size: 0.75rem; color: var(--text-muted); }
+  .badge-unlocked-label {
+    position: absolute;
+    top: 0.5rem; right: 0.5rem;
+    background: var(--lime-dim);
+    color: var(--lime);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .unlock-anim {
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--navy-light);
+    border: 1px solid rgba(127,255,0,0.3);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    color: var(--text-main);
+    font-size: 0.88rem;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+    pointer-events: none;
+    max-width: 320px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast-icon { font-size: 1.4rem; }
+  .toast-text strong { display: block; font-weight: 600; margin-bottom: 2px; }
+  .toast-text span { color: var(--text-muted); }
+
+  /* ===== INFO TABLE ===== */
+  .info-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .info-table th { text-align: left; padding: 0.75rem 1rem; color: var(--cyan); font-family: var(--font-display); font-weight: 700; border-bottom: 1px solid var(--card-border); }
+  .info-table td { padding: 0.85rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text-muted); }
+  .info-table tr:last-child td { border-bottom: none; }
+  .info-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .table-wrap { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg); overflow: hidden; }
+
+  /* ===== PRINCIPLE CHIPS ===== */
+  .principle-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .principle-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    transition: var(--transition);
+  }
+  .principle-item:hover { border-color: rgba(0,212,255,0.2); }
+  .principle-num {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--cyan);
+    opacity: 0.3;
+    line-height: 1;
+    min-width: 2rem;
+  }
+  .principle-text h4 { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--cyan); margin-bottom: 0.25rem; }
+  .principle-text p { font-size: 0.84rem; color: var(--text-muted); }
+
+  /* ===== MATURITY GRAPH ===== */
+  .maturity-bar-wrap { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg); padding: 1.5rem 2rem; }
+  .maturity-phases { display: flex; gap: 0; margin-top: 1rem; }
+  .phase-bar {
+    height: 8px;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+  .maturity-labels { display: flex; margin-top: 0.75rem; }
+  .phase-label { font-size: 0.78rem; text-align: center; }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 640px) {
+    nav { padding: 0 1rem; }
+    .nav-links a span { display: none; }
+    .section { padding: 70px 1rem 2rem; }
+    .hero h1 { font-size: 2rem; }
+    .zta-flow { gap: 0; }
+  }
+
+  /* ===== SEPARATOR ===== */
+  .sep { height: 1px; background: var(--card-border); margin: 2.5rem 0; }
+
+  /* ===== PILL TAGS ===== */
+  .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 10px;
+  }
+  .tag-cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0,212,255,0.2); }
+  .tag-lime { background: var(--lime-dim); color: var(--lime); border: 1px solid rgba(127,255,0,0.2); }
+
+  /* ===== IT OT COMPARE ===== */
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-label { font-family: var(--font-display); font-weight: 700; font-size: 0.88rem; text-align: center; color: var(--text-dim); font-size: 0.75rem; }
+  .it-val { text-align: right; color: var(--cyan); font-size: 0.88rem; }
+  .ot-val { text-align: left; color: var(--lime); font-size: 0.88rem; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ZTA · NIST 1800-35</div>
+  <div class="nav-links">
+    <a onclick="showSection('home')" class="active" id="nav-home"><span>Inicio</span></a>
+    <a onclick="showSection('estudio')" id="nav-estudio"><span>Estudio</span></a>
+    <a onclick="showSection('simulador')" id="nav-simulador"><span>Simular</span></a>
+    <a onclick="showSection('quiz')" id="nav-quiz"><span>Evaluar</span></a>
+    <a onclick="showSection('logros')" id="nav-logros"><span>Logros</span></a>
+  </div>
+  <div class="nav-badge">
+    <div class="pts-display" id="pts-display">0 pts</div>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toast-icon">🏅</div>
+  <div class="toast-text">
+    <strong id="toast-title">¡Insignia desbloqueada!</strong>
+    <span id="toast-msg">Has ganado una nueva medalla.</span>
+  </div>
+</div>
+
+<main>
+
+<!-- ======================== HOME ======================== -->
+<section class="section active" id="home">
+  <div class="hero">
+    <div class="hero-badge">NIST SP 1800-35 · Seguridad de la Información</div>
+    <h1>Arquitectura de<br>Confianza Cero</h1>
+    <p>La nueva frontera de la seguridad digital. Aprende, simula y evalúa los principios que redefinen cómo protegemos la información.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="showSection('estudio')">Comenzar a Estudiar →</button>
+      <button class="btn btn-outline" onclick="showSection('quiz')">Ir al Quiz</button>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-top:1rem;">
+    <div class="card">
+      <div class="icon-badge icon-cyan">🛡️</div>
+      <h3>Fundamentos CIA</h3>
+      <p>Domina la tríada de <span class="highlight">Confidencialidad, Integridad y Disponibilidad</span> como base de toda estrategia de seguridad.</p>
+    </div>
+    <div class="card">
+      <div class="icon-badge icon-lime">🔑</div>
+      <h3>Zero Trust Architecture</h3>
+      <p>Basado en el marco <span class="highlight-lime">NIST SP 1800-35</span> con 19 modelos de referencia y escenarios reales de implementación.</p>
+    </div>
+    <div class="card">
+      <div class="icon-badge icon-teal">⚙️</div>
+      <h3>Ciclo PHVA & Riesgos</h3>
+      <p>Aprende la fórmula <span class="highlight">R = P × I</span> y cómo el ciclo de mejora continua fortalece la gobernanza de seguridad.</p>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="section-header">
+    <div class="label">Ruta de aprendizaje</div>
+    <h2>¿Por dónde empezar?</h2>
+    <p>Esta ruta sigue la estructura de la presentación de forma progresiva.</p>
+  </div>
+
+  <div class="topic-map">
+    <div class="topic-item" onclick="showSection('estudio')">
+      <div class="topic-dot"></div>
+      <div class="topic-content">
+        <h4>1. Seguridad de la Información vs. Ciberseguridad</h4>
+        <p>Diferencias clave y su sinergia organizacional</p>
+      </div>
+    </div>
+    <div class="topic-item" onclick="showSection('estudio')">
+      <div class="topic-dot"></div>
+      <div class="topic-content">
+        <h4>2. La Tríada CIA y Marcos Normativos</h4>
+        <p>ISO 27001, MSPI Colombia, NIST CSF y el ciclo PHVA</p>
+      </div>
+    </div>
+    <div class="topic-item" onclick="showSection('simulador')">
+      <div class="topic-dot"></div>
+      <div class="topic-content">
+        <h4>3. Determinación del Nivel de Riesgo</h4>
+        <p>Simula la fórmula R = P × I de forma interactiva</p>
+      </div>
+    </div>
+    <div class="topic-item" onclick="showSection('estudio')">
+      <div class="topic-dot"></div>
+      <div class="topic-content">
+        <h4>4. Principios de Zero Trust (ZTA)</h4>
+        <p>NIST SP 1800-35: de la teoría a la implementación</p>
+      </div>
+    </div>
+    <div class="topic-item" onclick="showSection('quiz')">
+      <div class="topic-dot"></div>
+      <div class="topic-content">
+        <h4>5. Evaluación Final</h4>
+        <p>Quiz con feedback inmediato y puntos de experiencia</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== ESTUDIO ======================== -->
+<section class="section" id="estudio">
+  <div class="section-header">
+    <div class="label">Material de Estudio</div>
+    <h2>Conceptos Clave</h2>
+    <p>Explora cada sección. Voltea las tarjetas para autoevaluarte en los términos.</p>
+  </div>
+
+  <!-- FLIP CARDS -->
+  <div class="flip-grid" style="margin-bottom:2.5rem;">
+    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="flip-emoji">🔒</div>
+          <div class="term">Confidencialidad</div>
+          <div class="flip-hint">toca para ver definición</div>
+        </div>
+        <div class="flip-back">
+          <div class="definition">Acceso restringido únicamente al personal autorizado para prevenir fugas de información.</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="flip-emoji">🗄️</div>
+          <div class="term">Integridad</div>
+          <div class="flip-hint">toca para ver definición</div>
+        </div>
+        <div class="flip-back">
+          <div class="definition">Garantía de exactitud: los datos no han sido alterados de forma malintencionada.</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="flip-emoji">⏱️</div>
+          <div class="term">Disponibilidad</div>
+          <div class="flip-hint">toca para ver definición</div>
+        </div>
+        <div class="flip-back">
+          <div class="definition">Los sistemas deben ser accesibles y utilizables cuando el usuario los requiera.</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="flip-emoji">🧱</div>
+          <div class="term">Zero Trust</div>
+          <div class="flip-hint">toca para ver definición</div>
+        </div>
+        <div class="flip-back">
+          <div class="definition">Modelo que nunca confía implícitamente: toda solicitud de acceso debe ser verificada sin importar su origen.</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="flip-emoji">⚠️</div>
+          <div class="term">Amenaza</div>
+          <div class="flip-hint">toca para ver definición</div>
+        </div>
+        <div class="flip-back">
+          <div class="definition">Causa potencial de un incidente de seguridad, ya sea de origen externo o interno.</div>
+        </div>
+      </div>
+    </div>
+    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="flip-emoji">🔧</div>
+          <div class="term">Vulnerabilidad</div>
+          <div class="flip-hint">toca para ver definición</div>
+        </div>
+        <div class="flip-back">
+          <div class="definition">Debilidad intrínseca de un activo de información que puede ser explotada por una amenaza.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <!-- SEGINFO VS CIBERSEGURIDAD -->
+  <div class="section-header">
+    <div class="label">Módulo 1</div>
+    <h2>Seguridad de la Información vs. Ciberseguridad</h2>
+  </div>
+  <div class="grid-2" style="margin-bottom:2rem;">
+    <div class="card">
+      <span class="tag tag-cyan" style="margin-bottom:0.75rem;display:inline-block;">Concepto Amplio</span>
+      <h3>Seguridad de la Información</h3>
+      <p>Protege datos en <strong style="color:var(--text-main)">cualquier medio</strong> — físico o digital. Incluye documentos impresos, archivos físicos, conversaciones y medios digitales. Es el paraguas más amplio.</p>
+    </div>
+    <div class="card">
+      <span class="tag tag-lime" style="margin-bottom:0.75rem;display:inline-block;">Foco Específico</span>
+      <h3>Ciberseguridad</h3>
+      <p>Se enfoca en la <strong style="color:var(--text-main)">infraestructura computacional</strong> y datos digitales. Redes, sistemas, aplicaciones y el entorno digital de las organizaciones.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:2.5rem;">
+    <h3>🤝 Sinergia</h3>
+    <p>Ambos campos son vitales para la <span class="highlight">integridad organizacional moderna</span>. Una organización robusta integra ambas disciplinas en su estrategia de gobernanza.</p>
+  </div>
+
+  <!-- TRIADA CIA -->
+  <div class="section-header">
+    <div class="label">Módulo 2</div>
+    <h2>La Tríada CIA</h2>
+  </div>
+  <div class="grid-3" style="margin-bottom:2.5rem;">
+    <div class="card" style="border-top:3px solid var(--cyan);">
+      <div style="font-size:2rem;margin-bottom:0.75rem;">🕵️</div>
+      <h3>Confidencialidad</h3>
+      <p>Acceso restringido únicamente al personal autorizado para <span class="highlight">prevenir fugas</span> de información sensible.</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--lime);">
+      <div style="font-size:2rem;margin-bottom:0.75rem;">💾</div>
+      <h3>Integridad</h3>
+      <p>Garantía de exactitud: los datos <span class="highlight-lime">no han sido alterados</span> de forma malintencionada.</p>
+    </div>
+    <div class="card" style="border-top:3px solid var(--teal);">
+      <div style="font-size:2rem;margin-bottom:0.75rem;">🕐</div>
+      <h3>Disponibilidad</h3>
+      <p>Los sistemas deben ser <span style="color:var(--teal);font-weight:500">accesibles y utilizables</span> cuando el usuario los requiera.</p>
+    </div>
+  </div>
+
+  <!-- IT vs OT -->
+  <div class="section-header">
+    <div class="label">Contexto</div>
+    <h2>IT vs. OT: Prioridades Diferentes</h2>
+  </div>
+  <div class="card" style="margin-bottom:2.5rem;">
+    <div class="compare-row" style="border-bottom:1px solid var(--card-border);padding-bottom:0.5rem;margin-bottom:0.5rem;">
+      <div style="text-align:right;font-size:0.78rem;font-weight:700;color:var(--cyan)">IT (Datos)</div>
+      <div class="compare-label">Contexto</div>
+      <div style="font-size:0.78rem;font-weight:700;color:var(--lime)">OT (Industrial)</div>
+    </div>
+    <div class="compare-row">
+      <div class="it-val">Confidencialidad</div>
+      <div class="compare-label">Prioridad #1</div>
+      <div class="ot-val">Disponibilidad</div>
+    </div>
+    <div class="compare-row">
+      <div class="it-val">Integridad</div>
+      <div class="compare-label">Prioridad #2</div>
+      <div class="ot-val">Integridad</div>
+    </div>
+    <div class="compare-row">
+      <div class="it-val">Disponibilidad</div>
+      <div class="compare-label">Prioridad #3</div>
+      <div class="ot-val">Confidencialidad</div>
+    </div>
+    <p style="margin-top:1.25rem;font-size:0.83rem;color:var(--text-muted);font-style:italic;">⚡ En entornos OT, la interrupción de un sistema puede costar vidas humanas o desastres físicos catastróficos.</p>
+  </div>
+
+  <!-- MARCOS NORMATIVOS -->
+  <div class="section-header">
+    <div class="label">Módulo 3</div>
+    <h2>Marcos Normativos y Gobernanza</h2>
+  </div>
+  <div class="table-wrap" style="margin-bottom:2.5rem;">
+    <table class="info-table">
+      <thead>
+        <tr>
+          <th>Marco / Estándar</th>
+          <th>Descripción</th>
+          <th>Aplicabilidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong style="color:var(--text-main)">ISO/IEC 27001</strong></td>
+          <td>Estándar internacional para Sistemas de Gestión de Seguridad de la Información (SGSI).</td>
+          <td><span class="tag tag-cyan">Global / Corporativo</span></td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--text-main)">MSPI (Colombia)</strong></td>
+          <td>Modelo de Seguridad y Privacidad de la Información del MinTIC.</td>
+          <td><span class="tag tag-lime">Sector Público</span></td>
+        </tr>
+        <tr>
+          <td><strong style="color:var(--text-main)">NIST CSF</strong></td>
+          <td>Marco de Ciberseguridad para infraestructuras críticas.</td>
+          <td><span class="tag tag-cyan">Técnico / Operativo</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PHVA -->
+  <div class="section-header">
+    <div class="label">Módulo 4</div>
+    <h2>Ciclo PHVA — Mejora Continua</h2>
+    <p>El ciclo de Deming aplicado a la seguridad de la información.</p>
+  </div>
+  <div class="phva-timeline" style="margin-bottom:2.5rem;">
+    <div class="phva-step">
+      <div class="phva-num" style="color:var(--cyan)">P</div>
+      <div class="phva-content">
+        <div class="phva-letter" style="color:var(--cyan)">P</div>
+        <h4>Planear</h4>
+        <p>Definir objetivos y valorar riesgos según el contexto organizacional.</p>
+      </div>
+    </div>
+    <div class="phva-step">
+      <div class="phva-num" style="color:var(--lime)">H</div>
+      <div class="phva-content">
+        <div class="phva-letter" style="color:var(--lime)">H</div>
+        <h4>Hacer</h4>
+        <p>Implementar controles físicos y lógicos según el plan establecido.</p>
+      </div>
+    </div>
+    <div class="phva-step">
+      <div class="phva-num" style="color:var(--teal)">V</div>
+      <div class="phva-content">
+        <div class="phva-letter" style="color:var(--teal)">V</div>
+        <h4>Verificar</h4>
+        <p>Auditorías y evaluación de efectividad de los controles implementados.</p>
+      </div>
+    </div>
+    <div class="phva-step">
+      <div class="phva-num" style="color:var(--amber)">A</div>
+      <div class="phva-content">
+        <div class="phva-letter" style="color:var(--amber)">A</div>
+        <h4>Actuar</h4>
+        <p>Ejecutar acciones correctivas para fortalecer el sistema continuamente.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESPUESTA A INCIDENTES -->
+  <div class="section-header">
+    <div class="label">Módulo 5</div>
+    <h2>Respuesta ante Incidentes — CSIRT/IRT</h2>
+  </div>
+  <div class="card" style="margin-bottom:2.5rem;">
+    <h3>🏢 El Rol del CSIRT / IRT</h3>
+    <p style="margin-bottom:1rem;">Un equipo especializado encargado de centralizar la coordinación de acciones de <span class="highlight">contención, erradicación y recuperación</span> ante un incidente de seguridad digital.</p>
+    <div class="grid-2" style="gap:0.75rem;">
+      <div style="background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.15);border-radius:var(--radius-sm);padding:0.75rem 1rem;">
+        <div style="font-weight:600;font-size:0.88rem;color:var(--cyan);margin-bottom:0.2rem;">⚡ Detección Temprana</div>
+        <p style="font-size:0.82rem;">Identificar amenazas antes de que causen daño significativo.</p>
+      </div>
+      <div style="background:rgba(127,255,0,0.06);border:1px solid rgba(127,255,0,0.15);border-radius:var(--radius-sm);padding:0.75rem 1rem;">
+        <div style="font-weight:600;font-size:0.88rem;color:var(--lime);margin-bottom:0.2rem;">🛡️ Mitigación de Daños</div>
+        <p style="font-size:0.82rem;">Contener el incidente y minimizar el impacto operacional.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINCIPIOS ZTA -->
+  <div class="section-header">
+    <div class="label">Módulo 6 · NIST SP 1800-35</div>
+    <h2>Principios Fundamentales de ZTA</h2>
+  </div>
+  <div class="principle-list" style="margin-bottom:2.5rem;">
+    <div class="principle-item">
+      <div class="principle-num">01</div>
+      <div class="principle-text">
+        <h4>Validación Continua</h4>
+        <p>Nunca se confía implícitamente — cada solicitud de acceso se verifica de nuevo, sin importar si ya fue autenticado previamente.</p>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">02</div>
+      <div class="principle-text">
+        <h4>Privilegio Mínimo</h4>
+        <p>Acceso restringido solo a lo estrictamente necesario para la tarea. Ningún usuario o sistema recibe más permisos de los requeridos.</p>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">03</div>
+      <div class="principle-text">
+        <h4>Visibilidad Total</h4>
+        <p>Monitoreo constante de todo el tráfico, incluyendo el lateral (Este-Oeste), no solo el que cruza el perímetro.</p>
+      </div>
+    </div>
+    <div class="principle-item">
+      <div class="principle-num">04</div>
+      <div class="principle-text">
+        <h4>Decisión Basada en Riesgo</h4>
+        <p>La confianza se calcula dinámicamente según el contexto: identidad, dispositivo, ubicación, comportamiento y sensibilidad del recurso.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTRUCTURA GUIA NIST -->
+  <div class="section-header">
+    <div class="label">Estructura</div>
+    <h2>Guía NIST SP 1800-35</h2>
+  </div>
+  <div class="grid-3" style="margin-bottom:2.5rem;">
+    <div class="card">
+      <div style="font-size:1.8rem;margin-bottom:0.75rem;">📋</div>
+      <h3>19 Modelos</h3>
+      <p>Implementaciones con tecnologías comerciales COTS para distintos escenarios empresariales.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:1.8rem;margin-bottom:0.75rem;">🤝</div>
+      <h3>Colaboración</h3>
+      <p>Trabajo conjunto con 24 empresas tecnológicas líderes del sector para validar arquitecturas.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:1.8rem;margin-bottom:0.75rem;">🌐</div>
+      <h3>Escenarios Reales</h3>
+      <p>Cubre acceso desde Wi-Fi público, oficinas remotas y entornos multi-nube.</p>
+    </div>
+  </div>
+
+  <!-- MADUREZ ZTA -->
+  <div class="section-header">
+    <div class="label">Evolución</div>
+    <h2>Madurez ZTA: De Crawl a Run</h2>
+    <p>La madurez en ZTA es un viaje incremental, no un evento único.</p>
+  </div>
+  <div class="maturity-bar-wrap" style="margin-bottom:2rem;">
+    <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:1rem;">Nivel de madurez de la organización →</p>
+    <div class="maturity-phases" id="maturity-bars">
+      <div class="phase-bar" style="width:0;background:var(--teal);border-radius:4px 0 0 4px;"></div>
+      <div class="phase-bar" style="width:0;background:var(--cyan);margin:0 2px;"></div>
+      <div class="phase-bar" style="width:0;background:var(--lime);border-radius:0 4px 4px 0;"></div>
+    </div>
+    <div class="maturity-labels">
+      <div class="phase-label" style="flex:1.5;color:var(--teal);">Fase 1: Crawl<br><span style="color:var(--text-dim);font-size:0.72rem;">Visibilidad</span></div>
+      <div class="phase-label" style="flex:2;color:var(--cyan);">Fase 2: Walk<br><span style="color:var(--text-dim);font-size:0.72rem;">Enforcement</span></div>
+      <div class="phase-label" style="flex:2.5;color:var(--lime);">Fase 3: Run<br><span style="color:var(--text-dim);font-size:0.72rem;">Gobernanza</span></div>
+    </div>
+  </div>
+
+  <!-- ACCORDION: ENTORNOS HÍBRIDOS -->
+  <div class="section-header">
+    <div class="label">Aplicación</div>
+    <h2>Entornos Híbridos y Multi-nube</h2>
+  </div>
+  <div class="accordion" style="margin-bottom:2rem;">
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <h4>☁️ Multi-nube: AWS, Azure y Google Cloud</h4>
+        <span class="acc-arrow">▾</span>
+      </div>
+      <div class="acc-body">
+        <p>ZTA permite aplicar <span class="highlight">políticas consistentes</span> a través de múltiples proveedores cloud. Las políticas de acceso se centralizan en un Policy Engine que toma decisiones independientemente de dónde residen los recursos.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <h4>🏢 On-Premise: Sin depender de VPNs tradicionales</h4>
+        <span class="acc-arrow">▾</span>
+      </div>
+      <div class="acc-body">
+        <p>ZTA protege recursos locales <span class="highlight">sin el modelo de "castillo y foso"</span> de las VPN tradicionales. La validación ocurre en cada solicitud, no al inicio de la sesión.</p>
+      </div>
+    </div>
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">
+        <h4>👩‍💻 Fuerza Híbrida: Trabajo remoto seguro</h4>
+        <span class="acc-arrow">▾</span>
+      </div>
+      <div class="acc-body">
+        <p>Seguridad garantizada para el trabajador remoto y el socio de negocio. La identidad y postura del dispositivo se verifican <span class="highlight">antes de cada acceso</span>, desde cualquier ubicación.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERIFICACION COMPONENTES -->
+  <div class="section-header">
+    <div class="label">Verificación</div>
+    <h2>Componentes de Verificación ZTA</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:2rem;margin-bottom:0.75rem;">👤</div>
+      <h3>Identidad</h3>
+      <p>Verificación biométrica y multifactor (MFA) obligatoria para todos los sujetos.</p>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:2rem;margin-bottom:0.75rem;">💻</div>
+      <h3>Dispositivo</h3>
+      <p>Evaluación de la postura de seguridad del hardware antes de otorgar acceso.</p>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:2rem;margin-bottom:0.75rem;">📡</div>
+      <h3>Flujo / Contexto</h3>
+      <p>Análisis de patrones de red y telemetría en tiempo real para decisiones dinámicas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== SIMULADOR ======================== -->
+<section class="section" id="simulador">
+  <div class="section-header">
+    <div class="label">Simulación Interactiva</div>
+    <h2>Calculadora de Riesgo R = P × I</h2>
+    <p>Ajusta la probabilidad e impacto para ver cómo cambia el nivel de riesgo en tiempo real.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2.5rem;">
+    <!-- RISK SIMULATOR -->
+    <div class="risk-simulator">
+      <div class="risk-row">
+        <div class="risk-label">
+          <span>⚠️ Probabilidad (P)</span>
+          <div class="val" id="p-val">5</div>
+        </div>
+        <input type="range" min="1" max="10" value="5" id="p-slider" oninput="updateRisk()">
+        <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-dim);margin-top:4px;">
+          <span>Baja</span><span>Alta</span>
+        </div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-label">
+          <span>📈 Impacto (I)</span>
+          <div class="val" id="i-val">5</div>
+        </div>
+        <input type="range" min="1" max="10" value="5" id="i-slider" oninput="updateRisk()">
+        <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-dim);margin-top:4px;">
+          <span>Leve</span><span>Crítico</span>
+        </div>
+      </div>
+      <div class="risk-result risk-med" id="risk-result">
+        <div class="risk-score" id="risk-score">25</div>
+        <div class="risk-label-text" id="risk-label">Riesgo Medio</div>
+      </div>
+      <div style="margin-top:1rem;font-size:0.78rem;color:var(--text-dim);text-align:center;">
+        Riesgo bajo: &lt;25 · Medio: 25–60 · Alto: &gt;60
+      </div>
+    </div>
+
+    <!-- ZTA FLOW -->
+    <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-lg);padding:1.5rem;">
+      <h3 style="font-family:var(--font-display);font-size:1rem;margin-bottom:1rem;">Flujo de Validación ZTA</h3>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1.25rem;">Simula qué ocurre en cada paso del proceso de acceso Zero Trust.</p>
+
+      <div class="zta-flow" style="padding:0.5rem 0;">
+        <div class="zta-node" onclick="simulateStep(0)">
+          <div class="zta-icon" style="background:rgba(0,212,255,0.15);" id="zn0">👤</div>
+          <div class="zta-label">Sujeto</div>
+        </div>
+        <div class="zta-arrow">→</div>
+        <div class="zta-node" onclick="simulateStep(1)">
+          <div class="zta-icon" style="background:rgba(127,255,0,0.1);" id="zn1">🔐</div>
+          <div class="zta-label">MFA / ID</div>
+        </div>
+        <div class="zta-arrow">→</div>
+        <div class="zta-node" onclick="simulateStep(2)">
+          <div class="zta-icon" style="background:rgba(255,184,48,0.1);" id="zn2">⚙️</div>
+          <div class="zta-label">Policy Engine</div>
+        </div>
+        <div class="zta-arrow">→</div>
+        <div class="zta-node" onclick="simulateStep(3)">
+          <div class="zta-icon" style="background:rgba(0,201,167,0.1);" id="zn3">🗄️</div>
+          <div class="zta-label">Recurso</div>
+        </div>
+      </div>
+
+      <div style="margin-top:1rem;padding:1rem;background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);" id="zta-info">
+        <p style="font-size:0.83rem;color:var(--text-muted);">👆 Haz clic en cada nodo para simular el paso de verificación.</p>
+      </div>
+
+      <div class="zta-denied" id="zta-denied-msg" style="text-align:center;margin-top:0.75rem;">
+        <span class="denied-badge">🚫 Acceso Denegado</span>
+      </div>
+      <div class="zta-denied" id="zta-granted-msg" style="text-align:center;margin-top:0.75rem;">
+        <span class="granted-badge">✅ Acceso Concedido</span>
+      </div>
+
+      <div style="display:flex;gap:0.5rem;margin-top:1rem;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-outline" onclick="simulateDeny()">Simular: Falla MFA</button>
+        <button class="btn btn-sm btn-primary" onclick="simulateGrant()">Simular: Acceso OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMULA EXPLICADA -->
+  <div class="section-header">
+    <div class="label">Conceptos</div>
+    <h2>Componentes de la Fórmula de Riesgo</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div style="font-size:1.8rem;margin-bottom:0.75rem;">⚠️</div>
+      <h3>Amenaza</h3>
+      <p>Causa potencial de un incidente de seguridad. Puede ser <span class="highlight">externa</span> (hackers, malware) o <span class="highlight">interna</span> (empleados descuidados).</p>
+    </div>
+    <div class="card">
+      <div style="font-size:1.8rem;margin-bottom:0.75rem;">🔧</div>
+      <h3>Vulnerabilidad</h3>
+      <p>Debilidad intrínseca de un activo de información que puede ser <span class="highlight">explotada</span> por una amenaza para causar daño.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:1.8rem;margin-bottom:0.75rem;">📈</div>
+      <h3>Impacto</h3>
+      <p>Severidad de la <span class="highlight">materialización de la amenaza</span>. Va desde pérdidas económicas hasta daños reputacionales o físicos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== QUIZ ======================== -->
+<section class="section" id="quiz">
+  <div class="section-header">
+    <div class="label">Evaluación</div>
+    <h2>Quiz de Confianza Cero</h2>
+    <p>10 preguntas con feedback inmediato. Cada respuesta correcta suma puntos y puede desbloquear insignias.</p>
+  </div>
+  <div class="quiz-container" id="quiz-container">
+    <!-- Rendered by JS -->
+  </div>
+</section>
+
+<!-- ======================== LOGROS ======================== -->
+<section class="section" id="logros">
+  <div class="section-header">
+    <div class="label">Gamificación</div>
+    <h2>Mis Logros</h2>
+    <p>Desbloquea insignias completando actividades. Tu progreso se guarda automáticamente.</p>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;">
+    <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md);padding:1rem 1.5rem;text-align:center;">
+      <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:800;color:var(--amber);" id="total-pts">0</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);">puntos totales</div>
+    </div>
+    <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md);padding:1rem 1.5rem;text-align:center;">
+      <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:800;color:var(--lime);" id="badge-count">0</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);">insignias</div>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="resetProgress()">↺ Reiniciar progreso</button>
+  </div>
+
+  <div class="badges-grid" id="badges-grid">
+    <!-- Rendered by JS -->
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ===== STATE & STORAGE ===== */
+const STORAGE_KEY = 'zta_student_progress';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : { points: 0, badges: [], quizDone: false, quizScore: 0, studyVisited: false, simVisited: false };
+  } catch(e) {
+    return { points: 0, badges: [], quizDone: false, quizScore: 0, studyVisited: false, simVisited: false };
+  }
+}
+
+function saveState(state) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+let state = loadState();
+
+/* ===== BADGE DEFINITIONS ===== */
+const BADGES = [
+  { id: 'explorer', emoji: '🗺️', name: 'Explorador', desc: 'Visitaste la sección de Estudio', points: 50 },
+  { id: 'cia', emoji: '🔐', name: 'Guardián CIA', desc: 'Estudiaste la Tríada CIA', points: 75 },
+  { id: 'risk_sim', emoji: '⚖️', name: 'Analista de Riesgos', desc: 'Usaste el simulador de riesgos', points: 60 },
+  { id: 'first_q', emoji: '📝', name: 'Primera Respuesta', desc: 'Respondiste tu primera pregunta', points: 25 },
+  { id: 'quiz_pass', emoji: '🏆', name: 'Maestro ZTA', desc: 'Aprobaste el quiz con ≥7/10', points: 200 },
+  { id: 'quiz_perfect', emoji: '⭐', name: 'Perfeccionista', desc: 'Obtuviste 10/10 en el quiz', points: 500 },
+  { id: 'quiz_done', emoji: '🎓', name: 'Graduado', desc: 'Completaste el quiz completo', points: 100 },
+  { id: 'all_badges', emoji: '🌟', name: 'Leyenda de Seguridad', desc: 'Desbloqueaste todas las demás insignias', points: 1000 },
+];
+
+function hasBadge(id) { return state.badges.includes(id); }
+
+function awardBadge(id) {
+  if (hasBadge(id)) return;
+  const badge = BADGES.find(b => b.id === id);
+  if (!badge) return;
+  state.badges.push(id);
+  addPoints(badge.points);
+  saveState(state);
+  showToast(badge.emoji, '¡Insignia desbloqueada!', badge.name + ' — ¡Ganaste ' + badge.points + ' pts!');
+  renderBadges();
+  updatePtsDisplay();
+  // check all badges (minus all_badges itself)
+  const allOther = BADGES.filter(b => b.id !== 'all_badges').map(b => b.id);
+  if (allOther.every(id => state.badges.includes(id))) awardBadge('all_badges');
+}
+
+function addPoints(n) {
+  state.points += n;
+  saveState(state);
+  updatePtsDisplay();
+}
+
+function updatePtsDisplay() {
+  document.getElementById('pts-display').textContent = state.points.toLocaleString() + ' pts';
+  const el = document.getElementById('total-pts');
+  if (el) el.textContent = state.points.toLocaleString();
+  const bc = document.getElementById('badge-count');
+  if (bc) bc.textContent = state.badges.length;
+}
+
+/* ===== TOAST ===== */
+let toastTimer;
+function showToast(icon, title, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+/* ===== NAVIGATION ===== */
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  window.scrollTo(0,0);
+
+  if (id === 'estudio' && !state.studyVisited) {
+    state.studyVisited = true;
+    saveState(state);
+    setTimeout(() => { awardBadge('explorer'); awardBadge('cia'); }, 600);
+    // animate maturity bars
+    setTimeout(animateMaturityBars, 400);
+  }
+  if (id === 'simulador' && !state.simVisited) {
+    state.simVisited = true;
+    saveState(state);
+    setTimeout(() => awardBadge('risk_sim'), 800);
+  }
+  if (id === 'logros') {
+    renderBadges();
+    updatePtsDisplay();
+  }
+  if (id === 'quiz') {
+    renderQuiz();
+  }
+  if (id === 'estudio') {
+    setTimeout(animateMaturityBars, 400);
+  }
+}
+
+/* ===== ACCORDION ===== */
+function toggleAcc(header) {
+  const item = header.parentElement;
+  item.classList.toggle('open');
+}
+
+/* ===== RISK SIMULATOR ===== */
+function updateRisk() {
+  const p = parseInt(document.getElementById('p-slider').value);
+  const i = parseInt(document.getElementById('i-slider').value);
+  document.getElementById('p-val').textContent = p;
+  document.getElementById('i-val').textContent = i;
+  const r = p * i;
+  document.getElementById('risk-score').textContent = r;
+  const result = document.getElementById('risk-result');
+  const label = document.getElementById('risk-label');
+  result.className = 'risk-result';
+  if (r < 25) { result.classList.add('risk-low'); label.textContent = '✅ Riesgo Bajo'; }
+  else if (r <= 60) { result.classList.add('risk-med'); label.textContent = '⚠️ Riesgo Medio'; }
+  else { result.classList.add('risk-high'); label.textContent = '🚨 Riesgo Alto'; }
+}
+
+/* ===== ZTA FLOW ===== */
+const ZTA_INFO = [
+  '👤 <strong>Sujeto:</strong> Un usuario, proceso o servicio solicita acceso a un recurso. En ZTA, <em>ninguna identidad es de confianza por defecto</em>.',
+  '🔐 <strong>MFA / Identidad:</strong> Se verifica la identidad con autenticación multifactor. Sin una validación exitosa, el acceso se deniega inmediatamente.',
+  '⚙️ <strong>Policy Engine:</strong> El cerebro de ZTA. Evalúa identidad, postura del dispositivo, contexto y políticas para decidir si otorgar acceso.',
+  '🗄️ <strong>Recurso Protegido:</strong> Solo si el Policy Engine aprueba, se concede acceso al recurso con los mínimos privilegios necesarios.'
+];
+
+function simulateStep(n) {
+  document.getElementById('zta-info').innerHTML = '<p style="font-size:0.83rem;color:var(--text-main);line-height:1.6;">' + ZTA_INFO[n] + '</p>';
+  document.getElementById('zta-denied-msg').classList.remove('show');
+  document.getElementById('zta-granted-msg').classList.remove('show');
+}
+
+function simulateDeny() {
+  document.getElementById('zta-info').innerHTML = '<p style="font-size:0.83rem;color:var(--danger);line-height:1.6;">🚫 El MFA falló. El Policy Engine deniega el acceso. El evento queda registrado en el log de auditoría para análisis forense.</p>';
+  document.getElementById('zta-denied-msg').classList.add('show');
+  document.getElementById('zta-granted-msg').classList.remove('show');
+}
+
+function simulateGrant() {
+  document.getElementById('zta-info').innerHTML = '<p style="font-size:0.83rem;color:var(--success);line-height:1.6;">✅ Identidad verificada. Dispositivo en postura segura. Contexto autorizado. El acceso se concede con privilegios mínimos.</p>';
+  document.getElementById('zta-granted-msg').classList.add('show');
+  document.getElementById('zta-denied-msg').classList.remove('show');
+}
+
+/* ===== MATURITY BARS ===== */
+function animateMaturityBars() {
+  const bars = document.querySelectorAll('#maturity-bars .phase-bar');
+  if (!bars.length) return;
+  const total = 660;
+  const widths = [Math.round(total * 0.25), Math.round(total * 0.35), Math.round(total * 0.40)];
+  bars.forEach((b, i) => { b.style.width = widths[i] + 'px'; });
+}
+
+/* ===== QUIZ ===== */
+const QUESTIONS = [
+  {
+    q: '¿Cuál es el principio fundamental de Zero Trust Architecture?',
+    opts: ['Confiar en usuarios internos por defecto', 'Nunca confiar, siempre verificar', 'Usar VPN para todo acceso remoto', 'Proteger solo el perímetro de red'],
+    ans: 1,
+    fb: 'ZTA se basa en "Never Trust, Always Verify" — ninguna identidad recibe confianza implícita, incluso si ya está dentro de la red.'
+  },
+  {
+    q: '¿Qué significa la Tríada CIA en seguridad de la información?',
+    opts: ['Cifrado, Intrusión, Autenticación', 'Control, Integridad, Acceso', 'Confidencialidad, Integridad, Disponibilidad', 'Ciberseguridad, Identidad, Auditoría'],
+    ans: 2,
+    fb: 'CIA = Confidencialidad (acceso restringido), Integridad (datos no alterados) y Disponibilidad (sistemas accesibles cuando se necesitan).'
+  },
+  {
+    q: '¿Cuál es la fórmula del riesgo según el modelo de gestión de riesgos?',
+    opts: ['R = A + V', 'R = P × I', 'R = A × C / I', 'R = P + I - V'],
+    ans: 1,
+    fb: 'El Riesgo = Probabilidad × Impacto. Esta fórmula permite cuantificar y priorizar los riesgos de seguridad.'
+  },
+  {
+    q: '¿Cuál es la principal diferencia entre Seguridad de la Información y Ciberseguridad?',
+    opts: ['No hay diferencia, son sinónimos', 'La ciberseguridad protege datos físicos también', 'La seguridad de la información abarca medios físicos y digitales; la ciberseguridad se enfoca en lo digital', 'La seguridad de la información solo aplica al sector público'],
+    ans: 2,
+    fb: 'Seguridad de la Información es el concepto más amplio e incluye datos en cualquier formato. Ciberseguridad es un subconjunto enfocado en infraestructura digital.'
+  },
+  {
+    q: '¿En entornos OT (Operacionales/Industriales), cuál es la prioridad más alta de la tríada CIA?',
+    opts: ['Confidencialidad', 'Integridad', 'Disponibilidad', 'Las tres tienen la misma prioridad'],
+    ans: 2,
+    fb: 'En OT, la Disponibilidad es crítica porque una interrupción puede provocar accidentes físicos, pérdida de vidas o desastres industriales.'
+  },
+  {
+    q: '¿Qué es el ciclo PHVA en el contexto de la seguridad de la información?',
+    opts: ['Un protocolo de cifrado avanzado', 'Un ciclo de mejora continua: Planear, Hacer, Verificar, Actuar', 'Un estándar de auditoría del NIST', 'Un modelo de gestión de identidades'],
+    ans: 1,
+    fb: 'PHVA (o PDCA en inglés) es el ciclo de Deming aplicado a la seguridad: Planear objetivos, Hacer controles, Verificar efectividad, Actuar con mejoras.'
+  },
+  {
+    q: '¿Qué estándar regula los Sistemas de Gestión de Seguridad de la Información (SGSI) a nivel global?',
+    opts: ['NIST SP 1800-35', 'ISO/IEC 27001', 'MSPI Colombia', 'COBIT 5'],
+    ans: 1,
+    fb: 'ISO/IEC 27001 es el estándar internacional para SGSI, aplicable globalmente y en el sector corporativo.'
+  },
+  {
+    q: '¿Cuántos modelos de referencia incluye la guía NIST SP 1800-35 para implementaciones ZTA?',
+    opts: ['5 modelos', '12 modelos', '19 modelos', '24 modelos'],
+    ans: 2,
+    fb: 'NIST SP 1800-35 incluye 19 modelos de referencia implementados con tecnologías comerciales COTS, desarrollados con 24 empresas tecnológicas líderes.'
+  },
+  {
+    q: '¿Qué rol cumple el CSIRT/IRT ante un incidente de seguridad?',
+    opts: ['Solo documenta los incidentes después de resolverlos', 'Centraliza la coordinación de contención, erradicación y recuperación', 'Diseña las políticas de seguridad preventivas', 'Administra las credenciales de usuario'],
+    ans: 1,
+    fb: 'El CSIRT (Computer Security Incident Response Team) coordina las acciones de contención para limitar el daño, erradicación para eliminar la amenaza, y recuperación del sistema.'
+  },
+  {
+    q: '¿Cuál de los siguientes NO es un principio de Zero Trust Architecture según NIST SP 1800-35?',
+    opts: ['Validación Continua', 'Privilegio Mínimo', 'Confianza por ubicación de red', 'Decisión Basada en Riesgo'],
+    ans: 2,
+    fb: 'ZTA elimina la confianza basada en ubicación de red (el modelo de "dentro=seguro, fuera=peligroso"). Los cuatro principios son: Validación Continua, Privilegio Mínimo, Visibilidad Total y Decisión Basada en Riesgo.'
+  }
+];
+
+let quizState = { current: 0, answered: false, score: 0, done: false, firstAnswered: false };
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  if (quizState.done) { renderQuizResult(container); return; }
+  const q = QUESTIONS[quizState.current];
+  const progress = Math.round(((quizState.current) / QUESTIONS.length) * 100);
+  const letters = ['A', 'B', 'C', 'D'];
+  container.innerHTML = `
+    <div class="quiz-progress">
+      <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <div class="progress-text">${quizState.current + 1} / ${QUESTIONS.length}</div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-q">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((opt, i) => `
+          <button class="option-btn" id="opt-${i}" onclick="selectOption(${i})">
+            <span class="opt-letter">${letters[i]}</span>
+            ${opt}
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback-box" id="feedback"></div>
+    </div>
+    <div class="quiz-nav">
+      <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" style="display:none;">
+        ${quizState.current < QUESTIONS.length - 1 ? 'Siguiente →' : 'Ver Resultado →'}
+      </button>
+    </div>
+  `;
+}
+
+function selectOption(selected) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  const q = QUESTIONS[quizState.current];
+  const isCorrect = selected === q.ans;
+  if (isCorrect) quizState.score++;
+
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct');
+    else if (i === selected && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback-box show ' + (isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = (isCorrect ? '✅ <strong>¡Correcto!</strong> ' : '❌ <strong>Incorrecto.</strong> ') + q.fb;
+  document.getElementById('next-btn').style.display = 'flex';
+
+  // Points per correct answer
+  if (isCorrect) addPoints(20);
+
+  // Badges
+  if (!quizState.firstAnswered) { quizState.firstAnswered = true; awardBadge('first_q'); }
+
+  saveState(state);
+}
+
+function nextQuestion() {
+  quizState.answered = false;
+  quizState.current++;
+  if (quizState.current >= QUESTIONS.length) {
+    quizState.done = true;
+    // Awards
+    awardBadge('quiz_done');
+    if (quizState.score >= 7) awardBadge('quiz_pass');
+    if (quizState.score === 10) awardBadge('quiz_perfect');
+    state.quizDone = true;
+    state.quizScore = quizState.score;
+    saveState(state);
+  }
+  renderQuiz();
+}
+
+function renderQuizResult(container) {
+  const pct = Math.round((quizState.score / QUESTIONS.length) * 100);
+  let msg = '', color = '';
+  if (quizState.score >= 8) { msg = '¡Excelente dominio de Zero Trust!'; color = 'var(--success)'; }
+  else if (quizState.score >= 6) { msg = 'Buen trabajo, sigue reforzando.'; color = 'var(--amber)'; }
+  else { msg = 'Revisa el material y vuelve a intentarlo.'; color = 'var(--danger)'; }
+
+  container.innerHTML = `
+    <div class="score-result">
+      <div class="score-circle">
+        <div class="score-num">${quizState.score}</div>
+        <div class="score-den">de 10</div>
+      </div>
+      <h2 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:0.5rem;">${pct}% de aciertos</h2>
+      <p style="color:${color};font-weight:500;margin-bottom:1.5rem;">${msg}</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="retakeQuiz()">Repetir quiz</button>
+        <button class="btn btn-lime" onclick="showSection('logros')">Ver mis logros →</button>
+      </div>
+    </div>
+  `;
+}
+
+function retakeQuiz() {
+  quizState = { current: 0, answered: false, score: 0, done: false, firstAnswered: true };
+  renderQuiz();
+}
+
+/* ===== BADGES RENDER ===== */
+function renderBadges() {
+  const grid = document.getElementById('badges-grid');
+  if (!grid) return;
+  grid.innerHTML = BADGES.map(b => {
+    const unlocked = hasBadge(b.id);
+    return `
+      <div class="badge-card ${unlocked ? 'unlocked' : 'locked'} ${unlocked ? 'unlock-anim' : ''}">
+        ${unlocked ? '<div class="badge-unlocked-label">✓ Obtenida</div>' : ''}
+        <span class="badge-emoji">${b.emoji}</span>
+        <div class="badge-name">${b.name}</div>
+        <div class="badge-desc">${b.desc}</div>
+        <div style="margin-top:0.5rem;font-size:0.75rem;color:var(--amber);font-weight:600;">+${b.points} pts</div>
+      </div>
+    `;
+  }).join('');
+  const bc = document.getElementById('badge-count');
+  if (bc) bc.textContent = state.badges.length;
+  const tp = document.getElementById('total-pts');
+  if (tp) tp.textContent = state.points.toLocaleString();
+}
+
+function resetProgress() {
+  if (!confirm('¿Seguro que quieres reiniciar todo tu progreso?')) return;
+  state = { points: 0, badges: [], quizDone: false, quizScore: 0, studyVisited: false, simVisited: false };
+  quizState = { current: 0, answered: false, score: 0, done: false, firstAnswered: false };
+  saveState(state);
+  updatePtsDisplay();
+  renderBadges();
+  showToast('🔄', 'Progreso reiniciado', 'Tu puntuación e insignias fueron eliminadas.');
+}
+
+/* ===== INIT ===== */
+updatePtsDisplay();
+renderBadges();
+updateRisk();
+renderQuiz();
+</script>
+</body>
+</html>

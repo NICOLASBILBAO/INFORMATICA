@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARIA — Asistente de IA en los Negocios</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0f1a;
+    --surface: #141824;
+    --surface2: #1c2235;
+    --border: rgba(255,255,255,0.07);
+    --accent: #4f7cff;
+    --accent2: #a78bfa;
+    --text: #e8eaf0;
+    --muted: #8b92a8;
+    --user-bg: #1e2d5a;
+    --bot-bg: #1c2235;
+    --chip-bg: #1a2040;
+    --chip-hover: #233060;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --radius: 14px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .logo {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 800; color: #fff;
+    flex-shrink: 0;
+  }
+
+  .header-info h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .header-info p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    background: var(--green); border-radius: 50%;
+    margin-left: auto; flex-shrink: 0;
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* Chat container */
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    scroll-behavior: smooth;
+  }
+
+  #chat::-webkit-scrollbar { width: 4px; }
+  #chat::-webkit-scrollbar-track { background: transparent; }
+  #chat::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* Messages */
+  .msg { display: flex; gap: 12px; max-width: 82%; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .msg.user { margin-left: auto; flex-direction: row-reverse; }
+
+  .avatar {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .avatar.bot { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-family: 'Syne', sans-serif; font-size: 11px; }
+  .avatar.user { background: var(--user-bg); color: var(--accent); font-size: 16px; }
+
+  .bubble {
+    padding: 13px 16px;
+    border-radius: var(--radius);
+    font-size: 14.5px; line-height: 1.65;
+    max-width: 100%;
+  }
+
+  .msg.bot .bubble {
+    background: var(--bot-bg);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--text);
+  }
+
+  .msg.user .bubble {
+    background: var(--user-bg);
+    border: 1px solid rgba(79,124,255,0.25);
+    border-top-right-radius: 4px;
+    color: #c8d4ff;
+  }
+
+  .bubble strong { color: var(--accent2); font-weight: 500; }
+  .bubble ul { padding-left: 18px; margin-top: 6px; }
+  .bubble li { margin-bottom: 4px; }
+
+  /* Chips / sugerencias */
+  .suggestions {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 12px;
+  }
+
+  .chip {
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 12.5px; color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .chip:hover {
+    background: var(--chip-hover);
+    border-color: rgba(79,124,255,0.4);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  /* Categorías */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px; margin-top: 10px;
+  }
+
+  .cat-btn {
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px; color: var(--muted);
+    cursor: pointer; text-align: left;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .cat-btn:hover {
+    background: var(--chip-hover);
+    border-color: rgba(79,124,255,0.4);
+    color: var(--text);
+  }
+
+  .cat-icon { font-size: 16px; }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    background: rgba(79,124,255,0.15);
+    color: var(--accent);
+    border-radius: 6px; padding: 2px 8px;
+    font-size: 11px; font-weight: 500; margin-bottom: 6px;
+  }
+
+  /* Input area */
+  footer {
+    padding: 16px 20px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .input-row {
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+
+  #userInput {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--text);
+    resize: none; outline: none;
+    transition: border-color 0.2s;
+    max-height: 120px; line-height: 1.5;
+  }
+
+  #userInput:focus { border-color: rgba(79,124,255,0.5); }
+  #userInput::placeholder { color: var(--muted); }
+
+  #sendBtn {
+    width: 46px; height: 46px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 12px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: transform 0.15s, opacity 0.2s;
+  }
+
+  #sendBtn:hover { transform: scale(1.05); }
+  #sendBtn:active { transform: scale(0.96); }
+  #sendBtn svg { width: 20px; height: 20px; fill: #fff; }
+
+  .footer-hint { font-size: 11px; color: var(--muted); margin-top: 8px; text-align: center; }
+
+  /* Typing indicator */
+  .typing-dot { display: flex; gap: 5px; padding: 4px 0; }
+  .typing-dot span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--muted); animation: bounce 1.2s ease infinite;
+  }
+  .typing-dot span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-7px)} }
+
+  /* Tag de fuente */
+  .source-tag { font-size: 11px; color: var(--muted); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">IA</div>
+  <div class="header-info">
+    <h1>ARIA</h1>
+    <p>Asistente de Inteligencia Artificial en los Negocios</p>
+  </div>
+  <div class="status-dot" title="En línea"></div>
+</header>
+
+<div id="chat"></div>
+
+<footer>
+  <div class="input-row">
+    <textarea id="userInput" rows="1" placeholder="Escribe tu pregunta o elige una sugerencia..."></textarea>
+    <button id="sendBtn" aria-label="Enviar">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <p class="footer-hint">100% offline · Basado en el informe de Roelis Roncancio sobre IA Empresarial</p>
+</footer>
+
+<script>
+const KB = {
+  categorias: {
+    "📌 Conceptos básicos": [
+      "¿Qué es la inteligencia artificial en los negocios?",
+      "¿Qué es el machine learning?",
+      "¿Qué es el deep learning?",
+      "¿Qué es el PLN o procesamiento de lenguaje natural?"
+    ],
+    "⚙️ Aplicaciones": [
+      "¿Cómo se usa la IA en marketing y ventas?",
+      "¿Cómo ayuda la IA en operaciones y logística?",
+      "¿Qué hace la IA en atención al cliente?",
+      "¿Cómo se usa la IA en finanzas?",
+      "¿Qué es la visión artificial y para qué sirve?"
+    ],
+    "🚧 Retos y ética": [
+      "¿Cuáles son los principales retos de implementar IA?",
+      "¿Qué es la brecha de talento en IA?",
+      "¿Cómo afecta la IA a la privacidad de datos?",
+      "¿Por qué fracasan las transformaciones digitales?",
+      "¿Cómo miden las empresas el retorno de la IA?"
+    ],
+    "🚀 Estrategia": [
+      "¿Qué es el AI Moat?",
+      "¿Qué es el AI Flywheel?",
+      "¿Cómo debe comprometerse la alta dirección con la IA?",
+      "¿Qué es el liderazgo aumentado?",
+      "¿Cómo se define el tamaño ideal de una transformación con IA?",
+      "¿Cómo empezar a implementar IA en una empresa?"
+    ]
+  },
+
+  qa: [
+    {
+      keys: ["qué es la inteligencia artificial en los negocios","ia en los negocios","definición","define ia","inteligencia artificial empresarial"],
+      badge: "Concepto fundamental",
+      resp: `La <strong>Inteligencia Artificial en los negocios</strong> es el uso de sistemas y algoritmos avanzados —como el aprendizaje automático y el procesamiento del lenguaje natural— para optimizar funciones comerciales, aumentar la productividad e impulsar el valor estratégico.\n\nNo es solo una herramienta tecnológica: representa una <strong>revolución social y operativa</strong> que redefine cómo las empresas operan, compiten e interactúan con sus clientes.`
+    },
+    {
+      keys: ["machine learning","aprendizaje automático","aprendizaje de máquina"],
+      badge: "Concepto clave",
+      resp: `El <strong>Machine Learning (Aprendizaje Automático)</strong> consiste en algoritmos que identifican patrones en grandes volúmenes de datos para realizar predicciones o clasificaciones.\n\n<strong>Ejemplo práctico:</strong> Una empresa puede usarlo para generar proyecciones de ventas automáticamente, analizando históricos de compras y variables de mercado.`
+    },
+    {
+      keys: ["deep learning","aprendizaje profundo"],
+      badge: "Concepto clave",
+      resp: `El <strong>Deep Learning (Aprendizaje Profundo)</strong> es un subconjunto del Machine Learning que utiliza redes neuronales de múltiples capas.\n\nPermite la <strong>automatización sin intervención humana</strong> y es ideal para:\n<ul><li>Reconocimiento facial</li><li>Prevención de fraudes bancarios</li><li>Traducción automática</li><li>Detección de anomalías en imágenes médicas</li></ul>`
+    },
+    {
+      keys: ["pln","procesamiento de lenguaje natural","nlp","lenguaje natural"],
+      badge: "Concepto clave",
+      resp: `El <strong>Procesamiento de Lenguaje Natural (PLN)</strong> permite a las máquinas comprender y generar texto o voz humana.\n\nEs la tecnología detrás de:\n<ul><li>Chatbots de servicio al cliente</li><li>Asistentes virtuales (Siri, Alexa)</li><li>Análisis de sentimientos en redes sociales</li><li>Generación automática de reportes</li></ul>`
+    },
+    {
+      keys: ["visión artificial","visión por computadora","computer vision","imágenes"],
+      badge: "Tecnología",
+      resp: `La <strong>Visión Artificial</strong> es la capacidad de los sistemas de IA para extraer información útil de imágenes y videos.\n\n<strong>Aplicaciones empresariales:</strong>\n<ul><li>Detección de defectos en líneas de producción</li><li>Control de calidad automatizado</li><li>Reconocimiento de productos en tiendas</li><li>Vigilancia inteligente</li></ul>`
+    },
+    {
+      keys: ["marketing","ventas","personalización","segmentación","clientes","netflix","amazon"],
+      badge: "Aplicación práctica",
+      resp: `En <strong>Marketing y Ventas</strong>, la IA permite:\n\n<ul><li><strong>Personalización masiva:</strong> Empresas como Netflix y Amazon recomiendan contenido/productos de forma individual a millones de usuarios simultáneamente.</li><li><strong>Segmentación avanzada:</strong> Se analizan patrones de gasto para identificar grupos de clientes con necesidades específicas.</li><li><strong>Optimización de campañas:</strong> Los algoritmos ajustan la publicidad en tiempo real según el comportamiento del usuario.</li></ul>`
+    },
+    {
+      keys: ["operaciones","logística","cadena de suministro","inventarios","rutas","demanda"],
+      badge: "Aplicación práctica",
+      resp: `En <strong>Operaciones y Cadena de Suministro</strong>, la IA ayuda a:\n\n<ul><li>Optimizar niveles de inventario, evitando tanto el exceso como la ruptura de stock</li><li>Predecir picos de demanda con mayor precisión</li><li>Mejorar rutas de distribución reduciendo costos logísticos</li><li>Automatizar procesos repetitivos en almacenes y plantas</li></ul>`
+    },
+    {
+      keys: ["atención al cliente","chatbot","soporte","24/7","conversacional"],
+      badge: "Aplicación práctica",
+      resp: `La <strong>IA Conversacional</strong> en atención al cliente permite:\n\n<ul><li>Ofrecer soporte <strong>24 horas, 7 días a la semana</strong> sin costo de personal adicional</li><li>Resolver consultas frecuentes de forma instantánea</li><li>Redirigir casos complejos a agentes humanos</li><li>Analizar el tono y sentimiento del cliente para personalizar la respuesta</li></ul>\n\nEsto libera al equipo humano para enfocarse en problemas de mayor valor estratégico.`
+    },
+    {
+      keys: ["finanzas","financial","análisis financiero","toma de decisiones financieras","riesgo"],
+      badge: "Aplicación práctica",
+      resp: `En el área de <strong>Finanzas</strong>, la IA contribuye a:\n\n<ul><li>Analizar grandes volúmenes de datos para tomar decisiones más informadas</li><li>Reducir el error humano en procesos contables y de auditoría</li><li>Detectar transacciones fraudulentas en tiempo real</li><li>Modelar escenarios financieros y riesgos con mayor precisión</li></ul>`
+    },
+    {
+      keys: ["ciberseguridad","seguridad","fraude","anomalías","datos protegidos"],
+      badge: "Aplicación práctica",
+      resp: `La IA en <strong>Ciberseguridad</strong> permite:\n\n<ul><li><strong>Detección proactiva</strong> de anomalías antes de que ocurra un ataque</li><li>Prevención de violaciones de datos que pueden costar millones</li><li>Respuesta automatizada ante incidentes de seguridad</li><li>Monitoreo continuo del comportamiento de usuarios y sistemas</li></ul>`
+    },
+    {
+      keys: ["retos","obstáculos","dificultades","barreras","problemas implementar"],
+      badge: "Desafíos",
+      resp: `Los principales <strong>retos de implementar IA</strong> en empresas son:\n\n<ul><li><strong>Transformación cultural:</strong> El mayor obstáculo no es tecnológico, sino la resistencia al cambio organizacional.</li><li><strong>Impacto financiero no medible:</strong> Solo el 5% de las empresas logran medir un impacto directo en sus resultados.</li><li><strong>Ética y privacidad:</strong> Manejo responsable de datos y transparencia algorítmica.</li><li><strong>Brecha de talento:</strong> Escasez de perfiles con habilidades en IA.</li></ul>`
+    },
+    {
+      keys: ["brecha de talento","capacitación","habilidades","personal","recursos humanos","talento"],
+      badge: "Desafío",
+      resp: `La <strong>Brecha de Talento</strong> en IA es una de las principales barreras empresariales.\n\nImplica:\n<ul><li>Escasez de profesionales con conocimientos técnicos en IA y datos</li><li>Necesidad de <strong>capacitación continua</strong> del personal existente</li><li>Reubicar empleados de tareas repetitivas a roles estratégicos</li><li>Reestructurar la planta de personal para el nuevo modelo operativo</li></ul>`
+    },
+    {
+      keys: ["privacidad","ética","datos","transparencia","desigualdad","regulación"],
+      badge: "Ética y regulación",
+      resp: `Los aspectos <strong>éticos y de privacidad</strong> que las empresas deben gestionar incluyen:\n\n<ul><li>Manejo responsable y seguro de los datos de clientes</li><li>Garantizar la <strong>transparencia de los algoritmos</strong> (¿por qué tomó esa decisión?)</li><li>Minimizar la desigualdad tecnológica entre empresas grandes y pequeñas</li><li>Cumplir regulaciones como GDPR en Europa o la Ley de Habeas Data en Colombia</li></ul>`
+    },
+    {
+      keys: ["fracasan","fracaso","transformación digital","70%","falla","por qué no funciona"],
+      badge: "Dato clave",
+      resp: `Según el informe, el <strong>70% de las transformaciones digitales fracasan</strong>.\n\nLas causas principales son:\n<ul><li>Falta de una <strong>estrategia clara</strong> antes de implementar tecnología</li><li>Ausencia de capacitación del equipo</li><li>No gestionar el cambio cultural adecuadamente</li><li>Intentar transformar todo de golpe sin escala progresiva</li></ul>\n\nLa tecnología por sí sola no transforma: requiere liderazgo y cultura.`
+    },
+    {
+      keys: ["retorno","roi","medir","impacto financiero","métricas","5%","rentabilidad"],
+      badge: "Dato importante",
+      resp: `Solo el <strong>5% de las empresas</strong> que invierten en IA han logrado medir un impacto directo y significativo en sus estados financieros.\n\n¿Por qué es tan difícil?\n<ul><li>La IA mejora procesos de forma difusa, no siempre atribuible a una línea contable</li><li>Muchos beneficios son intangibles (satisfacción del cliente, velocidad de decisión)</li><li>Se necesita alinear la tecnología con <strong>métricas de rentabilidad</strong> específicas desde el inicio</li></ul>`
+    },
+    {
+      keys: ["ai moat","ventaja competitiva","barrera competitiva","moat"],
+      badge: "Estrategia",
+      resp: `El <strong>AI Moat</strong> (foso competitivo de IA) se refiere a la creación de <strong>ventajas competitivas sólidas y sostenibles</strong> mediante la acumulación de datos únicos.\n\nEjemplo: Una empresa con 10 años de datos de clientes entrena modelos que un competidor nuevo no puede replicar fácilmente. Cuantos más datos → mejor algoritmo → más valor → más clientes → más datos. Esta espiral es difícil de romper.`
+    },
+    {
+      keys: ["ai flywheel","flywheel","volante de inercia","ciclo virtuoso"],
+      badge: "Estrategia",
+      resp: `El <strong>AI Flywheel</strong> (volante de IA) es el ciclo virtuoso de mejora continua:\n\n<ol style="padding-left:18px"><li>Más datos → mejor modelo</li><li>Mejor modelo → mejores recomendaciones</li><li>Mejores recomendaciones → más usuarios</li><li>Más usuarios → más datos</li></ol>\n\nEmpresas como Spotify, Amazon y Netflix han construido su dominancia sobre este principio.`
+    },
+    {
+      keys: ["alta dirección","directivos","ceo","liderazgo directivo","compromiso","sponsorship"],
+      badge: "Liderazgo",
+      resp: `El compromiso de la <strong>alta dirección</strong> es imprescindible para que la IA sea exitosa.\n\nEsto implica:\n<ul><li>Mostrar un <strong>patrocinio total (sponsorship)</strong> del proyecto</li><li>Asignar recursos y prioridad estratégica real</li><li>Comunicar la visión de transformación a toda la organización</li><li>Tolerar el error y el aprendizaje durante la implementación</li></ul>`
+    },
+    {
+      keys: ["liderazgo aumentado","augmented leadership","humano y máquina","combinación"],
+      badge: "Visión de futuro",
+      resp: `El <strong>Liderazgo Aumentado</strong> es el modelo donde el talento humano y la capacidad analítica de la IA se complementan.\n\nEl líder aumentado:\n<ul><li>Toma decisiones con <strong>mayor rigor y rapidez</strong> gracias a los datos</li><li>Se enfoca en la estrategia, empatía y creatividad (lo que la IA no puede hacer)</li><li>Usa la IA como copiloto, no como reemplazo</li></ul>\n\nEs la combinación del juicio humano con la potencia computacional.`
+    },
+    {
+      keys: ["tamaño","escala","transformación","ni tan pequeña","ni tan grande","alcance","scope"],
+      badge: "Estrategia",
+      resp: `Definir la <strong>escala adecuada de transformación</strong> es clave:\n\n<ul><li><strong>Demasiado pequeña:</strong> El proyecto pasa desapercibido, no genera valor perceptible ni moviliza a la organización.</li><li><strong>Demasiado grande:</strong> La organización no puede absorber el cambio, generando caos y rechazo.</li></ul>\n\nLa recomendación es encontrar proyectos de IA con impacto visible pero alcanzable, que sirvan como casos de éxito para escalar gradualmente.`
+    },
+    {
+      keys: ["empezar","cómo empezar","primer paso","inicio","por dónde","implementar ia","adoptar ia"],
+      badge: "Guía práctica",
+      resp: `Para <strong>empezar a implementar IA</strong> en una empresa, se recomienda:\n\n<ul><li><strong>1. Diagnóstico:</strong> Identificar procesos con alto volumen de datos y decisiones repetitivas.</li><li><strong>2. Caso piloto:</strong> Elegir un proyecto pequeño con impacto medible.</li><li><strong>3. Datos:</strong> Asegurar que existen datos de calidad suficientes.</li><li><strong>4. Talento:</strong> Capacitar al equipo o incorporar perfiles especializados.</li><li><strong>5. Patrocinio directivo:</strong> Garantizar respaldo de la alta dirección.</li><li><strong>6. Medir y escalar:</strong> Evaluar resultados y expandir lo que funciona.</li></ul>`
+    }
+  ]
+};
+
+function normalizeText(t) {
+  return t.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[¿?¡!.,;:]/g, "")
+    .trim();
+}
+
+function findAnswer(input) {
+  const q = normalizeText(input);
+  for (const item of KB.qa) {
+    for (const key of item.keys) {
+      if (q.includes(normalizeText(key))) return item;
+    }
+  }
+  // fuzzy: any word match
+  const words = q.split(/\s+/).filter(w => w.length > 3);
+  let best = null, bestScore = 0;
+  for (const item of KB.qa) {
+    let score = 0;
+    for (const key of item.keys) {
+      const kn = normalizeText(key);
+      for (const w of words) {
+        if (kn.includes(w)) score++;
+      }
+    }
+    if (score > bestScore) { bestScore = score; best = item; }
+  }
+  return bestScore >= 2 ? best : null;
+}
+
+const chat = document.getElementById('chat');
+const input = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+
+function addMsg(html, type) {
+  const msg = document.createElement('div');
+  msg.className = `msg ${type}`;
+
+  const av = document.createElement('div');
+  av.className = `avatar ${type}`;
+  av.innerHTML = type === 'bot' ? 'IA' : '👤';
+
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.innerHTML = html;
+
+  msg.appendChild(av);
+  msg.appendChild(bub);
+  chat.appendChild(msg);
+  chat.scrollTop = chat.scrollHeight;
+  return bub;
+}
+
+function addTyping() {
+  const msg = document.createElement('div');
+  msg.className = 'msg bot'; msg.id = 'typing';
+  const av = document.createElement('div');
+  av.className = 'avatar bot'; av.innerHTML = 'IA';
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.innerHTML = '<div class="typing-dot"><span></span><span></span><span></span></div>';
+  msg.appendChild(av); msg.appendChild(bub);
+  chat.appendChild(msg);
+  chat.scrollTop = chat.scrollHeight;
+  return msg;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function showCategories() {
+  const html = `<div class="badge">Explorar por tema</div><div class="category-grid">` +
+    Object.entries(KB.categorias).map(([cat, _]) =>
+      `<button class="cat-btn" onclick="showCategoryQs('${cat.replace(/'/g,"\\'")}')"><span class="cat-icon">${cat.split(' ')[0]}</span> ${cat.split(' ').slice(1).join(' ')}</button>`
+    ).join('') + `</div>`;
+  addMsg(html, 'bot');
+}
+
+function showCategoryQs(cat) {
+  const qs = KB.categorias[cat];
+  if (!qs) return;
+  const html = `<div class="badge">${cat}</div><div class="suggestions">` +
+    qs.map(q => `<span class="chip" onclick="handleChip('${q.replace(/'/g,"\\'")}')"> ${q}</span>`).join('') + `</div>`;
+  addMsg(html, 'bot');
+}
+
+function handleChip(text) {
+  addMsg(text, 'user');
+  processAnswer(text);
+}
+
+function processAnswer(text) {
+  const typing = addTyping();
+  setTimeout(() => {
+    removeTyping();
+    const found = findAnswer(text);
+    if (found) {
+      let html = `<div class="badge">${found.badge}</div>` +
+        found.resp.replace(/\n/g, '<br>') +
+        `<div class="source-tag">📄 Fuente: Informe "IA en los Negocios" — Roelis Roncancio</div>` +
+        `<div class="suggestions">` +
+        `<span class="chip" onclick="showCategories()">🔍 Ver más temas</span>` +
+        `<span class="chip" onclick="randomQ()">🎲 Pregunta aleatoria</span>` +
+        `</div>`;
+      addMsg(html, 'bot');
+    } else {
+      const html = `No encontré una respuesta exacta a eso. Prueba reformulando tu pregunta o explora los temas disponibles.<div class="suggestions"><span class="chip" onclick="showCategories()">📚 Ver todos los temas</span></div>`;
+      addMsg(html, 'bot');
+    }
+  }, 650);
+}
+
+function randomQ() {
+  const allQs = Object.values(KB.categorias).flat();
+  const q = allQs[Math.floor(Math.random() * allQs.length)];
+  addMsg(q, 'user');
+  processAnswer(q);
+}
+
+function handleSend() {
+  const text = input.value.trim();
+  if (!text) return;
+  addMsg(text, 'user');
+  input.value = ''; input.style.height = 'auto';
+  processAnswer(text);
+}
+
+sendBtn.addEventListener('click', handleSend);
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
+});
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+});
+
+// Bienvenida
+setTimeout(() => {
+  addMsg(`¡Hola! Soy <strong>ARIA</strong>, tu asistente educativo sobre <strong>Inteligencia Artificial en los Negocios</strong> 🤖<br><br>Puedo responder más de 20 preguntas frecuentes sobre conceptos, aplicaciones, retos y estrategias. ¿Por dónde quieres empezar?`, 'bot');
+  setTimeout(() => {
+    const html = `<div class="suggestions">
+      <span class="chip" onclick="handleChip('¿Qué es la inteligencia artificial en los negocios?')">¿Qué es la IA en los negocios?</span>
+      <span class="chip" onclick="handleChip('¿Cuáles son los principales retos de implementar IA?')">Retos de implementación</span>
+      <span class="chip" onclick="handleChip('¿Cómo empezar a implementar IA en una empresa?')">¿Cómo empezar?</span>
+      <span class="chip" onclick="showCategories()">📚 Ver todos los temas</span>
+    </div>`;
+    addMsg(html, 'bot');
+  }, 400);
+}, 300);
+</script>
+</body>
+</html>

@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Juego educativo del ahorcado sobre tablas dinámicas en Excel - Aprende mientras te diviertes">
+    <meta property="og:title" content="Ahorcado de Tablas Dinámicas">
+    <meta property="og:description" content="Domina el vocabulario de tablas dinámicas jugando">
+    <meta property="og:type" content="website">
+    <title>🎮 Ahorcado de Tablas Dinámicas | Excel Learning Game</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ===== VARIABLES CSS ===== */
+        :root {
+            /* Colores principales */
+            --primary: #0891B2;
+            --primary-dark: #0E7490;
+            --secondary: #06B6D4;
+            --accent: #F97316;
+            --success: #10B981;
+            --error: #EF4444;
+            --warning: #F59E0B;
+            
+            /* Backgrounds */
+            --bg-primary: #F0FDFA;
+            --bg-secondary: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --bg-overlay: rgba(8, 145, 178, 0.05);
+            
+            /* Texto */
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+            --text-on-primary: #FFFFFF;
+            
+            /* Bordes y sombras */
+            --border-color: #E2E8F0;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            
+            /* Tipografía */
+            --font-display: 'Poppins', sans-serif;
+            --font-body: 'Work Sans', sans-serif;
+            
+            /* Espaciado */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-2xl: 3rem;
+            
+            /* Transiciones */
+            --transition-fast: 150ms ease-in-out;
+            --transition-base: 250ms ease-in-out;
+            --transition-slow: 350ms ease-in-out;
+            
+            /* Bordes redondeados */
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --radius-full: 9999px;
+        }
+        
+        /* Modo oscuro */
+        [data-theme="dark"] {
+            --bg-primary: #0C4A6E;
+            --bg-secondary: #164E63;
+            --bg-card: #155E75;
+            --bg-overlay: rgba(6, 182, 212, 0.1);
+            
+            --text-primary: #F0F9FF;
+            --text-secondary: #BAE6FD;
+            --text-muted: #67E8F9;
+            
+            --border-color: #0E7490;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+        }
+        
+        /* ===== RESET Y BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background-color var(--transition-base), color var(--transition-base);
+        }
+        
+        /* ===== LAYOUT PRINCIPAL ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+        
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            padding: var(--spacing-xl) 0;
+            position: relative;
+        }
+        
+        .header-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--spacing-sm);
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        .header-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        
+        /* Botón de modo oscuro */
+        .theme-toggle {
+            position: fixed;
+            top: var(--spacing-lg);
+            right: var(--spacing-lg);
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-full);
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-base);
+            z-index: 1000;
+            font-size: 1.5rem;
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* ===== GAME GRID ===== */
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--spacing-xl);
+            margin-top: var(--spacing-xl);
+        }
+        
+        @media (min-width: 1024px) {
+            .game-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+        
+        /* ===== CARD COMPONENT ===== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-lg);
+            border: 2px solid var(--border-color);
+            transition: all var(--transition-base);
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-2px);
+        }
+        
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        /* ===== VISUALIZACIÓN DE TABLA DINÁMICA (SVG) ===== */
+        .pivot-visualization {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto var(--spacing-xl);
+            animation: scaleIn 0.8s ease-out 0.4s both;
+        }
+        
+        .pivot-svg {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+        
+        /* Estados del SVG */
+        .pivot-element {
+            transition: all var(--transition-base);
+        }
+        
+        .pivot-element.error {
+            fill: var(--error);
+            opacity: 0.7;
+        }
+        
+        .pivot-element.success {
+            fill: var(--success);
+            opacity: 1;
+        }
+        
+        /* ===== ÁREA DE PALABRA ===== */
+        .word-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin: var(--spacing-xl) 0;
+            flex-wrap: wrap;
+            min-height: 80px;
+        }
+        
+        .letter-box {
+            width: 3rem;
+            height: 3.5rem;
+            background: var(--bg-overlay);
+            border: 3px solid var(--primary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .letter-box.revealed {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--text-on-primary);
+            border-color: var(--secondary);
+            animation: flipIn 0.5s ease-out;
+            transform: scale(1.05);
+        }
+        
+        .letter-box.space {
+            background: transparent;
+            border: none;
+            width: 1rem;
+        }
+        
+        /* ===== TECLADO VIRTUAL ===== */
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(2.5rem, 1fr));
+            gap: var(--spacing-sm);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .key {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--text-on-primary);
+            border: none;
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md) var(--spacing-sm);
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-transform: uppercase;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .key::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+        
+        .key:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .key:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .key:active {
+            transform: translateY(0);
+        }
+        
+        .key.used {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .key.correct {
+            background: linear-gradient(135deg, var(--success), #059669);
+            animation: pulse 0.3s ease-out;
+        }
+        
+        .key.incorrect {
+            background: linear-gradient(135deg, var(--error), #DC2626);
+            animation: shake 0.5s ease-out;
+        }
+        
+        /* ===== INFO DE JUEGO ===== */
+        .game-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .info-item {
+            background: var(--bg-overlay);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            border: 2px solid var(--border-color);
+            transition: all var(--transition-base);
+        }
+        
+        .info-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .info-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .info-value {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .info-value.errors {
+            color: var(--error);
+        }
+        
+        .info-value.streak {
+            color: var(--accent);
+        }
+        
+        /* ===== CATEGORÍA Y DIFICULTAD ===== */
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            background: var(--bg-overlay);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-full);
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .difficulty-easy { border-color: var(--success); color: var(--success); }
+        .difficulty-medium { border-color: var(--warning); color: var(--warning); }
+        .difficulty-hard { border-color: var(--error); color: var(--error); }
+        
+        /* ===== PISTAS ===== */
+        .hints-section {
+            margin-top: var(--spacing-lg);
+        }
+        
+        .hint-btn {
+            background: linear-gradient(135deg, var(--warning), #D97706);
+            color: var(--text-on-primary);
+            border: none;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin: 0 auto;
+        }
+        
+        .hint-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .hint-btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .hint-display {
+            margin-top: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(251, 146, 60, 0.1));
+            border-left: 4px solid var(--accent);
+            border-radius: var(--radius-md);
+            font-style: italic;
+            color: var(--text-secondary);
+            animation: slideInLeft 0.3s ease-out;
+        }
+        
+        /* ===== ESTADÍSTICAS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .stat-card {
+            background: var(--bg-overlay);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--border-color);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: var(--spacing-xs);
+        }
+        
+        /* ===== MEDALLAS ===== */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: var(--spacing-md);
+        }
+        
+        .achievement {
+            background: var(--bg-overlay);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            border: 2px solid var(--border-color);
+            transition: all var(--transition-base);
+            position: relative;
+        }
+        
+        .achievement.unlocked {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(251, 146, 60, 0.1));
+            animation: unlockPulse 0.6s ease-out;
+        }
+        
+        .achievement.locked {
+            opacity: 0.4;
+            filter: grayscale(1);
+        }
+        
+        .achievement-icon {
+            font-size: 2.5rem;
+            margin-bottom: var(--spacing-sm);
+            display: block;
+        }
+        
+        .achievement-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        
+        .achievement-desc {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: var(--spacing-xs);
+        }
+        
+        /* ===== BOTONES DE ACCIÓN ===== */
+        .action-buttons {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: center;
+            margin-top: var(--spacing-xl);
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: var(--spacing-md) var(--spacing-xl);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--text-on-primary);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: var(--text-on-primary);
+        }
+        
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #EA580C);
+            color: var(--text-on-primary);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-lg);
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-2xl);
+            max-width: 500px;
+            width: 100%;
+            box-shadow: var(--shadow-xl);
+            border: 3px solid var(--primary);
+            animation: scaleIn 0.4s ease-out;
+            text-align: center;
+        }
+        
+        .modal-icon {
+            font-size: 5rem;
+            margin-bottom: var(--spacing-lg);
+            animation: bounce 1s ease-out;
+        }
+        
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .modal-message {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-lg);
+            line-height: 1.8;
+        }
+        
+        .modal-stats {
+            background: var(--bg-overlay);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .modal-stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .definition-box {
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.1), rgba(6, 182, 212, 0.1));
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            border-left: 4px solid var(--primary);
+            margin: var(--spacing-lg) 0;
+            text-align: left;
+        }
+        
+        .definition-title {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        /* ===== CONFETTI CANVAS ===== */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        
+        /* ===== PROGRESS BAR ===== */
+        .progress-container {
+            background: var(--bg-overlay);
+            border-radius: var(--radius-full);
+            height: 2rem;
+            margin-bottom: var(--spacing-lg);
+            overflow: hidden;
+            border: 2px solid var(--border-color);
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: var(--radius-full);
+            transition: width var(--transition-slow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-on-primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        
+        /* ===== ANIMACIONES ===== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes flipIn {
+            0% {
+                transform: rotateY(90deg);
+                opacity: 0;
+            }
+            50% {
+                transform: rotateY(-10deg);
+            }
+            100% {
+                transform: rotateY(0deg);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            10%, 30%, 50%, 70%, 90% {
+                transform: translateX(-5px);
+            }
+            20%, 40%, 60%, 80% {
+                transform: translateX(5px);
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        
+        @keyframes unlockPulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 0 10px rgba(249, 115, 22, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
+            }
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 2rem;
+            }
+            
+            .letter-box {
+                width: 2.5rem;
+                height: 3rem;
+                font-size: 1.5rem;
+            }
+            
+            .key {
+                padding: var(--spacing-sm);
+                font-size: 1rem;
+            }
+            
+            .theme-toggle {
+                top: var(--spacing-md);
+                right: var(--spacing-md);
+            }
+        }
+        
+        /* ===== ACCESIBILIDAD ===== */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+        
+        *:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas para confetti -->
+    <canvas id="confetti-canvas"></canvas>
+    
+    <!-- Toggle de tema -->
+    <button class="theme-toggle" id="theme-toggle" aria-label="Cambiar tema claro/oscuro">
+        <span id="theme-icon">🌙</span>
+    </button>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="header-title">🎮 Ahorcado de Tablas Dinámicas</h1>
+            <p class="header-subtitle">Domina el vocabulario de Excel mientras te diviertes</p>
+        </header>
+        
+        <!-- Grid principal -->
+        <div class="game-grid">
+            <!-- Columna izquierda: Juego -->
+            <div>
+                <!-- Card de juego -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <span>📊</span>
+                        Juego Actual
+                    </h2>
+                    
+                    <!-- Visualización de tabla dinámica -->
+                    <div class="pivot-visualization">
+                        <svg class="pivot-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" id="pivot-svg">
+                            <!-- Fondo de tabla -->
+                            <rect x="50" y="50" width="200" height="200" fill="none" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+                            
+                            <!-- Header de tabla -->
+                            <rect id="pivot-header" class="pivot-element" x="50" y="50" width="200" height="30" fill="#0891B2" opacity="0.8"/>
+                            <text x="150" y="70" text-anchor="middle" fill="white" font-size="14" font-weight="bold">Tabla Dinámica</text>
+                            
+                            <!-- Filas de datos (se agregan con aciertos, se marcan con errores) -->
+                            <rect id="row1" class="pivot-element" x="50" y="85" width="200" height="25" fill="#06B6D4" opacity="0"/>
+                            <rect id="row2" class="pivot-element" x="50" y="115" width="200" height="25" fill="#06B6D4" opacity="0"/>
+                            <rect id="row3" class="pivot-element" x="50" y="145" width="200" height="25" fill="#06B6D4" opacity="0"/>
+                            <rect id="row4" class="pivot-element" x="50" y="175" width="200" height="25" fill="#06B6D4" opacity="0"/>
+                            <rect id="row5" class="pivot-element" x="50" y="205" width="200" height="25" fill="#06B6D4" opacity="0"/>
+                            
+                            <!-- Íconos de error (aparecen con errores) -->
+                            <g id="error-icons" opacity="0">
+                                <circle cx="270" cy="70" r="15" fill="#EF4444"/>
+                                <text x="270" y="77" text-anchor="middle" fill="white" font-size="20" font-weight="bold">✗</text>
+                            </g>
+                            
+                            <!-- Ícono de éxito (aparece al completar) -->
+                            <g id="success-icon" opacity="0">
+                                <circle cx="270" cy="70" r="20" fill="#10B981"/>
+                                <text x="270" y="78" text-anchor="middle" fill="white" font-size="24" font-weight="bold">✓</text>
+                            </g>
+                        </svg>
+                    </div>
+                    
+                    <!-- Información de juego -->
+                    <div class="game-info">
+                        <div class="info-item">
+                            <div class="info-label">Errores</div>
+                            <div class="info-value errors" id="errors-count">0/6</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">XP</div>
+                            <div class="info-value" id="xp-count">0</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Racha</div>
+                            <div class="info-value streak" id="streak-count">0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Categoría y dificultad -->
+                    <div style="text-align: center;">
+                        <span class="category-badge" id="category-badge">
+                            <span>🎯</span>
+                            <span id="category-text">Cargando...</span>
+                        </span>
+                    </div>
+                    
+                    <!-- Palabra a adivinar -->
+                    <div class="word-display" id="word-display" role="region" aria-label="Palabra a adivinar"></div>
+                    
+                    <!-- Pistas -->
+                    <div class="hints-section">
+                        <button class="hint-btn" id="hint-btn" aria-label="Solicitar pista">
+                            <span>💡</span>
+                            <span>Pista (-10 XP)</span>
+                        </button>
+                        <div id="hint-display"></div>
+                    </div>
+                    
+                    <!-- Teclado virtual -->
+                    <div class="keyboard" id="keyboard" role="region" aria-label="Teclado virtual"></div>
+                    
+                    <!-- Botones de acción -->
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="new-game-btn">
+                            <span>🔄</span>
+                            <span>Nueva Palabra</span>
+                        </button>
+                        <button class="btn btn-accent" id="reset-stats-btn">
+                            <span>🗑️</span>
+                            <span>Reiniciar Estadísticas</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Columna derecha: Estadísticas y logros -->
+            <div>
+                <!-- Card de estadísticas -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <span>📈</span>
+                        Estadísticas
+                    </h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-games">0</div>
+                            <div class="stat-label">Palabras Jugadas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-wins">0</div>
+                            <div class="stat-label">Victorias</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="win-rate">0%</div>
+                            <div class="stat-label">Tasa de Éxito</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="best-streak">0</div>
+                            <div class="stat-label">Mejor Racha</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Barra de progreso de nivel -->
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-sm);">
+                            <span style="font-size: 0.9rem; font-weight: 600;">Nivel <span id="player-level">1</span></span>
+                            <span style="font-size: 0.85rem; color: var(--text-muted);" id="xp-progress">0 / 100 XP</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="level-progress" style="width: 0%">0%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Card de logros -->
+                <div class="card" style="margin-top: var(--spacing-xl);">
+                    <h2 class="card-title">
+                        <span>🏆</span>
+                        Logros
+                    </h2>
+                    
+                    <div class="achievements-grid" id="achievements-grid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de resultado -->
+    <div class="modal" id="result-modal" role="dialog" aria-labelledby="modal-title" aria-modal="true">
+        <div class="modal-content">
+            <div class="modal-icon" id="modal-icon">🎉</div>
+            <h2 class="modal-title" id="modal-title">¡Victoria!</h2>
+            <p class="modal-message" id="modal-message">Has completado la palabra correctamente.</p>
+            
+            <div class="modal-stats" id="modal-stats"></div>
+            
+            <div class="definition-box" id="definition-box" style="display: none;">
+                <div class="definition-title">📖 Definición</div>
+                <div id="word-definition"></div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-success" id="modal-continue-btn">
+                    <span>▶️</span>
+                    <span>Siguiente Palabra</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        /* ===== DATOS DEL JUEGO ===== */
+        const WORDS_DATABASE = [
+            // Básico
+            { word: 'TABLA DINÁMICA', category: 'Concepto Básico', difficulty: 'easy', hint: 'Herramienta principal de Excel para resumir datos', definition: 'Tabla interactiva que permite reorganizar y resumir datos de diferentes formas para facilitar su análisis.' },
+            { word: 'PIVOT', category: 'Concepto Básico', difficulty: 'easy', hint: 'Término en inglés para tabla dinámica', definition: 'Nombre en inglés de las tablas dinámicas. Del verbo "to pivot" (girar/rotar).' },
+            { word: 'CAMPO', category: 'Elemento', difficulty: 'easy', hint: 'Columna de datos que se puede arrastrar', definition: 'Cada columna de la tabla de origen que puede arrastrarse a diferentes áreas de la tabla dinámica.' },
+            { word: 'FILTRO', category: 'Función', difficulty: 'easy', hint: 'Permite mostrar solo ciertos datos', definition: 'Herramienta que limita los datos mostrados según criterios específicos.' },
+            { word: 'FILA', category: 'Área', difficulty: 'easy', hint: 'Área horizontal en la tabla', definition: 'Zona donde se colocan campos que aparecerán como etiquetas de fila en la tabla dinámica.' },
+            { word: 'COLUMNA', category: 'Área', difficulty: 'easy', hint: 'Área vertical en la tabla', definition: 'Zona donde se colocan campos que aparecerán como encabezados de columna.' },
+            { word: 'VALORES', category: 'Área', difficulty: 'easy', hint: 'Área donde van los números a calcular', definition: 'Zona central donde se muestran los cálculos (suma, promedio, conteo, etc.).' },
+            
+            // Intermedio
+            { word: 'SEGMENTADOR', category: 'Herramienta', difficulty: 'medium', hint: 'Control visual para filtrar rápidamente', definition: 'Herramienta visual que permite filtrar datos de tabla dinámica con un solo clic.' },
+            { word: 'ACTUALIZAR', category: 'Acción', difficulty: 'medium', hint: 'Lo que haces cuando cambian los datos origen', definition: 'Comando para que la tabla dinámica refleje los cambios realizados en los datos de origen.' },
+            { word: 'AGRUPAR', category: 'Función', difficulty: 'medium', hint: 'Combinar datos en categorías', definition: 'Función que permite organizar datos en grupos (por ejemplo, fechas por mes o números por rangos).' },
+            { word: 'ORDENAR', category: 'Función', difficulty: 'medium', hint: 'Reorganizar de mayor a menor o viceversa', definition: 'Función para reorganizar datos de forma ascendente o descendente.' },
+            { word: 'RESUMIR', category: 'Acción', difficulty: 'medium', hint: 'Consolidar información en totales', definition: 'Proceso de condensar grandes cantidades de datos en totales significativos.' },
+            { word: 'GRÁFICO DINÁMICO', category: 'Herramienta', difficulty: 'medium', hint: 'Visualización vinculada a tabla dinámica', definition: 'Gráfico que se actualiza automáticamente cuando cambia la tabla dinámica asociada.' },
+            { word: 'DISEÑO', category: 'Característica', difficulty: 'medium', hint: 'Formato y apariencia de la tabla', definition: 'Conjunto de opciones para personalizar el aspecto visual de la tabla dinámica.' },
+            
+            // Avanzado
+            { word: 'CAMPO CALCULADO', category: 'Función Avanzada', difficulty: 'hard', hint: 'Campo con fórmula personalizada', definition: 'Campo creado con una fórmula que combina otros campos de la tabla dinámica.' },
+            { word: 'TABLA DE ORIGEN', category: 'Concepto Avanzado', difficulty: 'hard', hint: 'Datos base de la tabla dinámica', definition: 'Rango de datos original desde el cual se crea la tabla dinámica.' },
+            { word: 'JERARQUÍA', category: 'Estructura', difficulty: 'hard', hint: 'Niveles de agrupación de datos', definition: 'Organización multinivel de datos (ej: Año > Trimestre > Mes).' },
+            { word: 'MODELO DE DATOS', category: 'Concepto Avanzado', difficulty: 'hard', hint: 'Relaciones entre múltiples tablas', definition: 'Estructura que permite relacionar varias tablas para análisis complejos en Excel.' },
+            { word: 'SEGMENTACIÓN', category: 'Técnica', difficulty: 'hard', hint: 'División de datos en subconjuntos', definition: 'Técnica de dividir datos en grupos significativos para análisis específico.' },
+            { word: 'EXPANDIR CONTRAER', category: 'Acción Avanzada', difficulty: 'hard', hint: 'Mostrar u ocultar niveles de detalle', definition: 'Función para mostrar u ocultar niveles jerárquicos de información.' }
+        ];
+        
+        const ACHIEVEMENTS = [
+            { id: 'first-win', icon: '🎯', name: 'Primera Victoria', description: 'Completa tu primera palabra', unlocked: false },
+            { id: 'hot-streak', icon: '🔥', name: 'Racha Caliente', description: '3 palabras consecutivas sin error', unlocked: false },
+            { id: 'excel-master', icon: '📊', name: 'Maestro Excel', description: '10 palabras completadas', unlocked: false },
+            { id: 'speedster', icon: '⚡', name: 'Velocista', description: 'Palabra en menos de 30 segundos', unlocked: false },
+            { id: 'perfectionist', icon: '🎓', name: 'Perfeccionista', description: '5 palabras perfectas', unlocked: false },
+            { id: 'legend', icon: '💎', name: 'Leyenda', description: 'Alcanza 1000 XP', unlocked: false }
+        ];
+        
+        const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÑ'.split('');
+        const MAX_ERRORS = 6;
+        
+        /* ===== ESTADO DEL JUEGO ===== */
+        let gameState = {
+            currentWord: null,
+            guessedLetters: new Set(),
+            errors: 0,
+            hintsUsed: 0,
+            gameActive: true,
+            startTime: null,
+            currentStreak: 0,
+            perfectStreak: 0
+        };
+        
+        let stats = {
+            totalGames: 0,
+            totalWins: 0,
+            totalXP: 0,
+            bestStreak: 0,
+            achievements: [...ACHIEVEMENTS]
+        };
+        
+        /* ===== INICIALIZACIÓN ===== */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+            initializeTheme();
+            createKeyboard();
+            renderAchievements();
+            updateStatsDisplay();
+            startNewGame();
+            
+            // Event listeners
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            document.getElementById('new-game-btn').addEventListener('click', startNewGame);
+            document.getElementById('reset-stats-btn').addEventListener('click', resetStats);
+            document.getElementById('hint-btn').addEventListener('click', showHint);
+            document.getElementById('modal-continue-btn').addEventListener('click', () => {
+                closeModal();
+                startNewGame();
+            });
+            
+            // Keyboard event listener
+            document.addEventListener('keydown', handleKeyPress);
+        });
+        
+        /* ===== TEMA ===== */
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('pivot-hangman-theme') || 
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+        
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('pivot-hangman-theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+        
+        function updateThemeIcon(theme) {
+            document.getElementById('theme-icon').textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+        
+        /* ===== TECLADO VIRTUAL ===== */
+        function createKeyboard() {
+            const keyboard = document.getElementById('keyboard');
+            keyboard.innerHTML = '';
+            
+            ALPHABET.forEach(letter => {
+                const key = document.createElement('button');
+                key.className = 'key';
+                key.textContent = letter;
+                key.setAttribute('data-letter', letter);
+                key.setAttribute('aria-label', `Letra ${letter}`);
+                key.addEventListener('click', () => handleGuess(letter));
+                keyboard.appendChild(key);
+            });
+        }
+        
+        function handleKeyPress(e) {
+            if (!gameState.gameActive) return;
+            
+            const letter = e.key.toUpperCase();
+            if (ALPHABET.includes(letter) && !gameState.guessedLetters.has(letter)) {
+                handleGuess(letter);
+            }
+        }
+        
+        /* ===== LÓGICA DE JUEGO ===== */
+        function startNewGame() {
+            // Seleccionar palabra aleatoria
+            gameState.currentWord = WORDS_DATABASE[Math.floor(Math.random() * WORDS_DATABASE.length)];
+            gameState.guessedLetters = new Set();
+            gameState.errors = 0;
+            gameState.hintsUsed = 0;
+            gameState.gameActive = true;
+            gameState.startTime = Date.now();
+            
+            // Resetear UI
+            createKeyboard();
+            renderWord();
+            updateGameInfo();
+            updatePivotVisualization();
+            
+            // Mostrar categoría
+            const categoryBadge = document.getElementById('category-badge');
+            const categoryText = document.getElementById('category-text');
+            categoryText.textContent = `${gameState.currentWord.category} - ${getDifficultyText(gameState.currentWord.difficulty)}`;
+            categoryBadge.className = `category-badge difficulty-${gameState.currentWord.difficulty}`;
+            
+            // Limpiar pista
+            document.getElementById('hint-display').innerHTML = '';
+            document.getElementById('hint-btn').disabled = false;
+        }
+        
+        function getDifficultyText(difficulty) {
+            const texts = { easy: 'Básico', medium: 'Intermedio', hard: 'Avanzado' };
+            return texts[difficulty] || difficulty;
+        }
+        
+        function renderWord() {
+            const display = document.getElementById('word-display');
+            display.innerHTML = '';
+            
+            const word = gameState.currentWord.word;
+            for (let char of word) {
+                const box = document.createElement('div');
+                
+                if (char === ' ') {
+                    box.className = 'letter-box space';
+                } else {
+                    box.className = 'letter-box';
+                    if (gameState.guessedLetters.has(char)) {
+                        box.textContent = char;
+                        box.classList.add('revealed');
+                    }
+                }
+                
+                display.appendChild(box);
+            }
+        }
+        
+        function handleGuess(letter) {
+            if (!gameState.gameActive || gameState.guessedLetters.has(letter)) return;
+            
+            gameState.guessedLetters.add(letter);
+            
+            const word = gameState.currentWord.word;
+            const key = document.querySelector(`[data-letter="${letter}"]`);
+            
+            if (word.includes(letter)) {
+                // Acierto
+                key.classList.add('correct', 'used');
+                renderWord();
+                updatePivotVisualization();
+                
+                // Verificar victoria
+                if (isWordComplete()) {
+                    handleWin();
+                }
+            } else {
+                // Error
+                key.classList.add('incorrect', 'used');
+                gameState.errors++;
+                updateGameInfo();
+                updatePivotVisualization();
+                
+                // Verificar derrota
+                if (gameState.errors >= MAX_ERRORS) {
+                    handleLoss();
+                }
+            }
+        }
+        
+        function isWordComplete() {
+            const word = gameState.currentWord.word;
+            for (let char of word) {
+                if (char !== ' ' && !gameState.guessedLetters.has(char)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        
+        function handleWin() {
+            gameState.gameActive = false;
+            
+            const elapsedTime = Math.floor((Date.now() - gameState.startTime) / 1000);
+            const isPerfect = gameState.errors === 0;
+            
+            // Calcular XP
+            let xpGained = 100;
+            if (isPerfect) xpGained += 50;
+            if (gameState.currentStreak > 0) xpGained += gameState.currentStreak * 20;
+            xpGained -= gameState.hintsUsed * 10;
+            xpGained = Math.max(xpGained, 20);
+            
+            // Actualizar estadísticas
+            stats.totalGames++;
+            stats.totalWins++;
+            stats.totalXP += xpGained;
+            gameState.currentStreak++;
+            if (isPerfect) gameState.perfectStreak++;
+            else gameState.perfectStreak = 0;
+            
+            if (gameState.currentStreak > stats.bestStreak) {
+                stats.bestStreak = gameState.currentStreak;
+            }
+            
+            // Verificar logros
+            checkAchievements(elapsedTime, isPerfect);
+            
+            saveStats();
+            updateStatsDisplay();
+            updatePivotVisualization();
+            
+            // Mostrar modal
+            showResultModal(true, xpGained, elapsedTime, isPerfect);
+            
+            // Confetti
+            launchConfetti();
+        }
+        
+        function handleLoss() {
+            gameState.gameActive = false;
+            
+            // Actualizar estadísticas
+            stats.totalGames++;
+            gameState.currentStreak = 0;
+            gameState.perfectStreak = 0;
+            
+            saveStats();
+            updateStatsDisplay();
+            updatePivotVisualization();
+            
+            // Mostrar modal
+            showResultModal(false, 0, 0, false);
+        }
+        
+        function showHint() {
+            if (gameState.hintsUsed >= 3 || !gameState.gameActive) return;
+            
+            gameState.hintsUsed++;
+            stats.totalXP = Math.max(0, stats.totalXP - 10);
+            
+            const hintDisplay = document.getElementById('hint-display');
+            
+            if (gameState.hintsUsed === 1) {
+                hintDisplay.innerHTML = `<strong>Pista 1:</strong> ${gameState.currentWord.hint}`;
+            } else if (gameState.hintsUsed === 2) {
+                hintDisplay.innerHTML = `<strong>Pista 2:</strong> La palabra tiene ${gameState.currentWord.word.replace(/\s/g, '').length} letras (sin espacios)`;
+            } else {
+                const firstLetter = gameState.currentWord.word[0];
+                hintDisplay.innerHTML = `<strong>Pista 3:</strong> Comienza con la letra "${firstLetter}"`;
+            }
+            
+            if (gameState.hintsUsed >= 3) {
+                document.getElementById('hint-btn').disabled = true;
+            }
+            
+            saveStats();
+            updateStatsDisplay();
+        }
+        
+        /* ===== VISUALIZACIÓN SVG ===== */
+        function updatePivotVisualization() {
+            const rows = ['row1', 'row2', 'row3', 'row4', 'row5'];
+            const errorIcons = document.getElementById('error-icons');
+            const successIcon = document.getElementById('success-icon');
+            
+            if (!gameState.gameActive && gameState.errors < MAX_ERRORS) {
+                // Victoria - mostrar todas las filas y el ícono de éxito
+                rows.forEach(rowId => {
+                    const row = document.getElementById(rowId);
+                    row.style.opacity = '1';
+                    row.classList.remove('error');
+                    row.classList.add('success');
+                });
+                successIcon.style.opacity = '1';
+                errorIcons.style.opacity = '0';
+            } else {
+                // En juego o derrota
+                const word = gameState.currentWord.word.replace(/\s/g, '');
+                const correctGuesses = Array.from(gameState.guessedLetters)
+                    .filter(letter => word.includes(letter)).length;
+                
+                const totalLetters = new Set(word).size;
+                const progressRatio = totalLetters > 0 ? correctGuesses / totalLetters : 0;
+                const rowsToShow = Math.floor(progressRatio * rows.length);
+                
+                rows.forEach((rowId, index) => {
+                    const row = document.getElementById(rowId);
+                    if (index < rowsToShow) {
+                        row.style.opacity = '1';
+                        row.classList.remove('error');
+                    } else {
+                        row.style.opacity = '0';
+                    }
+                });
+                
+                // Mostrar errores
+                if (gameState.errors > 0) {
+                    errorIcons.style.opacity = Math.min(gameState.errors / MAX_ERRORS, 1);
+                    
+                    // Marcar filas como error
+                    const errorRows = Math.min(gameState.errors, rows.length);
+                    for (let i = 0; i < errorRows; i++) {
+                        document.getElementById(rows[i]).classList.add('error');
+                    }
+                }
+                
+                successIcon.style.opacity = '0';
+            }
+        }
+        
+        /* ===== ACTUALIZACIONES DE UI ===== */
+        function updateGameInfo() {
+            document.getElementById('errors-count').textContent = `${gameState.errors}/${MAX_ERRORS}`;
+            document.getElementById('xp-count').textContent = stats.totalXP;
+            document.getElementById('streak-count').textContent = gameState.currentStreak;
+        }
+        
+        function updateStatsDisplay() {
+            document.getElementById('total-games').textContent = stats.totalGames;
+            document.getElementById('total-wins').textContent = stats.totalWins;
+            
+            const winRate = stats.totalGames > 0 ? Math.round((stats.totalWins / stats.totalGames) * 100) : 0;
+            document.getElementById('win-rate').textContent = `${winRate}%`;
+            document.getElementById('best-streak').textContent = stats.bestStreak;
+            
+            // Nivel y progreso
+            const level = Math.floor(stats.totalXP / 100) + 1;
+            const xpInLevel = stats.totalXP % 100;
+            const progressPercent = xpInLevel;
+            
+            document.getElementById('player-level').textContent = level;
+            document.getElementById('xp-progress').textContent = `${stats.totalXP} XP`;
+            document.getElementById('level-progress').style.width = `${progressPercent}%`;
+            document.getElementById('level-progress').textContent = `${progressPercent}%`;
+            
+            // XP actual
+            document.getElementById('xp-count').textContent = stats.totalXP;
+        }
+        
+        /* ===== LOGROS ===== */
+        function checkAchievements(elapsedTime, isPerfect) {
+            const newUnlocks = [];
+            
+            // Primera Victoria
+            if (!stats.achievements[0].unlocked && stats.totalWins >= 1) {
+                stats.achievements[0].unlocked = true;
+                newUnlocks.push(stats.achievements[0]);
+            }
+            
+            // Racha Caliente
+            if (!stats.achievements[1].unlocked && gameState.currentStreak >= 3) {
+                stats.achievements[1].unlocked = true;
+                newUnlocks.push(stats.achievements[1]);
+            }
+            
+            // Maestro Excel
+            if (!stats.achievements[2].unlocked && stats.totalWins >= 10) {
+                stats.achievements[2].unlocked = true;
+                newUnlocks.push(stats.achievements[2]);
+            }
+            
+            // Velocista
+            if (!stats.achievements[3].unlocked && elapsedTime < 30) {
+                stats.achievements[3].unlocked = true;
+                newUnlocks.push(stats.achievements[3]);
+            }
+            
+            // Perfeccionista
+            if (!stats.achievements[4].unlocked && gameState.perfectStreak >= 5) {
+                stats.achievements[4].unlocked = true;
+                newUnlocks.push(stats.achievements[4]);
+            }
+            
+            // Leyenda
+            if (!stats.achievements[5].unlocked && stats.totalXP >= 1000) {
+                stats.achievements[5].unlocked = true;
+                newUnlocks.push(stats.achievements[5]);
+            }
+            
+            renderAchievements();
+            
+            // Notificar nuevos logros
+            newUnlocks.forEach(achievement => {
+                setTimeout(() => showAchievementNotification(achievement), 500);
+            });
+        }
+        
+        function renderAchievements() {
+            const grid = document.getElementById('achievements-grid');
+            grid.innerHTML = '';
+            
+            stats.achievements.forEach(achievement => {
+                const div = document.createElement('div');
+                div.className = `achievement ${achievement.unlocked ? 'unlocked' : 'locked'}`;
+                div.setAttribute('aria-label', `${achievement.name}: ${achievement.description}`);
+                
+                div.innerHTML = `
+                    <span class="achievement-icon">${achievement.icon}</span>
+                    <div class="achievement-name">${achievement.name}</div>
+                    <div class="achievement-desc">${achievement.description}</div>
+                `;
+                
+                grid.appendChild(div);
+            });
+        }
+        
+        function showAchievementNotification(achievement) {
+            // Crear notificación temporal
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: linear-gradient(135deg, var(--accent), #EA580C);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow-xl);
+                z-index: 3000;
+                animation: slideInRight 0.5s ease-out;
+                max-width: 300px;
+            `;
+            
+            notification.innerHTML = `
+                <div style="font-size: 2rem; text-align: center; margin-bottom: 0.5rem;">${achievement.icon}</div>
+                <div style="font-weight: 700; text-align: center; margin-bottom: 0.25rem;">¡Logro Desbloqueado!</div>
+                <div style="font-size: 0.9rem; text-align: center;">${achievement.name}</div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.5s ease-out';
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+        
+        /* ===== MODAL ===== */
+        function showResultModal(isWin, xpGained, elapsedTime, isPerfect) {
+            const modal = document.getElementById('result-modal');
+            const icon = document.getElementById('modal-icon');
+            const title = document.getElementById('modal-title');
+            const message = document.getElementById('modal-message');
+            const statsDiv = document.getElementById('modal-stats');
+            const definitionBox = document.getElementById('definition-box');
+            const definition = document.getElementById('word-definition');
+            
+            if (isWin) {
+                icon.textContent = isPerfect ? '🏆' : '🎉';
+                title.textContent = isPerfect ? '¡Perfecto!' : '¡Victoria!';
+                message.textContent = isPerfect ? 
+                    '¡Increíble! Completaste la palabra sin errores.' :
+                    '¡Excelente! Has adivinado la palabra correctamente.';
+                
+                statsDiv.innerHTML = `
+                    <div class="modal-stat-item">
+                        <span>Palabra:</span>
+                        <strong>${gameState.currentWord.word}</strong>
+                    </div>
+                    <div class="modal-stat-item">
+                        <span>XP Ganado:</span>
+                        <strong style="color: var(--accent)">+${xpGained} XP</strong>
+                    </div>
+                    <div class="modal-stat-item">
+                        <span>Errores:</span>
+                        <strong>${gameState.errors}/${MAX_ERRORS}</strong>
+                    </div>
+                    <div class="modal-stat-item">
+                        <span>Tiempo:</span>
+                        <strong>${elapsedTime}s</strong>
+                    </div>
+                    <div class="modal-stat-item">
+                        <span>Racha Actual:</span>
+                        <strong style="color: var(--accent)">${gameState.currentStreak} 🔥</strong>
+                    </div>
+                `;
+                
+                definitionBox.style.display = 'block';
+                definition.textContent = gameState.currentWord.definition;
+            } else {
+                icon.textContent = '😔';
+                title.textContent = 'Palabra no completada';
+                message.textContent = `La palabra era: "${gameState.currentWord.word}"`;
+                
+                statsDiv.innerHTML = `
+                    <div class="modal-stat-item">
+                        <span>Categoría:</span>
+                        <strong>${gameState.currentWord.category}</strong>
+                    </div>
+                `;
+                
+                definitionBox.style.display = 'block';
+                definition.textContent = gameState.currentWord.definition;
+            }
+            
+            modal.classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('result-modal').classList.remove('active');
+        }
+        
+        /* ===== CONFETTI ===== */
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const particles = [];
+            const particleCount = 150;
+            const colors = ['#0891B2', '#06B6D4', '#F97316', '#10B981', '#F59E0B'];
+            
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 2,
+                    d: Math.random() * particleCount,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.floor(Math.random() * 10) - 10,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.05,
+                    tiltAngle: 0
+                });
+            }
+            
+            let animationFrame;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                particles.forEach((p, i) => {
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r / 2;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+                    ctx.stroke();
+                    
+                    p.tiltAngle += p.tiltAngleIncremental;
+                    p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                    p.tilt = Math.sin(p.tiltAngle - i / 3) * 15;
+                    
+                    if (p.y > canvas.height) {
+                        particles[i] = {
+                            ...p,
+                            x: Math.random() * canvas.width,
+                            y: -10,
+                            tilt: Math.floor(Math.random() * 10) - 10
+                        };
+                    }
+                });
+                
+                animationFrame = requestAnimationFrame(draw);
+            }
+            
+            draw();
+            
+            setTimeout(() => {
+                cancelAnimationFrame(animationFrame);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }, 5000);
+        }
+        
+        /* ===== PERSISTENCIA ===== */
+        function saveStats() {
+            localStorage.setItem('pivot-hangman-stats', JSON.stringify(stats));
+        }
+        
+        function loadStats() {
+            const saved = localStorage.getItem('pivot-hangman-stats');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                stats = { ...stats, ...loaded };
+                
+                // Asegurar que achievements tenga todos los logros
+                ACHIEVEMENTS.forEach((achievement, index) => {
+                    if (!stats.achievements[index]) {
+                        stats.achievements[index] = { ...achievement };
+                    }
+                });
+            }
+        }
+        
+        function resetStats() {
+            if (confirm('¿Estás seguro de que deseas reiniciar todas tus estadísticas y logros?')) {
+                stats = {
+                    totalGames: 0,
+                    totalWins: 0,
+                    totalXP: 0,
+                    bestStreak: 0,
+                    achievements: [...ACHIEVEMENTS]
+                };
+                gameState.currentStreak = 0;
+                gameState.perfectStreak = 0;
+                
+                saveStats();
+                updateStatsDisplay();
+                renderAchievements();
+                
+                alert('¡Estadísticas reiniciadas! Comienza de nuevo tu camino al dominio de Excel.');
+            }
+        }
+    </script>
+</body>
+</html>

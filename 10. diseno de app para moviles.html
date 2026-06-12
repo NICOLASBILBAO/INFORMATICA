@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Estrategia y Diseño de Apps Móviles 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+/* =============================================
+   CSS VARIABLES & RESET
+   ============================================= */
+:root {
+  --bg:          #f0f4ff;
+  --surface:     #ffffff;
+  --surface2:    #e8eeff;
+  --primary:     #1a3a8f;
+  --accent:      #38b6ff;
+  --accent2:     #7c3aed;
+  --accent3:     #10b981;
+  --danger:      #ef4444;
+  --text:        #1e293b;
+  --text-muted:  #64748b;
+  --border:      #cbd5e1;
+  --gold:        #f59e0b;
+  --shadow:      0 4px 24px rgba(26,58,143,0.10);
+  --shadow-lg:   0 12px 40px rgba(26,58,143,0.18);
+  --radius:      16px;
+  --radius-sm:   8px;
+  --transition:  0.3s cubic-bezier(.4,0,.2,1);
+}
+
+/* Dark mode */
+body.dark {
+  --bg:        #0d1425;
+  --surface:   #162040;
+  --surface2:  #1e2e55;
+  --primary:   #38b6ff;
+  --text:      #e2e8f0;
+  --text-muted:#94a3b8;
+  --border:    #2d4070;
+  --shadow:    0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.6);
+}
+
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  transition: background var(--transition), color var(--transition);
+  min-height: 100vh;
+}
+
+h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+/* =============================================
+   HEADER / NAV
+   ============================================= */
+#site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: background var(--transition);
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 1.5rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.logo span { color: var(--accent); }
+
+nav {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+nav a {
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0.35rem 0.75rem;
+  border-radius: 99px;
+  transition: all var(--transition);
+}
+
+nav a:hover, nav a.active {
+  color: var(--primary);
+  background: var(--surface2);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Points badge */
+#points-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: linear-gradient(135deg,var(--accent),var(--accent2));
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: transform var(--transition);
+}
+#points-badge:hover { transform: scale(1.05); }
+
+/* Dark mode toggle */
+#dark-toggle {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all var(--transition);
+  color: var(--text);
+}
+#dark-toggle:hover { transform: rotate(20deg); }
+
+/* Progress bar */
+#progress-bar-wrap {
+  height: 3px;
+  background: var(--surface2);
+}
+#progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg,var(--accent),var(--accent2));
+  transition: width 0.6s ease;
+}
+
+/* =============================================
+   HERO SECTION
+   ============================================= */
+#hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(135deg, #0d1425 0%, #162040 50%, #0d2b50 100%);
+  padding: 4rem 1.5rem;
+}
+
+/* Animated background grid */
+#hero::before {
+  content:'';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56,182,255,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,182,255,.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: gridScroll 20s linear infinite;
+}
+
+@keyframes gridScroll {
+  from { background-position: 0 0; }
+  to   { background-position: 48px 48px; }
+}
+
+/* Floating orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.35;
+  animation: float 8s ease-in-out infinite;
+}
+.orb-1 { width: 400px; height: 400px; background: #1a3a8f; top:-100px; left:-100px; animation-delay: 0s; }
+.orb-2 { width: 300px; height: 300px; background: #38b6ff; bottom:-80px; right:10%; animation-delay:-3s; }
+.orb-3 { width: 250px; height: 250px; background: #7c3aed; top:30%; left:60%; animation-delay:-5s; }
+
+@keyframes float {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50%      { transform: translate(20px,-30px) scale(1.05); }
+}
+
+.hero-content { position: relative; z-index: 1; max-width: 800px; }
+
+.hero-tag {
+  display: inline-block;
+  background: rgba(56,182,255,.15);
+  border: 1px solid rgba(56,182,255,.3);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 0.4rem 1rem;
+  border-radius: 99px;
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.6s ease both;
+}
+
+.hero-title {
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.1;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.hero-title em { color: var(--accent); font-style: normal; }
+
+.hero-sub {
+  font-size: 1.1rem;
+  color: rgba(255,255,255,0.65);
+  margin-top: 1rem;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2.5rem;
+  flex-wrap: wrap;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: 99px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+  text-decoration: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg,var(--accent),#0090e0);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(56,182,255,.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(56,182,255,.5); }
+.btn-ghost {
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.25);
+  backdrop-filter: blur(8px);
+}
+.btn-ghost:hover { background: rgba(255,255,255,.18); transform: translateY(-2px); }
+
+.hero-stats {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  margin-top: 3rem;
+  animation: fadeUp 0.6s 0.4s ease both;
+  flex-wrap: wrap;
+}
+.stat { text-align: center; }
+.stat-num { font-family:'Syne',sans-serif; font-size: 2rem; font-weight:800; color:var(--accent); }
+.stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+/* =============================================
+   MAIN LAYOUT
+   ============================================= */
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 1.5rem 4rem;
+}
+
+/* =============================================
+   SECTION TITLES
+   ============================================= */
+.section-title {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+.section-title span { color: var(--accent); }
+.section-desc { color: var(--text-muted); font-size: 1rem; margin-bottom: 2.5rem; }
+
+section { padding: 5rem 0; }
+section + section { border-top: 1px solid var(--border); }
+
+/* =============================================
+   MODULE CARDS (Contenido)
+   ============================================= */
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.module-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.module-card::before {
+  content:'';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.module-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.module-card:hover::before { opacity: 1; }
+
+/* Color accent top border */
+.module-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--card-color, var(--accent)), transparent);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.module-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 1.25rem;
+  background: var(--surface2);
+}
+
+.module-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+.module-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; }
+.module-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 99px;
+  background: var(--surface2);
+  color: var(--text-muted);
+}
+
+/* Expandable module content */
+.module-body {
+  display: none;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.module-card.open .module-body { display: block; }
+.module-card.open { box-shadow: var(--shadow-lg); }
+
+.detail-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.detail-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.detail-list li::before {
+  content: '✓';
+  color: var(--accent3);
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.expert-tip {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: rgba(56,182,255,.07);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.expert-tip strong { color: var(--accent); font-style: normal; }
+
+/* =============================================
+   COMPARISON TABLE
+   ============================================= */
+.compare-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+thead { background: linear-gradient(135deg,var(--primary),#0a2560); color: #fff; }
+thead th { padding: 1rem 1.25rem; text-align: left; font-family:'Syne',sans-serif; font-weight:700; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background var(--transition); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
+tbody td { padding: 0.9rem 1.25rem; color: var(--text-muted); }
+tbody td:first-child { color: var(--text); font-weight: 600; }
+
+/* =============================================
+   PROCESS TIMELINE (Interactive)
+   ============================================= */
+.timeline {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  overflow-x: auto;
+  padding: 1rem 0 2rem;
+  position: relative;
+}
+
+.timeline::before {
+  content:'';
+  position: absolute;
+  top: 48px;
+  left: 60px;
+  right: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  z-index: 0;
+}
+
+.timeline-step {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  transition: all var(--transition);
+}
+
+.step-dot {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  transition: all var(--transition);
+  box-shadow: 0 0 0 0 rgba(56,182,255,0.4);
+}
+.timeline-step:hover .step-dot,
+.timeline-step.active .step-dot {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 8px rgba(56,182,255,0.15);
+  transform: scale(1.15);
+}
+
+.step-label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); text-align: center; }
+.timeline-step.active .step-label { color: var(--accent); }
+
+/* Step detail panel */
+#step-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  margin-top: 1.5rem;
+  box-shadow: var(--shadow);
+  animation: fadeIn .3s ease;
+  display: none;
+}
+#step-detail.visible { display: block; }
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* =============================================
+   ARCHITECTURE 3D SELECTOR
+   ============================================= */
+#arch-section .arch-cards {
+  display: flex;
+  gap: 1.5rem;
+  perspective: 1000px;
+  flex-wrap: wrap;
+}
+
+.arch-card {
+  flex: 1;
+  min-width: 200px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.75rem 1.5rem;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(.4,0,.2,1);
+  transform-style: preserve-3d;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.arch-card:hover {
+  transform: rotateY(-6deg) rotateX(3deg) translateY(-6px);
+  box-shadow: var(--shadow-lg);
+}
+
+.arch-card.selected {
+  border-color: var(--accent);
+  transform: rotateY(0) rotateX(0) translateY(-8px) scale(1.03);
+  box-shadow: 0 0 0 3px rgba(56,182,255,.25), var(--shadow-lg);
+}
+
+.arch-card::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  opacity:0;
+  background: radial-gradient(circle at 50% 0%, rgba(56,182,255,.1) 0%, transparent 70%);
+  transition: opacity var(--transition);
+}
+.arch-card.selected::before,
+.arch-card:hover::before { opacity:1; }
+
+.arch-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.arch-name { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; margin-bottom:0.5rem; }
+.arch-tagline { font-size:0.82rem; color:var(--text-muted); margin-bottom:1rem; }
+
+.arch-features { display:none; flex-direction:column; gap:0.4rem; }
+.arch-card.selected .arch-features { display:flex; animation: fadeIn .3s ease; }
+
+.arch-feature {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display:flex;
+  gap:0.4rem;
+  align-items: flex-start;
+}
+.arch-feature::before { content:'→'; color:var(--accent); }
+
+/* =============================================
+   MONETIZATION DONUT CHART
+   ============================================= */
+.monetization-wrap {
+  display: flex;
+  align-items: center;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+
+.donut-chart {
+  flex-shrink: 0;
+  width: 200px;
+  height: 200px;
+  position: relative;
+}
+
+.donut-chart svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+}
+.donut-center-num { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+.donut-center-label { font-size: 0.7rem; color: var(--text-muted); }
+
+.donut-segment {
+  fill: none;
+  stroke-width: 30;
+  transition: stroke-width .3s, opacity .3s;
+  cursor: pointer;
+}
+.donut-segment:hover { stroke-width: 34; opacity: 0.9; }
+
+.mono-legend { flex: 1; min-width: 200px; display:flex; flex-direction:column; gap:1rem; }
+.legend-item { display:flex; align-items:center; gap:1rem; }
+.legend-dot { width:14px; height:14px; border-radius:50%; flex-shrink:0; }
+.legend-info { flex:1; }
+.legend-name { font-weight:600; font-size:0.9rem; }
+.legend-pct  { font-size:0.82rem; color:var(--text-muted); }
+
+/* =============================================
+   QUIZ SECTION
+   ============================================= */
+#quiz-section {
+  background: linear-gradient(135deg, var(--primary) 0%, #0a2560 100%);
+  border-radius: var(--radius);
+  padding: 3rem 2rem;
+  margin: 2rem 0;
+  color: #fff;
+  box-shadow: var(--shadow-lg);
+}
+
+.quiz-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.quiz-title { font-size:1.6rem; font-weight:800; }
+.quiz-progress-label { font-size:0.85rem; opacity:.7; }
+
+.quiz-progress-bar-wrap {
+  height: 4px;
+  background: rgba(255,255,255,.2);
+  border-radius: 99px;
+  margin-bottom: 2rem;
+}
+.quiz-progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width .4s ease;
+}
+
+#quiz-question {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 1.75rem;
+  line-height: 1.5;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.quiz-option {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-size: 0.92rem;
+  color: #fff;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.quiz-option:hover:not(:disabled) {
+  background: rgba(255,255,255,.15);
+  transform: translateX(4px);
+}
+.quiz-option:disabled { cursor: default; }
+.quiz-option.correct { background: rgba(16,185,129,.25); border-color: var(--accent3); }
+.quiz-option.wrong   { background: rgba(239,68,68,.25); border-color: var(--danger); }
+
+.option-letter {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;font-weight:700;
+  flex-shrink:0;
+}
+
+#quiz-feedback {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  display:none;
+  animation: fadeIn .3s ease;
+}
+#quiz-feedback.correct { background:rgba(16,185,129,.2); border:1px solid var(--accent3); }
+#quiz-feedback.wrong   { background:rgba(239,68,68,.2);   border:1px solid var(--danger); }
+
+.quiz-nav {
+  margin-top: 1.5rem;
+  display:flex;
+  gap:1rem;
+  flex-wrap:wrap;
+}
+
+.btn-quiz {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.25);
+  color: #fff;
+  padding: 0.65rem 1.5rem;
+  border-radius: 99px;
+  cursor: pointer;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: all var(--transition);
+}
+.btn-quiz:hover { background: rgba(255,255,255,.22); transform:translateY(-2px); }
+.btn-quiz.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+#quiz-result {
+  display: none;
+  text-align: center;
+  padding: 2rem 0;
+  animation: fadeIn .5s ease;
+}
+.result-score { font-size: 4rem; font-weight: 800; color: var(--accent); }
+.result-msg   { font-size: 1.2rem; margin-top: 0.5rem; opacity: .85; }
+.result-badges { display:flex; gap:1rem; justify-content:center; margin-top:1.5rem; flex-wrap:wrap; }
+
+/* =============================================
+   GAMIFICATION PANEL
+   ============================================= */
+#gamification-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: var(--shadow);
+}
+
+.badges-grid {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+.badge-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0.3;
+  transition: all var(--transition);
+  cursor: default;
+}
+.badge-item.earned { opacity: 1; animation: badgeEarned .4s cubic-bezier(.4,0,.2,1); }
+.badge-icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.8rem;
+  border: 3px solid var(--border);
+  transition: all var(--transition);
+}
+.badge-item.earned .badge-icon {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(245,158,11,.3);
+}
+.badge-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-align:center; }
+
+@keyframes badgeEarned {
+  0%  { transform: scale(1.4) rotate(-5deg); }
+  100%{ transform: scale(1) rotate(0deg); }
+}
+
+.stats-row {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  flex: 1;
+  min-width: 130px;
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  text-align: center;
+}
+.stat-card-num { font-family:'Syne',sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+body.dark .stat-card-num { color: var(--accent); }
+.stat-card-label { font-size: 0.78rem; color: var(--text-muted); }
+
+/* Points animation */
+.points-pop {
+  position: fixed;
+  font-family: 'Syne',sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--accent);
+  pointer-events: none;
+  z-index: 9999;
+  animation: pointsPop 1.2s ease forwards;
+}
+@keyframes pointsPop {
+  0%   { opacity:1; transform: translateY(0) scale(1); }
+  100% { opacity:0; transform: translateY(-60px) scale(1.3); }
+}
+
+/* =============================================
+   FLASHCARDS
+   ============================================= */
+.flashcards-wrap {
+  display:grid;
+  grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+  gap: 1rem;
+}
+
+.flashcard {
+  height: 160px;
+  perspective: 800px;
+  cursor: pointer;
+}
+
+.flashcard-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+}
+.flashcard:hover .flashcard-inner,
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+
+.card-front,
+.card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding: 1.25rem;
+  text-align: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.card-front {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.card-back {
+  background: linear-gradient(135deg,var(--primary),#0a2560);
+  color: #fff;
+  transform: rotateY(180deg);
+  box-shadow: var(--shadow);
+}
+.card-front .card-term { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; color:var(--text); }
+.card-front .card-hint { font-size:0.72rem; color:var(--text-muted); margin-top:0.4rem; }
+.card-back  .card-def  { font-size:0.85rem; line-height:1.5; }
+
+/* =============================================
+   GLOSSARY SIDE PANEL
+   ============================================= */
+#glossary-btn {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 5rem;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--accent2);
+  color: #fff;
+  font-size: 1.2rem;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(124,58,237,.4);
+  display:flex;align-items:center;justify-content:center;
+  transition: all var(--transition);
+  z-index: 200;
+}
+#glossary-btn:hover { transform: scale(1.1) rotate(-5deg); }
+
+#glossary-panel {
+  position: fixed;
+  right: -340px;
+  top: 0;
+  width: 320px;
+  height: 100vh;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: -8px 0 40px rgba(0,0,0,.15);
+  z-index: 300;
+  transition: right var(--transition);
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+#glossary-panel.open { right: 0; }
+.glossary-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom: 1.5rem;
+}
+.glossary-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1.1rem; }
+#glossary-close { background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text-muted); }
+.gloss-item { margin-bottom: 1.25rem; }
+.gloss-term { font-weight:700; font-size:0.9rem; color:var(--primary); margin-bottom:0.25rem; }
+body.dark .gloss-term { color: var(--accent); }
+.gloss-def  { font-size:0.83rem; color:var(--text-muted); line-height:1.55; }
+
+/* Overlay */
+#overlay {
+  position: fixed; inset:0;
+  background: rgba(0,0,0,.4);
+  z-index: 250;
+  display:none;
+  backdrop-filter: blur(2px);
+}
+#overlay.open { display:block; }
+
+/* =============================================
+   SCROLL TO TOP
+   ============================================= */
+#scroll-top {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 1.1rem;
+  border: none;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  display:flex;align-items:center;justify-content:center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all var(--transition);
+  z-index: 200;
+}
+#scroll-top.visible { opacity:1; transform:translateY(0); }
+#scroll-top:hover { transform: translateY(-3px) scale(1.05); }
+
+/* =============================================
+   FOOTER
+   ============================================= */
+footer {
+  background: #0d1425;
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+  padding: 2rem;
+  font-size: 0.82rem;
+  margin-top: 2rem;
+}
+footer strong { color: var(--accent); }
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 768px) {
+  nav { display: none; }
+  .timeline { flex-direction: column; align-items: stretch; }
+  .timeline::before { display:none; }
+  .timeline-step { flex-direction: row; align-items: center; min-width:unset; gap:1rem; }
+  .monetization-wrap { justify-content:center; }
+  #quiz-section { padding: 2rem 1.25rem; }
+}
+
+@media (max-width: 480px) {
+  .hero-stats { gap:1rem; }
+  .arch-cards { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- ====================================================
+     HEADER
+==================================================== -->
+<header id="site-header">
+  <div class="header-inner">
+    <div class="logo">Apps<span>Móviles</span> 2026</div>
+    <nav>
+      <a href="#contenido" class="active">📚 Contenido</a>
+      <a href="#proceso">🔄 Proceso</a>
+      <a href="#arquitectura">🏗️ Arquitectura</a>
+      <a href="#monetizacion">💰 Monetización</a>
+      <a href="#quiz-section">🎯 Quiz</a>
+      <a href="#logros">🏆 Logros</a>
+    </nav>
+    <div class="header-actions">
+      <div id="points-badge" onclick="showGlossary()">⚡ <span id="pts-display">0</span> pts</div>
+      <button id="dark-toggle" onclick="toggleDark()" title="Cambiar tema">🌙</button>
+    </div>
+  </div>
+  <div id="progress-bar-wrap"><div id="progress-bar" style="width:0%"></div></div>
+</header>
+
+<!-- ====================================================
+     HERO
+==================================================== -->
+<section id="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="hero-content">
+    <div class="hero-tag">📱 Guía Integral · Ecosistema Digital 2026</div>
+    <h1 class="hero-title">Estrategia y Diseño de<br><em>Apps Móviles</em></h1>
+    <p class="hero-sub">Domina todo el proceso: desde la idea hasta el lanzamiento exitoso.<br>IA · 5G · UX · Monetización</p>
+    <div class="hero-cta">
+      <a href="#contenido" class="btn btn-primary">🚀 Comenzar a estudiar</a>
+      <a href="#quiz-section" class="btn btn-ghost">🎯 Ir al quiz</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">21</div><div class="stat-label">Diapositivas</div></div>
+      <div class="stat"><div class="stat-num">10</div><div class="stat-label">Módulos</div></div>
+      <div class="stat"><div class="stat-num">15</div><div class="stat-label">Preguntas</div></div>
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">Logros</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     MAIN CONTENT
+==================================================== -->
+<main>
+
+<!-- ======================== CONTENIDO ======================== -->
+<section id="contenido">
+  <h2 class="section-title">📚 <span>Módulos</span> de Estudio</h2>
+  <p class="section-desc">Haz clic en cada tarjeta para expandir el contenido. Explora cada módulo y gana puntos.</p>
+
+  <div class="modules-grid">
+
+    <!-- Módulo 1 -->
+    <div class="module-card" style="--card-color:#38b6ff" onclick="toggleModule(this,'m1')">
+      <div class="module-icon">📱</div>
+      <div class="module-title">La Evolución del Software Móvil</div>
+      <div class="module-desc">De herramientas básicas a software central de vida digital.</div>
+      <div class="module-badge">⏱ 3 min · Fundamentos</div>
+      <div class="module-body" id="m1">
+        <ul class="detail-list">
+          <li>De herramientas básicas a software central de vida.</li>
+          <li>Integración profunda con el hardware del terminal.</li>
+          <li>Priorización absoluta de la Experiencia de Usuario (UX).</li>
+          <li>Omnipresencia en productividad y entretenimiento.</li>
+        </ul>
+        <div class="expert-tip"><strong>💡 Experto:</strong> El ecosistema ha mutado drásticamente. Lo que antes eran simples agendas digitales hoy son plataformas que aprovechan sensores biométricos y cámaras de alta resolución. Entender que una app no es una web adaptada es el primer paso para el éxito.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 2 -->
+    <div class="module-card" style="--card-color:#7c3aed" onclick="toggleModule(this,'m2')">
+      <div class="module-icon">🎯</div>
+      <div class="module-title">Objetivos Estratégicos</div>
+      <div class="module-desc">Los tres pilares: Definir, Estructurar y Escalar.</div>
+      <div class="module-badge">⏱ 2 min · Estrategia</div>
+      <div class="module-body" id="m2">
+        <ul class="detail-list">
+          <li><strong>Definir:</strong> Establecer el propósito real y el valor diferencial de la solución propuesta.</li>
+          <li><strong>Estructurar:</strong> Seguir un proceso lógico desde el concepto hasta el seguimiento post-lanzamiento.</li>
+          <li><strong>Escalar:</strong> Preparar el producto para las tendencias tecnológicas de 2026, incluyendo IA y 5G.</li>
+        </ul>
+        <div class="expert-tip"><strong>💡 Experto:</strong> Nuestros objetivos hoy son claros: aprender a definir soluciones basadas en necesidades reales, estructurar el desarrollo mediante procesos probados y asegurar que nuestras apps estén listas para la escala masiva que permiten las nuevas redes.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 3 -->
+    <div class="module-card" style="--card-color:#10b981" onclick="toggleModule(this,'m3')">
+      <div class="module-icon">📡</div>
+      <div class="module-title">Software Específico para Movilidad</div>
+      <div class="module-desc">Aprovechamiento único de sensores, biometría y conectividad.</div>
+      <div class="module-badge">⏱ 3 min · Hardware</div>
+      <div class="module-body" id="m3">
+        <ul class="detail-list">
+          <li>Aprovechamiento total de sensores (GPS, Cámara).</li>
+          <li>Uso de biometría para seguridad avanzada.</li>
+          <li>Diseño basado en gestos táctiles naturales.</li>
+          <li>Independencia parcial de la conexión a Internet.</li>
+        </ul>
+        <div class="expert-tip"><strong>💡 Experto:</strong> A diferencia del escritorio, aquí el GPS, la cámara y los sensores biométricos no son accesorios, son el corazón de la interacción.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 4 -->
+    <div class="module-card" style="--card-color:#f59e0b" onclick="toggleModule(this,'m4')">
+      <div class="module-icon">⚖️</div>
+      <div class="module-title">App Nativa vs Web Móvil</div>
+      <div class="module-desc">Comparativa técnica para elegir la tecnología correcta.</div>
+      <div class="module-badge">⏱ 4 min · Decisión técnica</div>
+      <div class="module-body" id="m4">
+        <!-- Table embedded -->
+        <div class="compare-wrap" style="margin-top:.5rem">
+          <table>
+            <thead>
+              <tr><th>Característica</th><th>App Nativa</th><th>Web Móvil</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Acceso</td><td>Descarga e instalación</td><td>Navegador y URL</td></tr>
+              <tr><td>Conexión</td><td>Funciona offline</td><td>Depende de Internet</td></tr>
+              <tr><td>Hardware</td><td>Acceso total a sensores</td><td>Acceso limitado o nulo</td></tr>
+              <tr><td>Experiencia</td><td>Fluida y alto rendimiento</td><td>Sujeta al navegador</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="expert-tip"><strong>💡 Experto:</strong> Si necesitan rendimiento extremo y uso offline, la nativa es reina. Si buscan accesibilidad universal rápida, la web responsiva es el camino, aunque con limitaciones de hardware.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 5 -->
+    <div class="module-card" style="--card-color:#ef4444" onclick="toggleModule(this,'m5')">
+      <div class="module-icon">🏪</div>
+      <div class="module-title">Categorías de Mercado</div>
+      <div class="module-desc">Entretenimiento, Social y Productividad: cada una con expectativas distintas.</div>
+      <div class="module-badge">⏱ 2 min · Mercado</div>
+      <div class="module-body" id="m5">
+        <ul class="detail-list">
+          <li><strong>Entretenimiento:</strong> Gráficos inmersivos (Netflix, Spotify).</li>
+          <li><strong>Sociales:</strong> Comunicación fluida (WhatsApp, Instagram).</li>
+          <li><strong>Productividad:</strong> Tareas rápidas y sin fricción (Notion, Office).</li>
+        </ul>
+        <div class="expert-tip"><strong>💡 Experto:</strong> Identificar tu categoría permite entender las expectativas del usuario. Un usuario de productividad busca velocidad, mientras que uno de entretenimiento espera una experiencia visualmente rica.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 6 -->
+    <div class="module-card" style="--card-color:#06b6d4" onclick="toggleModule(this,'m6')">
+      <div class="module-icon">🎨</div>
+      <div class="module-title">Diseño UX/UI</div>
+      <div class="module-desc">Wireframes, prototipos y la usabilidad como prioridad.</div>
+      <div class="module-badge">⏱ 4 min · Diseño</div>
+      <div class="module-body" id="m6">
+        <ul class="detail-list">
+          <li>Wireframes para validar flujos lógicos.</li>
+          <li>Prototipos interactivos para pruebas reales.</li>
+          <li>Diseño visual (UI) centrado en la marca.</li>
+          <li>Usabilidad como prioridad absoluta.</li>
+        </ul>
+        <div class="expert-tip"><strong>💡 Experto:</strong> El diseño no es solo estética; es función. Los wireframes nos permiten fallar rápido y barato antes de que una sola línea de código sea escrita. Un prototipo interactivo es la mejor herramienta de comunicación entre diseño y desarrollo.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 7 -->
+    <div class="module-card" style="--card-color:#8b5cf6" onclick="toggleModule(this,'m7')">
+      <div class="module-icon">📐</div>
+      <div class="module-title">Filosofía Mobile First</div>
+      <div class="module-desc">Diseñar primero para lo esencial: la pantalla más pequeña primero.</div>
+      <div class="module-badge">⏱ 3 min · Filosofía</div>
+      <div class="module-body" id="m7">
+        <ul class="detail-list">
+          <li>Concentración en la funcionalidad mínima viable.</li>
+          <li>Optimización de espacio en pantallas pequeñas.</li>
+          <li>Escalabilidad posterior a tablets y PC.</li>
+          <li>Eliminación de distracciones innecesarias.</li>
+        </ul>
+        <div class="expert-tip"><strong>💡 Experto:</strong> "Mobile First" no es solo una tendencia, es un ejercicio de disciplina. Al diseñar primero para móvil, nos obligamos a priorizar lo que realmente importa al usuario.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 8 -->
+    <div class="module-card" style="--card-color:#f97316" onclick="toggleModule(this,'m8')">
+      <div class="module-icon">🌐</div>
+      <div class="module-title">Ecosistemas: iOS vs Android</div>
+      <div class="module-desc">Perfiles de usuario y prioridades de cada plataforma.</div>
+      <div class="module-badge">⏱ 3 min · Plataformas</div>
+      <div class="module-body" id="m8">
+        <div class="compare-wrap" style="margin-top:.5rem">
+          <table>
+            <thead>
+              <tr><th>Plataforma</th><th>Perfil de Usuario</th><th>Prioridad</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>iOS (Apple)</td><td>Perfil socioeconómico alto. Habituado a pagar.</td><td>Detalles y consistencia visual.</td></tr>
+              <tr><td>Android (Google)</td><td>Mercado masivo y diverso. Explorador de ideas.</td><td>Funcionalidad y ruptura de paradigmas.</td></tr>
+              <tr><td>Windows Phone</td><td>Perfil corporativo y práctico.</td><td>Simplicidad y navegación limpia.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="expert-tip"><strong>💡 Experto:</strong> Si tu objetivo es monetizar mediante descarga directa, iOS suele ser más rentable. Si buscas volumen y alcance masivo para publicidad o servicios, Android es el mercado indiscutible.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 9 -->
+    <div class="module-card" style="--card-color:#14b8a6" onclick="toggleModule(this,'m9')">
+      <div class="module-icon">🔮</div>
+      <div class="module-title">El Horizonte 2026</div>
+      <div class="module-desc">IA On-Device y el poder del 5G como nuevos pilares.</div>
+      <div class="module-badge">⏱ 2 min · Tendencias</div>
+      <div class="module-body" id="m9">
+        <ul class="detail-list">
+          <li><strong>IA "On-Device":</strong> La IA se ejecuta en el terminal para mayor privacidad y respuesta instantánea.</li>
+          <li><strong>Poder del 5G:</strong> Experiencias en tiempo real sin latencia y cargas pesadas instantáneas.</li>
+        </ul>
+        <div class="expert-tip"><strong>💡 Experto:</strong> En 2026, la IA no es un extra, es el núcleo. Veremos apps que infieren necesidades sin formularios. El 5G permitirá que la realidad aumentada y los datos masivos fluyan como si fueran locales.</div>
+      </div>
+    </div>
+
+    <!-- Módulo 10 -->
+    <div class="module-card" style="--card-color:#ec4899" onclick="toggleModule(this,'m10')">
+      <div class="module-icon">📊</div>
+      <div class="module-title">Resumen de Pilares</div>
+      <div class="module-desc">Los tres conceptos clave que todo desarrollador de apps debe dominar.</div>
+      <div class="module-badge">⏱ 2 min · Síntesis</div>
+      <div class="module-body" id="m10">
+        <ul class="detail-list">
+          <li><strong>Decisión Tecnológica:</strong> Nativo para rendimiento, Híbrido para eficiencia de costos.</li>
+          <li><strong>Diseño Centrado en UX:</strong> Mobile First y validación constante con usuarios reales.</li>
+          <li><strong>Monetización Estratégica:</strong> Modelos Freemium alineados al perfil de plataforma.</li>
+        </ul>
+        <blockquote style="margin-top:1rem;padding:.75rem 1rem;border-left:3px solid var(--accent2);font-style:italic;font-size:.88rem;color:var(--text-muted);">
+          "Una app exitosa no es la que tiene más funciones, sino la que simplifica un proceso real de forma intuitiva."
+        </blockquote>
+      </div>
+    </div>
+
+  </div><!-- /modules-grid -->
+</section>
+
+<!-- ======================== PROCESO INTERACTIVO ======================== -->
+<section id="proceso">
+  <h2 class="section-title">🔄 El <span>Proceso</span> de Desarrollo</h2>
+  <p class="section-desc">Haz clic en cada etapa para descubrir qué sucede en ella. Una transición lógica desde la idea hasta el seguimiento post-lanzamiento.</p>
+
+  <div class="timeline">
+    <div class="timeline-step active" onclick="showStep(0,this)">
+      <div class="step-dot">💡</div>
+      <div class="step-label">Concepto</div>
+    </div>
+    <div class="timeline-step" onclick="showStep(1,this)">
+      <div class="step-dot">📋</div>
+      <div class="step-label">Definición</div>
+    </div>
+    <div class="timeline-step" onclick="showStep(2,this)">
+      <div class="step-dot">🎨</div>
+      <div class="step-label">Diseño</div>
+    </div>
+    <div class="timeline-step" onclick="showStep(3,this)">
+      <div class="step-dot">💻</div>
+      <div class="step-label">Codificación</div>
+    </div>
+    <div class="timeline-step" onclick="showStep(4,this)">
+      <div class="step-dot">🚀</div>
+      <div class="step-label">Lanzamiento</div>
+    </div>
+  </div>
+
+  <div id="step-detail" class="visible"></div>
+</section>
+
+<!-- ======================== ARQUITECTURA 3D ======================== -->
+<section id="arquitectura">
+  <h2 class="section-title">🏗️ <span>Arquitectura</span> Tecnológica</h2>
+  <p class="section-desc">Selecciona un tipo de app para explorar sus características en 3D. ¿Cuál es la mejor para tu proyecto?</p>
+
+  <div class="arch-cards">
+    <div class="arch-card selected" onclick="selectArch(this, 'native')">
+      <div class="arch-icon">📦</div>
+      <div class="arch-name">Nativa</div>
+      <div class="arch-tagline">Máximo rendimiento y acceso total a sensores.</div>
+      <div class="arch-features">
+        <div class="arch-feature">SDKs de Java (Android) o Swift (iOS)</div>
+        <div class="arch-feature">Acceso total a GPS, cámara, biometría</div>
+        <div class="arch-feature">Funciona offline sin limitaciones</div>
+        <div class="arch-feature">Ideal para juegos y apps premium</div>
+        <div class="arch-feature">Mayor costo: dos equipos de desarrollo</div>
+      </div>
+    </div>
+    <div class="arch-card" onclick="selectArch(this,'webapp')">
+      <div class="arch-icon">🌐</div>
+      <div class="arch-name">Webapp</div>
+      <div class="arch-tagline">Sin instalación. HTML/JS desde el navegador.</div>
+      <div class="arch-features">
+        <div class="arch-feature">Acceso vía URL, sin tiendas de apps</div>
+        <div class="arch-feature">HTML, CSS, JavaScript estándar</div>
+        <div class="arch-feature">Rendimiento limitado por el navegador</div>
+        <div class="arch-feature">Ideal para contenido y portales</div>
+        <div class="arch-feature">Menor costo y despliegue rápido</div>
+      </div>
+    </div>
+    <div class="arch-card" onclick="selectArch(this,'hybrid')">
+      <div class="arch-icon">🔀</div>
+      <div class="arch-name">Híbrida</div>
+      <div class="arch-tagline">Un solo código para múltiples plataformas.</div>
+      <div class="arch-features">
+        <div class="arch-feature">React Native (JavaScript) o Flutter (Dart)</div>
+        <div class="arch-feature">Contenedores nativos con lógica web</div>
+        <div class="arch-feature">Rendimiento cercano al nativo</div>
+        <div class="arch-feature">iOS y Android desde un solo equipo</div>
+        <div class="arch-feature">Reducción de costos significativa</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frameworks comparison -->
+  <div style="margin-top:3rem">
+    <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1.5rem;">🛠️ Comparativa de Frameworks Híbridos</h3>
+    <div class="modules-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+      <div class="module-card" style="--card-color:#61dafb">
+        <div class="module-icon">⚛️</div>
+        <div class="module-title">React Native</div>
+        <div class="module-desc">JavaScript. Popularizado por Instagram. Rendimiento cercano al nativo con gran comunidad.</div>
+      </div>
+      <div class="module-card" style="--card-color:#54c5f8">
+        <div class="module-icon">🐦</div>
+        <div class="module-title">Flutter</div>
+        <div class="module-desc">Dart (Google). Diseños atractivos mediante un sistema de widgets potentes y consistentes.</div>
+      </div>
+      <div class="module-card" style="--card-color:#00bcd4">
+        <div class="module-icon">🪟</div>
+        <div class="module-title">Xamarin (C#)</div>
+        <div class="module-desc">Ideal para entornos corporativos Microsoft (MS Teams). Integración profunda con .NET.</div>
+      </div>
+      <div class="module-card" style="--card-color:#4e8ef7">
+        <div class="module-icon">⚡</div>
+        <div class="module-title">Ionic</div>
+        <div class="module-desc">Para rapidez en el desarrollo web. Angular/React/Vue en contenedor nativo.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== MONETIZACIÓN ======================== -->
+<section id="monetizacion">
+  <h2 class="section-title">💰 Monetización <span>Inteligente</span></h2>
+  <p class="section-desc">El modelo de negocio es tan importante como el producto. Elige el que se alinea a tu plataforma y audiencia.</p>
+
+  <div class="monetization-wrap">
+    <!-- Donut chart animated -->
+    <div class="donut-chart">
+      <svg viewBox="0 0 120 120">
+        <!-- Freemium 60% -->
+        <circle class="donut-segment"
+          cx="60" cy="60" r="45"
+          stroke="#38b6ff"
+          stroke-dasharray="169.6 282.74"
+          stroke-dashoffset="0"
+          onclick="highlightMono('Freemium','60%','El modelo estándar de oro: descarga gratuita para atraer volumen y funciones de pago para generar ingresos recurrentes.')"
+        />
+        <!-- Pago 25% -->
+        <circle class="donut-segment"
+          cx="60" cy="60" r="45"
+          stroke="#7c3aed"
+          stroke-dasharray="70.7 282.74"
+          stroke-dashoffset="-169.6"
+          onclick="highlightMono('Pago','25%','Descarga de pago directa. Cada vez más exclusiva para nichos de alta utilidad (apps profesionales, juegos premium).')"
+        />
+        <!-- Publicidad 15% -->
+        <circle class="donut-segment"
+          cx="60" cy="60" r="45"
+          stroke="#f59e0b"
+          stroke-dasharray="42.41 282.74"
+          stroke-dashoffset="-240.3"
+          onclick="highlightMono('Publicidad','15%','Avisos mediante AdMob. Muy tentador pero peligroso: si es intrusivo, destruye la retención.')"
+        />
+      </svg>
+      <div class="donut-center">
+        <div class="donut-center-num" id="donut-num">60%</div>
+        <div class="donut-center-label" id="donut-lbl">Freemium</div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="mono-legend">
+      <div class="legend-item" onclick="highlightMono('Freemium','60%','El modelo estándar de oro.')" style="cursor:pointer">
+        <div class="legend-dot" style="background:#38b6ff"></div>
+        <div class="legend-info">
+          <div class="legend-name">Freemium</div>
+          <div class="legend-pct">60% del mercado · Descarga gratuita + funciones premium</div>
+        </div>
+      </div>
+      <div class="legend-item" onclick="highlightMono('Pago','25%','Para nichos de alta utilidad.')" style="cursor:pointer">
+        <div class="legend-dot" style="background:#7c3aed"></div>
+        <div class="legend-info">
+          <div class="legend-name">Pago Directo</div>
+          <div class="legend-pct">25% del mercado · Precio de descarga fijo</div>
+        </div>
+      </div>
+      <div class="legend-item" onclick="highlightMono('Publicidad','15%','Cuidado con la intrusión.')" style="cursor:pointer">
+        <div class="legend-dot" style="background:#f59e0b"></div>
+        <div class="legend-info">
+          <div class="legend-name">Publicidad (AdMob)</div>
+          <div class="legend-pct">15% del mercado · Ingresos por avisos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extra detail cards -->
+  <div class="modules-grid" style="margin-top:2rem;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+    <div class="module-card" style="--card-color:#38b6ff">
+      <div class="module-icon">🛒</div>
+      <div class="module-title">In-app Purchases</div>
+      <div class="module-desc">Venta de filtros, suscripciones o ítems extra. Reducen la fricción de pago al máximo.</div>
+    </div>
+    <div class="module-card" style="--card-color:#7c3aed">
+      <div class="module-icon">🔁</div>
+      <div class="module-title">Suscripciones</div>
+      <div class="module-desc">Generación de flujo de caja predecible. El modelo más sostenible a largo plazo.</div>
+    </div>
+    <div class="module-card" style="--card-color:#f59e0b">
+      <div class="module-icon">📢</div>
+      <div class="module-title">Publicidad AdMob</div>
+      <div class="module-desc">Avisos automáticos. Cuidado con la intrusión: puede matar la retención si se abusa.</div>
+    </div>
+    <div class="module-card" style="--card-color:#ef4444">
+      <div class="module-icon">🍎</div>
+      <div class="module-title">Comisión de Tiendas</div>
+      <div class="module-desc">Apple y Google cobran el 30% de cada transacción. Factorízalo siempre en tu modelo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== FLASHCARDS ======================== -->
+<section id="flashcards">
+  <h2 class="section-title">🃏 <span>Flashcards</span> de Repaso</h2>
+  <p class="section-desc">Haz clic para voltear cada tarjeta y comprobar que dominas los conceptos clave.</p>
+
+  <div class="flashcards-wrap">
+    <!-- FC 1 -->
+    <div class="flashcard" onclick="flipCard(this)">
+      <div class="flashcard-inner">
+        <div class="card-front"><div class="card-term">UX</div><div class="card-hint">Toca para definición</div></div>
+        <div class="card-back"><div class="card-def">User Experience: la experiencia completa del usuario al interactuar con la app, incluyendo usabilidad, accesibilidad y satisfacción.</div></div>
+      </div>
+    </div>
+    <!-- FC 2 -->
+    <div class="flashcard" onclick="flipCard(this)">
+      <div class="flashcard-inner">
+        <div class="card-front"><div class="card-term">Mobile First</div><div class="card-hint">Toca para definición</div></div>
+        <div class="card-back"><div class="card-def">Filosofía de diseño que prioriza la versión móvil antes que la de escritorio, forzando a concentrarse en lo esencial.</div></div>
+      </div>
+    </div>
+    <!-- FC 3 -->
+    <div class="flashcard" onclick="flipCard(this)">
+      <div class="flashcard-inner">
+        <div class="card-front"><div class="card-term">Wireframe</div><div class="card-hint">Toca para definición</div></div>
+        <div class="card-back"><div class="card-def">Boceto esquemático de la interfaz que define la estructura y flujo sin elementos visuales definitivos. Permite fallar barato.</div></div>
+      </div>
+    </div>
+    <!-- FC 4 -->
+    <div class="flashcard" onclick="flipCard(this)">
+      <div class="flashcard-inner">
+        <div class="card-front"><div class="card-term">Freemium</div><div class="card-hint">Toca para definición</div></div>
+        <div class="card-back"><div class="card-def">Modelo de monetización: descarga gratuita + funciones premium de pago. El estándar de oro del mercado (60% de apps).</div></div>
+      </div>
+    </div>
+    <!-- FC 5 -->
+    <div class="flashcard" onclick="flipCard(this)">
+      <div class="flashcard-inner">
+        <div class="card-front"><div class="card-term">IA On-Device</div><div class="card-hint">Toca para definición</div></div>
+        <div class="card-back"><div class="card-def">Inteligencia Artificial que se ejecuta directamente en el dispositivo del usuario, sin enviar datos a la nube. Mayor privacidad y velocidad.</div></div>
+      </div>
+    </div>
+    <!-- FC 6 -->
+    <div class="flashcard" onclick="flipCard(this)">
+      <div class="flashcard-inner">
+        <div class="card-front"><div class="card-term">Flutter</div><div class="card-hint">Toca para definición</div></div>
+        <div class="card-back"><div class="card-def">Framework de Google en lenguaje Dart para crear apps híbridas con diseños atractivos mediante un potente sistema de widgets.</div></div>
+      </div>
+    </div>
+    <!-- FC 7 -->
+    <div class="flashcard" onclick="flipCard(this)">
+      <div class="flashcard-inner">
+        <div class="card-front"><div class="card-term">MVP</div><div class="card-hint">Toca para definición</div></div>
+        <div class="card-back"><div class="card-def">Minimum Viable Product: versión con las funciones mínimas para lanzar al mercado y validar la idea con usuarios reales.</div></div>
+      </div>
+    </div>
+    <!-- FC 8 -->
+    <div class="flashcard" onclick="flipCard(this)">
+      <div class="flashcard-inner">
+        <div class="card-front"><div class="card-term">Metodología Personas</div><div class="card-hint">Toca para definición</div></div>
+        <div class="card-back"><div class="card-def">Técnica de UX: creación de perfiles ficticios pero realistas de usuarios objetivo para guiar decisiones de diseño basadas en comportamientos reales.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== QUIZ ======================== -->
+<section id="quiz-section">
+  <div id="quiz-wrap">
+    <div class="quiz-header">
+      <div class="quiz-title">🎯 Quiz de Evaluación</div>
+      <div class="quiz-progress-label" id="q-progress-label">Pregunta 1 de 15</div>
+    </div>
+    <div class="quiz-progress-bar-wrap">
+      <div class="quiz-progress-bar-fill" id="q-bar" style="width:6.67%"></div>
+    </div>
+    <div id="quiz-question">Cargando pregunta...</div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div id="quiz-feedback"></div>
+    <div class="quiz-nav">
+      <button class="btn-quiz" id="btn-next" onclick="nextQuestion()" style="display:none">Siguiente →</button>
+    </div>
+  </div>
+
+  <div id="quiz-result">
+    <div class="result-score" id="result-score">0/15</div>
+    <div class="result-msg" id="result-msg">Calculando resultado...</div>
+    <div class="result-badges" id="result-badges"></div>
+    <div style="margin-top:2rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-quiz primary" onclick="restartQuiz()">🔄 Intentar de nuevo</button>
+      <button class="btn-quiz" onclick="document.getElementById('contenido').scrollIntoView({behavior:'smooth'})">📚 Repasar contenido</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== LOGROS ======================== -->
+<section id="logros">
+  <h2 class="section-title">🏆 <span>Logros</span> y Gamificación</h2>
+  <p class="section-desc">Tu progreso se guarda automáticamente. ¡Desbloquea todas las insignias!</p>
+
+  <div id="gamification-section">
+    <div class="badges-grid" id="badges-grid">
+      <div class="badge-item" id="badge-explorer" data-label="Explorador">
+        <div class="badge-icon">🔍</div>
+        <div class="badge-label">Explorador<br><small>Abre 3 módulos</small></div>
+      </div>
+      <div class="badge-item" id="badge-scholar" data-label="Estudioso">
+        <div class="badge-icon">📚</div>
+        <div class="badge-label">Estudioso<br><small>Abre todos los módulos</small></div>
+      </div>
+      <div class="badge-item" id="badge-flipper" data-label="Memorizador">
+        <div class="badge-icon">🃏</div>
+        <div class="badge-label">Memorizador<br><small>Voltea 5 flashcards</small></div>
+      </div>
+      <div class="badge-item" id="badge-quizzer" data-label="Quiz Master">
+        <div class="badge-icon">🎯</div>
+        <div class="badge-label">Quiz Master<br><small>Completa el quiz</small></div>
+      </div>
+      <div class="badge-item" id="badge-ace" data-label="Excelente">
+        <div class="badge-icon">🌟</div>
+        <div class="badge-label">Excelente<br><small>Score ≥ 80% en el quiz</small></div>
+      </div>
+      <div class="badge-item" id="badge-architect" data-label="Arquitecto">
+        <div class="badge-icon">🏗️</div>
+        <div class="badge-label">Arquitecto<br><small>Explora las 3 arquitecturas</small></div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-pts">0</div>
+        <div class="stat-card-label">Puntos totales</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-modules">0/10</div>
+        <div class="stat-card-label">Módulos abiertos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-cards">0/8</div>
+        <div class="stat-card-label">Flashcards vistas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-streak">0</div>
+        <div class="stat-card-label">Días de racha 🔥</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" id="stat-badges">0/6</div>
+        <div class="stat-card-label">Logros obtenidos</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ====================================================
+     FOOTER
+==================================================== -->
+<footer>
+  <p><strong>Estrategia y Diseño de Apps Móviles 2026</strong> · Guía Integral para el Éxito en el Ecosistema Digital</p>
+  <p style="margin-top:.5rem">📧 estrategia@mobile2026.com &nbsp;·&nbsp; 🌐 www.guiamobile.com</p>
+</footer>
+
+<!-- Glossary panel -->
+<div id="overlay" onclick="closeGlossary()"></div>
+<div id="glossary-panel">
+  <div class="glossary-header">
+    <div class="glossary-title">📖 Glosario Técnico</div>
+    <button id="glossary-close" onclick="closeGlossary()">✕</button>
+  </div>
+  <div class="gloss-item"><div class="gloss-term">UX (User Experience)</div><div class="gloss-def">Experiencia completa del usuario al interactuar con la app: usabilidad, accesibilidad y satisfacción emocional.</div></div>
+  <div class="gloss-item"><div class="gloss-term">UI (User Interface)</div><div class="gloss-def">Componente visual de la app: colores, tipografía, iconos, botones. Es lo que el usuario ve y toca.</div></div>
+  <div class="gloss-item"><div class="gloss-term">Wireframe</div><div class="gloss-def">Boceto esquemático de la interfaz que define estructura y flujo sin diseño visual definitivo.</div></div>
+  <div class="gloss-item"><div class="gloss-term">MVP</div><div class="gloss-def">Minimum Viable Product. Versión con funcionalidad mínima para validar la idea en el mercado real.</div></div>
+  <div class="gloss-item"><div class="gloss-term">Freemium</div><div class="gloss-def">Modelo de negocio: descarga gratuita con funciones premium de pago. 60% del mercado actual.</div></div>
+  <div class="gloss-item"><div class="gloss-term">Mobile First</div><div class="gloss-def">Filosofía de diseño que prioriza la experiencia móvil antes que la de escritorio.</div></div>
+  <div class="gloss-item"><div class="gloss-term">React Native</div><div class="gloss-def">Framework de Facebook/Meta en JavaScript para crear apps híbridas con rendimiento cercano al nativo.</div></div>
+  <div class="gloss-item"><div class="gloss-term">Flutter</div><div class="gloss-def">Framework de Google en lenguaje Dart con un poderoso sistema de widgets para apps multiplataforma.</div></div>
+  <div class="gloss-item"><div class="gloss-term">IA On-Device</div><div class="gloss-def">Inteligencia Artificial que se ejecuta localmente en el dispositivo. Mayor privacidad y velocidad de respuesta.</div></div>
+  <div class="gloss-item"><div class="gloss-term">5G</div><div class="gloss-def">Quinta generación de redes móviles. Latencia muy baja y velocidades masivas que habilitan nuevas experiencias.</div></div>
+  <div class="gloss-item"><div class="gloss-term">AdMob</div><div class="gloss-def">Plataforma de publicidad de Google para monetizar apps mediante anuncios integrados.</div></div>
+  <div class="gloss-item"><div class="gloss-term">In-app Purchase</div><div class="gloss-def">Compra realizada dentro de la app: filtros, suscripciones, ítems virtuales o funciones extra.</div></div>
+  <div class="gloss-item"><div class="gloss-term">Buyer Persona</div><div class="gloss-def">Perfil ficticio pero realista del usuario objetivo. Se usa para tomar decisiones de diseño y marketing basadas en datos reales.</div></div>
+  <div class="gloss-item"><div class="gloss-term">SDK</div><div class="gloss-def">Software Development Kit. Conjunto de herramientas para desarrollar apps en una plataforma específica (Android SDK, iOS SDK).</div></div>
+</div>
+
+<!-- Buttons -->
+<button id="glossary-btn" onclick="showGlossary()" title="Abrir glosario">📖</button>
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Ir arriba">▲</button>
+
+<!-- ====================================================
+     JAVASCRIPT
+==================================================== -->
+<script>
+/* =============================================
+   STATE (persisted via localStorage)
+   ============================================= */
+const KEY = 'appsmoviles2026';
+let state = JSON.parse(localStorage.getItem(KEY) || '{}');
+if (!state.points)       state.points = 0;
+if (!state.modulesOpen)  state.modulesOpen = [];
+if (!state.cardsFlipped) state.cardsFlipped = 0;
+if (!state.badges)       state.badges = [];
+if (!state.quizBest)     state.quizBest = 0;
+if (!state.archExplored) state.archExplored = [];
+if (!state.lastVisit)    state.lastVisit = null;
+
+// Streak logic
+const today = new Date().toDateString();
+if (state.lastVisit !== today) {
+  const yest = new Date(); yest.setDate(yest.getDate()-1);
+  if (state.lastVisit === yest.toDateString()) {
+    state.streak = (state.streak||0) + 1;
+  } else {
+    state.streak = 1;
+  }
+  state.lastVisit = today;
+  save();
+}
+
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+/* =============================================
+   POINTS
+   ============================================= */
+function addPoints(n, el) {
+  state.points += n;
+  document.getElementById('pts-display').textContent = state.points;
+  document.getElementById('stat-pts').textContent = state.points;
+  save();
+  if (el) showPointsPop(n, el);
+}
+
+function showPointsPop(n, el) {
+  const rect = el.getBoundingClientRect();
+  const pop = document.createElement('div');
+  pop.className = 'points-pop';
+  pop.textContent = '+' + n + ' pts';
+  pop.style.left = (rect.left + rect.width/2 - 30) + 'px';
+  pop.style.top  = (rect.top + window.scrollY) + 'px';
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 1200);
+}
+
+/* =============================================
+   BADGES
+   ============================================= */
+const BADGE_DEFS = {
+  explorer:  { el:'badge-explorer',  cond: () => state.modulesOpen.length >= 3 },
+  scholar:   { el:'badge-scholar',   cond: () => state.modulesOpen.length >= 10 },
+  flipper:   { el:'badge-flipper',   cond: () => state.cardsFlipped >= 5 },
+  quizzer:   { el:'badge-quizzer',   cond: () => state.quizCompleted },
+  ace:       { el:'badge-ace',       cond: () => state.quizBest >= 0.8 },
+  architect: { el:'badge-architect', cond: () => state.archExplored.length >= 3 }
+};
+
+function checkBadges() {
+  let newCount = 0;
+  for (const [id, def] of Object.entries(BADGE_DEFS)) {
+    if (!state.badges.includes(id) && def.cond()) {
+      state.badges.push(id);
+      addPoints(50);
+      document.getElementById(def.el).classList.add('earned');
+      newCount++;
+    } else if (state.badges.includes(id)) {
+      document.getElementById(def.el).classList.add('earned');
+    }
+  }
+  if (newCount) save();
+  document.getElementById('stat-badges').textContent = state.badges.length + '/6';
+}
+
+/* =============================================
+   DARK MODE
+   ============================================= */
+if (state.dark) { document.body.classList.add('dark'); document.getElementById('dark-toggle').textContent = '☀️'; }
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  state.dark = document.body.classList.contains('dark');
+  document.getElementById('dark-toggle').textContent = state.dark ? '☀️' : '🌙';
+  save();
+}
+
+/* =============================================
+   SCROLL PROGRESS
+   ============================================= */
+window.addEventListener('scroll', () => {
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = (window.scrollY / total) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  // Scroll top button
+  document.getElementById('scroll-top').classList.toggle('visible', window.scrollY > 400);
+  // Nav active
+  updateNavActive();
+});
+
+function updateNavActive() {
+  const sections = ['contenido','proceso','arquitectura','monetizacion','quiz-section','logros'];
+  const links = document.querySelectorAll('nav a');
+  let current = '';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 120) current = id;
+  });
+  links.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+  });
+}
+
+/* =============================================
+   MODULES (accordion)
+   ============================================= */
+let openModules = new Set(state.modulesOpen);
+
+function toggleModule(card, id) {
+  const isOpen = card.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.module-card.open').forEach(c => c.classList.remove('open'));
+  if (!isOpen) {
+    card.classList.add('open');
+    if (!openModules.has(id)) {
+      openModules.add(id);
+      state.modulesOpen = [...openModules];
+      addPoints(10, card);
+      document.getElementById('stat-modules').textContent = openModules.size + '/10';
+      checkBadges();
+      save();
+    }
+  }
+}
+
+/* =============================================
+   PROCESS TIMELINE
+   ============================================= */
+const STEPS = [
+  {
+    icon:'💡', title: 'Concepto',
+    desc: 'El punto de partida: identificar el problema real que tu app va a resolver.',
+    points: [
+      'Investigación de necesidades del mercado',
+      'Análisis de competencia existente',
+      'Definición del valor diferencial único',
+      'Primera evaluación de viabilidad técnica y comercial'
+    ],
+    tip: 'No se puede empezar a programar sin pasar por la conceptualización. Cada etapa reduce el riesgo de fracaso comercial y técnico.'
+  },
+  {
+    icon:'📋', title: 'Definición',
+    desc: 'Estructurar el "quién" y el "por qué" antes de diseñar una sola pantalla.',
+    points: [
+      'Comprobar viabilidad técnica y comercial antes de invertir recursos',
+      'Definir perfiles de usuario (Metodología "Personas")',
+      'Mapear el "Viaje del Usuario" completo',
+      'Establecer métricas de éxito (KPIs) claras'
+    ],
+    tip: 'Usar metodologías como Buyer Personas nos ayuda a no diseñar basándonos en suposiciones, sino en datos y comportamientos reales.'
+  },
+  {
+    icon:'🎨', title: 'Diseño UX/UI',
+    desc: 'Del esquema al prototipo interactivo con Mobile First como filosofía central.',
+    points: [
+      'Wireframes para validar flujos lógicos sin costo de desarrollo',
+      'Prototipos interactivos para pruebas con usuarios reales',
+      'Diseño visual (UI) centrado en la identidad de marca',
+      'Usabilidad y accesibilidad como prioridad absoluta'
+    ],
+    tip: 'Los wireframes nos permiten fallar rápido y barato antes de que una sola línea de código sea escrita. El diseño no es solo estética; es función.'
+  },
+  {
+    icon:'💻', title: 'Codificación',
+    desc: 'El corazón lógico de la app: integración de servicios, APIs y corrección de errores.',
+    points: [
+      'Integración de servicios externos y APIs',
+      'Corrección rigurosa de errores (bugs) y pruebas QA',
+      'Optimización de rendimiento en dispositivos reales',
+      'Implementación de analítica para seguimiento post-lanzamiento'
+    ],
+    tip: 'Herramientas como Firebase o App Store Connect nos dirán si el usuario realmente está usando la app como planeamos. La retroalimentación continua es esencial.'
+  },
+  {
+    icon:'🚀', title: 'Lanzamiento',
+    desc: 'El lanzamiento es el inicio del ciclo de vida, no el final.',
+    points: [
+      'Publicación en App Store y Google Play siguiendo sus guías',
+      'Monitoreo constante de estadísticas de uso y crashes',
+      'Recolección activa de reseñas y feedback de usuarios',
+      'Planificación de iteraciones y actualizaciones continuas'
+    ],
+    tip: 'La app no termina al publicarse; allí es donde realmente comienza su ciclo de vida. El éxito reside en el seguimiento constante tras el lanzamiento.'
+  }
+];
+
+function showStep(idx, el) {
+  document.querySelectorAll('.timeline-step').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  const s = STEPS[idx];
+  const det = document.getElementById('step-detail');
+  det.className = 'visible';
+  det.innerHTML = `
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
+      <div style="font-size:2.5rem">${s.icon}</div>
+      <div>
+        <h3 style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--text)">${s.title}</h3>
+        <p style="color:var(--text-muted);font-size:.9rem">${s.desc}</p>
+      </div>
+    </div>
+    <ul class="detail-list">
+      ${s.points.map(p=>`<li>${p}</li>`).join('')}
+    </ul>
+    <div class="expert-tip" style="margin-top:1rem"><strong>💡 Experto:</strong> ${s.tip}</div>
+  `;
+  addPoints(5, el);
+}
+
+// Init
+showStep(0, document.querySelector('.timeline-step'));
+
+/* =============================================
+   ARCHITECTURE CARDS
+   ============================================= */
+function selectArch(card, id) {
+  document.querySelectorAll('.arch-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  if (!state.archExplored.includes(id)) {
+    state.archExplored.push(id);
+    addPoints(15, card);
+    checkBadges();
+    save();
+  }
+}
+
+/* =============================================
+   MONETIZATION DONUT
+   ============================================= */
+function highlightMono(name, pct, desc) {
+  document.getElementById('donut-num').textContent = pct;
+  document.getElementById('donut-lbl').textContent = name;
+}
+
+/* =============================================
+   FLASHCARDS
+   ============================================= */
+function flipCard(card) {
+  card.classList.toggle('flipped');
+  if (card.classList.contains('flipped')) {
+    state.cardsFlipped++;
+    addPoints(5, card);
+    document.getElementById('stat-cards').textContent = Math.min(state.cardsFlipped,8) + '/8';
+    checkBadges();
+    save();
+  }
+}
+
+/* =============================================
+   QUIZ
+   ============================================= */
+const QUESTIONS = [
+  { q: '¿Cuál es la principal ventaja de una App Nativa sobre una Web Móvil?', opts:['Menor costo de desarrollo','Funciona offline y acceso total a sensores','No requiere instalación','Disponible en cualquier navegador'], ans:1, exp:'Las apps nativas funcionan offline y tienen acceso completo al hardware del dispositivo (GPS, cámara, biometría).' },
+  { q: '¿Qué filosofía prioriza diseñar primero para pantallas pequeñas?', opts:['Desktop First','Responsive Design','Mobile First','Adaptive Design'], ans:2, exp:'"Mobile First" nos obliga a concentrarnos en lo esencial antes de escalar a pantallas más grandes.' },
+  { q: '¿Qué modelo de monetización representa el 60% del mercado?', opts:['Pago directo','Publicidad AdMob','Freemium','Suscripción anual'], ans:2, exp:'El modelo Freemium (descarga gratuita + funciones premium de pago) es el estándar de oro actual.' },
+  { q: '¿Cuál es el lenguaje de programación de Flutter?', opts:['JavaScript','Swift','Dart','Kotlin'], ans:2, exp:'Flutter usa el lenguaje Dart, desarrollado también por Google.' },
+  { q: '¿Qué herramienta se usa para validar flujos lógicos SIN código?', opts:['SDK','API','Wireframe','AdMob'], ans:2, exp:'Los wireframes son bocetos esquemáticos que permiten fallar rápido y barato antes del desarrollo.' },
+  { q: '¿Qué característica diferencia al usuario de iOS del de Android según la presentación?', opts:['iOS: masivo y diverso / Android: corporativo','iOS: alto nivel socioeconómico / Android: masivo y diverso','Ambos tienen el mismo perfil','iOS: explorador / Android: premium'], ans:1, exp:'iOS tiene un perfil socioeconómico más alto y está habituado a pagar, mientras Android es un mercado masivo y diverso.' },
+  { q: '¿Qué comisión cobran Apple y Google por cada transacción en sus tiendas?', opts:['15%','20%','25%','30%'], ans:3, exp:'Tanto Apple App Store como Google Play cobran el 30% de cada transacción realizada en su plataforma.' },
+  { q: '¿Cuál de estas NO es una etapa del proceso de desarrollo de apps?', opts:['Conceptualización','Diseño UX/UI','Financiamiento externo','Lanzamiento'], ans:2, exp:'Las etapas son: Concepto, Definición, Diseño, Codificación y Lanzamiento. El financiamiento externo no es una etapa del proceso de desarrollo.' },
+  { q: '¿Qué es la IA "On-Device"?', opts:['IA en servidores en la nube','IA ejecutada directamente en el dispositivo del usuario','Una app de IA disponible en tiendas','Una API de inteligencia artificial'], ans:1, exp:'La IA On-Device procesa los datos localmente en el terminal, mejorando privacidad y eliminando la latencia de red.' },
+  { q: '¿Cuál es la definición de MVP en desarrollo de apps?', opts:['Most Valuable Product','Maximum Viable Performance','Minimum Viable Product','Mobile Virtual Platform'], ans:2, exp:'MVP = Minimum Viable Product: versión con funciones mínimas para lanzar al mercado y validar la idea con usuarios reales.' },
+  { q: '¿Qué framework fue "popularizado por Instagram" según la presentación?', opts:['Flutter','Ionic','Xamarin','React Native'], ans:3, exp:'React Native fue popularizado por Meta (Facebook/Instagram) y ofrece rendimiento cercano al nativo con JavaScript.' },
+  { q: 'La metodología "Personas" sirve para...', opts:['Gestionar equipos de desarrollo','Definir perfiles de usuario y el Viaje del Usuario','Establecer el precio de la app','Elegir el framework tecnológico'], ans:1, exp:'Las "Personas" son perfiles ficticios pero realistas de usuarios objetivo para guiar decisiones de diseño basadas en comportamientos reales.' },
+  { q: '¿Cuál es la primera etapa en el Proceso de Desarrollo de Apps?', opts:['Diseño UX','Conceptualización','Codificación','Investigación de mercado'], ans:1, exp:'La Conceptualización (o ideación) es siempre el primer paso: definir el problema y el valor diferencial antes de cualquier otra acción.' },
+  { q: '¿Qué tecnología de red permite "experiencias en tiempo real sin latencia" según la presentación?', opts:['Wi-Fi 6','Bluetooth 5','5G','4G LTE'], ans:2, exp:'El 5G permite cargas masivas instantáneas y latencias extremadamente bajas, habilitando realidad aumentada y datos en tiempo real.' },
+  { q: '¿Cuál es la clave mencionada sobre el ciclo de vida de una app tras su publicación?', opts:['La app está terminada cuando se publica','La publicación es el inicio, no el final del ciclo de vida','Publicar marca el fin del ciclo','Solo es necesario actualizarla una vez al año'], ans:1, exp:'"La app no termina al publicarse; allí es donde realmente comienza su ciclo de vida." El seguimiento y las iteraciones son continuos.' }
+];
+
+let qIdx = 0;
+let answered = false;
+let correctCount = 0;
+let userAnswers = [];
+
+function renderQuestion() {
+  const q = QUESTIONS[qIdx];
+  const total = QUESTIONS.length;
+  document.getElementById('q-progress-label').textContent = `Pregunta ${qIdx+1} de ${total}`;
+  document.getElementById('q-bar').style.width = ((qIdx/total)*100) + '%';
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-feedback').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+  answered = false;
+
+  const opts = document.getElementById('quiz-options');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => answerQuestion(i, btn);
+    opts.appendChild(btn);
+  });
+}
+
+function answerQuestion(chosen, btn) {
+  if (answered) return;
+  answered = true;
+  const q = QUESTIONS[qIdx];
+  const correct = chosen === q.ans;
+  const allBtns = document.querySelectorAll('.quiz-option');
+  allBtns.forEach((b,i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    if (i === chosen && !correct) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('quiz-feedback');
+  fb.style.display = 'block';
+  fb.className = correct ? 'correct' : 'wrong';
+  fb.innerHTML = (correct ? '✅ <strong>¡Correcto!</strong> ' : '❌ <strong>Incorrecto.</strong> ') + q.exp;
+  userAnswers.push(correct);
+  if (correct) {
+    correctCount++;
+    addPoints(20, btn);
+  }
+  document.getElementById('btn-next').style.display = 'inline-flex';
+}
+
+function nextQuestion() {
+  qIdx++;
+  if (qIdx < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    showQuizResult();
+  }
+}
+
+function showQuizResult() {
+  document.getElementById('quiz-wrap').style.display = 'none';
+  const res = document.getElementById('quiz-result');
+  res.style.display = 'block';
+  const pct = correctCount / QUESTIONS.length;
+  document.getElementById('result-score').textContent = `${correctCount}/${QUESTIONS.length}`;
+
+  let msg, badges = '';
+  if (pct >= 0.9)       { msg = '🌟 ¡Extraordinario! Dominas el tema completamente.'; badges += '<div style="font-size:2.5rem">🏆🌟🎯</div>'; }
+  else if (pct >= 0.7)  { msg = '🎯 ¡Muy bien! Tienes sólida comprensión del tema.'; badges += '<div style="font-size:2.5rem">🥈🎯</div>'; }
+  else if (pct >= 0.5)  { msg = '📚 Bien, pero hay conceptos que repasar.'; badges += '<div style="font-size:2.5rem">📚💪</div>'; }
+  else                  { msg = '💪 ¡Sigue estudiando! Repasa los módulos y vuelve a intentarlo.'; badges += '<div style="font-size:2.5rem">💪🔄</div>'; }
+
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-badges').innerHTML = badges;
+
+  addPoints(50); // completion bonus
+  state.quizCompleted = true;
+  if (pct > state.quizBest) state.quizBest = pct;
+  checkBadges();
+  save();
+}
+
+function restartQuiz() {
+  qIdx = 0; correctCount = 0; answered = false; userAnswers = [];
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-wrap').style.display = 'block';
+  renderQuestion();
+}
+
+/* =============================================
+   GLOSSARY
+   ============================================= */
+function showGlossary() {
+  document.getElementById('glossary-panel').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeGlossary() {
+  document.getElementById('glossary-panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+/* =============================================
+   INIT
+   ============================================= */
+function init() {
+  renderQuestion();
+  // Restore stats
+  document.getElementById('pts-display').textContent = state.points;
+  document.getElementById('stat-pts').textContent     = state.points;
+  document.getElementById('stat-modules').textContent = state.modulesOpen.length + '/10';
+  document.getElementById('stat-cards').textContent   = Math.min(state.cardsFlipped,8) + '/8';
+  document.getElementById('stat-streak').textContent  = state.streak || 1;
+  document.getElementById('stat-badges').textContent  = state.badges.length + '/6';
+  checkBadges();
+  // Init step detail with first step
+  showStep(0, document.querySelector('.timeline-step'));
+  // Smooth entrance animation for cards
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.module-card, .arch-card, .flashcard').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+}
+
+init();
+</script>
+</body>
+</html>

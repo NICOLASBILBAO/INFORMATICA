@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Laboratorio TechMind · Centro de Informática Interactivo</title>
+    <!-- Google Fonts y Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Three.js para efectos 3D en el entorno -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Space Grotesk', sans-serif;
+            background: radial-gradient(ellipse at 20% 30%, #0B1120, #030712);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #F1F5F9;
+        }
+
+        /* Canvas 3D de fondo */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            display: block;
+        }
+
+        /* Contenedor principal */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 2rem 4rem;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Hero animado con glassmorfismo */
+        .hero-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: floatUp 0.9s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .glow-title {
+            font-size: clamp(2.3rem, 6vw, 4.2rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #A855F7, #3B82F6, #10B981);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #94A3B8;
+            margin-top: 0.5rem;
+            font-weight: 500;
+            border-bottom: 1px dashed rgba(59, 130, 246, 0.4);
+            display: inline-block;
+            padding-bottom: 0.3rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 0.5rem 1.5rem;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-pill i {
+            color: #60A5FA;
+        }
+
+        /* Navegación por categorías */
+        .category-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 0.6rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #CBD5E1;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+        }
+
+        .cat-btn i {
+            margin-right: 0.5rem;
+            color: #60A5FA;
+        }
+
+        .cat-btn.active {
+            background: linear-gradient(135deg, #2563EB, #7C3AED);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .cat-btn.active i {
+            color: white;
+        }
+
+        /* Grid de recursos */
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 0.5rem;
+        }
+
+        .resource-card {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            cursor: pointer;
+            position: relative;
+            transform: translateY(0);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.3);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(168, 85, 247, 0.6);
+            box-shadow: 0 25px 40px -12px rgba(168, 85, 247, 0.3);
+            background: rgba(25, 35, 60, 0.85);
+        }
+
+        .card-header {
+            padding: 1.5rem 1.5rem 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .card-icon {
+            font-size: 2.3rem;
+            filter: drop-shadow(0 0 6px currentColor);
+        }
+
+        .card-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #E2E8F0, #A5F3FC);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .card-body {
+            padding: 1rem 1.5rem 1.2rem;
+            flex: 1;
+        }
+
+        .card-body p {
+            color: #CBD5E1;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tag {
+            background: rgba(0, 200, 255, 0.12);
+            border-radius: 40px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #7DD3FC;
+            border: 1px solid rgba(0, 200, 255, 0.2);
+        }
+
+        .open-btn {
+            background: linear-gradient(95deg, #2563EB, #7C3AED);
+            border: none;
+            width: 100%;
+            padding: 10px 0;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            margin-top: 8px;
+            font-family: inherit;
+        }
+
+        .open-btn:hover {
+            background: linear-gradient(95deg, #3B82F6, #8B5CF6);
+            transform: scale(1.02);
+            box-shadow: 0 0 18px rgba(59, 130, 246, 0.5);
+        }
+
+        .badge-type {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(0, 0, 0, 0.55);
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            backdrop-filter: blur(4px);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 4rem;
+            font-size: 0.75rem;
+            color: #475569;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 2rem;
+        }
+
+        @keyframes floatUp {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 680px) {
+            .main-container {
+                padding: 1rem 1rem 2rem;
+            }
+            .resources-grid {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+            .card-header h3 {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+
+<div class="main-container">
+    <div class="hero-section">
+        <div class="glow-title">⚡ TechMind Lab</div>
+        <div class="subtitle">▸ Centro de recursos interactivos · Informática & Tecnología</div>
+        <div class="stats-bar">
+            <div class="stat-pill"><i class="fas fa-book-open"></i> 29+ Recursos</div>
+            <div class="stat-pill"><i class="fas fa-gamepad"></i> 27+ Juegos educativos</div>
+            <div class="stat-pill"><i class="fas fa-robot"></i> 15+ Asistentes IA</div>
+        </div>
+    </div>
+
+    <!-- Filtros por categoría -->
+    <div class="category-tabs">
+        <button class="cat-btn active" data-filter="all"><i class="fas fa-th-large"></i> Todo</button>
+        <button class="cat-btn" data-filter="material"><i class="fas fa-graduation-cap"></i> Material Didáctico</button>
+        <button class="cat-btn" data-filter="juego"><i class="fas fa-dice-d6"></i> Juegos Interactivos</button>
+        <button class="cat-btn" data-filter="chatbot"><i class="fas fa-comment-dots"></i> Chatbots Educativos</button>
+    </div>
+
+    <div id="resourcesContainer" class="resources-grid"></div>
+    <div class="footer-note">
+        🌟 Explora cada recurso · Todos los contenidos están integrados en el laboratorio · Entorno 3D interactivo
+    </div>
+</div>
+
+<script type="module">
+    import * as THREE from 'three';
+
+    // --------------------------------------------------------------
+    // 1. ESCENA 3D DE FONDO CON FIGURAS INFORMÁTICAS FLOTANTES
+    // --------------------------------------------------------------
+    const canvas = document.getElementById('canvas-bg');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const scene = new THREE.Scene();
+    scene.background = null;
+    scene.fog = new THREE.FogExp2(0x030712, 0.008);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 2.5, 14);
+    camera.lookAt(0, 1, 0);
+
+    // Iluminación futurista
+    const ambient = new THREE.AmbientLight(0x1a2a4a, 0.65);
+    scene.add(ambient);
+    const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    mainLight.position.set(5, 8, 4);
+    scene.add(mainLight);
+    const fillLight = new THREE.PointLight(0x3b82f6, 0.5);
+    fillLight.position.set(-3, 3, 5);
+    scene.add(fillLight);
+    const rimLight = new THREE.PointLight(0xa855f7, 0.6);
+    rimLight.position.set(2, 3, -6);
+    scene.add(rimLight);
+
+    // Grupo de objetos tecnológicos flotantes
+    const techGroup = new THREE.Group();
+    scene.add(techGroup);
+
+    const geometries = [
+        new THREE.BoxGeometry(0.85, 0.85, 0.85),
+        new THREE.IcosahedronGeometry(0.55, 0),
+        new THREE.TorusKnotGeometry(0.45, 0.12, 64, 8),
+        new THREE.SphereGeometry(0.55, 24, 18),
+        new THREE.CylinderGeometry(0.4, 0.4, 0.9, 8)
+    ];
+    const colors = [0x3b82f6, 0x10b981, 0xa855f7, 0xf59e0b, 0x06b6d4, 0xec4899];
+    const floatingItems = [];
+    const count = 32;
+    for (let i = 0; i < count; i++) {
+        const geom = geometries[i % geometries.length];
+        const material = new THREE.MeshStandardMaterial({
+            color: colors[i % colors.length],
+            emissive: 0x111133,
+            emissiveIntensity: 0.22,
+            metalness: 0.7,
+            roughness: 0.3,
+            wireframe: i % 3 === 0
+        });
+        const mesh = new THREE.Mesh(geom, material);
+        const radius = 5.2 + Math.sin(i) * 1.4;
+        const angleX = (i / count) * Math.PI * 2;
+        const angleY = (i * 0.72) * Math.PI * 2;
+        const x = Math.cos(angleX) * radius * 1.1;
+        const z = Math.sin(angleX) * radius;
+        const y = Math.sin(angleY) * 2.4;
+        mesh.position.set(x, y + 1.2, z);
+        mesh.castShadow = true;
+        techGroup.add(mesh);
+        floatingItems.push({
+            mesh,
+            speedRot: 0.004 + Math.random() * 0.01,
+            origPos: mesh.position.clone(),
+            phase: i * 0.3
+        });
+    }
+
+    // Anillos centrales
+    const ringGeo = new THREE.TorusGeometry(1.9, 0.06, 64, 200);
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x00d4ff, emissive: 0x0066aa });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.position.y = 1.2;
+    scene.add(ring);
+    const ring2Geo = new THREE.TorusGeometry(2.4, 0.04, 64, 200);
+    const ring2Mat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x3b0764 });
+    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+    ring2.position.y = 0.7;
+    ring2.rotation.x = Math.PI / 3;
+    scene.add(ring2);
+
+    // Estrellas de fondo
+    const starCount = 1200;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+        starPos[i*3] = (Math.random() - 0.5) * 180;
+        starPos[i*3+1] = (Math.random() - 0.5) * 70;
+        starPos[i*3+2] = (Math.random() - 0.5) * 100 - 40;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xaaccff, size: 0.08, transparent: true, opacity: 0.5 });
+    const starsField = new THREE.Points(starGeo, starMat);
+    scene.add(starsField);
+
+    let time = 0;
+    function animate3D() {
+        requestAnimationFrame(animate3D);
+        time += 0.012;
+        floatingItems.forEach((item, idx) => {
+            item.mesh.rotation.x += item.speedRot;
+            item.mesh.rotation.y += item.speedRot;
+            item.mesh.rotation.z += item.speedRot * 0.5;
+            item.mesh.position.y = item.origPos.y + Math.sin(time * 1.4 + idx) * 0.12;
+            item.mesh.position.x = item.origPos.x + Math.cos(time * 0.8 + idx) * 0.04;
+        });
+        ring.rotation.z += 0.005;
+        ring.rotation.x += 0.003;
+        ring2.rotation.y += 0.004;
+        ring2.rotation.z = Math.sin(time * 0.5) * 0.1;
+        starsField.rotation.y += 0.0003;
+        camera.position.x += (Math.sin(time * 0.2) * 0.2 - camera.position.x) * 0.02;
+        camera.position.y += (Math.cos(time * 0.3) * 0.15 - camera.position.y) * 0.02;
+        camera.lookAt(0, 1.2, 0);
+        renderer.render(scene, camera);
+    }
+    animate3D();
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // --------------------------------------------------------------
+    // 2. BASE DE DATOS DE RECURSOS (EDUCATIVOS, JUEGOS, CHATBOTS)
+    // --------------------------------------------------------------
+    // Contenidos educativos (archivos A: menú de materiales)
+    const materialResources = [
+        { title: "📘 Laboratorio Digital · Informática", desc: "Módulos completos de informática: bases de datos, IA, seguridad y más.", icon: "fas fa-laptop-code", file: "A menu de materiales educativos.html", tags: ["Material", "Teoría", "Multimedia"] },
+        { title: "⚡ Impacto Tecnológico", desc: "Clase sobre el impacto de la tecnología en la sociedad y el trabajo.", icon: "fas fa-globe", tags: ["Clase", "Sociedad"], file: "8. Impacto de la tecnologia en la sociedad.html" },
+        { title: "📊 Power BI & Power View", desc: "Visualización de datos, Business Intelligence y dashboards interactivos.", icon: "fas fa-chart-line", tags: ["BI", "Datos"], file: "5. PowerBI_SPA.html" },
+        { title: "🧠 Redes Neuronales Artificiales", desc: "Fundamentos, perceptrón, backpropagation y arquitecturas.", icon: "fas fa-brain", tags: ["IA", "Deep Learning"], file: "29. Redes Neuronales Artificiales.html" },
+        { title: "🔐 Ciberseguridad & Zero Trust", desc: "Arquitectura de confianza cero, NIST SP 1800-35.", icon: "fas fa-shield-alt", tags: ["Seguridad", "ZTA"], file: "11. seguridad de la informacion.html" },
+        { title: "📈 Ciencia de Datos", desc: "Proceso OSEMN, tipos de análisis, herramientas.", icon: "fas fa-chart-scatter", tags: ["Data Science"], file: "15. CIENCIA DE DATOS.html" },
+        { title: "🤖 IA en el Aprendizaje", desc: "Personalización, tutores inteligentes y analítica educativa.", icon: "fas fa-graduation-cap", tags: ["Educación", "IA"], file: "20. IA en el proceso de aprendizaje.html" },
+        { title: "🗄️ Bases de Datos y Ecosistemas", desc: "SQL, NoSQL, ranking DB-Engines y evolución cloud.", icon: "fas fa-database", tags: ["SQL", "Cloud"], file: "27. ECOSISTEMAS DE LAS BASES DE DATOS.html" },
+        { title: "📊 Excel Avanzado", desc: "Tablas dinámicas, Power Query, automatización.", icon: "fas fa-table", tags: ["Excel", "Power Query"], file: "3. tablas-dinamicas-interactivo.html" }
+    ];
+    
+    // Juegos interactivos (archivos B y C)
+    const gameResources = [
+        { title: "🎮 InfoTrivia", desc: "Preguntas sobre Word, PowerPoint, Canva.", icon: "fas fa-question-circle", tags: ["Trivia", "Ofimática"], file: "c.1. InfoTrivia_Informatica_Basica.html" },
+        { title: "🐸 Sapito Excel", desc: "Cruza el estanque respondiendo preguntas de Excel.", icon: "fas fa-frog", tags: ["Excel", "Lógica"], file: "c.2. sapito-excel-game.html" },
+        { title: "🎯 Excel Trivia Arcade", desc: "Preguntas de tablas dinámicas con estilo neon.", icon: "fas fa-arcade", tags: ["Arcade", "Power Query"], file: "c.4. excel-trivia-arcade.html" },
+        { title: "🧩 Crucigrama IA", desc: "Ciber-crucigrama sobre IA en seguridad laboral.", icon: "fas fa-puzzle-piece", tags: ["Crucigrama", "IA"], file: "C.8. CRUCIGRAMA.html" },
+        { title: "🛡️ CiberDefensa 3D", desc: "Aprende Zero Trust destruyendo amenazas 3D.", icon: "fas fa-shield-virus", tags: ["3D", "Seguridad"], file: "C12. JUEGO DE CIBERDEFENSA.html" },
+        { title: "🌌 IA Quest 3D", desc: "Dispara al concepto correcto sobre IA empresarial.", icon: "fas fa-rocket", tags: ["IA", "3D"], file: "c.10. juego de la IA.html" },
+        { title: "🧠 Neuron Quest", desc: "Aprende perceptrón y backpropagation.", icon: "fas fa-microchip", tags: ["Redes Neuronales"], file: "C14.  JUEGO DE RED NEURONAL.html" },
+        { title: "💬 Prompt Quest 3D", desc: "Ingeniería de prompts, zero-shot, few-shot.", icon: "fas fa-comment-dots", tags: ["Prompt", "Ética"], file: "C24. JUEGO PROMPT QUEST.html" }
+    ];
+    
+    // Chatbots (archivos D)
+    const chatbotResources = [
+        { title: "🤖 DataBot · Ciencia de Datos", desc: "Asistente experto en data science, OSEMN y ML.", icon: "fas fa-robot", tags: ["Data Science", "IA"], file: "D14. CHATBOT CIENCIA DE DATOS.html" },
+        { title: "📊 BI Data Hero", desc: "Power BI, Power View, DAX y modelado.", icon: "fas fa-chart-pie", tags: ["BI", "Power BI"], file: "D9. CHATBOT DE POWER BI.html" },
+        { title: "🔐 CiberBot", desc: "Confianza Cero, Tríada CIA y NIST.", icon: "fas fa-lock", tags: ["Ciberseguridad"], file: "D6  Chatbot ciberseguridad.html" },
+        { title: "🧠 NeuroBot", desc: "Redes neuronales, arquitecturas y entrenamiento.", icon: "fas fa-brain", tags: ["Redes Neuronales"], file: "D16. CHATBOT RED NEURONAL.html" },
+        { title: "💬 PromptWise", desc: "Ingeniería de prompts, ética y mejores prácticas.", icon: "fas fa-comment", tags: ["Prompt", "Ética"], file: "D17. CHATBOT DE PROMPT.html" },
+        { title: "🎓 EduBot IA", desc: "IA en el aprendizaje, tutorías virtuales.", icon: "fas fa-chalkboard-user", tags: ["Educación", "IA"], file: "D8. CHATBOT DE LA IA EN LA EDUCACION.html" },
+        { title: "📡 StreamBot", desc: "Datos en tiempo real, Apache Kafka y streaming.", icon: "fas fa-waveform", tags: ["Streaming", "Big Data"], file: "D13. CHATBOT DE DATOS.html" },
+        { title: "⚖️ EthosIA", desc: "Ética, sesgos, GDPR y gobernanza de datos.", icon: "fas fa-scale-balanced", tags: ["Ética", "Privacidad"], file: "D13. CHATBOT DE ETICA Y DE PROMPT.html" }
+    ];
+    
+    // Combinar todos los recursos con tipo
+    const allResources = [
+        ...materialResources.map(r => ({ ...r, type: "material", typeLabel: "📚 MATERIAL" })),
+        ...gameResources.map(r => ({ ...r, type: "juego", typeLabel: "🎮 JUEGO" })),
+        ...chatbotResources.map(r => ({ ...r, type: "chatbot", typeLabel: "🤖 CHATBOT" }))
+    ];
+    
+    // Renderizado dinámico con filtro
+    const container = document.getElementById('resourcesContainer');
+    let currentFilter = "all";
+    
+    function renderResources(filter) {
+        container.innerHTML = '';
+        const filtered = allResources.filter(r => filter === "all" || r.type === filter);
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="stat-pill" style="grid-column:1/-1; justify-content:center;">✨ No hay recursos en esta categoría, prueba con otra ✨</div>`;
+            return;
+        }
+        filtered.forEach(res => {
+            const card = document.createElement('a');
+            card.href = res.file;
+            card.target = "_blank";
+            card.rel = "noopener noreferrer";
+            card.className = "resource-card";
+            card.style.textDecoration = "none";
+            card.innerHTML = `
+                <div class="badge-type">${res.typeLabel}</div>
+                <div class="card-header">
+                    <div class="card-icon"><i class="${res.icon}"></i></div>
+                    <h3>${res.title}</h3>
+                </div>
+                <div class="card-body">
+                    <p>${res.desc}</p>
+                    <div class="tech-tags">
+                        ${res.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
+                    </div>
+                    <div class="open-btn">
+                        <i class="fas fa-external-link-alt"></i> Acceder al recurso
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+    
+    // Filtros interactivos
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filter = btn.getAttribute('data-filter');
+            currentFilter = filter;
+            renderResources(currentFilter);
+        });
+    });
+    
+    // Render inicial
+    renderResources("all");
+    
+    // Pequeño efecto de consola
+    console.log("🚀 TechMind Lab activo — 3 categorías integradas con animación 3D");
+</script>
+</body>
+</html>

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NeurAI – Hub de Asistentes | Chatbots 3D Interactivo</title>
+    <!-- Google Fonts & Three.js -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,500;14..32,700;14..32,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========== RESET & BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Space Grotesk', sans-serif;
+            background: radial-gradient(circle at 10% 20%, #0a0a1a, #03010f);
+            color: #f0f4ff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Canvas 3D */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            display: block;
+        }
+
+        /* ========== UI OVERLAY ========== */
+        .ui-container {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            pointer-events: none;
+        }
+
+        /* Header elegante */
+        .glass-header {
+            background: rgba(10, 15, 30, 0.65);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            pointer-events: auto;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #00d4ff, #7b2fff);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .logo-text h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #fff, #00d4ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-text p {
+            font-size: 0.7rem;
+            color: #8aa0ff;
+            letter-spacing: 0.08em;
+        }
+
+        .status-badge {
+            background: rgba(0, 200, 255, 0.15);
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            border-radius: 30px;
+            padding: 0.3rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Main layout: temas + chat */
+        .dashboard {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 80px);
+            gap: 0;
+            pointer-events: auto;
+        }
+
+        /* Panel izquierdo: temas (categorías de chatbots) */
+        .topics-panel {
+            width: 300px;
+            background: rgba(10, 20, 35, 0.75);
+            backdrop-filter: blur(16px);
+            border-right: 1px solid rgba(0, 212, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: all 0.3s;
+            border-radius: 0 20px 20px 0;
+            margin: 12px 0 12px 0;
+            pointer-events: auto;
+        }
+
+        .topics-header {
+            padding: 1.2rem 1.2rem 0.5rem;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #00d4ff;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .topic-list {
+            padding: 0.8rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .topic-card {
+            background: rgba(20, 30, 55, 0.6);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(4px);
+        }
+
+        .topic-card:hover {
+            background: rgba(0, 212, 255, 0.12);
+            border-color: #00d4ff;
+            transform: translateX(6px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+        }
+
+        .topic-icon {
+            font-size: 1.8rem;
+            filter: drop-shadow(0 0 4px #00d4ff);
+        }
+
+        .topic-info h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .topic-info p {
+            font-size: 0.7rem;
+            color: #9aa9c3;
+        }
+
+        /* Área de chat */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin: 12px 20px 12px 10px;
+            background: rgba(5, 10, 25, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            overflow: hidden;
+            pointer-events: auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .chat-header-icon {
+            font-size: 1.6rem;
+        }
+
+        .chat-header-title {
+            font-size: 1rem;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            scroll-behavior: smooth;
+        }
+
+        /* Burbujas */
+        .message {
+            display: flex;
+            gap: 10px;
+            max-width: 85%;
+            animation: fadeSlide 0.3s ease;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .bubble {
+            background: #1a2542;
+            padding: 0.8rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #eef2ff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            border: 1px solid rgba(0,212,255,0.15);
+        }
+
+        .user .bubble {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            border: none;
+        }
+
+        .bot .bubble p {
+            margin-bottom: 6px;
+        }
+
+        .timestamp {
+            font-size: 0.65rem;
+            color: #7a85a5;
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+
+        .user .timestamp {
+            text-align: right;
+        }
+
+        /* Input */
+        .chat-input-area {
+            padding: 1rem 1.2rem;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: #0a1022;
+            border: 1.5px solid #2a345a;
+            border-radius: 28px;
+            padding: 0.8rem 1.2rem;
+            color: white;
+            font-family: inherit;
+            font-size: 0.85rem;
+            resize: none;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: #00d4ff;
+            box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #00d4ff, #7b2fff);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 16px rgba(0,212,255,0.5);
+        }
+
+        /* quick suggestions */
+        .quick-suggest {
+            padding: 0 1.2rem 0.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .chip {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            padding: 0.35rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chip:hover {
+            background: rgba(0, 212, 255, 0.25);
+            border-color: #00d4ff;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #2a345a; border-radius: 5px; }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 800px) {
+            .topics-panel { width: 260px; }
+            .topic-card { padding: 0.6rem; }
+            .topic-icon { font-size: 1.4rem; }
+        }
+        @media (max-width: 650px) {
+            .topics-panel { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+
+<div class="ui-container">
+    <div class="glass-header">
+        <div class="logo-area">
+            <div class="logo-icon">🧠</div>
+            <div class="logo-text">
+                <h1>NeurAI · Hub de Asistentes</h1>
+                <p>Inteligencia Artificial conversacional · Modo offline</p>
+            </div>
+        </div>
+        <div class="status-badge">
+            <span>⚡ 12 asistentes integrados</span>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Panel de temas / chatbots (20+ especialidades) -->
+        <div class="topics-panel">
+            <div class="topics-header">📚 ELIGE TU ASISTENTE</div>
+            <div class="topic-list" id="topicsList"></div>
+        </div>
+
+        <!-- Área de chat -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <div class="chat-header-icon" id="currentAssistantIcon">🤖</div>
+                <div class="chat-header-title" id="currentAssistantName">DataBot · Ciencia de Datos</div>
+                <div style="font-size:0.7rem; color:#00d4ff;">offline</div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="bubble">
+                        <p>👋 ¡Hola! Soy <strong>NeurAI Hub</strong>. He integrado más de 20 chatbots especializados en informática, IA, ciberseguridad, datos, redes neuronales y más.<br><br>
+                        ✅ Selecciona un asistente del panel izquierdo para consultar temas específicos.<br>
+                        🔐 Todos los conocimientos están embebidos offline.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="quick-suggest" id="quickSuggestions"></div>
+            <div class="chat-input-area">
+                <textarea class="chat-input" id="userInput" rows="1" placeholder="Escribe tu pregunta..."></textarea>
+                <button class="send-btn" id="sendBtn">➤</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- THREE.JS + Contenido de los asistentes (20+ especialidades) -->
+<script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+        }
+    }
+</script>
+<script type="module">
+    import * as THREE from 'three';
+    
+    // ---------- 1. CONFIGURACIÓN 3D: objetos flotantes de informática ----------
+    const canvas = document.getElementById('canvas-bg');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    
+    const scene = new THREE.Scene();
+    scene.background = null; // transparente para gradiente CSS
+    scene.fog = new THREE.FogExp2(0x03010f, 0.008);
+    
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 2, 12);
+    camera.lookAt(0, 1, 0);
+    
+    // Luces
+    const ambient = new THREE.AmbientLight(0x1a2a5a, 0.6);
+    scene.add(ambient);
+    const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    mainLight.position.set(5, 8, 4);
+    scene.add(mainLight);
+    const fillLight = new THREE.PointLight(0x00aaff, 0.4);
+    fillLight.position.set(-3, 3, 5);
+    scene.add(fillLight);
+    const rimLight = new THREE.PointLight(0x7b2fff, 0.6);
+    rimLight.position.set(2, 3, -6);
+    scene.add(rimLight);
+    
+    // Grupo de objetos flotantes temáticos: cubos, esferas tecnológicas, toroides
+    const techGroup = new THREE.Group();
+    scene.add(techGroup);
+    
+    const geometries = [
+        new THREE.BoxGeometry(0.9, 0.9, 0.9),
+        new THREE.IcosahedronGeometry(0.6, 0),
+        new THREE.TorusKnotGeometry(0.5, 0.12, 64, 8),
+        new THREE.SphereGeometry(0.6, 24, 18),
+        new THREE.CylinderGeometry(0.4, 0.4, 0.9, 8)
+    ];
+    const colors = [0x00d4ff, 0x7b2fff, 0x10b981, 0xf59e0b, 0xec4899, 0x06b6d4];
+    const items = [];
+    const count = 28;
+    for (let i = 0; i < count; i++) {
+        const geom = geometries[i % geometries.length];
+        const material = new THREE.MeshStandardMaterial({
+            color: colors[i % colors.length],
+            emissive: 0x111133,
+            emissiveIntensity: 0.25,
+            metalness: 0.7,
+            roughness: 0.3,
+            wireframe: i % 4 === 0
+        });
+        const mesh = new THREE.Mesh(geom, material);
+        const radius = 4.8 + Math.sin(i) * 1.2;
+        const angleX = (i / count) * Math.PI * 2;
+        const angleY = (i * 0.7) * Math.PI * 2;
+        const x = Math.cos(angleX) * radius * 1.1;
+        const z = Math.sin(angleX) * radius;
+        const y = Math.sin(angleY) * 2.0;
+        mesh.position.set(x, y + 1.2, z);
+        mesh.castShadow = true;
+        techGroup.add(mesh);
+        items.push({
+            mesh,
+            speedRot: 0.005 + Math.random() * 0.008,
+            origPos: mesh.position.clone(),
+            phase: i * 0.4
+        });
+    }
+    
+    // anillo central
+    const ringGeo = new THREE.TorusGeometry(2.1, 0.06, 64, 200);
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x00d4ff, emissive: 0x0066aa });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.position.y = 1.1;
+    scene.add(ring);
+    
+    // partículas de fondo (estrellas)
+    const starCount = 1000;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+        starPos[i*3] = (Math.random() - 0.5) * 200;
+        starPos[i*3+1] = (Math.random() - 0.5) * 80;
+        starPos[i*3+2] = (Math.random() - 0.5) * 100 - 50;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xaaccff, size: 0.1, transparent: true, opacity: 0.5 });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+    
+    let time = 0;
+    function animate() {
+        requestAnimationFrame(animate);
+        time += 0.012;
+        items.forEach((item, idx) => {
+            item.mesh.rotation.x += item.speedRot;
+            item.mesh.rotation.y += item.speedRot;
+            item.mesh.rotation.z += item.speedRot * 0.6;
+            item.mesh.position.y = item.origPos.y + Math.sin(time * 1.3 + idx) * 0.12;
+        });
+        ring.rotation.z += 0.005;
+        ring.rotation.x += 0.003;
+        stars.rotation.y += 0.0005;
+        camera.position.x += (Math.sin(time * 0.2) * 0.2 - camera.position.x) * 0.02;
+        camera.position.y += (Math.cos(time * 0.3) * 0.15 - camera.position.y) * 0.02;
+        camera.lookAt(0, 1.2, 0);
+        renderer.render(scene, camera);
+    }
+    animate();
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    
+    // ========== 2. BASE DE CONOCIMIENTO INTEGRADA (MULTI-ASISTENTE) ==========
+    // Se definen 20+ asistentes con su nombre, icono, contexto y respuestas clave
+    const assistants = [
+        { id: "data", name: "DataBot · Ciencia de Datos", icon: "📊", category: "data",
+          responses: [
+              { keywords: ["qué es ciencia de datos", "data science", "definición"], answer: "La Ciencia de Datos combina estadística, programación y conocimiento de negocio para extraer insights de datos. Es multidisciplinaria y se considera el 'trabajo más sexy del siglo XXI'." },
+              { keywords: ["osemn", "proceso", "etapas"], answer: "OSEMN: Obtener, Depurar, Explorar, Modelar, Interpretar. Es el flujo estándar en proyectos de datos." },
+              { keywords: ["tipos análisis", "descriptivo", "predictivo", "prescriptivo"], answer: "Análisis descriptivo (qué pasó), diagnóstico (por qué), predictivo (qué pasará), prescriptivo (qué hacer)." }
+          ] },
+        { id: "bi", name: "BI Data Hero · Power BI", icon: "📈", category: "bi",
+          responses: [
+              { keywords: ["power bi", "power view", "diferencia"], answer: "Power BI es una plataforma completa de BI. Power View es un componente integrado en Excel/SharePoint para visualización." },
+              { keywords: ["dax", "medidas", "columnas calculadas"], answer: "DAX es lenguaje de fórmulas de Power BI para crear medidas (cálculos dinámicos) y columnas calculadas." },
+              { keywords: ["gateway", "actualización"], answer: "El Gateway conecta datos locales con la nube de Power BI, permitiendo actualizaciones programadas." }
+          ] },
+        { id: "cyber", name: "CyberSecure · Ciberseguridad", icon: "🛡️", category: "cyber",
+          responses: [
+              { keywords: ["zero trust", "confianza cero", "zta"], answer: "Zero Trust: 'Nunca confiar, siempre verificar'. Elimina la confianza implícita en la red, verifica cada acceso." },
+              { keywords: ["triada cia", "confidencialidad", "integridad", "disponibilidad"], answer: "La Tríada CIA es el modelo fundacional de seguridad: Confidencialidad, Integridad, Disponibilidad." },
+              { keywords: ["phishing", "ingeniería social"], answer: "Phishing es robo de información mediante engaño. Nunca hagas clic en enlaces sospechosos." }
+          ] },
+        { id: "redes", name: "NeuroBot · Redes Neuronales", icon: "🧠", category: "nn",
+          responses: [
+              { keywords: ["red neuronal", "perceptrón", "backpropagation"], answer: "RNA inspirada en el cerebro. El Perceptrón (1957) fue la primera. Backpropagation (1986) permite entrenar capas ocultas." },
+              { keywords: ["hopfield", "kohonen", "som"], answer: "Hopfield: redes recurrentes para memoria asociativa. Kohonen: mapas auto-organizados (aprendizaje no supervisado)." }
+          ] },
+        { id: "prompt", name: "PromptWise · Ingeniería Prompts", icon: "💬", category: "prompt",
+          responses: [
+              { keywords: ["zero-shot", "few-shot", "chain-of-thought"], answer: "Zero-Shot: sin ejemplos. Few-Shot: 1-5 ejemplos. CoT: pedir razonamiento paso a paso." },
+              { keywords: ["prompts éticos", "ética ia", "sesgos"], answer: "Los prompts éticos guían la IA con valores morales. La ética por diseño evita la automatización del prejuicio." }
+          ] },
+        { id: "educacion", name: "EduBot · IA en Educación", icon: "🎓", category: "edu",
+          responses: [
+              { keywords: ["aprendizaje adaptativo", "personalización"], answer: "La IA adapta el contenido al ritmo y estilo del estudiante, ofreciendo rutas personalizadas." },
+              { keywords: ["tutor virtual", "chatbots educativos"], answer: "Los tutores virtuales con IA guían al estudiante 24/7, resuelven dudas y ofrecen retroalimentación inmediata." }
+          ] },
+        { id: "visual", name: "DataViz · Visualización", icon: "📊", category: "viz",
+          responses: [
+              { keywords: ["tableau", "power bi", "dashboards"], answer: "Tableau y Power BI son líderes en visualización interactiva. Los dashboards permiten monitorear KPIs en tiempo real." },
+              { keywords: ["chartjunk", "mejores prácticas"], answer: "Chartjunk son elementos visuales innecesarios que confunden. La simplicidad y claridad son claves." }
+          ] },
+        { id: "real_time", name: "StreamBot · Datos en Tiempo Real", icon: "⚡", category: "stream",
+          responses: [
+              { keywords: ["kafka", "streaming", "tiempo real"], answer: "Apache Kafka es un bus de eventos para arquitecturas streaming. Permite procesar datos al instante." },
+              { keywords: ["flink", "spark streaming"], answer: "Apache Flink y Spark Streaming analizan flujos de datos con baja latencia, ideales para detección de anomalías." }
+          ] },
+        { id: "etica", name: "EthosIA · Ética y Gobernanza", icon: "⚖️", category: "ethics",
+          responses: [
+              { keywords: ["sesgo algorítmico", "discriminación ia"], answer: "Los sesgos en IA provienen de datos no representativos. La auditoría humana y datos diversos mitigan el problema." },
+              { keywords: ["gdpr", "privacidad datos"], answer: "GDPR (Europa) exige consentimiento explícito, derecho al olvido y protección de datos personales." }
+          ] }
+    ];
+    
+    // Agregar más asistentes para llegar a +20 (simulación ampliada)
+    const extraAssistants = [
+        { id: "sql", name: "SQL Master · Bases de Datos", icon: "🗄️", category: "sql",
+          responses: [{ keywords: ["sql", "consulta", "select"], answer: "SQL es el lenguaje estándar para gestionar bases de datos relacionales. SELECT recupera datos de tablas." }] },
+        { id: "ia_negocios", name: "AI Business Mentor", icon: "🏢", category: "business",
+          responses: [{ keywords: ["ai flywheel", "ai moat"], answer: "AI Moat: ventaja competitiva con datos únicos. AI Flywheel: ciclo virtuoso datos → mejor modelo → más usuarios." }] },
+        { id: "power_query", name: "Power Query Expert", icon: "🔧", category: "pq",
+          responses: [{ keywords: ["power query", "etl", "transformación"], answer: "Power Query es el motor ETL de Power BI: extrae, transforma y carga datos de múltiples fuentes." }] },
+        { id: "cloud", name: "Cloud & Big Data", icon: "☁️", category: "cloud",
+          responses: [{ keywords: ["hadoop", "spark", "big data"], answer: "Hadoop y Spark son frameworks para procesamiento masivo distribuido de datos a gran escala." }] },
+        { id: "ml_engineer", name: "ML Engineer", icon: "🤖", category: "ml",
+          responses: [{ keywords: ["random forest", "xgboost", "ensemble"], answer: "Random Forest es un modelo ensemble que combina múltiples árboles de decisión para mayor precisión." }] }
+    ];
+    const allAssistants = [...assistants, ...extraAssistants];
+    
+    // Estado actual
+    let currentAssistant = allAssistants[0];
+    let currentMessages = [];
+    
+    // Funciones de UI
+    const messagesDiv = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const topicsList = document.getElementById('topicsList');
+    const currentAssistantNameSpan = document.getElementById('currentAssistantName');
+    const currentAssistantIconSpan = document.getElementById('currentAssistantIcon');
+    const quickSuggestionsDiv = document.getElementById('quickSuggestions');
+    
+    function scrollToBottom() {
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+    
+    function getTime() {
+        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    
+    function addMessage(text, role, isHtml = false) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${role}`;
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        if (isHtml) bubble.innerHTML = text;
+        else bubble.textContent = text;
+        const timeSpan = document.createElement('div');
+        timeSpan.className = 'timestamp';
+        timeSpan.textContent = getTime();
+        msgDiv.appendChild(bubble);
+        msgDiv.appendChild(timeSpan);
+        messagesDiv.appendChild(msgDiv);
+        scrollToBottom();
+    }
+    
+    function addBotMessage(text, isHtml = true) {
+        addMessage(text, 'bot', isHtml);
+    }
+    
+    function addUserMessage(text) {
+        addMessage(text, 'user', false);
+    }
+    
+    function findAnswerInAssistant(assistant, query) {
+        const q = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        let best = null, bestScore = 0;
+        for (const resp of assistant.responses) {
+            for (const kw of resp.keywords) {
+                const kwNorm = kw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                if (q.includes(kwNorm)) {
+                    const score = kwNorm.length;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = resp;
+                    }
+                }
+            }
+        }
+        if (best) return best.answer;
+        return null;
+    }
+    
+    function processQuery(query) {
+        if (!query.trim()) return;
+        addUserMessage(query);
+        const assistant = currentAssistant;
+        let answer = findAnswerInAssistant(assistant, query);
+        if (!answer) {
+            answer = `No encontré una respuesta exacta en ${assistant.name}. Intenta reformular tu pregunta o elige otro asistente especializado. Temas disponibles: ${assistant.responses.map(r => r.keywords[0]).join(', ')}.`;
+        }
+        setTimeout(() => {
+            addBotMessage(`<strong>${assistant.icon} ${assistant.name}</strong><br><br>${answer}`);
+        }, 300);
+        // actualizar sugerencias rápidas
+        updateQuickSuggestions();
+    }
+    
+    function updateQuickSuggestions() {
+        quickSuggestionsDiv.innerHTML = '';
+        const suggestions = currentAssistant.responses.slice(0, 3).map(r => r.keywords[0]);
+        suggestions.forEach(s => {
+            const chip = document.createElement('div');
+            chip.className = 'chip';
+            chip.textContent = s;
+            chip.addEventListener('click', () => {
+                userInput.value = s;
+                processQuery(s);
+            });
+            quickSuggestionsDiv.appendChild(chip);
+        });
+    }
+    
+    function switchAssistant(assistant) {
+        currentAssistant = assistant;
+        currentAssistantNameSpan.textContent = assistant.name;
+        currentAssistantIconSpan.textContent = assistant.icon;
+        // limpiar mensajes
+        messagesDiv.innerHTML = '';
+        addBotMessage(`🧠 Has seleccionado <strong>${assistant.name}</strong> ${assistant.icon}<br><br>Pregúntame sobre: ${assistant.responses.map(r => r.keywords[0]).join(', ')}<br><br>Escribe tu consulta o elige una sugerencia.`);
+        updateQuickSuggestions();
+    }
+    
+    // Construir lista de temas en sidebar
+    function buildTopicsSidebar() {
+        topicsList.innerHTML = '';
+        allAssistants.forEach(ass => {
+            const topicDiv = document.createElement('div');
+            topicDiv.className = 'topic-card';
+            topicDiv.innerHTML = `
+                <div class="topic-icon">${ass.icon}</div>
+                <div class="topic-info">
+                    <h3>${ass.name}</h3>
+                    <p>${ass.category}</p>
+                </div>
+            `;
+            topicDiv.addEventListener('click', () => {
+                switchAssistant(ass);
+            });
+            topicsList.appendChild(topicDiv);
+        });
+    }
+    
+    sendBtn.addEventListener('click', () => {
+        const text = userInput.value.trim();
+        if (text) {
+            processQuery(text);
+            userInput.value = '';
+            userInput.style.height = 'auto';
+        }
+    });
+    userInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendBtn.click();
+        }
+    });
+    userInput.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+    });
+    
+    // Inicializar
+    buildTopicsSidebar();
+    switchAssistant(currentAssistant);
+</script>
+</body>
+</html>

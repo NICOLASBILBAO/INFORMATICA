@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Zero Trust Architecture · Plataforma educativa interactiva</title>
+    <!-- Fuentes modernas y librería ligera A-Frame para 3D -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* paleta pastel con contraste accesible */
+        :root {
+            --bg-soft: #fff9ef;
+            --card: #ffffff;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #8b5cf6;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --border-light: #e2e8f0;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, #eef2ff 0%, #fef9e6 100%);
+            border-radius: 2rem;
+            padding: 2rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255,255,240,0.8);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e293b, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.01em;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 1.5rem 0 1rem 0;
+            border-left: 5px solid var(--primary);
+            padding-left: 1rem;
+        }
+
+        h3 {
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* navegación tabs */
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-light);
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            color: var(--text-muted);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+
+        .tab-pane.active-pane {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* tarjetas y acordeones */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .accordion-item {
+            background: white;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            background: #fefce8;
+            padding: 1rem 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accordion-content {
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            display: none;
+            border-top: 1px solid var(--border-light);
+            background: #fff;
+        }
+
+        .accordion-content.show {
+            display: block;
+        }
+
+        /* cuestionario */
+        .quiz-question {
+            background: var(--card);
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .options label {
+            display: block;
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            background: #f1f5f9;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .options input:checked+span {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: 0.2s;
+        }
+
+        button.secondary {
+            background: var(--secondary);
+        }
+
+        .badge-area, .points-area {
+            background: #f1f5f9;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .medal {
+            background: #fde047;
+            border-radius: 2rem;
+            padding: 0.3rem 0.9rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        /* 3D scene */
+        .vr-container {
+            background: #eef2ff;
+            border-radius: 2rem;
+            overflow: hidden;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-md);
+        }
+
+        a-scene {
+            height: 400px;
+            width: 100%;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-light);
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+            h1 { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🔐 Arquitectura de Confianza Cero</h1>
+        <p style="margin-top: 0.5rem; font-size: 1.1rem;">Estrategias modernas basadas en NIST SP 1800-35 · Validación continua · Nunca confiar, siempre verificar</p>
+        <div class="points-area" id="pointsDisplay">
+            <span>⭐ Puntos: <strong id="pointValue">0</strong></span>
+            <span>🏅 Medallas: <span id="medalsList">Ninguna</span></span>
+        </div>
+    </header>
+
+    <!-- Tabs de navegación -->
+    <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="study">📖 Modo Estudio</button>
+        <button class="tab-btn" data-tab="quiz">📝 Evaluación + Gamificación</button>
+        <button class="tab-btn" data-tab="3d">🌀 Simulación 3D (Inmersión)</button>
+    </div>
+
+    <!-- PANEL ESTUDIO -->
+    <div id="studyPane" class="tab-pane active-pane">
+        <h2>📘 Contenido Fundamental</h2>
+        <div class="card-grid">
+            <div class="card"><h3>🛡️ Tríada CIA</h3><p><strong>Confidencialidad</strong>: acceso restringido.<br><strong>Integridad</strong>: datos no alterados.<br><strong>Disponibilidad</strong>: sistemas accesibles.</p></div>
+            <div class="card"><h3>📐 Riesgo: R = P x I</h3><p>Amenaza + Vulnerabilidad = Impacto. La base para decisiones dinámicas.</p></div>
+            <div class="card"><h3>🔄 Ciclo PHVA</h3><p>Planear, Hacer, Verificar, Actuar — mejora continua en seguridad.</p></div>
+        </div>
+
+        <h2>📌 Pilares de Confianza Cero (NIST SP 1800-35)</h2>
+        <div class="accordion-item">
+            <div class="accordion-header">🔍 Validación continua <span>▼</span></div>
+            <div class="accordion-content">Nunca se confía implícitamente; cada solicitud de acceso se verifica de nuevo en tiempo real.</div>
+        </div>
+        <div class="accordion-item">
+            <div class="accordion-header">🎯 Privilegio mínimo <span>▼</span></div>
+            <div class="accordion-content">Acceso restringido solo a lo estrictamente necesario para la tarea.</div>
+        </div>
+        <div class="accordion-item">
+            <div class="accordion-header">👁️ Visibilidad total <span>▼</span></div>
+            <div class="accordion-content">Monitoreo constante de todo el tráfico, incluyendo el lateral (Este-Oeste).</div>
+        </div>
+        <div class="accordion-item">
+            <div class="accordion-header">⚖️ Decisión basada en riesgo <span>▼</span></div>
+            <div class="accordion-content">La confianza se calcula dinámicamente según contexto (dispositivo, ubicación, comportamiento).</div>
+        </div>
+
+        <h2>📋 Marcos normativos y gobernanza</h2>
+        <table style="width:100%; border-collapse: collapse; background: white; border-radius: 1rem; overflow: hidden;">
+            <thead style="background:#e2e8f0;"><tr><th>Estándar</th><th>Descripción</th><th>Aplicabilidad</th></tr></thead>
+            <tbody>
+                <tr style="border-bottom:1px solid #ddd;"><td>ISO/IEC 27001</td><td>SGSI Global</td><td>Corporativo</td></tr>
+                <tr style="border-bottom:1px solid #ddd;"><td>MSPI (Colombia)</td><td>Modelo MinTIC</td><td>Sector Público</td></tr>
+                <tr><td>NIST CSF</td><td>Marco Ciberseguridad</td><td>Técnico/Operativo</td></tr>
+            </tbody>
+        </table>
+        <p style="margin-top:1rem; font-style:italic;">"Cambiar de la protección tradicional a la confianza cero requiere entender quién accede, a qué y por qué." – Alper Kerman</p>
+    </div>
+
+    <!-- PANEL CUESTIONARIO + GAMIFICACIÓN -->
+    <div id="quizPane" class="tab-pane">
+        <h2>🧠 Pon a prueba tu conocimiento</h2>
+        <p>Cada respuesta correcta suma 10 puntos. Consigue medallas al alcanzar 30, 60 y 90 puntos.</p>
+        <div id="quizContainer">
+            <!-- preguntas dinámicas JS -->
+        </div>
+        <button id="submitQuiz" style="margin-top: 1rem;">✅ Verificar respuestas</button>
+        <div id="quizFeedback" style="margin-top: 1rem; font-weight: 500;"></div>
+    </div>
+
+    <!-- PANEL 3D con A-Frame - representación visual de red de confianza cero -->
+    <div id="3dPane" class="tab-pane">
+        <h2>🌐 Visualización conceptual: Red de validación continua</h2>
+        <div class="vr-container">
+            <a-scene embedded background="color: #EFF6FF">
+                <a-box position="-2 0.5 -3" rotation="0 45 0" color="#3B82F6" opacity="0.8" 
+                       material="metalness:0.2; roughness:0.4" 
+                       animation="property: rotation; to: 0 405 0; loop: true; dur: 8000"></a-box>
+                <a-sphere position="2 0.5 -3" radius="0.5" color="#8B5CF6"
+                          animation="property: scale; to: 1.1 1.1 1.1; dir: alternate; loop: true; dur: 1000"></a-sphere>
+                <a-torus position="0 1.2 -4" radius="1.2" tube="0.1" color="#F59E0B"
+                         animation="property: rotation; to: 0 360 0; loop: true; dur: 6000"></a-torus>
+                <a-entity text="value: NUNCA CONFÍES, SIEMPRE VERIFICA; color: #1E293B; width: 4; align: center"
+                          position="0 2.2 -3"></a-entity>
+                <a-cylinder position="-1 -0.5 -2" radius="0.4" height="0.1" color="#10B981"></a-cylinder>
+                <a-cylinder position="1 -0.5 -2" radius="0.4" height="0.1" color="#10B981"></a-cylinder>
+                <!-- líneas dinámicas que simulan flujo validado -->
+                <a-entity position="0 0 -3">
+                    <a-ring radius="1.5" radius-inner="1.2" color="#3B82F6" opacity="0.5"
+                            animation="property: scale; to: 1.1 1.1 1.1; loop: true; dur: 2000"></a-ring>
+                </a-entity>
+                <a-light type="ambient" intensity="0.6"></a-light>
+                <a-light type="directional" intensity="0.8" position="2 5 3"></a-light>
+            </a-scene>
+        </div>
+        <p class="card" style="margin-top:0.5rem;">✨ Representación artística: en ZTA todo acceso verificado, dispositivos y usuarios reciben confianza dinámica. Anillos y esferas simbolizan microsegmentación.</p>
+    </div>
+    <footer>
+        📖 Basado en NIST SP 1800-35 · Arquitectura Zero Trust · Material educativo interactivo
+    </footer>
+</div>
+
+<script>
+    // -------------------- GAMIFICACIÓN + LOCALSTORAGE --------------------
+    let totalPoints = 0;
+    let medalsEarned = []; // guardar nombres de medallas
+
+    function loadProgress() {
+        const savedPoints = localStorage.getItem('zta_points');
+        const savedMedals = localStorage.getItem('zta_medals');
+        if(savedPoints !== null) totalPoints = parseInt(savedPoints);
+        if(savedMedals !== null) medalsEarned = JSON.parse(savedMedals);
+        updateUI();
+    }
+
+    function saveProgress() {
+        localStorage.setItem('zta_points', totalPoints);
+        localStorage.setItem('zta_medals', JSON.stringify(medalsEarned));
+    }
+
+    function addPoints(points) {
+        totalPoints += points;
+        checkMedals();
+        updateUI();
+        saveProgress();
+    }
+
+    function checkMedals() {
+        const newMedals = [];
+        if(totalPoints >= 30 && !medalsEarned.includes('🏅 Validador inicial')) newMedals.push('🏅 Validador inicial');
+        if(totalPoints >= 60 && !medalsEarned.includes('🎖️ Arquitecto Zero Trust')) newMedals.push('🎖️ Arquitecto Zero Trust');
+        if(totalPoints >= 90 && !medalsEarned.includes('🏆 Maestro de Confianza Cero')) newMedals.push('🏆 Maestro de Confianza Cero');
+        if(newMedals.length) {
+            medalsEarned.push(...newMedals);
+            alert(`🎉 ¡Medalla desbloqueada! ${newMedals.join(', ')}`);
+        }
+        if(totalPoints >= 30 && medalsEarned.length === 0) {
+            medalsEarned.push('🏅 Validador inicial');
+            alert('🏅 ¡Obtuviste la primera medalla: Validador inicial! Sigue sumando puntos.');
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('pointValue').innerText = totalPoints;
+        const medalsSpan = document.getElementById('medalsList');
+        if(medalsEarned.length === 0) medalsSpan.innerText = 'Ninguna';
+        else medalsSpan.innerText = medalsEarned.join(' · ');
+    }
+
+    // -------- CUESTIONARIO INTERACTIVO (5 preguntas, feedback inmediato) --------
+    const questions = [
+        { text: "¿Cuál de los siguientes NO es un pilar de la Tríada CIA?", options: ["Confidencialidad", "Integridad", "Disponibilidad", "Verificación continua"], correct: 3 },
+        { text: "Según NIST SP 1800-35, el modelo de Confianza Cero se basa en:", options: ["Perímetro fijo", "Validación continua y privilegio mínimo", "Antivirus central", "Contraseñas estáticas"], correct: 1 },
+        { text: "¿Qué significa ZTA?", options: ["Zona de Transferencia Automática", "Zero Trust Architecture", "Zetta Acceso Total", "Zona de Amenaza"], correct: 1 },
+        { text: "En entornos OT (Industrial), la prioridad de seguridad suele ser:", options: ["Confidencialidad", "Disponibilidad", "Integridad", "Anonimato"], correct: 1 },
+        { text: "Fórmula del riesgo: R = ____ × Impacto", options: ["Vulnerabilidad", "Probabilidad (o Amenaza)", "Activo", "Control"], correct: 1 }
+    ];
+
+    let alreadyAnsweredQuiz = false; // evitar puntos duplicados por re-submit (medida simple)
+
+    function renderQuiz() {
+        const container = document.getElementById('quizContainer');
+        if(!container) return;
+        let html = '';
+        questions.forEach((q, idx) => {
+            html += `<div class="quiz-question" data-qidx="${idx}">
+                        <p><strong>${idx+1}. ${q.text}</strong></p>
+                        <div class="options">`;
+            q.options.forEach((opt, optIdx) => {
+                html += `<label><input type="radio" name="q${idx}" value="${optIdx}"> <span>${opt}</span></label>`;
+            });
+            html += `</div><div class="fb-${idx}" style="font-size:0.85rem; margin-top:0.3rem;"></div></div>`;
+        });
+        container.innerHTML = html;
+        alreadyAnsweredQuiz = false;
+    }
+
+    function evaluateQuiz() {
+        if(alreadyAnsweredQuiz) {
+            document.getElementById('quizFeedback').innerHTML = "⚠️ Ya recibiste puntos por este intento. Recarga la página si quieres reintentar (los puntos se mantienen).";
+            return;
+        }
+        let score = 0;
+        for(let i=0; i<questions.length; i++) {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            const fbDiv = document.querySelector(`.fb-${i}`);
+            if(selected && parseInt(selected.value) === questions[i].correct) {
+                score++;
+                if(fbDiv) fbDiv.innerHTML = "✅ Correcto!";
+            } else {
+                if(fbDiv) fbDiv.innerHTML = `❌ Incorrecto. Respuesta correcta: ${questions[i].options[questions[i].correct]}`;
+            }
+        }
+        const earned = score * 10;
+        if(score > 0) {
+            addPoints(earned);
+            document.getElementById('quizFeedback').innerHTML = `🎉 Obtuviste ${score}/${questions.length} respuestas correctas. +${earned} puntos. Total: ${totalPoints}`;
+        } else {
+            document.getElementById('quizFeedback').innerHTML = `😓 Sin respuestas correctas. Revisa los conceptos y vuelve a intentarlo.`;
+        }
+        alreadyAnsweredQuiz = true;
+        saveProgress();
+    }
+
+    // Acordeones manuales
+    function initAccordions() {
+        const headers = document.querySelectorAll('.accordion-header');
+        headers.forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling;
+                content.classList.toggle('show');
+                const arrow = header.querySelector('span');
+                if(arrow) arrow.innerHTML = content.classList.contains('show') ? '▲' : '▼';
+            });
+        });
+    }
+
+    // TABS
+    function initTabs() {
+        const btns = document.querySelectorAll('.tab-btn');
+        const panes = {
+            study: document.getElementById('studyPane'),
+            quiz: document.getElementById('quizPane'),
+            '3d': document.getElementById('3dPane')
+        };
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                btns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                Object.values(panes).forEach(pane => pane.classList.remove('active-pane'));
+                if(tabId === 'quiz') panes.quiz.classList.add('active-pane');
+                else if(tabId === 'study') panes.study.classList.add('active-pane');
+                else if(tabId === '3d') panes['3d'].classList.add('active-pane');
+            });
+        });
+    }
+
+    // Inicialización completa
+    function init() {
+        loadProgress();
+        renderQuiz();
+        initAccordions();
+        initTabs();
+        document.getElementById('submitQuiz')?.addEventListener('click', evaluateQuiz);
+        // Si alguien intenta recargar la página, los puntos persisten.
+    }
+    init();
+</script>
+</body>
+</html>

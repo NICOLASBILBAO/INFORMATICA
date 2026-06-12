@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataBot — Asistente de Bases de Datos</title>
+<style>
+/* ═══════════════════════════════════════════
+   VARIABLES Y RESET
+═══════════════════════════════════════════ */
+:root {
+  --bg:          #f0f4f8;
+  --panel:       #ffffff;
+  --header:      #2d3a8c;
+  --header-text: #ffffff;
+  --bot-bubble:  #e8edf7;
+  --bot-text:    #1a2340;
+  --user-bubble: #4f6ef7;
+  --user-text:   #ffffff;
+  --chip-bg:     #e3e8fc;
+  --chip-text:   #2d3a8c;
+  --chip-hover:  #c9d2f8;
+  --input-bg:    #f7f9ff;
+  --border:      #d0d8f0;
+  --muted:       #6b7a99;
+  --accent:      #4f6ef7;
+  --danger:      #e05c5c;
+  --success:     #3ab07b;
+  --shadow:      0 4px 24px rgba(79,110,247,0.10);
+  --radius:      18px;
+  --radius-sm:   10px;
+  --font:        'Segoe UI', system-ui, -apple-system, sans-serif;
+  --transition:  0.18s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+/* ═══════════════════════════════════════════
+   CONTENEDOR PRINCIPAL
+═══════════════════════════════════════════ */
+#app {
+  width: 100%;
+  max-width: 680px;
+  background: var(--panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  height: min(700px, 96vh);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════════
+   CABECERA
+═══════════════════════════════════════════ */
+header {
+  background: var(--header);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+.avatar-header {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,0.35);
+}
+
+.header-info { flex: 1; }
+.header-info h1 { font-size: 1rem; font-weight: 700; color: var(--header-text); }
+.header-info p  { font-size: 0.75rem; color: rgba(255,255,255,0.72); margin-top: 1px; }
+
+.header-actions { display: flex; gap: 0.5rem; }
+
+.btn-header {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  padding: 0.38rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.btn-header:hover { background: rgba(255,255,255,0.28); }
+
+/* Contador de preguntas */
+.stat-pill {
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px;
+  padding: 0.28rem 0.75rem;
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.9);
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ═══════════════════════════════════════════
+   CHIPS DE CATEGORÍAS
+═══════════════════════════════════════════ */
+#chips-bar {
+  padding: 0.65rem 1rem;
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  background: #fafbff;
+  flex-shrink: 0;
+}
+
+.chip {
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  border: 1px solid #c5cef5;
+  border-radius: 20px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition);
+  user-select: none;
+}
+.chip:hover  { background: var(--chip-hover); transform: translateY(-1px); }
+.chip:active { transform: translateY(0); }
+
+/* ═══════════════════════════════════════════
+   ÁREA DE MENSAJES
+═══════════════════════════════════════════ */
+#chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  scroll-behavior: smooth;
+}
+
+#chat::-webkit-scrollbar { width: 5px; }
+#chat::-webkit-scrollbar-track { background: transparent; }
+#chat::-webkit-scrollbar-thumb { background: #c8d0ea; border-radius: 10px; }
+
+/* ── Mensaje genérico ── */
+.msg {
+  display: flex;
+  gap: 0.6rem;
+  max-width: 88%;
+  animation: aparecer 0.22s ease forwards;
+}
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Bot ── */
+.msg.bot  { align-self: flex-start; }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+.avatar-bot {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--header);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+  align-self: flex-end;
+}
+
+.bubble {
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius);
+  line-height: 1.6;
+  font-size: 0.88rem;
+}
+.msg.bot  .bubble {
+  background: var(--bot-bubble);
+  color: var(--bot-text);
+  border-bottom-left-radius: 4px;
+}
+.msg.user .bubble {
+  background: var(--user-bubble);
+  color: var(--user-text);
+  border-bottom-right-radius: 4px;
+}
+
+/* Chips dentro de burbuja */
+.bubble-chips {
+  display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem;
+}
+.bubble-chip {
+  background: rgba(79,110,247,0.12);
+  color: var(--accent);
+  border: 1px solid rgba(79,110,247,0.3);
+  border-radius: 16px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.bubble-chip:hover { background: rgba(79,110,247,0.22); }
+
+/* ── Indicador "escribiendo..." ── */
+.typing {
+  display: flex; align-items: center; gap: 4px;
+  padding: 0.55rem 0.85rem;
+}
+.typing span {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--muted);
+  animation: saltar 1s infinite;
+  display: inline-block;
+}
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.30s; }
+@keyframes saltar {
+  0%,60%,100% { transform: translateY(0); }
+  30%          { transform: translateY(-6px); }
+}
+
+/* ── Separador de categoría ── */
+.separador {
+  align-self: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+  background: #eef0f8;
+  border-radius: 12px;
+  padding: 0.2rem 0.8rem;
+  margin: 0.3rem 0;
+}
+
+/* ═══════════════════════════════════════════
+   ÁREA DE ENTRADA
+═══════════════════════════════════════════ */
+#input-area {
+  border-top: 1px solid var(--border);
+  padding: 0.85rem 1rem;
+  display: flex;
+  gap: 0.6rem;
+  background: var(--input-bg);
+  flex-shrink: 0;
+}
+
+#user-input {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 24px;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.88rem;
+  font-family: var(--font);
+  background: #fff;
+  color: var(--bot-text);
+  outline: none;
+  transition: border-color var(--transition);
+}
+#user-input:focus { border-color: var(--accent); }
+#user-input::placeholder { color: #a0aac0; }
+
+#btn-send {
+  background: var(--accent);
+  border: none;
+  border-radius: 50%;
+  width: 42px; height: 42px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--transition), transform var(--transition);
+  color: #fff;
+  font-size: 1.1rem;
+}
+#btn-send:hover  { background: #3a58e0; transform: scale(1.07); }
+#btn-send:active { transform: scale(0.96); }
+#btn-send:disabled { background: #b0b8d4; cursor: default; transform: none; }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE MÓVIL
+═══════════════════════════════════════════ */
+@media (max-width: 480px) {
+  body { padding: 0; }
+  #app { height: 100vh; border-radius: 0; border: none; max-width: 100%; }
+  .btn-header span { display: none; }
+  .header-actions .btn-header { padding: 0.38rem 0.55rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ══ CABECERA ══ -->
+  <header>
+    <div class="avatar-header" aria-hidden="true">🤖</div>
+    <div class="header-info">
+      <h1>DataBot</h1>
+      <p>Asistente de Bases de Datos · Modo offline</p>
+    </div>
+    <div class="header-actions">
+      <div class="stat-pill" id="stat-pill" title="Preguntas respondidas en esta sesión">
+        💬 <span id="contador">0</span>
+      </div>
+      <button class="btn-header" onclick="mostrarTemas()" title="Ver temas disponibles">
+        📚 <span>Temas</span>
+      </button>
+      <button class="btn-header" onclick="reiniciarChat()" title="Reiniciar conversación">
+        ↺ <span>Reiniciar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ CHIPS DE CATEGORÍAS ══ -->
+  <div id="chips-bar" role="navigation" aria-label="Categorías de temas"></div>
+
+  <!-- ══ MENSAJES ══ -->
+  <div id="chat" role="log" aria-live="polite" aria-label="Conversación"></div>
+
+  <!-- ══ ENTRADA ══ -->
+  <div id="input-area">
+    <input
+      type="text"
+      id="user-input"
+      placeholder="Escribe tu pregunta sobre bases de datos…"
+      autocomplete="off"
+      maxlength="200"
+      aria-label="Escribe tu pregunta"
+    />
+    <button id="btn-send" onclick="enviar()" aria-label="Enviar mensaje">➤</button>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+//  BASE DE CONOCIMIENTO — 25 pares Q&A en 5 categorías temáticas
+//  Cada entrada incluye: pregunta canónica, variantes (sinónimos),
+//  palabras clave y la respuesta.
+// ════════════════════════════════════════════════════════════════
+const BASE_CONOCIMIENTO = {
+
+  // ─── CATEGORÍA 1: Conceptos Fundamentales ───
+  "conceptos": {
+    label: "Conceptos Básicos",
+    emoji: "📖",
+    preguntas: [
+      {
+        canon: "¿Qué es una base de datos?",
+        variantes: ["define base de datos", "qué significa base de datos", "concepto de base de datos"],
+        keywords: ["qué es", "define", "significa", "concepto", "base de datos", "bd", "database"],
+        respuesta: "Una base de datos es una recopilación sistemática de datos estructurados almacenados electrónicamente y gestionada mediante un Sistema de Administración de Base de Datos (DBMS). Permite almacenar, consultar, actualizar y eliminar información de forma organizada, eficiente y segura."
+      },
+      {
+        canon: "¿Qué es un DBMS?",
+        variantes: ["qué es un sistema de gestión", "qué significa DBMS", "para qué sirve un DBMS"],
+        keywords: ["dbms", "sistema de gestión", "sistema de administración", "gestor", "sgbd"],
+        respuesta: "Un DBMS (Database Management System) o Sistema de Gestión de Bases de Datos es el software que actúa como intermediario entre los usuarios y los datos almacenados. Ejemplos populares son Oracle, MySQL, PostgreSQL y MongoDB."
+      },
+      {
+        canon: "¿Qué diferencia hay entre datos e información?",
+        variantes: ["diferencia datos información", "datos vs información", "qué son los datos"],
+        keywords: ["diferencia", "datos", "información", "dato", "raw"],
+        respuesta: "Los datos son hechos crudos sin contexto, como números o palabras sueltas. La información es el resultado de procesar, organizar e interpretar esos datos para darles significado útil. Las bases de datos almacenan datos y los DBMS los transforman en información."
+      },
+      {
+        canon: "¿Cuáles son los tipos de bases de datos?",
+        variantes: ["tipos de bases de datos", "clasificación de bases de datos", "qué tipos de bd existen"],
+        keywords: ["tipos", "clasificación", "clases", "categorías", "relacional", "nosql", "tipos de bd"],
+        respuesta: "Los principales tipos son: Relacionales (SQL), que organizan datos en tablas; NoSQL, que incluyen documentos (MongoDB), clave-valor (Redis), columnares y grafos; y Cloud-native como Snowflake. Cada tipo es óptimo para diferentes casos de uso."
+      },
+      {
+        canon: "¿Para qué sirven las bases de datos en una empresa?",
+        variantes: ["utilidad de las bases de datos", "para qué se usan las bd", "importancia bases de datos empresas"],
+        keywords: ["para qué", "sirven", "utilidad", "importancia", "empresa", "organizacional", "negocio"],
+        respuesta: "Las bases de datos permiten a las empresas almacenar millones de registros sin perder rendimiento, garantizar la integridad de la información y analizar datos para tomar decisiones estratégicas. Son el motor de los dashboards de Business Intelligence y los modelos predictivos."
+      }
+    ]
+  },
+
+  // ─── CATEGORÍA 2: Modelo Relacional ───
+  "relacional": {
+    label: "Modelo Relacional",
+    emoji: "🔗",
+    preguntas: [
+      {
+        canon: "¿Qué es el modelo relacional?",
+        variantes: ["qué es modelo relacional", "explica modelo relacional", "en qué consiste el modelo relacional"],
+        keywords: ["modelo relacional", "relacional", "relaciones", "tablas relacionadas"],
+        respuesta: "El modelo relacional organiza los datos en tablas (relaciones) compuestas por filas (registros) y columnas (atributos). Las tablas se conectan entre sí mediante claves para evitar la redundancia y mantener la coherencia de los datos."
+      },
+      {
+        canon: "¿Qué es una clave primaria?",
+        variantes: ["qué es primary key", "para qué sirve la llave primaria", "qué es pk"],
+        keywords: ["clave primaria", "primary key", "pk", "llave primaria", "identificador único"],
+        respuesta: "Una clave primaria (Primary Key) es un campo o conjunto de campos que identifica de forma única a cada registro en una tabla. No puede contener valores nulos ni duplicados, garantizando que cada fila sea distinguible de las demás."
+      },
+      {
+        canon: "¿Qué son las propiedades ACID?",
+        variantes: ["qué significa ACID", "propiedades ACID en bases de datos", "explica ACID"],
+        keywords: ["acid", "atomicidad", "consistencia", "aislamiento", "durabilidad", "transacción"],
+        respuesta: "ACID son las cuatro propiedades que garantizan la fiabilidad de las transacciones: Atomicidad (todo o nada), Consistencia (siempre en estado válido), Aislamiento (transacciones independientes) y Durabilidad (cambios permanentes tras el commit). Son el estándar en bases de datos relacionales."
+      },
+      {
+        canon: "¿Qué es la normalización?",
+        variantes: ["qué significa normalizar", "para qué sirve normalizar una bd", "formas normales"],
+        keywords: ["normalización", "normalizar", "formas normales", "primera forma", "segunda forma", "tercera forma", "redundancia"],
+        respuesta: "La normalización es el proceso de organizar las columnas y tablas de una base de datos para reducir la redundancia y mejorar la integridad de los datos. Se aplica en formas normales (1FN, 2FN, 3FN) que eliminan dependencias problemáticas entre columnas."
+      },
+      {
+        canon: "¿Qué es una clave foránea?",
+        variantes: ["qué es foreign key", "para qué sirve la clave foránea", "qué es fk"],
+        keywords: ["clave foránea", "foreign key", "fk", "llave foránea", "referencia", "relación entre tablas"],
+        respuesta: "Una clave foránea (Foreign Key) es un campo en una tabla que hace referencia a la clave primaria de otra tabla, estableciendo una relación entre ambas. Garantiza la integridad referencial, impidiendo registros huérfanos en la base de datos."
+      }
+    ]
+  },
+
+  // ─── CATEGORÍA 3: SQL ───
+  "sql": {
+    label: "Lenguaje SQL",
+    emoji: "💻",
+    preguntas: [
+      {
+        canon: "¿Qué es SQL?",
+        variantes: ["qué significa SQL", "para qué sirve SQL", "define SQL"],
+        keywords: ["sql", "structured query language", "lenguaje estructurado", "lenguaje de consulta"],
+        respuesta: "SQL (Structured Query Language) es el lenguaje estándar universal para definir, consultar y manipular datos en bases de datos relacionales. Está dividido en sublenguajes: DDL para estructura, DML para manipulación y DQL para consultas."
+      },
+      {
+        canon: "¿Qué hace el comando SELECT?",
+        variantes: ["para qué sirve SELECT", "cómo usar SELECT", "qué es SELECT en SQL"],
+        keywords: ["select", "consulta", "recuperar", "obtener datos", "traer datos"],
+        respuesta: "SELECT es el comando más fundamental de SQL y pertenece al DQL. Recupera datos específicos de una o más tablas aplicando condiciones (WHERE), ordenamiento (ORDER BY) y agrupaciones (GROUP BY) sin modificar los datos originales."
+      },
+      {
+        canon: "¿Qué diferencia hay entre DDL y DML?",
+        variantes: ["diferencia DDL DML", "qué es DDL", "qué es DML"],
+        keywords: ["ddl", "dml", "definición", "manipulación", "create", "insert", "diferencia ddl dml"],
+        respuesta: "DDL (Data Definition Language) define la estructura: CREATE, ALTER, DROP, TRUNCATE. DML (Data Manipulation Language) manipula los registros: INSERT, UPDATE, DELETE, LOCK. En resumen, DDL cambia el esquema y DML cambia los datos."
+      },
+      {
+        canon: "¿Qué hace el comando JOIN?",
+        variantes: ["para qué sirve JOIN", "cómo funciona JOIN", "qué es un JOIN en SQL"],
+        keywords: ["join", "inner join", "left join", "right join", "combinar tablas", "unir tablas"],
+        respuesta: "JOIN combina filas de dos o más tablas basándose en una condición de relación entre ellas. Los tipos principales son INNER JOIN (solo coincidencias), LEFT JOIN (todo de la izquierda), RIGHT JOIN (todo de la derecha) y FULL JOIN (todos los registros)."
+      },
+      {
+        canon: "¿Qué es GROUP BY en SQL?",
+        variantes: ["para qué sirve GROUP BY", "cómo usar GROUP BY", "qué hace GROUP BY"],
+        keywords: ["group by", "agrupar", "agrupación", "having", "count", "sum", "avg"],
+        respuesta: "GROUP BY agrupa filas que tienen los mismos valores en columnas especificadas, permitiendo aplicar funciones de agregación como COUNT, SUM, AVG, MAX y MIN sobre cada grupo. Se complementa con HAVING para filtrar grupos resultantes."
+      }
+    ]
+  },
+
+  // ─── CATEGORÍA 4: MySQL y Herramientas ───
+  "mysql": {
+    label: "MySQL y Herramientas",
+    emoji: "🛠️",
+    preguntas: [
+      {
+        canon: "¿Qué es MySQL?",
+        variantes: ["qué es mysql", "para qué sirve mysql", "describe mysql"],
+        keywords: ["mysql", "my sql", "rdbms", "oracle mysql"],
+        respuesta: "MySQL es un sistema de gestión de bases de datos relacionales (RDBMS) de código abierto, operado actualmente por Oracle Corporation. Se basa en el modelo cliente-servidor y es ampliamente usado en aplicaciones web por su fiabilidad, rendimiento y compatibilidad con SQL estándar."
+      },
+      {
+        canon: "¿Qué es MySQL Workbench?",
+        variantes: ["para qué sirve workbench", "qué es workbench", "qué es mysql workbench"],
+        keywords: ["workbench", "mysql workbench", "interfaz gráfica", "gui mysql", "herramienta visual"],
+        respuesta: "MySQL Workbench es la herramienta gráfica oficial para administrar bases de datos MySQL. Permite diseñar modelos entidad-relación, escribir y ejecutar consultas SQL, administrar usuarios y monitorear el rendimiento del servidor, todo desde una interfaz visual."
+      },
+      {
+        canon: "¿Qué es la base de datos Sakila?",
+        variantes: ["qué es sakila", "para qué sirve sakila", "explica sakila"],
+        keywords: ["sakila", "base de datos muestra", "ejemplo mysql", "base de datos ejemplo"],
+        respuesta: "Sakila es la base de datos oficial de muestra de MySQL, diseñada para practicar consultas. Representa un negocio de alquiler de películas con tablas como film, actor, customer y rental. Se importa en dos fases: primero el schema (estructura) y luego los datos."
+      },
+      {
+        canon: "¿Cuáles son los comandos básicos de inspección en MySQL?",
+        variantes: ["comandos básicos mysql", "cómo ver tablas mysql", "comandos de inspección"],
+        keywords: ["show databases", "show tables", "describe", "use", "comandos básicos", "inspección"],
+        respuesta: "Los comandos esenciales de inspección son: SHOW DATABASES (lista todas las bases de datos), USE nombre_bd (selecciona una base de datos), SHOW TABLES (muestra las tablas), y DESCRIBE tabla (muestra la estructura de columnas de una tabla)."
+      },
+      {
+        canon: "¿Qué son los procedimientos almacenados?",
+        variantes: ["qué es un stored procedure", "para qué sirven los procedimientos almacenados", "qué es un procedimiento en mysql"],
+        keywords: ["procedimiento almacenado", "stored procedure", "trigger", "disparador", "automatización"],
+        respuesta: "Los procedimientos almacenados son bloques de código SQL guardados en el servidor que se pueden ejecutar con un solo comando. MySQL también soporta triggers (disparadores) que se ejecutan automáticamente ante eventos como INSERT, UPDATE o DELETE."
+      }
+    ]
+  },
+
+  // ─── CATEGORÍA 5: Ecosistema y Mercado ───
+  "ecosistema": {
+    label: "Ecosistema y Mercado",
+    emoji: "🌐",
+    preguntas: [
+      {
+        canon: "¿Cuáles son las bases de datos más populares según DB-Engines?",
+        variantes: ["ranking de bases de datos", "cuáles son las bd más usadas", "db-engines ranking"],
+        keywords: ["db-engines", "ranking", "popular", "más usadas", "top", "oracle mysql sql server"],
+        respuesta: "Según DB-Engines en agosto 2024, el top 5 es: 1° Oracle (1258 pts), 2° MySQL (1027 pts), 3° Microsoft SQL Server (815 pts), 4° PostgreSQL (637 pts) y 5° MongoDB (421 pts). Oracle lidera con una puntuación significativamente mayor que el resto."
+      },
+      {
+        canon: "¿Qué es Snowflake?",
+        variantes: ["para qué sirve snowflake", "qué es snowflake bd", "explica snowflake"],
+        keywords: ["snowflake", "data warehouse", "data warehousing", "nube nativa", "cloud native"],
+        respuesta: "Snowflake es una plataforma de datos nativa en la nube, especializada en Data Warehousing. Ocupa el 7° lugar en DB-Engines y se ha consolidado como opción líder para análisis a gran escala en la nube, compitiendo directamente con tecnologías de caché como Redis."
+      },
+      {
+        canon: "¿Qué es NoSQL?",
+        variantes: ["qué son las bases de datos nosql", "diferencia sql nosql", "cuándo usar nosql"],
+        keywords: ["nosql", "no sql", "no relacional", "documento", "clave valor", "mongodb redis"],
+        respuesta: "NoSQL (Not Only SQL) es un conjunto de tecnologías de bases de datos no relacionales diseñadas para alta escalabilidad y flexibilidad. Incluye modelos de documentos (MongoDB), clave-valor (Redis), columnar (Cassandra) y grafos (Neo4j). Son ideales para datos no estructurados o de alto volumen."
+      },
+      {
+        canon: "¿Qué es PostgreSQL?",
+        variantes: ["qué es postgres", "para qué sirve postgresql", "describe postgresql"],
+        keywords: ["postgresql", "postgres", "pg", "open source relacional"],
+        respuesta: "PostgreSQL es un sistema de bases de datos relacional de código abierto, conocido por su robustez, extensibilidad y cumplimiento estricto de estándares SQL. Ocupa el 4° lugar en DB-Engines y es muy valorado por su soporte de tipos de datos avanzados como JSON y JSONB."
+      },
+      {
+        canon: "¿Qué tendencias dominan el mercado de bases de datos actualmente?",
+        variantes: ["tendencias bases de datos", "futuro de las bases de datos", "hacia dónde van las bd"],
+        keywords: ["tendencias", "futuro", "evolución", "híbrido", "nube", "cloud", "mercado actual"],
+        respuesta: "Las tendencias actuales incluyen: arquitecturas híbridas (SQL + NoSQL), plataformas nativas en la nube con escalado automático, bases de datos multi-modelo y la integración de IA para consultas en lenguaje natural. El ecosistema evoluciona rápido pero los RDBMS tradicionales mantienen su hegemonía."
+      }
+    ]
+  }
+};
+
+// ════════════════════════════════════════════════════════════════
+//  ESTADO GLOBAL
+// ════════════════════════════════════════════════════════════════
+
+// Contador persistente en localStorage
+let totalRespondidas = parseInt(localStorage.getItem('databot_total') || '0');
+let sesionRespondidas = 0;
+
+// Elemento del chat
+const chatEl    = document.getElementById('chat');
+const inputEl   = document.getElementById('user-input');
+const chipsBar  = document.getElementById('chips-bar');
+const contEl    = document.getElementById('contador');
+
+// ════════════════════════════════════════════════════════════════
+//  INICIALIZACIÓN
+// ════════════════════════════════════════════════════════════════
+function init() {
+  // Renderizar chips de categorías
+  renderizarChips();
+  // Actualizar contador
+  actualizarContador();
+  // Mensaje de bienvenida
+  mensajeBienvenida();
+  // Listener de Enter
+  inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter') enviar();
+  });
+}
+
+// ── Chips de categorías en la barra superior ──
+function renderizarChips() {
+  chipsBar.innerHTML = '';
+  Object.entries(BASE_CONOCIMIENTO).forEach(([key, cat]) => {
+    const chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = cat.emoji + ' ' + cat.label;
+    chip.setAttribute('aria-label', 'Explorar categoría ' + cat.label);
+    chip.onclick = () => enviarMensaje('Cuéntame sobre ' + cat.label.toLowerCase());
+    chipsBar.appendChild(chip);
+  });
+}
+
+// ── Mensaje de bienvenida ──
+function mensajeBienvenida() {
+  const temas = Object.values(BASE_CONOCIMIENTO).map(c => c.emoji + ' ' + c.label);
+  agregarMensajeBot(
+    '¡Hola! 👋 Soy <strong>DataBot</strong>, tu asistente especializado en <strong>Bases de Datos</strong>. ' +
+    'Puedo responder preguntas sobre conceptos fundamentales, SQL, MySQL, el modelo relacional y el ecosistema del mercado.<br><br>' +
+    'Haz clic en uno de los temas o escribe tu pregunta:',
+    temas
+  );
+}
+
+// ════════════════════════════════════════════════════════════════
+//  MOTOR DE BÚSQUEDA POR PALABRAS CLAVE
+// ════════════════════════════════════════════════════════════════
+
+/**
+ * Normaliza un texto: minúsculas, sin tildes, sin puntuación extra.
+ */
+function normalizar(texto) {
+  return texto
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // quitar tildes
+    .replace(/[¿?¡!.,;:]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Busca la mejor respuesta para el input del usuario.
+ * Retorna { respuesta, encontrada }.
+ */
+function buscarRespuesta(inputUsuario) {
+  const texto = normalizar(inputUsuario);
+  const palabras = texto.split(' ').filter(p => p.length > 2);
+
+  let mejorPuntaje = 0;
+  let mejorPregunta = null;
+
+  // Recorrer todas las preguntas de todas las categorías
+  for (const cat of Object.values(BASE_CONOCIMIENTO)) {
+    for (const pregunta of cat.preguntas) {
+
+      let puntaje = 0;
+
+      // 1. Coincidencia exacta con variantes (peso alto)
+      for (const variante of [pregunta.canon, ...pregunta.variantes]) {
+        if (texto === normalizar(variante)) {
+          puntaje += 20;
+          break;
+        }
+        if (texto.includes(normalizar(variante)) || normalizar(variante).includes(texto)) {
+          puntaje += 10;
+        }
+      }
+
+      // 2. Coincidencia por keywords (peso medio)
+      for (const kw of pregunta.keywords) {
+        if (texto.includes(normalizar(kw))) {
+          puntaje += 3;
+        }
+      }
+
+      // 3. Coincidencia por palabras individuales del usuario (peso bajo)
+      for (const p of palabras) {
+        for (const kw of pregunta.keywords) {
+          if (normalizar(kw).includes(p) || p.includes(normalizar(kw))) {
+            puntaje += 1;
+          }
+        }
+      }
+
+      if (puntaje > mejorPuntaje) {
+        mejorPuntaje = puntaje;
+        mejorPregunta = pregunta;
+      }
+    }
+  }
+
+  // Umbral mínimo de relevancia
+  if (mejorPuntaje >= 3 && mejorPregunta) {
+    return { respuesta: mejorPregunta.respuesta, encontrada: true };
+  }
+
+  // Sin coincidencia: sugerir 3 temas
+  return { respuesta: null, encontrada: false };
+}
+
+// ════════════════════════════════════════════════════════════════
+//  MANEJO DE MENSAJES
+// ════════════════════════════════════════════════════════════════
+
+function enviar() {
+  const texto = inputEl.value.trim();
+  if (!texto) return;
+  enviarMensaje(texto);
+  inputEl.value = '';
+}
+
+function enviarMensaje(texto) {
+  // Mostrar burbuja del usuario
+  agregarMensajeUsuario(texto);
+
+  // Deshabilitar input temporalmente
+  inputEl.disabled = true;
+  document.getElementById('btn-send').disabled = true;
+
+  // Mostrar indicador de escritura
+  const typingId = mostrarTyping();
+
+  // Simular delay de respuesta (300–600 ms)
+  const delay = 300 + Math.random() * 300;
+  setTimeout(() => {
+    // Quitar typing
+    quitarTyping(typingId);
+
+    // Buscar respuesta
+    const resultado = buscarRespuesta(texto);
+
+    if (resultado.encontrada) {
+      agregarMensajeBot(resultado.respuesta);
+      // Incrementar contador
+      sesionRespondidas++;
+      totalRespondidas++;
+      localStorage.setItem('databot_total', totalRespondidas);
+      actualizarContador();
+    } else {
+      // Respuesta por defecto: sugiere 3 temas
+      const sugerencias = Object.values(BASE_CONOCIMIENTO)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3)
+        .map(c => c.emoji + ' ' + c.label);
+      agregarMensajeBot(
+        '🤔 No encontré una respuesta exacta para <em>"' + texto + '"</em>. ' +
+        'Intenta reformular la pregunta o explora uno de estos temas:',
+        sugerencias
+      );
+    }
+
+    // Re-habilitar input
+    inputEl.disabled = false;
+    document.getElementById('btn-send').disabled = false;
+    inputEl.focus();
+  }, delay);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  RENDERIZADO DE BURBUJAS
+// ════════════════════════════════════════════════════════════════
+
+function agregarMensajeUsuario(texto) {
+  const msg = document.createElement('div');
+  msg.className = 'msg user';
+  msg.innerHTML = `<div class="bubble">${escaparHtml(texto)}</div>`;
+  chatEl.appendChild(msg);
+  scrollAbajo();
+}
+
+function agregarMensajeBot(texto, chips = []) {
+  const msg = document.createElement('div');
+  msg.className = 'msg bot';
+
+  let chipsHtml = '';
+  if (chips.length > 0) {
+    chipsHtml = '<div class="bubble-chips">' +
+      chips.map(c =>
+        `<button class="bubble-chip" onclick="enviarMensaje(${JSON.stringify(c)})">${c}</button>`
+      ).join('') +
+      '</div>';
+  }
+
+  msg.innerHTML = `
+    <div class="avatar-bot" aria-hidden="true">🤖</div>
+    <div class="bubble">${texto}${chipsHtml}</div>
+  `;
+  chatEl.appendChild(msg);
+  scrollAbajo();
+}
+
+function mostrarTyping() {
+  const id = 'typing-' + Date.now();
+  const msg = document.createElement('div');
+  msg.className = 'msg bot';
+  msg.id = id;
+  msg.innerHTML = `
+    <div class="avatar-bot" aria-hidden="true">🤖</div>
+    <div class="bubble typing">
+      <span></span><span></span><span></span>
+    </div>
+  `;
+  chatEl.appendChild(msg);
+  scrollAbajo();
+  return id;
+}
+
+function quitarTyping(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function scrollAbajo() {
+  setTimeout(() => {
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }, 30);
+}
+
+function escaparHtml(texto) {
+  return texto
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  ACCIONES DE BOTONES
+// ════════════════════════════════════════════════════════════════
+
+function mostrarTemas() {
+  const temas = Object.values(BASE_CONOCIMIENTO).map(c => c.emoji + ' ' + c.label);
+  agregarMensajeBot(
+    '📚 Aquí están los <strong>' + temas.length + ' temas</strong> sobre los que puedo ayudarte. ' +
+    'Haz clic en cualquiera para empezar:',
+    temas
+  );
+}
+
+function reiniciarChat() {
+  chatEl.innerHTML = '';
+  sesionRespondidas = 0;
+  actualizarContador();
+  mensajeBienvenida();
+  inputEl.focus();
+}
+
+function actualizarContador() {
+  contEl.textContent = sesionRespondidas;
+  document.getElementById('stat-pill').title =
+    `Preguntas en esta sesión: ${sesionRespondidas} · Total histórico: ${totalRespondidas}`;
+}
+
+// ── Arrancar ──
+init();
+</script>
+</body>
+</html>

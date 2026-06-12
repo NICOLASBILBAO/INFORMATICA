@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroBot — Asistente de Redes Neuronales</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ===================== TOKENS ===================== */
+:root {
+  --bg:       #F2F0EB;
+  --surface:  #FFFFFF;
+  --panel-l:  #FAFAF7;
+  --ink:      #1A1714;
+  --ink-mid:  #5A5248;
+  --ink-mute: #A09890;
+  --accent:   #2C6B4E;
+  --accent-l: #D4EDE0;
+  --accent-d: #1A4431;
+  --bot-bg:   #FFFFFF;
+  --bot-bdr:  #E8E4DC;
+  --user-bg:  #2C6B4E;
+  --user-txt: #FFFFFF;
+  --tag-bg:   #EDE8DF;
+  --tag-txt:  #5A5248;
+  --shadow:   0 2px 12px rgba(26,23,20,0.07);
+  --radius:   18px;
+  --r-msg:    16px;
+  --font-b:   'Sora', sans-serif;
+  --font-m:   'Space Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+
+html, body {
+  height:100%; overflow:hidden;
+  font-family: var(--font-b);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* ===================== LAYOUT ===================== */
+.app {
+  display:grid;
+  grid-template-columns: 300px 1fr;
+  grid-template-rows: 1fr;
+  height:100vh;
+  overflow:hidden;
+}
+
+@media(max-width:700px) {
+  .app { grid-template-columns:1fr; }
+  .sidebar { display:none; }
+}
+
+/* ===================== SIDEBAR ===================== */
+.sidebar {
+  background: var(--surface);
+  border-right:1px solid var(--bot-bdr);
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+
+.sidebar-header {
+  padding:24px 20px 16px;
+  border-bottom:1px solid var(--bot-bdr);
+}
+
+.bot-avatar {
+  width:52px; height:52px; border-radius:16px;
+  background: linear-gradient(135deg, #2C6B4E, #4A9E7A);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem; margin-bottom:12px;
+  box-shadow: 0 4px 16px rgba(44,107,78,0.25);
+}
+
+.bot-name {
+  font-size:1.1rem; font-weight:600; color:var(--ink);
+}
+
+.bot-desc {
+  font-size:0.75rem; color:var(--ink-mute); margin-top:2px; line-height:1.5;
+}
+
+.online-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:#2ECC71; display:inline-block;
+  margin-right:5px; animation: blink 2s infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.status-row { display:flex; align-items:center; font-size:0.72rem; color:var(--accent); margin-top:6px; font-weight:500; }
+
+/* Topic tree */
+.topics-section {
+  padding:16px 14px;
+  overflow-y:auto; flex:1;
+}
+
+.topics-title {
+  font-size:0.65rem; font-weight:600; color:var(--ink-mute);
+  letter-spacing:0.12em; text-transform:uppercase;
+  margin-bottom:10px; padding:0 6px;
+}
+
+.topic-group { margin-bottom:14px; }
+
+.topic-group-name {
+  font-size:0.7rem; font-weight:600; color:var(--accent-d);
+  padding:5px 8px; margin-bottom:4px;
+  border-radius:8px; background:var(--accent-l);
+  display:flex; align-items:center; gap:5px;
+}
+
+.topic-btn {
+  display:block; width:100%;
+  text-align:left; padding:6px 10px;
+  font-family:var(--font-b); font-size:0.75rem;
+  color:var(--ink-mid); background:none; border:none;
+  border-radius:8px; cursor:pointer;
+  transition:all 0.2s;
+}
+
+.topic-btn:hover {
+  background:var(--tag-bg); color:var(--ink);
+}
+
+/* Stats */
+.sidebar-stats {
+  padding:14px 20px;
+  border-top:1px solid var(--bot-bdr);
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.stat-box {
+  background:var(--panel-l);
+  border:1px solid var(--bot-bdr);
+  border-radius:10px; padding:10px;
+  text-align:center;
+}
+
+.stat-num { font-family:var(--font-m); font-size:1.2rem; color:var(--accent); font-weight:700; }
+.stat-lbl { font-size:0.62rem; color:var(--ink-mute); margin-top:2px; }
+
+/* ===================== CHAT AREA ===================== */
+.chat-area {
+  display:flex; flex-direction:column; overflow:hidden;
+  background:var(--bg);
+}
+
+/* Chat header */
+.chat-header {
+  background:var(--surface);
+  border-bottom:1px solid var(--bot-bdr);
+  padding:14px 20px;
+  display:flex; align-items:center; gap:12px;
+  flex-shrink:0;
+}
+
+.chat-header-avatar {
+  width:36px; height:36px; border-radius:10px;
+  background:linear-gradient(135deg,#2C6B4E,#4A9E7A);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1rem;
+}
+
+.chat-header-info h3 { font-size:0.88rem; font-weight:600; }
+.chat-header-info span { font-size:0.72rem; color:var(--accent); }
+
+.chat-header-actions { margin-left:auto; display:flex; gap:8px; }
+
+.icon-btn {
+  width:32px; height:32px;
+  background:var(--tag-bg); border:none; border-radius:8px;
+  font-size:0.85rem; cursor:pointer; transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--ink-mid);
+}
+
+.icon-btn:hover { background:var(--accent-l); color:var(--accent); }
+
+/* Messages */
+.messages {
+  flex:1; overflow-y:auto;
+  padding:20px;
+  display:flex; flex-direction:column;
+  gap:14px;
+  scroll-behavior:smooth;
+}
+
+.messages::-webkit-scrollbar { width:4px; }
+.messages::-webkit-scrollbar-track { background:transparent; }
+.messages::-webkit-scrollbar-thumb { background:var(--bot-bdr); border-radius:2px; }
+
+/* Message bubbles */
+.msg { display:flex; align-items:flex-end; gap:8px; max-width:85%; animation:slide-up 0.3s ease; }
+
+@keyframes slide-up { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+.msg.bot { flex-direction:row; align-self:flex-start; }
+.msg.user{ flex-direction:row-reverse; align-self:flex-end; }
+
+.msg-avatar {
+  width:28px; height:28px; border-radius:8px;
+  background:linear-gradient(135deg,#2C6B4E,#4A9E7A);
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.75rem; flex-shrink:0;
+}
+
+.bubble {
+  padding:11px 15px; border-radius:var(--r-msg);
+  font-size:0.85rem; line-height:1.65;
+  max-width:100%;
+}
+
+.msg.bot  .bubble {
+  background:var(--bot-bg); border:1px solid var(--bot-bdr);
+  color:var(--ink); border-bottom-left-radius:4px;
+  box-shadow:var(--shadow);
+}
+
+.msg.user .bubble {
+  background:var(--user-bg); color:var(--user-txt);
+  border-bottom-right-radius:4px;
+}
+
+/* Rich content inside bubble */
+.bubble strong { color:var(--accent-d); font-weight:600; }
+.msg.user .bubble strong { color:#B2F0D0; }
+
+.bubble .tag {
+  display:inline-block; font-size:0.68rem; font-weight:600;
+  background:var(--accent-l); color:var(--accent-d);
+  padding:2px 8px; border-radius:6px; margin:0 2px;
+}
+
+.bubble ul { padding-left:16px; margin-top:4px; }
+.bubble li { margin-bottom:3px; }
+
+.bubble .formula {
+  display:block; margin:6px 0;
+  padding:6px 10px; background:var(--panel-l);
+  border-left:3px solid var(--accent);
+  border-radius:4px; font-family:var(--font-m);
+  font-size:0.78rem; color:var(--accent-d);
+}
+
+/* Timestamp */
+.msg-time { font-size:0.62rem; color:var(--ink-mute); padding:0 4px; align-self:flex-end; }
+
+/* Typing indicator */
+.typing { display:flex; gap:4px; padding:8px 4px; }
+.typing span {
+  width:7px; height:7px; border-radius:50%;
+  background:var(--accent-l); animation:bounce 1.2s infinite;
+}
+.typing span:nth-child(2) { animation-delay:0.2s; }
+.typing span:nth-child(3) { animation-delay:0.4s; }
+
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-8px)} }
+
+/* Quick replies */
+.quick-replies {
+  display:flex; flex-wrap:wrap; gap:6px;
+  padding: 0 0 0 36px;
+  animation:slide-up 0.3s ease 0.1s both;
+}
+
+.qr-btn {
+  font-family:var(--font-b); font-size:0.75rem;
+  background:var(--surface); border:1px solid var(--bot-bdr);
+  border-radius:20px; padding:6px 14px;
+  cursor:pointer; transition:all 0.2s; color:var(--ink-mid);
+  white-space:nowrap;
+}
+
+.qr-btn:hover {
+  background:var(--accent-l); border-color:var(--accent);
+  color:var(--accent-d); transform:translateY(-1px);
+}
+
+/* ===================== INPUT AREA ===================== */
+.input-area {
+  background:var(--surface);
+  border-top:1px solid var(--bot-bdr);
+  padding:14px 16px;
+  display:flex; align-items:flex-end; gap:10px;
+  flex-shrink:0;
+}
+
+#chat-input {
+  flex:1; font-family:var(--font-b); font-size:0.88rem;
+  background:var(--bg); border:1px solid var(--bot-bdr);
+  border-radius:12px; padding:10px 14px;
+  color:var(--ink); resize:none; outline:none;
+  max-height:120px; line-height:1.55;
+  transition:border-color 0.2s;
+}
+
+#chat-input::placeholder { color:var(--ink-mute); }
+#chat-input:focus { border-color:var(--accent); }
+
+.send-btn {
+  width:42px; height:42px; border-radius:12px; flex-shrink:0;
+  background:var(--accent); color:#fff; border:none;
+  cursor:pointer; font-size:1rem; transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center;
+}
+
+.send-btn:hover { background:var(--accent-d); transform:scale(1.05); }
+.send-btn:active { transform:scale(0.95); }
+
+.input-hint { font-size:0.65rem; color:var(--ink-mute); text-align:center; padding: 4px 0 0; }
+
+/* ===================== WELCOME ===================== */
+.welcome-card {
+  background:var(--surface); border:1px solid var(--bot-bdr);
+  border-radius:20px; padding:24px; margin-bottom:6px;
+  box-shadow:var(--shadow); animation:slide-up 0.4s ease;
+}
+
+.welcome-title {
+  font-size:1rem; font-weight:600; color:var(--ink); margin-bottom:6px;
+  display:flex; align-items:center; gap:8px;
+}
+
+.welcome-text { font-size:0.82rem; color:var(--ink-mid); line-height:1.65; margin-bottom:12px; }
+
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+
+.chip {
+  font-family:var(--font-b); font-size:0.72rem;
+  background:var(--tag-bg); border:1px solid var(--bot-bdr);
+  color:var(--tag-txt); padding:5px 12px;
+  border-radius:20px; cursor:pointer; transition:all 0.2s;
+}
+
+.chip:hover {
+  background:var(--accent-l); border-color:var(--accent);
+  color:var(--accent-d);
+}
+
+/* ===================== SCROLLBAR GLOBAL ===================== */
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--bot-bdr); border-radius:3px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="bot-avatar">🧠</div>
+      <div class="bot-name">NeuroBot</div>
+      <div class="bot-desc">Asistente especializado en Redes Neuronales Artificiales</div>
+      <div class="status-row"><span class="online-dot"></span>Modo offline · Sin API</div>
+    </div>
+
+    <div class="topics-section">
+      <div class="topics-title">Temas disponibles</div>
+
+      <div class="topic-group">
+        <div class="topic-group-name">🧬 Fundamentos</div>
+        <button class="topic-btn" onclick="askTopic('¿Qué es una red neuronal artificial?')">¿Qué es una RNA?</button>
+        <button class="topic-btn" onclick="askTopic('¿Cómo funciona una neurona artificial?')">Neurona artificial</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué es un peso sináptico?')">Pesos sinápticos</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué es la función de activación?')">Función de activación</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué es el bias o sesgo?')">Bias / sesgo</button>
+      </div>
+
+      <div class="topic-group">
+        <div class="topic-group-name">📜 Historia</div>
+        <button class="topic-btn" onclick="askTopic('¿Qué es el Perceptrón?')">Perceptrón (1957)</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué pasó con Minsky y Papert?')">Crisis de 1969</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué es Backpropagation?')">Backpropagation</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué es la red de Hopfield?')">Red de Hopfield</button>
+      </div>
+
+      <div class="topic-group">
+        <div class="topic-group-name">🏗️ Arquitecturas</div>
+        <button class="topic-btn" onclick="askTopic('¿Qué es una red SOM de Kohonen?')">Redes SOM</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué es la red Counterpropagation?')">Counterpropagation</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué es Adaline y Madaline?')">Adaline / Madaline</button>
+      </div>
+
+      <div class="topic-group">
+        <div class="topic-group-name">⚙️ Entrenamiento</div>
+        <button class="topic-btn" onclick="askTopic('¿Qué es el aprendizaje supervisado?')">Aprendizaje supervisado</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué es el aprendizaje no supervisado?')">No supervisado</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué es la Ley de Hebb?')">Ley de Hebb</button>
+      </div>
+
+      <div class="topic-group">
+        <div class="topic-group-name">🚀 Aplicaciones</div>
+        <button class="topic-btn" onclick="askTopic('¿Qué aplicaciones tienen las redes neuronales?')">Aplicaciones reales</button>
+        <button class="topic-btn" onclick="askTopic('¿Cómo se usan las RNA en medicina?')">RNA en medicina</button>
+        <button class="topic-btn" onclick="askTopic('¿Qué es NetTalk?')">NetTalk</button>
+      </div>
+    </div>
+
+    <div class="sidebar-stats">
+      <div class="stat-box">
+        <div class="stat-num" id="stat-q">0</div>
+        <div class="stat-lbl">Preguntas</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-t">25</div>
+        <div class="stat-lbl">Respuestas</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== CHAT ===================== -->
+  <main class="chat-area">
+
+    <div class="chat-header">
+      <div class="chat-header-avatar">🧠</div>
+      <div class="chat-header-info">
+        <h3>NeuroBot</h3>
+        <span>● En línea · Modo educativo offline</span>
+      </div>
+      <div class="chat-header-actions">
+        <button class="icon-btn" title="Limpiar conversación" onclick="clearChat()">🗑️</button>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <!-- Welcome card -->
+      <div class="welcome-card">
+        <div class="welcome-title">👋 ¡Hola! Soy NeuroBot</div>
+        <div class="welcome-text">
+          Soy tu asistente especializado en <strong>Redes Neuronales Artificiales</strong>. Puedo responder preguntas sobre fundamentos, historia, arquitecturas, entrenamiento y aplicaciones. Toda mi base de conocimiento está incluida en este archivo — no necesito internet.
+        </div>
+        <div class="chips" id="welcome-chips">
+          <span class="chip" onclick="askChip('¿Qué es una red neuronal?')">¿Qué es una RNA?</span>
+          <span class="chip" onclick="askChip('¿Qué es Backpropagation?')">Backpropagation</span>
+          <span class="chip" onclick="askChip('¿Qué es el Perceptrón?')">El Perceptrón</span>
+          <span class="chip" onclick="askChip('¿Qué aplicaciones tienen las redes neuronales?')">Aplicaciones</span>
+          <span class="chip" onclick="askChip('¿Cuál es la diferencia entre RNA y computación tradicional?')">RNA vs Tradicional</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <textarea id="chat-input" rows="1" placeholder="Escribe tu pregunta sobre redes neuronales…"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+    <div class="input-hint">Prueba: "¿Qué es la Ley de Hebb?" · "Explícame Backpropagation" · "¿Para qué sirve el bias?"</div>
+  </main>
+</div>
+
+<script>
+/* =============================================
+   KNOWLEDGE BASE — 25 preguntas / respuestas + metadatos
+============================================= */
+const KB = [
+  {
+    id: 'rna_def',
+    keys: ['qué es', 'red neuronal', 'rna', 'ann', 'artificial', 'definición', 'concepto'],
+    title: '¿Qué es una Red Neuronal Artificial?',
+    answer: `Una <strong>Red Neuronal Artificial (RNA o ANN)</strong> es un sistema computacional inspirado en la arquitectura biológica del cerebro humano. Está compuesta por unidades interconectadas llamadas <span class="tag">neuronas artificiales</span> o <span class="tag">elementos procesadores (PE)</span>.
+
+Las RNA son capaces de:
+<ul>
+<li><strong>Aprender</strong> de la experiencia mediante ajuste de conexiones</li>
+<li><strong>Generalizar</strong> ante datos nuevos o con ruido</li>
+<li><strong>Abstraer</strong> características esenciales de datos complejos</li>
+<li><strong>Tolerar fallos</strong> parciales sin colapsar</li>
+</ul>
+
+A diferencia de la programación tradicional, <strong>no se programan con reglas explícitas</strong>, sino que aprenden de ejemplos.`,
+    suggestions: ['¿Cómo funciona una neurona artificial?', '¿Cuál es la diferencia entre RNA y computación tradicional?', '¿Qué es el aprendizaje supervisado?']
+  },
+  {
+    id: 'neurona',
+    keys: ['neurona artificial', 'elemento procesador', 'pe', 'cómo funciona', 'unidad', 'nodo'],
+    title: '¿Cómo funciona una neurona artificial?',
+    answer: `Una <strong>neurona artificial</strong> (Elemento Procesador o PE) imita a la neurona biológica con esta estructura:
+
+<span class="formula">Salida = f( Σ(xᵢ · wᵢ) + bias )</span>
+
+Donde:
+<ul>
+<li><strong>xᵢ</strong> = entradas (equivalen a las <em>dendritas</em>)</li>
+<li><strong>wᵢ</strong> = pesos sinápticos (eficacia de la conexión)</li>
+<li><strong>bias</strong> = umbral de activación</li>
+<li><strong>f( )</strong> = función de transferencia/activación (ej. Sigmoide)</li>
+</ul>
+
+La salida pasa al axón artificial y de ahí a las neuronas de la siguiente capa.`,
+    suggestions: ['¿Qué es un peso sináptico?', '¿Qué es la función de activación?', '¿Qué es el bias o sesgo?']
+  },
+  {
+    id: 'pesos',
+    keys: ['peso', 'pesos sinápticos', 'conexión', 'sinapsis', 'weight'],
+    title: '¿Qué son los pesos sinápticos?',
+    answer: `Los <strong>pesos sinápticos (wᵢ)</strong> son valores numéricos asignados a cada conexión entre neuronas. Son el núcleo del aprendizaje en las RNA.
+
+<ul>
+<li>Un peso <strong>positivo</strong> excita a la neurona destino</li>
+<li>Un peso <strong>negativo</strong> la inhibe</li>
+<li>El <strong>valor absoluto</strong> determina la importancia de esa conexión</li>
+</ul>
+
+Durante el entrenamiento, el algoritmo ajusta estos pesos para minimizar el error. Aquí reside la "memoria" distribuida de la red — no en una dirección específica como en la RAM tradicional.`,
+    suggestions: ['¿Qué es la función de activación?', '¿Qué es Backpropagation?', '¿Qué es el bias o sesgo?']
+  },
+  {
+    id: 'activacion',
+    keys: ['función de activación', 'función de transferencia', 'sigmoide', 'tangente hiperbólica', 'relu', 'activacion', 'transfer'],
+    title: '¿Qué es la función de activación?',
+    answer: `La <strong>función de activación</strong> (o de transferencia) determina la salida de una neurona a partir de su suma ponderada. Introduce <strong>no-linealidad</strong>, lo que permite a la red aprender patrones complejos.
+
+Tipos comunes:
+<ul>
+<li><strong>Sigmoide:</strong> f(z) = 1/(1+e⁻ᶻ) → salida entre 0 y 1</li>
+<li><strong>Tangente hiperbólica:</strong> tanh(z) → salida entre −1 y 1</li>
+<li><strong>ReLU:</strong> max(0,z) → usada en deep learning moderno</li>
+<li><strong>Escalón (Heaviside):</strong> 0 o 1 → usada en el Perceptrón original</li>
+</ul>
+
+Sin funciones de activación no-lineales, una red multicapa sería equivalente a una sola capa lineal.`,
+    suggestions: ['¿Qué es el bias o sesgo?', '¿Qué es Backpropagation?', '¿Qué es el Perceptrón?']
+  },
+  {
+    id: 'bias',
+    keys: ['bias', 'sesgo', 'umbral', 'threshold'],
+    title: '¿Qué es el bias (sesgo) en una RNA?',
+    answer: `El <strong>bias</strong> (o sesgo) es un parámetro adicional en cada neurona que actúa como un <em>umbral de activación</em> ajustable.
+
+<span class="formula">Suma = w₁·x₁ + w₂·x₂ + … + bias</span>
+
+<strong>Función del bias:</strong>
+<ul>
+<li>Permite desplazar la función de activación horizontalmente</li>
+<li>Sin bias, la salida siempre sería 0 cuando todas las entradas son 0</li>
+<li>Aumenta la flexibilidad y capacidad de ajuste de la red</li>
+</ul>
+
+Es análogo al <em>umbral de disparo</em> de una neurona biológica: la cantidad de estímulo mínima para que se active.`,
+    suggestions: ['¿Cómo funciona una neurona artificial?', '¿Qué es la función de activación?', '¿Qué es Backpropagation?']
+  },
+  {
+    id: 'vs_tradicional',
+    keys: ['diferencia', 'computación tradicional', 'von neumann', 'comparativa', 'versus', 'vs'],
+    title: 'RNA vs. Computación Tradicional',
+    answer: `Dos paradigmas radicalmente distintos:
+
+<ul>
+<li><strong>Base:</strong> La tradicional usa <em>algoritmos</em>; la RNA aprende de <em>ejemplos</em></li>
+<li><strong>Arquitectura:</strong> La tradicional es secuencial (un paso a la vez); la RNA procesa <em>en paralelo</em></li>
+<li><strong>Memoria:</strong> En la tradicional está en <em>direcciones específicas</em> (RAM); en RNA está <em>distribuida en los pesos</em></li>
+<li><strong>Reglas:</strong> En la tradicional son <em>codificadas por humanos</em>; la RNA las <em>genera automáticamente</em></li>
+<li><strong>Fallos:</strong> Un error en código puede colapsar el sistema; la RNA tiene <em>degradación gradual</em></li>
+</ul>
+
+La computación tradicional (Von Neumann) destaca en tareas bien definidas y deterministas; las RNA destacan en reconocimiento de patrones, datos ruidosos y problemas mal definidos.`,
+    suggestions: ['¿Qué es el aprendizaje supervisado?', '¿Qué aplicaciones tienen las redes neuronales?', '¿Qué es Backpropagation?']
+  },
+  {
+    id: 'perceptron',
+    keys: ['perceptrón', 'perceptron', 'rosenblatt', '1957', 'primera red'],
+    title: '¿Qué es el Perceptrón?',
+    answer: `El <strong>Perceptrón</strong> fue desarrollado por Frank Rosenblatt en <strong>1957</strong>. Es la primera red neuronal con capacidad de aprendizaje.
+
+<strong>Características:</strong>
+<ul>
+<li>Usa valores <strong>binarios (0,1)</strong> como entradas y salidas</li>
+<li>Utiliza la <strong>función escalón</strong> como activación</li>
+<li>Solo puede clasificar patrones <strong>linealmente separables</strong></li>
+<li>Ajusta sus pesos mediante la <em>regla del Perceptrón</em></li>
+</ul>
+
+<strong>Limitación crítica:</strong> No puede resolver el problema XOR (OR exclusivo), que no es linealmente separable. Esta limitación fue documentada por Minsky y Papert en 1969, lo que frenó la investigación por dos décadas.`,
+    suggestions: ['¿Qué pasó con Minsky y Papert?', '¿Qué es Adaline y Madaline?', '¿Qué es Backpropagation?']
+  },
+  {
+    id: 'minsky',
+    keys: ['minsky', 'papert', '1969', 'crisis', 'invierno', 'xor', 'limitación', 'detuvo'],
+    title: 'La crisis de 1969: Minsky y Papert',
+    answer: `En <strong>1969</strong>, Marvin Minsky y Seymour Papert publicaron el libro <em>"Perceptrons"</em>, demostrando matemáticamente que el Perceptrón <strong>no puede resolver problemas no lineales</strong>, como el XOR (OR exclusivo).
+
+<strong>Consecuencias:</strong>
+<ul>
+<li>La financiación gubernamental y privada en RNA se paralizó</li>
+<li>Comenzó el primer "<em>invierno de la IA</em>" que duró ~20 años</li>
+<li>Solo algunos investigadores (Kohonen, Grossberg) mantuvieron la investigación</li>
+</ul>
+
+<strong>¿Por qué el XOR es especial?</strong> No puede separarse con una sola línea recta. Se necesitan capas ocultas — lo que Backpropagation haría posible entrenar en 1986.`,
+    suggestions: ['¿Qué es Backpropagation?', '¿Qué es el Perceptrón?', '¿Qué es la red de Kohonen?']
+  },
+  {
+    id: 'backprop',
+    keys: ['backpropagation', 'backprop', 'propagación hacia atrás', 'rumelhart', '1986', 'pdp', 'rms', 'capas ocultas'],
+    title: '¿Qué es Backpropagation?',
+    answer: `<strong>Backpropagation</strong> (Retropropagación del Error) es el algoritmo de entrenamiento más influyente en RNA, popularizado por Rumelhart y el grupo PDP en <strong>1986</strong>.
+
+<strong>Funcionamiento en dos fases:</strong>
+<ul>
+<li><strong>Fase forward:</strong> La entrada se propaga de izquierda a derecha calculando la salida</li>
+<li><strong>Fase backward:</strong> El error se propaga de derecha a izquierda, ajustando los pesos de <em>todas las capas</em> incluyendo las ocultas</li>
+</ul>
+
+<span class="formula">Δwᵢ = η · δ · xᵢ</span>
+
+Donde <strong>η</strong> = tasa de aprendizaje, <strong>δ</strong> = error local.
+
+La convergencia se mide por el <strong>valor RMS</strong> (Root Mean Square) del error. Esta es la arquitectura <strong>más usada en deep learning moderno</strong>.`,
+    suggestions: ['¿Cómo se mide la convergencia?', '¿Qué es el aprendizaje supervisado?', '¿Qué es la red de Hopfield?']
+  },
+  {
+    id: 'hopfield',
+    keys: ['hopfield', 'red hopfield', 'memoria asociativa', 'energía', 'recursiva', '1982'],
+    title: '¿Qué es la Red de Hopfield?',
+    answer: `La <strong>Red de Hopfield</strong> (John Hopfield, 1982) fue uno de los catalizadores del renacimiento de las RNA en los años 80.
+
+<strong>Características únicas:</strong>
+<ul>
+<li>Red <strong>totalmente interconectada</strong>: cada neurona se conecta con todas las demás</li>
+<li>Es <strong>recursiva</strong>: la salida de cada unidad se realimenta como entrada</li>
+<li>No tiene capas distintas; es una red <em>recurrente</em></li>
+</ul>
+
+<strong>Funcionamiento:</strong> Opera buscando el <em>mínimo de una función de energía</em>. Es análoga a una bola rodando hacia el punto más bajo de un valle en un paisaje de energía.
+
+<strong>Aplicaciones:</strong> Memoria asociativa (recuperar patrones completos a partir de versiones incompletas) y problemas de optimización combinatoria.`,
+    suggestions: ['¿Qué es la red Counterpropagation?', '¿Qué aplicaciones tienen las redes neuronales?', '¿Qué es Backpropagation?']
+  },
+  {
+    id: 'kohonen',
+    keys: ['kohonen', 'som', 'self organizing', 'mapa autoorganizado', 'no supervisado', 'competitivo', 'topológico'],
+    title: '¿Qué es la Red SOM de Kohonen?',
+    answer: `Las redes <strong>SOM (Self-Organizing Maps)</strong> o Mapas Auto-organizados fueron desarrolladas por Teuvo Kohonen en los años 70.
+
+<strong>Tipo de aprendizaje:</strong> <span class="tag">No supervisado</span> <span class="tag">Competitivo</span>
+
+<strong>Cómo funcionan:</strong>
+<ul>
+<li>Las neuronas de salida <em>compiten</em> por activarse ante una entrada</li>
+<li>La <strong>neurona ganadora</strong> (más cercana al input) y sus vecinas ajustan sus pesos</li>
+<li>La red se organiza topológicamente: entradas similares activan zonas cercanas</li>
+</ul>
+
+<strong>Usos principales:</strong>
+<ul>
+<li>Visualización de datos de alta dimensión</li>
+<li>Reducción de dimensionalidad</li>
+<li>Clustering sin etiquetas</li>
+</ul>`,
+    suggestions: ['¿Qué es la red Counterpropagation?', '¿Qué es el aprendizaje no supervisado?', '¿Qué es la Ley de Hebb?']
+  },
+  {
+    id: 'counterprop',
+    keys: ['counterpropagation', 'counter propagation', 'híbrida', 'grossberg', 'kohonen-grossberg'],
+    title: '¿Qué es la Red Counterpropagation?',
+    answer: `La <strong>Red Counterpropagation</strong> es una arquitectura <em>híbrida</em> que combina dos capas con paradigmas distintos:
+
+<ul>
+<li><strong>Capa oculta Kohonen:</strong> Usa aprendizaje competitivo y no supervisado para agrupar las entradas</li>
+<li><strong>Capa de salida Grossberg:</strong> Usa aprendizaje supervisado para mapear los grupos a salidas deseadas</li>
+</ul>
+
+<strong>Ventajas:</strong>
+<ul>
+<li>Entrenamiento más rápido que Backpropagation puro</li>
+<li>Combina lo mejor de ambos paradigmas</li>
+</ul>
+
+<strong>Aplicaciones:</strong> Clasificación de patrones, compresión de datos, recuperación de información.`,
+    suggestions: ['¿Qué es la red SOM de Kohonen?', '¿Qué es Backpropagation?', '¿Qué aplicaciones tienen las redes neuronales?']
+  },
+  {
+    id: 'adaline',
+    keys: ['adaline', 'madaline', 'widrow', 'widrow-hoff', '1959', 'filtro telefónico'],
+    title: '¿Qué es Adaline y Madaline?',
+    answer: `<strong>Adaline</strong> (Adaptive Linear Neuron) fue creada por Bernard Widrow en <strong>1959</strong>.
+
+<strong>Diferencias con el Perceptrón:</strong>
+<ul>
+<li>Usa valores <strong>±1</strong> (bipolares) en lugar de 0/1</li>
+<li>Emplea la <strong>Regla de Widrow-Hoff</strong> (LMS) para ajustar pesos, minimizando el error cuadrático</li>
+<li>El ajuste de pesos es más suave y continuo</li>
+</ul>
+
+<strong>Madaline:</strong> Es una red de múltiples Adalines en paralelo (Many Adalines).
+
+<strong>Aplicación histórica notable:</strong> Fueron aplicadas con éxito en <em>filtros adaptativos para líneas telefónicas</em>, cancelando el eco en llamadas. Fue una de las primeras aplicaciones comerciales reales de RNA.`,
+    suggestions: ['¿Qué es el Perceptrón?', '¿Qué es Backpropagation?', '¿Qué aplicaciones tienen las redes neuronales?']
+  },
+  {
+    id: 'supervisado',
+    keys: ['aprendizaje supervisado', 'supervisado', 'entrenamiento supervisado', 'pares entrada salida', 'etiquetas'],
+    title: '¿Qué es el aprendizaje supervisado?',
+    answer: `El <strong>aprendizaje supervisado</strong> es la metodología de entrenamiento más común en RNA. Requiere un <em>conjunto de datos etiquetado</em>.
+
+<strong>Proceso:</strong>
+<ol style="padding-left:16px">
+<li>Se presenta una entrada <strong>x</strong> a la red</li>
+<li>La red produce una salida <strong>ŷ</strong></li>
+<li>Se compara con la salida deseada <strong>y</strong> → error = y − ŷ</li>
+<li>Los pesos se ajustan para <strong>minimizar el error</strong></li>
+<li>Se repite hasta convergencia</li>
+</ol>
+
+<strong>Ejemplos de redes supervisadas:</strong> Perceptrón, Adaline, Backpropagation.
+
+<strong>Convergencia</strong> se mide típicamente con el <span class="tag">RMS Error</span> (Root Mean Square).`,
+    suggestions: ['¿Qué es el aprendizaje no supervisado?', '¿Qué es Backpropagation?', '¿Cómo se mide la convergencia?']
+  },
+  {
+    id: 'no_supervisado',
+    keys: ['aprendizaje no supervisado', 'no supervisado', 'sin etiquetas', 'autónomo', 'clustering'],
+    title: '¿Qué es el aprendizaje no supervisado?',
+    answer: `En el <strong>aprendizaje no supervisado</strong>, la red aprende <em>sin recibir salidas deseadas</em>. Descubre estructura oculta en los datos por sí misma.
+
+<strong>Características:</strong>
+<ul>
+<li>No hay un "maestro" que indique si la respuesta es correcta</li>
+<li>La red extrae <em>propiedades estadísticas</em> de las entradas</li>
+<li>Agrupa entradas similares en clases de forma autónoma</li>
+</ul>
+
+<strong>Base teórica — Ley de Hebb:</strong>
+<span class="formula">"Las conexiones se refuerzan si ambas neuronas se activan simultáneamente"</span>
+
+<strong>Ejemplos:</strong> Redes SOM de Kohonen, clustering, reducción de dimensionalidad, mapas topológicos.`,
+    suggestions: ['¿Qué es la Ley de Hebb?', '¿Qué es la red SOM de Kohonen?', '¿Qué es el aprendizaje supervisado?']
+  },
+  {
+    id: 'hebb',
+    keys: ['ley de hebb', 'hebb', 'regla de hebb', 'hebbian', 'refuerzo sináptico'],
+    title: '¿Qué es la Ley de Hebb?',
+    answer: `La <strong>Ley de Hebb</strong> (Donald Hebb, 1949) es uno de los principios más influyentes en el aprendizaje neuronal:
+
+<span class="formula">"Las conexiones se refuerzan cuando dos neuronas conectadas se activan simultáneamente"</span>
+
+O en forma popular: <em>"Neurons that fire together, wire together"</em>.
+
+<strong>Formulación matemática:</strong>
+<span class="formula">Δwᵢⱼ = η · xᵢ · yⱼ</span>
+
+Donde <strong>xᵢ</strong> = activación neurona pre-sináptica, <strong>yⱼ</strong> = activación neurona post-sináptica.
+
+Es la base biológica del <strong>aprendizaje no supervisado</strong> y fue inspiración directa para las redes de Kohonen y Hopfield.`,
+    suggestions: ['¿Qué es el aprendizaje no supervisado?', '¿Qué es la red SOM de Kohonen?', '¿Qué es la red de Hopfield?']
+  },
+  {
+    id: 'aplicaciones',
+    keys: ['aplicaciones', 'usos', 'para qué sirve', 'aplicar', 'casos de uso', 'ejemplos reales'],
+    title: '¿Para qué se usan las RNA en la práctica?',
+    answer: `Las RNA tienen aplicaciones en prácticamente todos los campos:
+
+<ul>
+<li>🗣️ <strong>Voz:</strong> NetTalk (texto a fonemas), reconocimiento de voz, síntesis</li>
+<li>👁️ <strong>Visión:</strong> Reconocimiento de caracteres escritos a mano (precisión >99% en NEC), detección de objetos</li>
+<li>📈 <strong>Finanzas:</strong> Pronóstico de precios de acciones, análisis de riesgo, trading algorítmico</li>
+<li>🏥 <strong>Medicina:</strong> Diagnóstico por imágenes, predicción de enfermedades, análisis de ADN</li>
+<li>🤖 <strong>Robótica:</strong> Control de servomecanismos, navegación autónoma</li>
+<li>📡 <strong>Telecomunicaciones:</strong> Filtrado de ruido, compresión de vídeo (chip EEN de AT&T con 256 neuronas)</li>
+<li>🗺️ <strong>Optimización:</strong> Problema del viajante, logística, diseño de circuitos</li>
+<li>🗜️ <strong>Compresión:</strong> Imágenes con ratios de hasta 8:1 con alta calidad</li>
+</ul>`,
+    suggestions: ['¿Qué es NetTalk?', '¿Cómo se usan las RNA en medicina?', '¿Qué es el chip EEN de AT&T?']
+  },
+  {
+    id: 'nettalk',
+    keys: ['nettalk', 'net talk', 'fonemas', 'texto a voz', 'pronunciación'],
+    title: '¿Qué fue NetTalk?',
+    answer: `<strong>NetTalk</strong> fue uno de los primeros y más famosos éxitos de las RNA en procesamiento de lenguaje natural, desarrollado en 1986 por Sejnowski y Rosenberg.
+
+<strong>Función:</strong> Convertir texto escrito en inglés en <em>fonemas</em> (unidades de sonido) con alta inteligibilidad.
+
+<strong>Arquitectura:</strong> Utilizaba una red Backpropagation con:
+<ul>
+<li>Capa de entrada: ventana deslizante de 7 caracteres</li>
+<li>Capa oculta: 80 neuronas</li>
+<li>Capa de salida: 26 fonemas</li>
+</ul>
+
+<strong>Resultado histórico:</strong> Comenzó pronunciando ruido, luego sonidos de bebé, luego palabras reconocibles — <em>imitando el proceso de aprendizaje humano del lenguaje</em>. Fue una demostración revolucionaria de las capacidades de las RNA.`,
+    suggestions: ['¿Qué aplicaciones tienen las redes neuronales?', '¿Qué es Backpropagation?', '¿Qué es el chip EEN de AT&T?']
+  },
+  {
+    id: 'medicina',
+    keys: ['medicina', 'médico', 'diagnóstico', 'salud', 'imágenes médicas', 'clínica'],
+    title: '¿Cómo se usan las RNA en medicina?',
+    answer: `Las RNA tienen un impacto transformador en medicina:
+
+<ul>
+<li>🔬 <strong>Diagnóstico por imagen:</strong> Detección de tumores en mamografías, TAC y MRI con precisión comparable a radiólogos expertos</li>
+<li>🧬 <strong>Genómica:</strong> Predicción de enfermedades genéticas, análisis de secuencias de ADN</li>
+<li>💊 <strong>Farmacología:</strong> Diseño de nuevos fármacos, predicción de interacciones medicamentosas</li>
+<li>🫀 <strong>Cardiología:</strong> Análisis de ECG, detección temprana de arritmias</li>
+<li>👁️ <strong>Oftalmología:</strong> Diagnóstico de retinopatía diabética a partir de fotografías del fondo de ojo</li>
+</ul>
+
+El procesado de imágenes médicas con RNA fue una de las primeras aplicaciones mencionadas en el campo, ya en los años 80.`,
+    suggestions: ['¿Qué aplicaciones tienen las redes neuronales?', '¿Qué es Backpropagation?', '¿Qué es el chip EEN de AT&T?']
+  },
+  {
+    id: 'chip_een',
+    keys: ['chip een', 'at&t', 'chip neuronal', 'hardware', 'silicio', 'integrado'],
+    title: '¿Qué es el chip EEN de AT&T?',
+    answer: `El <strong>chip EEN</strong> (Electronic Engineering Neural chip) fue uno de los primeros circuitos integrados de silicio con neuronas artificiales, desarrollado por AT&T Bell Labs.
+
+<strong>Características:</strong>
+<ul>
+<li>Contiene <strong>256 neuronas artificiales</strong> en un solo chip</li>
+<li>Realiza procesamiento neuronal a velocidad de hardware (mucho más rápido que software)</li>
+<li>Diseñado para <em>transmisión de vídeo comprimido</em> por líneas telefónicas</li>
+</ul>
+
+Este chip es ejemplo de los tres pilares tecnológicos de implementación de RNA:
+<ul>
+<li>Simuladores software (Neural Works, Explore Net)</li>
+<li>Aceleradores hardware (Mark III de Hecht-Nielsen)</li>
+<li><strong>Chips de silicio neuronal</strong> — el más compacto y eficiente</li>
+</ul>`,
+    suggestions: ['¿Qué aplicaciones tienen las redes neuronales?', '¿Qué es NetTalk?', '¿Cuál es la diferencia entre RNA y computación tradicional?']
+  },
+  {
+    id: 'convergencia',
+    keys: ['convergencia', 'rms', 'root mean square', 'error', 'entrenamiento', 'epochs', 'cuándo para'],
+    title: '¿Cómo se mide la convergencia de una RNA?',
+    answer: `La <strong>convergencia</strong> indica que la red ha terminado de aprender (o que no puede mejorar más).
+
+En redes Backpropagation se mide con el <strong>RMS Error</strong> (Root Mean Square):
+
+<span class="formula">RMS = √(Σ(yᵢ - ŷᵢ)² / n)</span>
+
+<strong>Proceso:</strong>
+<ul>
+<li>Se calcula el RMS después de cada <em>época</em> (pasada completa por los datos)</li>
+<li>El entrenamiento termina cuando RMS cae por debajo de un <strong>umbral definido</strong></li>
+<li>Si el error no baja, puede haber: tasa de aprendizaje incorrecta, sobreajuste, o red con pocos parámetros</li>
+</ul>
+
+<strong>Problema de los mínimos locales:</strong> El descenso del gradiente puede quedar atrapado en un mínimo local, no encontrando la solución óptima global.`,
+    suggestions: ['¿Qué es Backpropagation?', '¿Qué es el aprendizaje supervisado?', '¿Qué es la red de Hopfield?']
+  },
+  {
+    id: 'tolerancia',
+    keys: ['tolerancia a fallos', 'robustez', 'degradación', 'fallos', 'distribución'],
+    title: '¿Por qué las RNA son tolerantes a fallos?',
+    answer: `La <strong>tolerancia a fallos</strong> es una de las propiedades más valiosas de las RNA, y surge directamente de su arquitectura distribuida.
+
+<strong>Razón:</strong> La información en una RNA no está en un lugar específico (como en un archivo en RAM), sino <em>distribuida en todos los pesos de la red</em>.
+
+<strong>Consecuencia:</strong>
+<ul>
+<li>Si se daña un <em>elemento procesador</em>, el resto de la red puede compensar</li>
+<li>El rendimiento se <em>degrada gradualmente</em> con el daño, no colapsa abruptamente</li>
+<li>Similar al cerebro biológico: podemos perder neuronas sin perder toda la memoria</li>
+</ul>
+
+<strong>Contraste con computación tradicional:</strong> Un solo bit corrupto en la dirección de una instrucción puede hacer que un programa falle completamente.`,
+    suggestions: ['¿Cuál es la diferencia entre RNA y computación tradicional?', '¿Qué es una Red Neuronal Artificial?', '¿Qué son los pesos sinápticos?']
+  },
+  {
+    id: 'generalizacion',
+    keys: ['generalización', 'generalizar', 'datos nuevos', 'overfitting', 'sobreajuste', 'ruido'],
+    title: '¿Qué es la generalización en las RNA?',
+    answer: `La <strong>generalización</strong> es la capacidad de una RNA de responder correctamente ante <em>entradas que no vio durante el entrenamiento</em>.
+
+<strong>Importancia:</strong> Una red que solo memorizó los datos de entrenamiento (<em>sobreajuste</em> u overfitting) es inútil en la práctica.
+
+<strong>Factores que mejoran la generalización:</strong>
+<ul>
+<li>Cantidad suficiente de datos de entrenamiento</li>
+<li>Regularización (evitar que la red sea demasiado compleja)</li>
+<li>Validación cruzada durante el entrenamiento</li>
+<li>Arquitectura adecuada al problema</li>
+</ul>
+
+<strong>Analogía:</strong> Un estudiante que generaliza entiende los conceptos y puede resolver problemas nuevos; uno que no generaliza solo puede repetir los ejemplos vistos en clase.`,
+    suggestions: ['¿Qué es una Red Neuronal Artificial?', '¿Cómo se mide la convergencia?', '¿Qué es el aprendizaje supervisado?']
+  },
+  {
+    id: 'capas',
+    keys: ['capas', 'capa de entrada', 'capa oculta', 'capa de salida', 'multicapa', 'deep', 'profunda'],
+    title: '¿Cómo se organizan las capas en una RNA?',
+    answer: `Las RNA multicapa se organizan en <strong>tres tipos de capas</strong>:
+
+<ul>
+<li>🔵 <strong>Capa de Entrada:</strong> Recibe los datos brutos (pixeles, valores, señales). No realiza cómputo, solo distribuye la señal</li>
+<li>🟣 <strong>Capas Ocultas:</strong> Realizan el procesamiento real, extrayendo características progresivamente más abstractas. Backpropagation permitió entrenarlas por primera vez</li>
+<li>🟢 <strong>Capa de Salida:</strong> Produce el resultado final (clasificación, predicción, etc.)</li>
+</ul>
+
+<strong>Deep Learning:</strong> Se refiere a redes con <em>muchas capas ocultas</em> (decenas o cientos). Más capas = mayor capacidad para representar conceptos complejos, pero también mayor riesgo de sobreajuste y necesidad de más datos.`,
+    suggestions: ['¿Qué es Backpropagation?', '¿Qué es la función de activación?', '¿Qué es el aprendizaje supervisado?']
+  },
+  {
+    id: 'historia_general',
+    keys: ['historia', 'evolución', 'línea de tiempo', 'cronología', 'mcculloch', 'pitts', 'dartmouth'],
+    title: 'Historia y evolución de las RNA',
+    answer: `Cronología de los hitos más importantes:
+
+<ul>
+<li>📌 <strong>1943</strong> — McCulloch &amp; Pitts: primer modelo matemático de neurona artificial</li>
+<li>📌 <strong>1956</strong> — Conferencia de Dartmouth: nace la Inteligencia Artificial como campo</li>
+<li>📌 <strong>1957</strong> — Rosenblatt: el Perceptrón y el primer aprendizaje automático</li>
+<li>📌 <strong>1959</strong> — Widrow: Adaline y Madaline, aplicaciones telefónicas</li>
+<li>❄️ <strong>1969</strong> — Minsky &amp; Papert: "Perceptrons" → invierno de la IA</li>
+<li>🔥 <strong>1970s</strong> — Kohonen (SOM), Grossberg (ART) mantienen la llama</li>
+<li>🚀 <strong>1982</strong> — Hopfield: red recurrente y memoria asociativa</li>
+<li>🚀 <strong>1986</strong> — Rumelhart &amp; PDP: Backpropagation → renacimiento total</li>
+</ul>`,
+    suggestions: ['¿Qué es el Perceptrón?', '¿Qué pasó con Minsky y Papert?', '¿Qué es Backpropagation?']
+  }
+];
+
+/* =============================================
+   CHATBOT ENGINE
+============================================= */
+let msgCount = 0;
+let qCount   = 0;
+
+function findResponse(input) {
+  const lower = input.toLowerCase().trim();
+
+  /* Saludo */
+  if (/^(hola|hi|buenos|buenas|saludos|hey|ola)/.test(lower)) {
+    return {
+      title: '¡Hola!',
+      answer: `¡Bienvenido a <strong>NeuroBot</strong>! 🧠 Soy tu asistente de Redes Neuronales Artificiales.
+
+Puedes preguntarme sobre:
+<ul>
+<li>Fundamentos: neuronas, pesos, funciones de activación</li>
+<li>Historia: Perceptrón, Backpropagation, Hopfield</li>
+<li>Arquitecturas: SOM, Counterpropagation, Adaline</li>
+<li>Entrenamiento: supervisado, no supervisado, Ley de Hebb</li>
+<li>Aplicaciones: medicina, voz, finanzas, visión</li>
+</ul>
+¿Por dónde quieres empezar?`,
+      suggestions: ['¿Qué es una red neuronal?', '¿Qué es Backpropagation?', '¿Qué aplicaciones tienen las redes neuronales?']
+    };
+  }
+
+  /* Gracias */
+  if (/(gracias|thank|perfecto|genial|entendí|entendido|claro)/.test(lower)) {
+    return {
+      title: '¡De nada!',
+      answer: `¡Me alegra poder ayudarte a comprender las RNA! 🎉 Si tienes más preguntas o quieres profundizar en algún tema, aquí estaré.`,
+      suggestions: ['¿Qué más puedo aprender?', '¿Qué es la Ley de Hebb?', '¿Para qué se usan las RNA?']
+    };
+  }
+
+  /* Buscar en KB por palabras clave */
+  let bestMatch = null;
+  let bestScore = 0;
+
+  KB.forEach(item => {
+    let score = 0;
+    item.keys.forEach(key => {
+      if (lower.includes(key)) {
+        score += key.split(' ').length; // multi-word keys score higher
+      }
+    });
+    if (score > bestScore) {
+      bestScore = score;
+      bestMatch = item;
+    }
+  });
+
+  if (bestMatch && bestScore > 0) return bestMatch;
+
+  /* Fallback */
+  return {
+    title: 'No encontré esa información exacta',
+    answer: `No tengo información específica sobre eso en mi base de conocimiento, pero puedo ayudarte con estos temas relacionados con Redes Neuronales Artificiales. Intenta reformular tu pregunta o usa los botones de temas del menú lateral.`,
+    suggestions: ['¿Qué es una red neuronal?', '¿Qué es Backpropagation?', '¿Qué aplicaciones tienen las redes neuronales?']
+  };
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString('es', { hour:'2-digit', minute:'2-digit' });
+}
+
+function addMessage(text, role, isHtml = false) {
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + role;
+
+  if (role === 'bot') {
+    wrap.innerHTML = `
+      <div class="msg-avatar">🧠</div>
+      <div>
+        <div class="bubble">${isHtml ? text : escHtml(text)}</div>
+        <div class="msg-time">${getTime()}</div>
+      </div>
+    `;
+  } else {
+    wrap.innerHTML = `
+      <div>
+        <div class="bubble">${escHtml(text)}</div>
+        <div class="msg-time" style="text-align:right">${getTime()}</div>
+      </div>
+    `;
+  }
+
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+  msgCount++;
+  return wrap;
+}
+
+function addQuickReplies(suggestions) {
+  if (!suggestions || !suggestions.length) return;
+  const msgs = document.getElementById('messages');
+  const qr = document.createElement('div');
+  qr.className = 'quick-replies';
+  suggestions.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'qr-btn';
+    btn.textContent = s;
+    btn.onclick = () => { qr.remove(); sendMsg(s); };
+    qr.appendChild(btn);
+  });
+  msgs.appendChild(qr);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addTyping() {
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot';
+  wrap.id = 'typing-indicator';
+  wrap.innerHTML = `
+    <div class="msg-avatar">🧠</div>
+    <div class="bubble" style="padding:10px 14px">
+      <div class="typing"><span></span><span></span><span></span></div>
+    </div>
+  `;
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function sendMsg(text) {
+  if (!text.trim()) return;
+
+  /* Remove old quick replies */
+  document.querySelectorAll('.quick-replies').forEach(el => el.remove());
+
+  addMessage(text, 'user');
+  qCount++;
+  document.getElementById('stat-q').textContent = qCount;
+
+  const delay = 600 + Math.random() * 600;
+  addTyping();
+
+  setTimeout(() => {
+    removeTyping();
+    const resp = findResponse(text);
+    /* Format response */
+    const bodyHtml = `<strong style="display:block;margin-bottom:6px;font-size:0.82rem;color:var(--accent)">📖 ${resp.title}</strong>${resp.answer}`;
+    addMessage(bodyHtml, 'bot', true);
+    if (resp.suggestions) addQuickReplies(resp.suggestions);
+  }, delay);
+}
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = '';
+  sendMsg(text);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function askTopic(q) {
+  document.getElementById('chat-input').value = '';
+  sendMsg(q);
+}
+
+function askChip(q) {
+  document.querySelectorAll('.quick-replies, #welcome-chips').forEach(el => el.style.opacity = '0.5');
+  sendMsg(q);
+}
+
+function clearChat() {
+  const msgs = document.getElementById('messages');
+  msgs.innerHTML = '';
+  qCount = 0;
+  document.getElementById('stat-q').textContent = '0';
+  /* Re-show welcome */
+  const wc = document.createElement('div');
+  wc.className = 'welcome-card';
+  wc.innerHTML = `
+    <div class="welcome-title">👋 Conversación reiniciada</div>
+    <div class="welcome-text">¡Listo para aprender! Escribe cualquier pregunta sobre Redes Neuronales.</div>
+    <div class="chips">
+      <span class="chip" onclick="askChip('¿Qué es una red neuronal?')">¿Qué es una RNA?</span>
+      <span class="chip" onclick="askChip('¿Qué es Backpropagation?')">Backpropagation</span>
+      <span class="chip" onclick="askChip('¿Qué aplicaciones tienen las redes neuronales?')">Aplicaciones</span>
+    </div>
+  `;
+  msgs.appendChild(wc);
+}
+</script>
+</body>
+</html>

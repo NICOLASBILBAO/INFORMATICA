@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PROMPT QUEST — Galactic Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#050818; --panel:#0d1535; --panel2:#111d45;
+  --blue:#00d4ff; --green:#00ff9d; --pink:#ff2d78;
+  --yellow:#ffd700; --purple:#9b5de5; --orange:#ff8c42;
+  --white:#e8f0ff; --dim:#4a5580; --r:14px;
+  --glow-b:0 0 12px rgba(0,212,255,.7),0 0 36px rgba(0,212,255,.3);
+  --glow-g:0 0 12px rgba(0,255,157,.7),0 0 36px rgba(0,255,157,.3);
+  --glow-p:0 0 12px rgba(255,45,120,.7),0 0 36px rgba(255,45,120,.3);
+  --glow-y:0 0 12px rgba(255,215,0,.7), 0 0 36px rgba(255,215,0,.3);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;font-family:'Nunito',sans-serif;background:var(--bg);color:var(--white);overflow:hidden;user-select:none}
+#stars-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+.screen{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;animation:fadeIn .5s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.neon-title{font-family:'Orbitron',sans-serif;font-weight:900;text-align:center;line-height:1.1}
+.neon-blue{color:var(--blue);text-shadow:var(--glow-b)}
+.neon-green{color:var(--green);text-shadow:var(--glow-g)}
+.neon-pink{color:var(--pink);text-shadow:var(--glow-p)}
+.neon-gold{color:var(--yellow);text-shadow:var(--glow-y)}
+.panel{background:linear-gradient(160deg,var(--panel) 0%,var(--panel2) 100%);border:1.5px solid rgba(0,212,255,.2);border-radius:var(--r);backdrop-filter:blur(12px);box-shadow:0 8px 48px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.btn{font-family:'Orbitron',sans-serif;font-weight:700;font-size:.85rem;letter-spacing:.08em;padding:12px 28px;border:none;border-radius:10px;cursor:pointer;transition:all .2s;outline:none;text-transform:uppercase}
+.btn-blue{background:transparent;color:var(--blue);border:2px solid var(--blue);box-shadow:var(--glow-b)}
+.btn-blue:hover{background:rgba(0,212,255,.12);transform:translateY(-2px);box-shadow:0 0 20px rgba(0,212,255,.9),0 0 60px rgba(0,212,255,.4)}
+.btn-green{background:transparent;color:var(--green);border:2px solid var(--green);box-shadow:var(--glow-g)}
+.btn-green:hover{background:rgba(0,255,157,.12);transform:translateY(-2px)}
+.btn-pink{background:rgba(255,45,120,.15);color:var(--pink);border:2px solid var(--pink);box-shadow:var(--glow-p)}
+.btn-pink:hover{background:rgba(255,45,120,.28);transform:translateY(-2px)}
+.btn-gold{background:rgba(255,215,0,.12);color:var(--yellow);border:2px solid var(--yellow);box-shadow:var(--glow-y)}
+.btn-gold:hover{background:rgba(255,215,0,.25);transform:translateY(-2px)}
+.hud{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;padding:10px 20px;gap:16px;background:rgba(5,8,24,.88);border-bottom:1px solid rgba(0,212,255,.18);backdrop-filter:blur(10px)}
+.hud-hidden{display:none!important}
+.hud-lives{display:flex;gap:4px}
+.heart{font-size:1.15rem;transition:transform .3s}
+.heart.lost{filter:grayscale(1) opacity(.3);transform:scale(.8)}
+.hud-score{font-family:'Orbitron',sans-serif;font-weight:700;font-size:.9rem;color:var(--yellow);margin-left:auto}
+.hud-combo{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--green)}
+.hud-mission-lbl{font-size:.72rem;color:var(--dim);font-family:'Orbitron',sans-serif}
+.hud-timer{font-family:'Orbitron',sans-serif;font-weight:700;font-size:1rem;color:var(--blue);min-width:32px;text-align:right}
+.hud-timer.urgent{color:var(--pink);animation:blink .5s step-end infinite}
+@keyframes blink{50%{opacity:.2}}
+.prog-dots{display:flex;gap:7px}
+.prog-dot{width:10px;height:10px;border-radius:50%;background:var(--dim);transition:background .3s,box-shadow .3s}
+.prog-dot.done{background:var(--green);box-shadow:var(--glow-g)}
+.prog-dot.active{background:var(--blue);box-shadow:var(--glow-b)}
+.aria-wrap{position:relative;width:100px;height:100px;animation:aria-float 3s ease-in-out infinite;cursor:pointer;flex-shrink:0}
+@keyframes aria-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.logo-tag{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--blue);letter-spacing:.2em;text-transform:uppercase;margin-bottom:12px;opacity:.8}
+.start-desc{font-size:.93rem;color:rgba(232,240,255,.78);line-height:1.75}
+.start-aria-row{display:flex;align-items:center;gap:22px;margin-bottom:40px;max-width:520px;padding:20px 24px}
+.start-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.missions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;max-width:820px;width:100%}
+.mission-card{padding:22px 18px;border-radius:var(--r);text-align:center;cursor:pointer;transition:all .3s;position:relative;border:1.5px solid transparent;background:rgba(0,0,0,.3)}
+.mission-card:hover:not(.locked){transform:translateY(-6px) scale(1.03)}
+.mission-card.locked{opacity:.42;cursor:not-allowed}
+.m-ico{font-size:2.4rem;margin-bottom:11px;display:block}
+.m-title{font-family:'Orbitron',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.06em;margin-bottom:7px}
+.m-desc{font-size:.78rem;color:rgba(232,240,255,.6);line-height:1.55}
+.m-badge{position:absolute;top:-8px;right:-8px;background:var(--green);color:#001a0a;font-size:.62rem;font-weight:900;padding:2px 7px;border-radius:8px;font-family:'Orbitron',sans-serif;letter-spacing:.06em}
+.m1{border-color:rgba(0,212,255,.4)}
+.m2{border-color:rgba(0,255,157,.4)}
+.m3{border-color:rgba(155,93,229,.4)}
+.m4{border-color:rgba(255,45,120,.4)}
+.m1:hover:not(.locked){box-shadow:0 0 32px rgba(0,212,255,.35)}
+.m2:hover:not(.locked){box-shadow:0 0 32px rgba(0,255,157,.35)}
+.m3:hover:not(.locked){box-shadow:0 0 32px rgba(155,93,229,.35)}
+.m4:hover:not(.locked){box-shadow:0 0 32px rgba(255,45,120,.35)}
+.game-area{width:100%;max-width:820px;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:70px}
+.game-title{font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(.85rem,2.5vw,1.05rem);letter-spacing:.1em;text-align:center}
+.q-counter{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--dim)}
+/* M1 blitz */
+.card-zone{width:340px;height:190px;position:relative}
+.blitz-card{position:absolute;inset:0;background:linear-gradient(135deg,var(--panel) 0%,var(--panel2) 100%);border:2px solid rgba(0,212,255,.4);border-radius:var(--r);padding:26px 22px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.97rem;line-height:1.6;font-family:'Space Mono',monospace;color:var(--white);box-shadow:0 0 24px rgba(0,212,255,.15);animation:cardDrop .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes cardDrop{from{transform:translateY(-60px) scale(.85);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.blitz-types{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:340px}
+.blitz-btn{padding:12px 8px;border-radius:10px;font-family:'Orbitron',sans-serif;font-size:.7rem;letter-spacing:.04em;text-align:center;cursor:pointer;transition:all .18s;border:2px solid transparent;font-weight:700}
+.blitz-btn:hover{transform:scale(1.06)}
+.bt1{background:rgba(0,212,255,.1);border-color:var(--blue);color:var(--blue)}
+.bt2{background:rgba(0,255,157,.1);border-color:var(--green);color:var(--green)}
+.bt3{background:rgba(155,93,229,.1);border-color:var(--purple);color:var(--purple)}
+.bt4{background:rgba(255,140,66,.1);border-color:var(--orange);color:var(--orange)}
+/* M2 forge */
+.forge-target{background:rgba(0,255,157,.06);border:1.5px dashed rgba(0,255,157,.4);border-radius:var(--r);padding:14px 18px;font-size:.86rem;color:rgba(232,240,255,.82);line-height:1.7;margin-bottom:14px;text-align:center}
+.forge-pieces{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.forge-piece{padding:8px 13px;border-radius:22px;font-size:.79rem;font-weight:700;cursor:pointer;border:2px solid;transition:all .2s;font-family:'Space Mono',monospace}
+.forge-piece:hover:not(.used){transform:translateY(-3px) scale(1.05)}
+.forge-piece.used{opacity:.28;cursor:default;text-decoration:line-through}
+.fp-r{border-color:var(--blue);color:var(--blue)}
+.fp-t{border-color:var(--green);color:var(--green)}
+.fp-c{border-color:var(--purple);color:var(--purple)}
+.fp-f{border-color:var(--orange);color:var(--orange)}
+.fp-e{border-color:var(--yellow);color:var(--yellow)}
+.fp-x{border-color:var(--pink);color:var(--pink)}
+.forge-prompt-box{background:#020614;border:1.5px solid rgba(0,212,255,.3);border-radius:var(--r);padding:16px 18px;min-height:90px;font-family:'Space Mono',monospace;font-size:.8rem;line-height:1.85;color:var(--blue);white-space:pre-wrap;margin-bottom:12px}
+.forge-score-meter{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.forge-bar{flex:1;height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.forge-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--green));transition:width .4s ease}
+.forge-pts{font-family:'Orbitron',sans-serif;font-size:.95rem;color:var(--yellow);font-weight:700}
+.forge-score-label{font-size:.7rem;color:var(--dim);font-family:'Orbitron',sans-serif}
+/* M3 memory */
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:580px}
+.mem-card{aspect-ratio:1/.7;border-radius:10px;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,0,.2,1);border:1.5px solid rgba(255,255,255,.08)}
+.mem-card.flipped{transform:rotateY(180deg)}
+.mem-card.matched{opacity:.55;pointer-events:none}
+.mem-face,.mem-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:7px;text-align:center}
+.mem-face{background:var(--panel2);font-size:1.4rem}
+.mem-back{transform:rotateY(180deg);font-size:.68rem;font-weight:700;line-height:1.35;font-family:'Space Mono',monospace}
+.type-term{background:rgba(0,212,255,.15);color:var(--blue)}
+.type-def{background:rgba(0,255,157,.12);color:var(--green)}
+/* M4 boss */
+.boss-hp-bar{height:16px;background:rgba(255,255,255,.08);border-radius:8px;overflow:hidden;border:1px solid rgba(255,45,120,.4)}
+.boss-hp-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--pink),var(--purple));transition:width .5s ease;box-shadow:0 0 12px rgba(255,45,120,.5)}
+.boss-sprite{font-size:4.5rem;margin:8px 0 14px;animation:bossIdle 1.8s ease-in-out infinite;display:block;text-align:center}
+@keyframes bossIdle{0%,100%{transform:scale(1) rotate(-1deg)}50%{transform:scale(1.06) rotate(1deg)}}
+.boss-q{font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(.88rem,2.2vw,1.1rem);margin-bottom:20px;line-height:1.45;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center}
+.boss-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.boss-opt{padding:12px;border-radius:10px;background:var(--panel2);border:1.5px solid rgba(255,255,255,.1);font-size:.85rem;font-weight:700;cursor:pointer;transition:all .18s;color:var(--white);display:flex;align-items:center;gap:9px}
+.boss-opt:hover:not(.locked){border-color:var(--blue);background:rgba(0,212,255,.09);transform:scale(1.02)}
+.boss-opt.correct{border-color:var(--green);background:rgba(0,255,157,.14);color:var(--green)}
+.boss-opt.wrong{border-color:var(--pink);background:rgba(255,45,120,.12);color:var(--pink)}
+.opt-key{width:24px;height:24px;border-radius:5px;background:rgba(255,255,255,.07);font-family:'Orbitron',sans-serif;font-size:.68rem;font-weight:700;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+/* FB */
+#s-fb{background:rgba(5,8,24,.92);z-index:300}
+.fb-icon{font-size:5rem;margin-bottom:14px;animation:fbPop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes fbPop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+.fb-title{font-size:1.9rem;margin-bottom:8px}
+.fb-msg{color:rgba(232,240,255,.75);max-width:360px;text-align:center;line-height:1.7;margin-bottom:24px;font-size:.9rem}
+.xp-pop{font-family:'Orbitron',sans-serif;font-size:2.4rem;font-weight:900;margin-bottom:22px}
+/* Victory */
+.trophy{font-size:5.5rem;animation:trophy-b 1s cubic-bezier(.34,1.56,.64,1);text-align:center}
+@keyframes trophy-b{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}
+.final-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:500px;width:100%;margin:24px 0 28px}
+.stat-box{padding:16px 12px;text-align:center}
+.stat-val{font-family:'Orbitron',sans-serif;font-weight:900;font-size:1.9rem;line-height:1}
+.stat-lbl{font-size:.7rem;color:var(--dim);margin-top:5px;font-family:'Orbitron',sans-serif}
+.medals-row{display:flex;gap:10px;justify-content:center;margin-bottom:22px;font-size:2rem}
+/* Particles */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:500}
+.particle{position:absolute;width:7px;height:7px;border-radius:50%;animation:particleFly var(--dur,.9s) ease-out forwards}
+@keyframes particleFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+.shaking{animation:shake .4s ease}
+@media(max-width:640px){
+  .missions-grid{grid-template-columns:1fr 1fr}
+  .boss-opts{grid-template-columns:1fr}
+  .memory-grid{gap:5px}
+  .mem-back{font-size:.6rem}
+  .card-zone,.blitz-types{width:290px}
+  .start-aria-row{flex-direction:column;text-align:center}
+}
+@media(max-width:400px){.missions-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<div id="particles"></div>
+
+<!-- HUD -->
+<div class="hud hud-hidden" id="hud">
+  <div class="hud-lives" id="hud-lives"></div>
+  <div class="prog-dots" id="hud-dots"></div>
+  <div class="hud-mission-lbl" id="hud-mission-lbl">MISIÓN</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
+    <div class="hud-combo" id="hud-combo"></div>
+    <div class="hud-timer" id="hud-timer">—</div>
+    <div class="hud-score">⭐<span id="hud-score-val">0</span></div>
+  </div>
+</div>
+
+<!-- SCREEN: START -->
+<div class="screen active" id="s-start">
+  <div class="logo-tag">// GALACTIC ACADEMY — v2.0</div>
+  <h1 class="neon-title neon-blue" style="font-size:clamp(2.6rem,8vw,5rem);margin-bottom:4px">PROMPT<br>QUEST</h1>
+  <h2 style="font-family:'Orbitron',sans-serif;font-size:clamp(.78rem,2vw,1rem);color:var(--dim);letter-spacing:.22em;margin-bottom:34px;font-weight:400">INTELIGENCIA ARTIFICIAL GENERATIVA</h2>
+  <div class="start-aria-row panel">
+    <div class="aria-wrap" onclick="ariaSpeak()" title="Haz clic en mí">
+      <svg viewBox="0 0 100 100" width="100" height="100" xmlns="http://www.w3.org/2000/svg">
+        <defs><filter id="gw"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <rect x="20" y="42" width="60" height="46" rx="9" fill="#0d1535" stroke="#00d4ff" stroke-width="1.8" filter="url(#gw)"/>
+        <rect x="26" y="13" width="48" height="34" rx="8" fill="#111d45" stroke="#00d4ff" stroke-width="1.8" filter="url(#gw)"/>
+        <line x1="50" y1="13" x2="50" y2="5" stroke="#00d4ff" stroke-width="1.8"/>
+        <circle cx="50" cy="4" r="4" fill="#00ff9d" filter="url(#gw)"><animate attributeName="r" values="4;6;4" dur="1.5s" repeatCount="indefinite"/></circle>
+        <rect x="30" y="20" width="12" height="9" rx="3.5" fill="#00d4ff" opacity=".9" filter="url(#gw)"><animate attributeName="height" values="9;2;9" dur="4s" repeatCount="indefinite" begin="1s"/></rect>
+        <rect x="58" y="20" width="12" height="9" rx="3.5" fill="#00d4ff" opacity=".9" filter="url(#gw)"><animate attributeName="height" values="9;2;9" dur="4s" repeatCount="indefinite" begin="1s"/></rect>
+        <path d="M33 37 Q50 46 67 37" stroke="#00ff9d" stroke-width="2.2" fill="none" stroke-linecap="round" filter="url(#gw)"/>
+        <rect x="30" y="52" width="40" height="26" rx="5" fill="rgba(0,212,255,.07)" stroke="rgba(0,212,255,.3)" stroke-width="1"/>
+        <circle cx="43" cy="65" r="5" fill="none" stroke="#00d4ff" stroke-width="1.4"><animateTransform attributeName="transform" type="rotate" from="0 43 65" to="360 43 65" dur="2s" repeatCount="indefinite"/></circle>
+        <rect x="52" y="59" width="12" height="2.5" rx="2" fill="#ff2d78" opacity=".8"/>
+        <rect x="52" y="64" width="9" height="2.5" rx="2" fill="#00ff9d" opacity=".8"/>
+        <rect x="52" y="69" width="11" height="2.5" rx="2" fill="#ffd700" opacity=".8"/>
+        <rect x="7" y="45" width="13" height="27" rx="6.5" fill="#0d1535" stroke="#00d4ff" stroke-width="1.5"/>
+        <rect x="80" y="45" width="13" height="27" rx="6.5" fill="#0d1535" stroke="#00d4ff" stroke-width="1.5"/>
+        <rect x="27" y="86" width="18" height="10" rx="4" fill="#0d1535" stroke="#00d4ff" stroke-width="1.5"/>
+        <rect x="55" y="86" width="18" height="10" rx="4" fill="#0d1535" stroke="#00d4ff" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div>
+      <div style="font-size:.72rem;color:var(--blue);font-family:'Orbitron',sans-serif;margin-bottom:5px">ARIA — Tu guía de IA</div>
+      <div class="start-desc" id="aria-msg">¡Hola, Cadete! Soy <strong>ARIA</strong>. Tu misión: dominar la IA Generativa en 4 combates. ¡Gana XP, desbloquea logros y conviértete en Maestro del Prompt! 🚀</div>
+    </div>
+  </div>
+  <div class="start-btns">
+    <button class="btn btn-green" onclick="showMissions()">⚡ INICIAR MISIÓN</button>
+    <button class="btn btn-blue" onclick="showHighScore()">🏆 RÉCORDS</button>
+  </div>
+  <div style="margin-top:16px;font-family:'Space Mono',monospace;font-size:.7rem;color:var(--dim)">MEJOR PUNTAJE: <span id="hs-display" style="color:var(--yellow)">0</span> XP</div>
+</div>
+
+<!-- SCREEN: MISSIONS -->
+<div class="screen" id="s-missions">
+  <h2 class="neon-title neon-blue" style="font-size:1.3rem;margin-bottom:6px">SELECCIONA MISIÓN</h2>
+  <p style="color:var(--dim);font-size:.78rem;margin-bottom:22px;font-family:'Space Mono',monospace">COMPLETA EN ORDEN PARA DESBLOQUEAR TODO</p>
+  <div class="missions-grid">
+    <div class="mission-card m1" onclick="startM(1)" id="mc-1">
+      <span class="m-ico">⚡</span>
+      <div class="m-title">TYPE BLITZ</div>
+      <div class="m-desc">Clasifica 8 prompts en su tipo correcto ¡contra el reloj!</div>
+    </div>
+    <div class="mission-card m2 locked" onclick="startM(2)" id="mc-2">
+      <span class="m-ico">🔨</span>
+      <div class="m-title">PROMPT FORGE</div>
+      <div class="m-desc">Ensambla los ingredientes del prompt perfecto</div>
+    </div>
+    <div class="mission-card m3 locked" onclick="startM(3)" id="mc-3">
+      <span class="m-ico">🧠</span>
+      <div class="m-title">MEMORY MATRIX</div>
+      <div class="m-desc">Empareja conceptos con sus definiciones en la oscuridad</div>
+    </div>
+    <div class="mission-card m4 locked" onclick="startM(4)" id="mc-4">
+      <span class="m-ico">💀</span>
+      <div class="m-title">BOSS BATTLE</div>
+      <div class="m-desc">Enfrenta a la IA Maligna con preguntas definitivas</div>
+    </div>
+  </div>
+  <div style="margin-top:18px;text-align:center;font-family:'Space Mono',monospace;font-size:.8rem;color:var(--dim)">PUNTOS ACUMULADOS: <span style="color:var(--yellow);font-weight:700" id="total-xp-lbl">0</span> XP</div>
+  <button class="btn btn-blue" onclick="showScreen('s-start')" style="margin-top:12px;font-size:.72rem;padding:8px 18px">← VOLVER</button>
+</div>
+
+<!-- SCREEN: M1 TYPE BLITZ -->
+<div class="screen" id="s-m1">
+  <div class="game-area">
+    <div class="game-title neon-blue">⚡ TYPE BLITZ — CLASIFICA EL PROMPT</div>
+    <div class="q-counter" id="m1-counter">PROMPT 1 DE 8</div>
+    <div class="card-zone" id="m1-zone">
+      <div class="blitz-card" id="m1-card">Cargando...</div>
+    </div>
+    <div style="font-size:.7rem;color:var(--dim);font-family:'Space Mono',monospace">↑ LEE Y CLASIFICA ↓</div>
+    <div class="blitz-types">
+      <div class="blitz-btn bt1" onclick="blitzAnswer('Descriptivo')">📝 DESCRIPTIVO</div>
+      <div class="blitz-btn bt2" onclick="blitzAnswer('Limitador')">🚫 LIMITADOR</div>
+      <div class="blitz-btn bt3" onclick="blitzAnswer('Estilístico')">🎨 ESTILÍSTICO</div>
+      <div class="blitz-btn bt4" onclick="blitzAnswer('Formato')">📋 FORMATO</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: M2 PROMPT FORGE -->
+<div class="screen" id="s-m2">
+  <div class="game-area" style="max-width:680px">
+    <div class="game-title neon-green">🔨 PROMPT FORGE — ENSAMBLA EL PROMPT</div>
+    <div style="width:100%;max-width:640px">
+      <div class="forge-target" id="m2-target">Cargando situación...</div>
+      <div class="forge-score-meter">
+        <span class="forge-score-label">CALIDAD</span>
+        <div class="forge-bar"><div class="forge-bar-fill" id="m2-bar" style="width:0%"></div></div>
+        <span class="forge-pts" id="m2-pts">0</span>
+      </div>
+      <div class="forge-pieces" id="m2-pieces"></div>
+      <div class="forge-prompt-box" id="m2-box"><span style="display:inline-block;width:2px;height:13px;background:var(--blue);animation:blink .7s step-end infinite;vertical-align:middle;margin-left:2px"></span></div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn btn-pink" onclick="clearForge()" style="font-size:.7rem;padding:8px 14px">🗑 LIMPIAR</button>
+        <button class="btn btn-green" onclick="submitForge()" style="font-size:.76rem;padding:10px 18px">✅ ENVIAR PROMPT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: M3 MEMORY MATRIX -->
+<div class="screen" id="s-m3">
+  <div class="game-area" style="max-width:600px">
+    <div class="game-title" style="color:var(--purple);text-shadow:0 0 12px rgba(155,93,229,.7)">🧠 MEMORY MATRIX</div>
+    <div style="display:flex;gap:20px">
+      <span style="font-size:.78rem;color:var(--dim);font-family:'Space Mono',monospace">PARES: <span id="m3-pairs" style="color:var(--green)">0/6</span></span>
+      <span style="font-size:.78rem;color:var(--dim);font-family:'Space Mono',monospace">INTENTOS: <span id="m3-tries" style="color:var(--yellow)">0</span></span>
+    </div>
+    <div class="memory-grid" id="m3-grid"></div>
+  </div>
+</div>
+
+<!-- SCREEN: M4 BOSS BATTLE -->
+<div class="screen" id="s-m4">
+  <div class="game-area" style="max-width:640px">
+    <div class="game-title neon-pink" style="font-size:.85rem">💀 BOSS BATTLE — DERROTA A LA IA MALIGNA</div>
+    <div style="width:100%">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-size:.7rem;color:var(--pink);font-family:'Orbitron',sans-serif">IA MALIGNA</span>
+        <span style="font-size:.7rem;color:var(--dim);font-family:'Space Mono',monospace" id="boss-hp-txt">100 HP</span>
+      </div>
+      <div class="boss-hp-bar"><div class="boss-hp-fill" id="boss-hp-bar" style="width:100%"></div></div>
+    </div>
+    <div class="boss-sprite" id="boss-sprite">😈</div>
+    <div class="boss-q" id="boss-q">Preparando ataque...</div>
+    <div class="boss-opts" id="boss-opts"></div>
+  </div>
+</div>
+
+<!-- SCREEN: FEEDBACK -->
+<div class="screen" id="s-fb">
+  <div class="fb-icon" id="fb-icon">✅</div>
+  <div class="neon-title fb-title" id="fb-title">¡CORRECTO!</div>
+  <div class="fb-msg" id="fb-msg"></div>
+  <div class="xp-pop neon-gold" id="fb-xp">+100 XP</div>
+  <button class="btn btn-blue" onclick="fbNext()">CONTINUAR →</button>
+</div>
+
+<!-- SCREEN: VICTORY -->
+<div class="screen" id="s-victory">
+  <div class="trophy">🏆</div>
+  <h1 class="neon-title neon-gold" style="font-size:clamp(1.8rem,5.5vw,3.5rem)">¡VICTORIA!</h1>
+  <p style="color:rgba(232,240,255,.65);margin-bottom:6px;font-family:'Space Mono',monospace;font-size:.78rem">TODAS LAS MISIONES COMPLETADAS</p>
+  <div class="final-stats">
+    <div class="stat-box panel"><div class="stat-val neon-gold" id="v-score">0</div><div class="stat-lbl">XP TOTAL</div></div>
+    <div class="stat-box panel"><div class="stat-val neon-green" id="v-acc">0%</div><div class="stat-lbl">PRECISIÓN</div></div>
+    <div class="stat-box panel"><div class="stat-val neon-blue" id="v-combo">0x</div><div class="stat-lbl">COMBO MÁX</div></div>
+  </div>
+  <div class="medals-row" id="v-medals"></div>
+  <div style="font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--dim);margin-bottom:22px" id="v-rank"></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-gold" onclick="playAgain()">🔄 JUGAR DE NUEVO</button>
+    <button class="btn btn-blue" onclick="showMissions()">📋 MISIONES</button>
+  </div>
+</div>
+
+<script>
+/* STARFIELD */
+(function(){
+  const c=document.getElementById('stars-canvas'),ctx=c.getContext('2d');
+  let stars=[];
+  function resize(){c.width=innerWidth;c.height=innerHeight}
+  function init(){stars=Array.from({length:160},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4+.3,s:Math.random()*.35+.08,o:Math.random(),do:Math.random()*.008+.003}))}
+  function draw(){ctx.clearRect(0,0,c.width,c.height);stars.forEach(s=>{s.o+=s.do;if(s.o>1||s.o<0)s.do*=-1;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(150,180,255,${s.o})`;ctx.fill();s.y+=s.s;if(s.y>c.height){s.y=0;s.x=Math.random()*c.width}});requestAnimationFrame(draw)}
+  resize();init();draw();window.addEventListener('resize',()=>{resize();init()});
+})();
+
+/* AUDIO */
+let audioCtx=null;
+function getAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx}
+function beep(freq,type,dur,vol=0.17){try{const c=getAudio(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.start();o.stop(c.currentTime+dur)}catch(e){}}
+const SFX={
+  correct:()=>{beep(600,'sine',.08);setTimeout(()=>beep(900,'sine',.12),80)},
+  wrong:()=>beep(180,'sawtooth',.22,.12),
+  select:()=>beep(440,'sine',.06,.1),
+  start:()=>[300,400,600,800].forEach((f,i)=>setTimeout(()=>beep(f,'sine',.1),i*70)),
+  victory:()=>[400,500,640,800,1000].forEach((f,i)=>setTimeout(()=>beep(f,'triangle',.18),i*100)),
+  boss_hit:()=>beep(120,'sawtooth',.3,.2),
+  combo:()=>beep(1200,'sine',.07,.08),
+  tick:()=>beep(800,'square',.03,.04),
+};
+
+/* STATE */
+let highScore=parseInt(localStorage.getItem('pq-hs')||'0');
+let G={score:0,lives:3,combo:0,maxCombo:0,correct:0,total:0,missionsComplete:[false,false,false,false]};
+function saveHS(){if(G.score>highScore){highScore=G.score;localStorage.setItem('pq-hs',highScore)}}
+
+/* SCREENS */
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');const inGame=['s-m1','s-m2','s-m3','s-m4'].includes(id);document.getElementById('hud').classList.toggle('hud-hidden',!inGame)}
+function showMissions(){SFX.select();updateMissionCards();document.getElementById('total-xp-lbl').textContent=G.score;showScreen('s-missions')}
+function updateMissionCards(){const unlocked=G.missionsComplete.filter(Boolean).length;for(let i=1;i<=4;i++){const card=document.getElementById('mc-'+i);if(!card)continue;if(i-1<=unlocked)card.classList.remove('locked');else card.classList.add('locked');const ex=card.querySelector('.m-badge');if(ex)ex.remove();if(G.missionsComplete[i-1]){const b=document.createElement('div');b.className='m-badge';b.textContent='✓ DONE';card.appendChild(b)}}}
+
+/* HUD */
+let timerInt=null,timerVal=0;
+function updateHUD(){
+  document.getElementById('hud-score-val').textContent=G.score;
+  const hearts=document.getElementById('hud-lives');hearts.innerHTML='';
+  for(let i=0;i<3;i++){const h=document.createElement('span');h.className='heart'+(i>=G.lives?' lost':'');h.textContent='❤️';hearts.appendChild(h)}
+  document.getElementById('hud-combo').textContent=G.combo>=2?'🔥 x'+G.combo+' COMBO':'';
+  const dots=document.getElementById('hud-dots');dots.innerHTML='';
+  G.missionsComplete.forEach(done=>{const d=document.createElement('div');d.className='prog-dot'+(done?' done':'');dots.appendChild(d)});
+}
+function startTimer(secs,onDone){
+  clearInterval(timerInt);timerVal=secs;
+  const el=document.getElementById('hud-timer');el.classList.remove('urgent');el.textContent=timerVal;
+  timerInt=setInterval(()=>{timerVal--;el.textContent=timerVal;if(timerVal<=5){el.classList.add('urgent');SFX.tick()}if(timerVal<=0){clearInterval(timerInt);el.textContent='0';onDone()}},1000);
+}
+function stopTimer(){clearInterval(timerInt);const el=document.getElementById('hud-timer');el.textContent='—';el.classList.remove('urgent')}
+
+/* PARTICLES */
+function burst(x,y,color,n=14){const w=document.getElementById('particles');for(let i=0;i<n;i++){const p=document.createElement('div');p.className='particle';const angle=(i/n)*Math.PI*2,dist=60+Math.random()*80;p.style.cssText=`left:${x}px;top:${y}px;background:${color};box-shadow:0 0 6px ${color};--tx:${Math.cos(angle)*dist}px;--ty:${Math.sin(angle)*dist}px;--dur:${.6+Math.random()*.5}s`;w.appendChild(p);setTimeout(()=>p.remove(),1200)}}
+function burstCenter(color){burst(innerWidth/2,innerHeight/2,color,22)}
+
+/* FEEDBACK */
+let fbNextFn=null;
+function showFeedback(ok,title,msg,xp,nextFn){fbNextFn=nextFn;document.getElementById('fb-icon').textContent=ok?'🎯':'❌';document.getElementById('fb-title').textContent=title;document.getElementById('fb-msg').textContent=msg;document.getElementById('fb-xp').textContent=xp>0?'+'+xp+' XP':'¡Sigue intentando!';showScreen('s-fb');if(ok){burstCenter(xp>150?'#ffd700':'#00ff9d');SFX.correct()}else SFX.wrong()}
+function fbNext(){SFX.select();if(fbNextFn)fbNextFn()}
+
+/* XP */
+function awardXP(pts,isCorrect=true){if(isCorrect){G.combo++;if(G.combo>G.maxCombo)G.maxCombo=G.combo;if(G.combo>=3){SFX.combo();pts=Math.floor(pts*1.5)}G.correct++}else{G.combo=0;G.lives--;if(G.lives<0)G.lives=0}G.total++;G.score+=pts;updateHUD();saveHS()}
+
+/* ARIA */
+const ARIA_LINES=["¡Un prompt claro puede cambiar todo! 💬","Las GANs: dos redes rivales que se perfeccionan mutuamente ⚔️","Transformers = la base de ChatGPT y Claude 🤖","Few-Shot: da ejemplos para guiar a la IA 🎯","Deepfakes: IA usada con fines engañosos ⚠️","Chain-of-Thought: pide que la IA 'piense en voz alta' 🔗","¡Cada módulo te acerca al rango de Maestro! 🏆"];
+let ariaIdx=0;
+function ariaSpeak(){document.getElementById('aria-msg').textContent=ARIA_LINES[ariaIdx%ARIA_LINES.length];ariaIdx++;SFX.select()}
+function showHighScore(){document.getElementById('aria-msg').textContent='🏆 Tu mejor puntaje es '+highScore+' XP. ¿Puedes superarlo, Cadete?';SFX.select()}
+
+/* UTILS */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ============================================================
+   MISSION 1 — TYPE BLITZ
+============================================================ */
+const M1_DATA=[
+  {prompt:'"Describe un paisaje montañoso al amanecer, con niebla en los valles y colores vibrantes."',answer:'Descriptivo',tip:'Dice QUÉ crear: una descripción visual específica.'},
+  {prompt:'"Escribe un poema romántico SIN mencionar la luna ni las estrellas."',answer:'Limitador',tip:'Define QUÉ NO incluir — eso es un prompt limitador.'},
+  {prompt:'"Redacta este mensaje en el estilo de Shakespeare, con lenguaje arcaico y poético."',answer:'Estilístico',tip:'Indica una referencia de estilo específica.'},
+  {prompt:'"Explica los pasos del prompting en una lista numerada con máximo 5 ítems."',answer:'Formato',tip:'Dicta la estructura/formato de la respuesta.'},
+  {prompt:'"Crea un logo para startup de IA. No uses colores oscuros ni formas rectangulares."',answer:'Limitador',tip:'Excluir elementos es la firma del prompt limitador.'},
+  {prompt:'"Actúa como narrador de documentales de National Geographic y explica qué es un GAN."',answer:'Estilístico',tip:'Adoptar una voz o tono narrativo es estilo.'},
+  {prompt:'"Escribe un resumen de la IA generativa en exactamente 3 oraciones."',answer:'Formato',tip:'Limitar extensión y estructura = prompt de formato.'},
+  {prompt:'"Imagina y describe cómo será un asistente de IA doméstico en el año 2060."',answer:'Descriptivo',tip:'Pedir imaginar y describir algo es un prompt descriptivo.'},
+];
+let m1Idx=0,m1Locked=false;
+function startM1(){m1Idx=0;m1Locked=false;document.getElementById('hud-mission-lbl').textContent='MISIÓN 1';G.lives=3;updateHUD();showScreen('s-m1');window._m1=shuffle([...M1_DATA]);renderM1Card();startTimer(65,()=>endMission(1,false,'¡Tiempo! Cada segundo cuenta.'))}
+function renderM1Card(){const d=window._m1[m1Idx];document.getElementById('m1-counter').textContent='PROMPT '+(m1Idx+1)+' DE '+window._m1.length;const card=document.getElementById('m1-card');card.style.animation='none';card.offsetHeight;card.style.animation='';card.className='blitz-card';card.textContent=d.prompt;m1Locked=false}
+function blitzAnswer(type){if(m1Locked)return;m1Locked=true;SFX.select();const d=window._m1[m1Idx];const ok=type===d.answer;awardXP(ok?80:0,ok);const card=document.getElementById('m1-card');if(ok){card.style.borderColor='#00ff9d';card.style.background='rgba(0,255,157,.12)';burst(innerWidth/2,innerHeight/2-70,'#00ff9d',10);setTimeout(advanceM1,500)}else{card.classList.add('shaking');card.style.borderColor='#ff2d78';card.style.background='rgba(255,45,120,.1)';card.innerHTML='<span style="color:var(--pink);font-size:.88rem">✗ Era: <strong style="color:var(--green)">'+d.answer+'</strong><br><span style="font-size:.75rem;opacity:.8">'+d.tip+'</span></span>';setTimeout(advanceM1,1500)}}
+function advanceM1(){if(G.lives<=0){stopTimer();endMission(1,false,'¡Sin vidas! Regresa más preparado.');return}m1Idx++;if(m1Idx>=window._m1.length){stopTimer();G.missionsComplete[0]=true;showFeedback(true,'⚡ MISIÓN COMPLETA!','Clasificaste '+window._m1.length+' prompts. ¡Eres veloz, Cadete!',150,()=>{awardXP(150);showMissions()})}else renderM1Card()}
+
+/* ============================================================
+   MISSION 2 — PROMPT FORGE
+============================================================ */
+const M2_SCENARIOS=[
+  {target:'🎯 Situación: Necesitas que la IA redacte un protocolo de seguridad para trabajo en altura, dirigido a obreros con poca experiencia técnica.',pieces:[{id:'r',text:'Actúa como experto en SST',type:'fp-r',val:25,hint:'[ROL]'},{id:'t',text:'Redacta un protocolo para trabajo en altura',type:'fp-t',val:30,hint:'[TAREA]'},{id:'c',text:'para obreros con poca experiencia técnica',type:'fp-c',val:20,hint:'[CONTEXTO]'},{id:'f',text:'en formato de lista numerada, máx 7 pasos',type:'fp-f',val:15,hint:'[FORMATO]'},{id:'e',text:'Ejemplo: "1. Verificar arnés antes de subir..."',type:'fp-e',val:20,hint:'[EJEMPLO]'},{id:'x',text:'incluye referencias a películas de acción',type:'fp-x',val:-20,hint:'[RUIDO ❌]'}],minScore:70},
+  {target:'🎨 Situación: Quieres que la IA diseñe el concepto de una campaña de marketing para una app de meditación, orientada a jóvenes profesionales estresados.',pieces:[{id:'r',text:'Actúa como director creativo publicitario',type:'fp-r',val:25,hint:'[ROL]'},{id:'t',text:'Diseña el concepto de campaña para app de meditación',type:'fp-t',val:30,hint:'[TAREA]'},{id:'c',text:'dirigida a jóvenes profesionales estresados',type:'fp-c',val:20,hint:'[CONTEXTO]'},{id:'f',text:'presenta 3 conceptos en bullet points',type:'fp-f',val:15,hint:'[FORMATO]'},{id:'e',text:'Tono ejemplo: "Respira. El mundo puede esperar."',type:'fp-e',val:20,hint:'[EJEMPLO]'},{id:'x',text:'menciona marcas competidoras por nombre',type:'fp-x',val:-25,hint:'[RUIDO ❌]'}],minScore:70},
+];
+let m2Current=null,m2Selected=[],m2Score=0,m2ScIdx=0;
+function startM2(){m2ScIdx=0;m2Score=0;m2Selected=[];document.getElementById('hud-mission-lbl').textContent='MISIÓN 2';G.lives=3;updateHUD();showScreen('s-m2');loadM2Scenario();startTimer(120,()=>endMission(2,false,'¡Tiempo! Ensambla más rápido.'))}
+function loadM2Scenario(){m2Current=M2_SCENARIOS[m2ScIdx%M2_SCENARIOS.length];m2Selected=[];m2Score=0;document.getElementById('m2-target').textContent=m2Current.target;document.getElementById('m2-bar').style.width='0%';document.getElementById('m2-pts').textContent='0';document.getElementById('m2-box').innerHTML='<span style="display:inline-block;width:2px;height:13px;background:var(--blue);animation:blink .7s step-end infinite;vertical-align:middle"></span>';const w=document.getElementById('m2-pieces');w.innerHTML='';shuffle([...m2Current.pieces]).forEach(p=>{const el=document.createElement('div');el.className='forge-piece '+p.type;el.id='fp-'+p.id;el.innerHTML='<span style="font-size:.62rem;opacity:.55">'+p.hint+' </span>'+p.text;el.onclick=()=>addPiece(p);w.appendChild(el)})}
+function addPiece(p){const el=document.getElementById('fp-'+p.id);if(el.classList.contains('used'))return;el.classList.add('used');m2Selected.push(p);SFX.select();const prompt=m2Selected.filter(x=>x.val>0).map(x=>x.text).join(' ');document.getElementById('m2-box').innerHTML=(prompt||'')+' <span style="display:inline-block;width:2px;height:13px;background:var(--blue);animation:blink .7s step-end infinite;vertical-align:middle"></span>';m2Score=Math.max(0,Math.min(100,m2Selected.reduce((a,x)=>a+x.val,0)));document.getElementById('m2-bar').style.width=m2Score+'%';document.getElementById('m2-pts').textContent=m2Score;if(p.val<0){el.style.background='rgba(255,45,120,.25)';SFX.wrong()}else{const r=el.getBoundingClientRect();burst(r.x+20,r.y+15,'#00ff9d',6)}}
+function clearForge(){loadM2Scenario();SFX.select()}
+function submitForge(){const ok=m2Score>=m2Current.minScore;awardXP(ok?m2Score*2:0,ok);if(ok){burstCenter('#00ff9d');m2ScIdx++;if(m2ScIdx>=M2_SCENARIOS.length){stopTimer();G.missionsComplete[1]=true;showFeedback(true,'🔨 FORGE MAESTRO!','¡Ensamblaste prompts de alta calidad! Un buen prompt es tu mejor herramienta.',200,()=>{awardXP(200);showMissions()})}else showFeedback(true,'🔨 PROMPT FORJADO!','Calidad: '+m2Score+'/100. ¡Excelente ensamblado!',m2Score*2,()=>{showScreen('s-m2');loadM2Scenario()})}else showFeedback(false,'PROMPT INCOMPLETO','Calidad: '+m2Score+'/100. Necesitas '+m2Current.minScore+'+. Asegúrate de incluir: Rol, Tarea y Contexto.',0,()=>{showScreen('s-m2');clearForge()})}
+
+/* ============================================================
+   MISSION 3 — MEMORY MATRIX
+============================================================ */
+const M3_PAIRS=[
+  {term:'GAN',def:'Generador vs Discriminador: dos redes compiten'},
+  {term:'Transformer',def:'"Atención" para texto — base de ChatGPT'},
+  {term:'Difusión',def:'Elimina ruido gradualmente para crear imágenes'},
+  {term:'Few-Shot',def:'Dar ejemplos de la salida deseada al modelo'},
+  {term:'Deepfake',def:'Contenido hiperrealista falso creado con IA'},
+  {term:'Prompting',def:'Arte de formular instrucciones precisas a la IA'},
+];
+const M3_ICO=['🤖','🔄','🌫️','📸','🎭','💬'];
+let m3Flipped=[],m3Matched=0,m3Tries=0,m3Locked=false;
+function startM3(){m3Flipped=[];m3Matched=0;m3Tries=0;m3Locked=false;document.getElementById('hud-mission-lbl').textContent='MISIÓN 3';G.lives=3;updateHUD();showScreen('s-m3');renderM3();startTimer(90,()=>endMission(3,false,'¡Tiempo! La memoria se entrena con práctica.'))}
+function renderM3(){const grid=document.getElementById('m3-grid');grid.innerHTML='';let cards=[];M3_PAIRS.forEach((p,i)=>{cards.push({id:'T'+i,pairId:i,text:p.term,type:'type-term',ico:M3_ICO[i]});cards.push({id:'D'+i,pairId:i,text:p.def,type:'type-def',ico:M3_ICO[i]})});shuffle(cards).forEach(c=>{const el=document.createElement('div');el.className='mem-card';el.dataset.id=c.id;el.dataset.pair=c.pairId;el.innerHTML='<div class="mem-face">'+c.ico+'</div><div class="mem-back '+c.type+'">'+c.text+'</div>';el.onclick=()=>flipMem(el,c);grid.appendChild(el)});document.getElementById('m3-pairs').textContent='0/'+M3_PAIRS.length;document.getElementById('m3-tries').textContent='0'}
+function flipMem(el,c){if(m3Locked||el.classList.contains('flipped')||el.classList.contains('matched'))return;SFX.select();el.classList.add('flipped');m3Flipped.push({el,c});if(m3Flipped.length===2){m3Tries++;document.getElementById('m3-tries').textContent=m3Tries;m3Locked=true;const[a,b]=m3Flipped;if(a.c.pairId===b.c.pairId&&a.c.id!==b.c.id){setTimeout(()=>{a.el.classList.add('matched');b.el.classList.add('matched');const r=a.el.getBoundingClientRect();burst(r.x+30,r.y+20,'#00ff9d',10);m3Matched++;document.getElementById('m3-pairs').textContent=m3Matched+'/'+M3_PAIRS.length;awardXP(100,true);m3Flipped=[];m3Locked=false;if(m3Matched===M3_PAIRS.length){stopTimer();G.missionsComplete[2]=true;const bonus=Math.max(0,300-m3Tries*15);showFeedback(true,'🧠 MATRIX RESUELTA!','¡'+m3Tries+' intentos para '+M3_PAIRS.length+' pares! Bonus de eficiencia incluido.',300,()=>{awardXP(bonus);showMissions()})}},500)}else{setTimeout(()=>{a.el.classList.remove('flipped');b.el.classList.remove('flipped');awardXP(0,false);m3Flipped=[];m3Locked=false;if(G.lives<=0){stopTimer();endMission(3,false,'¡Sin vidas!')}},900)}}}
+
+/* ============================================================
+   MISSION 4 — BOSS BATTLE
+============================================================ */
+const BOSS_QS=[
+  {q:'¿Qué arquitectura de IA usa el mecanismo de "atención" para procesar texto?',opts:['GANs','Transformers','Modelos de Difusión','Redes Convolucionales'],correct:1,tip:'Los Transformers usan "atención" para entender el contexto. Base de ChatGPT, Claude y Gemini.'},
+  {q:'En las GANs, ¿cuál es la función del Discriminador?',opts:['Crear datos nuevos','Detectar si los datos son reales o falsos','Eliminar ruido','Traducir idiomas'],correct:1,tip:'El Discriminador evalúa la autenticidad de los datos del Generador. Esta rivalidad mejora a ambas redes.'},
+  {q:'¿Qué técnica pide a la IA que desglose su razonamiento paso a paso?',opts:['Few-Shot Prompting','Role Prompting','Chain-of-Thought','Zero-Shot'],correct:2,tip:'Chain-of-Thought hace que la IA "piense en voz alta", mejorando la precisión.'},
+  {q:'¿Cuál es la principal amenaza ética de los Deepfakes?',opts:['Aumentan la creatividad','Pueden usarse para desinformación y fraude','Mejoran la educación','Reducen costos de producción'],correct:1,tip:'Los Deepfakes hiperrealistas pueden difundir información falsa que parece completamente real.'},
+  {q:'"Escríbelo al estilo de Hemingway, con frases cortas y directas" es un prompt:',opts:['Descriptivo','Limitador','Estilístico','De Formato'],correct:2,tip:'Los prompts estilísticos definen la referencia estética o de escritura deseada.'},
+  {q:'¿Qué significa "Auto-Prompting" en el futuro de la IA?',opts:['El usuario escribe prompts automáticamente','La IA genera y refina sus propios prompts','Una IA que no necesita prompts','Templates predefinidos'],correct:1,tip:'Auto-Prompting: la IA futura podrá optimizar sus propias instrucciones de forma autónoma.'},
+];
+const BOSS_FACES=['😈','👾','🤖','💀','🦹','🧟'];
+let bossHP=100,bossQIdx=0,bossLocked=false;
+function startM4(){bossHP=100;bossQIdx=0;bossLocked=false;document.getElementById('hud-mission-lbl').textContent='BOSS';G.lives=3;updateHUD();showScreen('s-m4');document.getElementById('boss-sprite').textContent=BOSS_FACES[0];renderBossQ();startTimer(80,()=>endMission(4,false,'¡La IA Maligna resistió! Regresa más fuerte.'))}
+function renderBossQ(){if(bossQIdx>=BOSS_QS.length){stopTimer();G.missionsComplete[3]=true;showVictory();return}const q=BOSS_QS[bossQIdx];document.getElementById('boss-q').textContent=q.q;const opts=document.getElementById('boss-opts');opts.innerHTML='';['A','B','C','D'].forEach((k,i)=>{const btn=document.createElement('div');btn.className='boss-opt';btn.innerHTML='<div class="opt-key">'+k+'</div>'+q.opts[i];btn.onclick=()=>bossAnswer(i,btn);opts.appendChild(btn)});document.getElementById('boss-sprite').style.animation='bossIdle 1.8s ease-in-out infinite';document.getElementById('boss-sprite').textContent=BOSS_FACES[Math.min(bossQIdx,BOSS_FACES.length-1)]}
+function bossAnswer(idx,btn){if(bossLocked)return;bossLocked=true;SFX.select();const q=BOSS_QS[bossQIdx];document.querySelectorAll('.boss-opt').forEach(o=>o.classList.add('locked'));if(idx===q.correct){btn.classList.add('correct');const dmg=100/BOSS_QS.length;bossHP=Math.max(0,bossHP-dmg);document.getElementById('boss-hp-bar').style.width=bossHP+'%';document.getElementById('boss-hp-txt').textContent=Math.round(bossHP)+' HP';SFX.boss_hit();burst(innerWidth/2,200,'#ff2d78',14);awardXP(150,true);setTimeout(()=>{bossQIdx++;bossLocked=false;renderBossQ()},800)}else{btn.classList.add('wrong');document.querySelectorAll('.boss-opt')[q.correct].classList.add('correct');awardXP(0,false);const exp=document.createElement('div');exp.style.cssText='color:rgba(232,240,255,.7);font-size:.76rem;text-align:center;margin-top:12px;padding:10px;background:rgba(255,45,120,.08);border-radius:8px;border:1px solid rgba(255,45,120,.3)';exp.textContent='💡 '+q.tip;document.getElementById('boss-opts').after(exp);if(G.lives<=0){stopTimer();endMission(4,false,'¡Sin vidas! La IA Maligna ganó.');return}setTimeout(()=>{exp.remove();bossQIdx++;bossLocked=false;renderBossQ()},2200)}}
+
+/* MISSION ROUTER */
+function startM(n){SFX.start();if(n>1&&!G.missionsComplete[n-2]){SFX.wrong();return}if(n===1)startM1();else if(n===2)startM2();else if(n===3)startM3();else if(n===4)startM4()}
+function endMission(n,ok,msg){stopTimer();showFeedback(false,'¡MISIÓN FALLIDA!',msg+' Puedes reintentar.',0,()=>showMissions())}
+
+/* VICTORY */
+function showVictory(){SFX.victory();const acc=G.total>0?Math.round(G.correct/G.total*100):0;document.getElementById('v-score').textContent=G.score;document.getElementById('v-acc').textContent=acc+'%';document.getElementById('v-combo').textContent=G.maxCombo+'x';const medals=[];if(acc===100)medals.push('🏅');if(G.maxCombo>=5)medals.push('🔥');if(G.score>=2000)medals.push('⭐');medals.push('🎓');document.getElementById('v-medals').textContent=medals.join(' ');let rank='Cadete Graduado';if(acc>=90&&G.score>=2000)rank='🏆 MAESTRO DEL PROMPT';else if(acc>=75)rank='⭐ INGENIERO DE IA';else if(acc>=50)rank='💡 ESPECIALISTA DIGITAL';document.getElementById('v-rank').textContent='RANGO: '+rank;saveHS();setTimeout(()=>{burstCenter('#ffd700');setTimeout(()=>burstCenter('#00ff9d'),300);setTimeout(()=>burstCenter('#ff2d78'),600)},400);showScreen('s-victory');document.getElementById('hud').classList.add('hud-hidden')}
+function playAgain(){G={score:0,lives:3,combo:0,maxCombo:0,correct:0,total:0,missionsComplete:[false,false,false,false]};updateHUD();SFX.start();showScreen('s-start');document.getElementById('hs-display').textContent=highScore}
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('hs-display').textContent=highScore;updateHUD();document.getElementById('hud').classList.add('hud-hidden')});
+</script>
+</body>
+</html>

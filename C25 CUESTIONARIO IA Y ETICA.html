@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROMPT QUEST 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --cyan: #00f5ff;
+    --magenta: #ff00c8;
+    --gold: #ffd700;
+    --dark: #030a14;
+    --panel: rgba(0,20,40,0.92);
+    --glow-c: 0 0 20px #00f5ff88, 0 0 40px #00f5ff44;
+    --glow-m: 0 0 20px #ff00c888, 0 0 40px #ff00c844;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    font-family: 'Share Tech Mono', monospace;
+    color: #e0f0ff;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  #canvas-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: opacity .5s;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; }
+
+  /* ── START SCREEN ── */
+  #start-screen { gap: 28px; }
+
+  .logo-wrap { text-align: center; position: relative; }
+  .logo-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2.4rem, 7vw, 5rem);
+    font-weight: 900;
+    letter-spacing: .12em;
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--magenta) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 24px #00f5ff99);
+    animation: pulseTitle 3s ease-in-out infinite;
+  }
+  .logo-sub {
+    font-size: .95rem;
+    letter-spacing: .35em;
+    color: var(--cyan);
+    opacity: .8;
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+  @keyframes pulseTitle {
+    0%,100% { filter: drop-shadow(0 0 24px #00f5ff99); }
+    50%      { filter: drop-shadow(0 0 44px #ff00c899); }
+  }
+
+  .info-box {
+    background: var(--panel);
+    border: 1px solid #00f5ff44;
+    border-radius: 12px;
+    padding: 20px 32px;
+    max-width: 520px;
+    width: 90vw;
+    font-size: .88rem;
+    line-height: 1.7;
+    color: #a8d8f0;
+    text-align: center;
+    box-shadow: var(--glow-c);
+  }
+  .info-box strong { color: var(--cyan); }
+
+  .diff-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: .75rem;
+    letter-spacing: .2em;
+    color: var(--magenta);
+    margin-bottom: 10px;
+  }
+  .diff-btns { display: flex; gap: 14px; }
+  .diff-btn {
+    padding: 10px 24px;
+    border: 1.5px solid #00f5ff66;
+    background: transparent;
+    color: var(--cyan);
+    font-family: 'Orbitron', sans-serif;
+    font-size: .78rem;
+    letter-spacing: .1em;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .25s;
+  }
+  .diff-btn:hover, .diff-btn.active {
+    background: var(--cyan);
+    color: var(--dark);
+    box-shadow: var(--glow-c);
+    transform: translateY(-2px);
+  }
+  .diff-btn.active { background: var(--magenta); border-color: var(--magenta); box-shadow: var(--glow-m); }
+
+  .start-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: .18em;
+    padding: 16px 52px;
+    border: 2px solid var(--cyan);
+    background: linear-gradient(135deg, #00f5ff22, #ff00c822);
+    color: var(--cyan);
+    border-radius: 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all .3s;
+    box-shadow: var(--glow-c);
+    animation: breathe 2.5s ease-in-out infinite;
+  }
+  .start-btn:hover {
+    background: var(--cyan);
+    color: var(--dark);
+    box-shadow: 0 0 40px #00f5ffcc;
+    transform: scale(1.05);
+    animation: none;
+  }
+  @keyframes breathe {
+    0%,100% { box-shadow: var(--glow-c); }
+    50%      { box-shadow: 0 0 36px #00f5ffaa; }
+  }
+
+  /* ── HUD ── */
+  #hud {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px;
+    background: rgba(3,10,20,.85);
+    border-bottom: 1px solid #00f5ff33;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .hud-block { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .hud-lbl {
+    font-size: .6rem;
+    letter-spacing: .25em;
+    color: var(--cyan);
+    opacity: .7;
+  }
+  .hud-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .lives-icons { display: flex; gap: 6px; }
+  .heart { font-size: 1.2rem; transition: transform .2s; }
+  .heart.lost { opacity: .2; transform: scale(.8); }
+
+  #level-bar-wrap {
+    flex: 1;
+    max-width: 240px;
+    margin: 0 20px;
+    text-align: center;
+  }
+  .level-bar-bg {
+    width: 100%;
+    height: 6px;
+    background: #0a2040;
+    border-radius: 3px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .level-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    border-radius: 3px;
+    transition: width .4s;
+  }
+
+  /* ── GAME SCREEN ── */
+  #game-screen { justify-content: flex-end; padding-bottom: 0; }
+
+  #question-panel {
+    background: var(--panel);
+    border: 1px solid #00f5ff44;
+    border-bottom: none;
+    border-radius: 16px 16px 0 0;
+    width: 100%;
+    max-width: 860px;
+    padding: 24px 32px 28px;
+    box-shadow: var(--glow-c);
+  }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: .72rem;
+    letter-spacing: .2em;
+    color: var(--magenta);
+  }
+  .q-text {
+    font-size: clamp(.9rem, 2.2vw, 1.1rem);
+    line-height: 1.55;
+    color: #d8f0ff;
+    margin-bottom: 18px;
+    min-height: 48px;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media(max-width:580px){ .options-grid { grid-template-columns: 1fr; } }
+
+  .opt-btn {
+    background: rgba(0,30,60,.7);
+    border: 1.5px solid #00f5ff44;
+    color: #c0e0ff;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .82rem;
+    padding: 12px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: all .22s;
+    line-height: 1.4;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: rgba(0,245,255,.08);
+    color: #fff;
+    transform: translateX(4px);
+  }
+  .opt-btn.correct {
+    border-color: #00ff88;
+    background: rgba(0,255,136,.15);
+    color: #00ff88;
+    box-shadow: 0 0 14px #00ff8844;
+  }
+  .opt-btn.wrong {
+    border-color: #ff3366;
+    background: rgba(255,51,102,.12);
+    color: #ff3366;
+  }
+  .opt-btn:disabled { cursor: not-allowed; }
+
+  .feedback-bar {
+    margin-top: 14px;
+    min-height: 28px;
+    font-size: .83rem;
+    text-align: center;
+    padding: 6px;
+    border-radius: 6px;
+    transition: all .3s;
+    letter-spacing: .05em;
+  }
+  .feedback-bar.ok  { background: rgba(0,255,136,.1); color: #00ff88; }
+  .feedback-bar.bad { background: rgba(255,51,102,.1); color: #ff4466; }
+
+  /* ── END SCREEN ── */
+  #end-screen { gap: 24px; }
+  .end-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2rem, 6vw, 3.8rem);
+    font-weight: 900;
+    letter-spacing: .1em;
+    text-align: center;
+  }
+  .end-title.win  { color: var(--gold); filter: drop-shadow(0 0 20px gold); }
+  .end-title.lose { color: #ff4466;    filter: drop-shadow(0 0 20px #ff4466); }
+
+  .score-card {
+    background: var(--panel);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 24px 40px;
+    text-align: center;
+    box-shadow: 0 0 30px #ffd70033;
+    min-width: 280px;
+  }
+  .score-card .big {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3.6rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .score-card .lbl { font-size: .75rem; letter-spacing: .3em; color: #888; margin-top: 4px; }
+  .stats-row { display: flex; gap: 28px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .stat { text-align: center; }
+  .stat .n { font-family:'Orbitron',sans-serif; font-size:1.4rem; color: var(--cyan); }
+  .stat .t { font-size:.68rem; color:#666; letter-spacing:.15em; }
+
+  .end-msg {
+    max-width: 440px;
+    text-align: center;
+    font-size: .86rem;
+    line-height: 1.6;
+    color: #a0c0d8;
+  }
+
+  .btn-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .action-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: .78rem;
+    letter-spacing: .12em;
+    padding: 13px 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid;
+    background: transparent;
+    text-transform: uppercase;
+    transition: all .25s;
+  }
+  .action-btn.primary { border-color: var(--cyan); color: var(--cyan); }
+  .action-btn.primary:hover { background: var(--cyan); color: var(--dark); box-shadow: var(--glow-c); }
+  .action-btn.secondary { border-color: var(--magenta); color: var(--magenta); }
+  .action-btn.secondary:hover { background: var(--magenta); color: var(--dark); box-shadow: var(--glow-m); }
+
+  /* ── FLOATING BADGE ── */
+  #badge {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%) scale(0);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    padding: 18px 40px;
+    border-radius: 12px;
+    z-index: 50;
+    pointer-events: none;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+    opacity: 0;
+  }
+  #badge.show { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+  #badge.ok   { background: rgba(0,255,136,.2); border:2px solid #00ff88; color:#00ff88; }
+  #badge.bad  { background: rgba(255,51,102,.2); border:2px solid #ff3366; color:#ff4466; }
+
+  /* ── TIMER RING ── */
+  #timer-svg {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+
+<!-- ── HUD ── -->
+<div id="hud" class="hidden">
+  <div class="hud-block">
+    <span class="hud-lbl">NIVEL</span>
+    <span class="hud-val" id="hud-level">1</span>
+  </div>
+  <div id="level-bar-wrap">
+    <div class="hud-lbl" id="hud-diff-label">FÁCIL</div>
+    <div class="level-bar-bg"><div class="level-bar-fill" id="prog-bar" style="width:0%"></div></div>
+  </div>
+  <div class="hud-block">
+    <span class="hud-lbl">PUNTOS</span>
+    <span class="hud-val" id="hud-score">0</span>
+  </div>
+  <div class="hud-block">
+    <span class="hud-lbl">VIDAS</span>
+    <div class="lives-icons" id="lives-row"></div>
+  </div>
+</div>
+
+<!-- ── TIMER ── -->
+<svg id="timer-svg" class="hidden" width="56" height="56">
+  <circle cx="28" cy="28" r="22" fill="none" stroke="#0a2040" stroke-width="5"/>
+  <circle id="timer-ring" cx="28" cy="28" r="22" fill="none"
+    stroke="url(#tg)" stroke-width="5"
+    stroke-linecap="round"
+    stroke-dasharray="138.2" stroke-dashoffset="0"
+    transform="rotate(-90 28 28)"/>
+  <defs>
+    <linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f5ff"/>
+      <stop offset="100%" stop-color="#ff00c8"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ── START SCREEN ── -->
+<div id="start-screen" class="screen">
+  <div class="logo-wrap">
+    <div class="logo-title">PROMPT QUEST</div>
+    <div class="logo-sub">⬡ Aventura 3D sobre IA &amp; Prompts ⬡</div>
+  </div>
+
+  <div class="info-box">
+    Navega por un mundo holográfico respondiendo preguntas sobre<br>
+    <strong>Ingeniería de Prompts, Ética en IA y Sistemas Agénticos</strong>.<br>
+    Cada respuesta correcta desbloquea una nueva esfera de conocimiento.
+  </div>
+
+  <div style="text-align:center">
+    <div class="diff-label">▸ SELECCIONA DIFICULTAD</div>
+    <div class="diff-btns">
+      <button class="diff-btn active" data-diff="easy">FÁCIL<br><small style="font-size:.65rem;opacity:.7">15s · +10 pts</small></button>
+      <button class="diff-btn" data-diff="medium">MEDIO<br><small style="font-size:.65rem;opacity:.7">10s · +20 pts</small></button>
+      <button class="diff-btn" data-diff="hard">DIFÍCIL<br><small style="font-size:.65rem;opacity:.7">6s · +35 pts</small></button>
+    </div>
+  </div>
+
+  <button class="start-btn" id="start-btn">▶ INICIAR MISIÓN</button>
+</div>
+
+<!-- ── GAME SCREEN ── -->
+<div id="game-screen" class="screen hidden">
+  <div id="question-panel">
+    <div class="q-meta">
+      <span id="q-category">CATEGORÍA</span>
+      <span id="q-counter">1 / 10</span>
+    </div>
+    <div class="q-text" id="q-text">Cargando pregunta…</div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="feedback-bar" id="feedback-bar"></div>
+  </div>
+</div>
+
+<!-- ── END SCREEN ── -->
+<div id="end-screen" class="screen hidden">
+  <div class="end-title" id="end-title">MISIÓN COMPLETADA</div>
+  <div class="score-card">
+    <div class="big" id="final-score">0</div>
+    <div class="lbl">PUNTOS TOTALES</div>
+    <div class="stats-row">
+      <div class="stat"><div class="n" id="stat-correct">0</div><div class="t">CORRECTAS</div></div>
+      <div class="stat"><div class="n" id="stat-wrong">0</div><div class="t">ERRORES</div></div>
+      <div class="stat"><div class="n" id="stat-streak">0</div><div class="t">RACHA MÁX</div></div>
+    </div>
+  </div>
+  <div class="end-msg" id="end-msg"></div>
+  <div class="btn-row">
+    <button class="action-btn primary" id="play-again-btn">↺ JUGAR DE NUEVO</button>
+    <button class="action-btn secondary" id="menu-btn">⌂ MENÚ PRINCIPAL</button>
+  </div>
+</div>
+
+<!-- ── BADGE ── -->
+<div id="badge"></div>
+
+<script>
+/* ════════════════════════════════════════════
+   THREE.JS BACKGROUND
+════════════════════════════════════════════ */
+(function initThree() {
+  const canvas = document.getElementById('canvas-bg');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 200);
+  camera.position.set(0, 0, 28);
+
+  // ambient
+  scene.add(new THREE.AmbientLight(0x112244, 1.2));
+  const dl = new THREE.DirectionalLight(0x00f5ff, 1.2);
+  dl.position.set(10, 20, 10);
+  scene.add(dl);
+  const dl2 = new THREE.DirectionalLight(0xff00c8, .8);
+  dl2.position.set(-10, -10, 5);
+  scene.add(dl2);
+
+  // grid floor
+  const grid = new THREE.GridHelper(120, 60, 0x00f5ff, 0x001830);
+  grid.position.y = -12;
+  scene.add(grid);
+
+  // floating orbs (knowledge nodes)
+  const orbs = [];
+  const orbGeo = new THREE.IcosahedronGeometry(1, 1);
+  const colors = [0x00f5ff, 0xff00c8, 0xffd700, 0x00ff88, 0xff6644];
+  for (let i = 0; i < 22; i++) {
+    const mat = new THREE.MeshPhongMaterial({
+      color: colors[i % colors.length],
+      emissive: colors[i % colors.length],
+      emissiveIntensity: .35,
+      wireframe: Math.random() > .5,
+      transparent: true, opacity: .75
+    });
+    const m = new THREE.Mesh(orbGeo, mat);
+    const r = 10 + Math.random() * 14;
+    const theta = Math.random() * Math.PI * 2;
+    const phi   = (Math.random() - .5) * Math.PI * .7;
+    m.position.set(
+      r * Math.cos(phi) * Math.cos(theta),
+      r * Math.sin(phi),
+      r * Math.cos(phi) * Math.sin(theta) - 6
+    );
+    m.scale.setScalar(.4 + Math.random() * 1.2);
+    m.userData = {
+      baseY: m.position.y,
+      speed: .3 + Math.random() * .6,
+      phase: Math.random() * Math.PI * 2,
+      rotSpd: (Math.random()-.5) * .02
+    };
+    scene.add(m);
+    orbs.push(m);
+  }
+
+  // ring
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(6, .08, 8, 80),
+    new THREE.MeshBasicMaterial({ color: 0x00f5ff, transparent: true, opacity: .3 })
+  );
+  ring.rotation.x = Math.PI / 2;
+  scene.add(ring);
+
+  const ring2 = new THREE.Mesh(
+    new THREE.TorusGeometry(9, .05, 8, 80),
+    new THREE.MeshBasicMaterial({ color: 0xff00c8, transparent: true, opacity: .2 })
+  );
+  ring2.rotation.x = Math.PI / 3;
+  ring2.rotation.y = Math.PI / 5;
+  scene.add(ring2);
+
+  // particle field
+  const ptCount = 420;
+  const ptGeo = new THREE.BufferGeometry();
+  const ptPos = new Float32Array(ptCount * 3);
+  for (let i = 0; i < ptCount; i++) {
+    ptPos[i*3]   = (Math.random()-.5)*80;
+    ptPos[i*3+1] = (Math.random()-.5)*50;
+    ptPos[i*3+2] = (Math.random()-.5)*60 - 10;
+  }
+  ptGeo.setAttribute('position', new THREE.BufferAttribute(ptPos,3));
+  const pts = new THREE.Points(ptGeo,
+    new THREE.PointsMaterial({ color:0x00f5ff, size:.12, transparent:true, opacity:.5 }));
+  scene.add(pts);
+
+  window._threeScene = { orbs, ring, ring2, pts };
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += .016;
+    orbs.forEach(o => {
+      o.position.y = o.userData.baseY + Math.sin(t * o.userData.speed + o.userData.phase) * .6;
+      o.rotation.x += o.userData.rotSpd;
+      o.rotation.z += o.userData.rotSpd * .7;
+    });
+    ring.rotation.z += .003;
+    ring2.rotation.y += .002;
+    pts.rotation.y += .0005;
+    camera.position.x = Math.sin(t * .08) * 2;
+    camera.position.y = Math.cos(t * .05) * 1.2;
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+})();
+
+/* ════════════════════════════════════════════
+   QUESTION BANK
+════════════════════════════════════════════ */
+const QUESTIONS = {
+  easy: [
+    {
+      cat: 'CONCEPTOS BÁSICOS',
+      q: '¿Qué es un "Prompt" en el contexto de la Inteligencia Artificial?',
+      opts: [
+        'Una instrucción o directriz que guía el comportamiento de un modelo de IA',
+        'Un tipo de algoritmo de aprendizaje automático',
+        'Un lenguaje de programación para IA',
+        'Una base de datos de respuestas pre-cargadas'
+      ],
+      ans: 0,
+      exp: '¡Correcto! Un prompt es la instrucción diseñada para dirigir al modelo hacia una respuesta específica.'
+    },
+    {
+      cat: 'TÉCNICAS',
+      q: '¿Qué técnica de prompting se usa cuando NO se proporcionan ejemplos previos al modelo?',
+      opts: ['Few-Shot', 'Chain-of-Thought', 'Zero-Shot', 'Pensamiento Adaptativo'],
+      ans: 2,
+      exp: '¡Exacto! Zero-Shot significa que el modelo realiza la tarea sin ejemplos de referencia.'
+    },
+    {
+      cat: 'ÉTICA EN IA',
+      q: '¿Qué es un "Código Moral" en el contexto de la IA?',
+      opts: [
+        'El código fuente del modelo de IA',
+        'Principios y valores que guían el comportamiento, traducidos en reglas programables',
+        'La licencia de uso del software de IA',
+        'El manual de usuario del sistema de IA'
+      ],
+      ans: 1,
+      exp: '¡Correcto! Un código moral en IA son principios que emulan estándares éticos humanos.'
+    },
+    {
+      cat: 'BUENAS PRÁCTICAS',
+      q: '¿Qué herramienta de formateo recomienda el documento para evitar ambigüedades en los prompts?',
+      opts: ['Comillas dobles " "', 'Corchetes [ ]', 'Etiquetas XML < >', 'Paréntesis ( )'],
+      ans: 2,
+      exp: '¡Sí! Las etiquetas XML como <texto> y <instrucción> ayudan a estructurar el contenido sin ambigüedad.'
+    },
+    {
+      cat: 'APLICACIONES',
+      q: '¿En qué sector los prompts éticos han demostrado aumentar la precisión diagnóstica hasta un 20%?',
+      opts: ['Sector financiero', 'Sector de la salud', 'Sector educativo', 'Sector del entretenimiento'],
+      ans: 1,
+      exp: '¡Correcto! En salud, los enfoques híbridos de IA han mejorado la precisión diagnóstica en un 20%.'
+    },
+    {
+      cat: 'CONCEPTOS BÁSICOS',
+      q: '¿Cuántos principios científicos clave identificó el estudio sobre modelos como LLaMA y GPT?',
+      opts: ['10 principios', '18 principios', '26 principios', '32 principios'],
+      ans: 2,
+      exp: '¡Exacto! El estudio identificó 26 principios clave para mejorar la calidad de las respuestas.'
+    },
+    {
+      cat: 'JUICIO HUMANO',
+      q: '¿Cuál es la principal ventaja del juicio humano sobre los prompts éticos de la IA?',
+      opts: [
+        'Procesa información más rápido',
+        'Nunca comete errores',
+        'Posee empatía, intuición y comprensión contextual profunda',
+        'Puede analizar más datos simultáneamente'
+      ],
+      ans: 2,
+      exp: '¡Correcto! La empatía y el razonamiento contextual son capacidades exclusivamente humanas.'
+    },
+    {
+      cat: 'TÉCNICAS',
+      q: '¿Cuántos ejemplos de entrada-salida se proporcionan típicamente en el prompting "Few-Shot"?',
+      opts: ['Entre 10 y 20', 'Solo 1', 'Entre 1 y 5', 'Más de 50'],
+      ans: 2,
+      exp: '¡Sí! Few-Shot usa entre 1 y 5 ejemplos para orientar al modelo hacia el formato deseado.'
+    }
+  ],
+
+  medium: [
+    {
+      cat: 'INGENIERÍA DE PROMPTS',
+      q: '¿Cuál es el enfoque propuesto en el documento como "el más prometedor" para combinar IA y ética?',
+      opts: [
+        'Reemplazar completamente el juicio humano con IA',
+        'Un enfoque híbrido: IA con supervisión humana continua',
+        'Usar solo reglas estáticas programadas',
+        'Eliminar los prompts éticos por completo'
+      ],
+      ans: 1,
+      exp: '¡Correcto! El enfoque híbrido combina la escalabilidad de la IA con la supervisión humana responsable.'
+    },
+    {
+      cat: 'CADENA DE PENSAMIENTO',
+      q: '¿Cuál es el objetivo principal de la técnica Chain-of-Thought (CoT)?',
+      opts: [
+        'Reducir el número de tokens usados',
+        'Conectar varios modelos de IA en red',
+        'Instruir al modelo a "pensar en voz alta" paso a paso',
+        'Generar respuestas más cortas y directas'
+      ],
+      ans: 2,
+      exp: '¡Exacto! CoT hace que el modelo explicite su razonamiento, mejorando lógica y aritmética.'
+    },
+    {
+      cat: 'SISTEMAS AGÉNTICOS',
+      q: '¿Qué formato estructurado menciona el documento para mantener coherencia en sesiones largas de IA?',
+      opts: ['XML y HTML', 'CSV y Excel', 'JSON y archivos progress.txt', 'PDF y Word'],
+      ans: 2,
+      exp: '¡Correcto! JSON y archivos de progreso permiten al agente mantener el estado entre interacciones.'
+    },
+    {
+      cat: 'ÉTICA EN IA',
+      q: '¿Qué porcentaje de inconsistencias mostró la IA al enfrentar variaciones sutiles en dilemas morales?',
+      opts: ['10%', '25%', '40%', '60%'],
+      ans: 2,
+      exp: '¡Sí! La IA muestra inconsistencias en el 40% de los casos ante variaciones sutiles en dilemas éticos.'
+    },
+    {
+      cat: 'RIESGOS',
+      q: '¿Qué algoritmo judicial es citado como ejemplo de sesgo algorítmico racial en el documento?',
+      opts: ['AlphaJustice', 'COMPAS', 'JudgeAI', 'LegalBot'],
+      ans: 1,
+      exp: '¡Correcto! COMPAS es el algoritmo de evaluación de reincidencia que mostró sesgos raciales documentados.'
+    },
+    {
+      cat: 'DIVERSIDAD',
+      q: '¿Qué porcentaje de autores en conferencias de IA son mujeres, según el documento?',
+      opts: ['5%', '18%', '35%', '50%'],
+      ans: 1,
+      exp: '¡Exacto! Solo el 18% de los autores en conferencias de IA son mujeres, generando sesgos en los prompts.'
+    },
+    {
+      cat: 'BUENAS PRÁCTICAS',
+      q: '¿A qué compara el documento al modelo de IA para explicar la importancia del contexto preciso?',
+      opts: [
+        'Una enciclopedia que ya sabe todo',
+        'Un empleado nuevo brillante que necesita contexto preciso',
+        'Un robot que ejecuta órdenes ciegamente',
+        'Una calculadora avanzada'
+      ],
+      ans: 1,
+      exp: '¡Correcto! Tratar al modelo como un "empleado nuevo brillante" recuerda que necesita contexto claro.'
+    },
+    {
+      cat: 'RIESGOS',
+      q: '¿Cómo se denomina el riesgo de que la IA cumpla la "letra" del prompt pero viole su "espíritu"?',
+      opts: ['Alucinación semántica', 'Optimización Perversa', 'Deriva ética', 'Sobreingeniería'],
+      ans: 1,
+      exp: '¡Exacto! La Optimización Perversa es cuando el sistema cumple técnicamente pero viola el objetivo real.'
+    }
+  ],
+
+  hard: [
+    {
+      cat: 'FILOSOFÍA DE LA IA',
+      q: 'Según Peter Singer, ¿por qué los prompts éticos estáticos son insuficientes para la moral compleja?',
+      opts: [
+        'Porque la ética es un proceso dinámico y adaptativo, no un conjunto de reglas fijas',
+        'Porque los modelos no pueden leer texto filosófico',
+        'Porque los prompts son demasiado cortos para capturar la ética',
+        'Porque la filosofía es irrelevante para la IA moderna'
+      ],
+      ans: 0,
+      exp: 'Correcto. Singer argumenta que la ética evoluciona con el contexto; los códigos estáticos no capturan esa adaptabilidad.'
+    },
+    {
+      cat: 'NEUROCIENCIA Y IA',
+      q: '¿Qué técnica de neurociencia propone el documento para informar el diseño de prompts más sofisticados?',
+      opts: [
+        'Electroencefalografía (EEG)',
+        'Resonancia magnética funcional (fMRI)',
+        'Tomografía computarizada (TC)',
+        'Magnetoencefalografía (MEG)'
+      ],
+      ans: 1,
+      exp: '¡Exacto! El fMRI permite entender la toma de decisiones humana para incorporar procesos emocionales en prompts.'
+    },
+    {
+      cat: 'SISTEMAS AVANZADOS',
+      q: '¿Qué capacidad define a los sistemas agénticos como Claude Opus 4.7 según el documento?',
+      opts: [
+        'Solo responder preguntas simples de forma instantánea',
+        'Operar autónomamente durante periodos extendidos con orquestación de subagentes',
+        'Generar exclusivamente contenido creativo y artístico',
+        'Funcionar únicamente en entornos offline'
+      ],
+      ans: 1,
+      exp: '¡Correcto! Los agentes avanzados operan de forma autónoma, delegan a subagentes y gestionan contexto largo.'
+    },
+    {
+      cat: 'INVESTIGACIÓN FUTURA',
+      q: '¿Cuál de estas es una dirección de investigación propuesta en el documento para mejorar la ética en IA?',
+      opts: [
+        'Eliminar la supervisión humana para mayor eficiencia',
+        'Sistemas con incertidumbre que busquen orientación humana ante objetivos ambiguos',
+        'Programar reglas morales absolutas e inmutables',
+        'Crear IAs que funcionen sin ningún tipo de prompt'
+      ],
+      ans: 1,
+      exp: '¡Sí! Los sistemas que reconocen su incertidumbre y buscan guía humana son una dirección clave de investigación.'
+    },
+    {
+      cat: 'ÉTICA POR DISEÑO',
+      q: '¿Cuándo debe incorporarse la "Ética por Diseño" según el documento?',
+      opts: [
+        'Solo después del lanzamiento del producto como parche de seguridad',
+        'Desde las etapas iniciales del desarrollo, no como capa adicional',
+        'Únicamente cuando el regulador lo exija',
+        'Durante la fase de marketing y comunicación'
+      ],
+      ans: 1,
+      exp: 'Correcto. La ética debe integrarse desde el diseño inicial, no añadirse posteriormente como corrección.'
+    },
+    {
+      cat: 'ANÁLISIS CRÍTICO',
+      q: '¿Qué término usa el documento para referirse al contenido generado por IA que es genérico y de baja calidad?',
+      opts: [
+        'Prompt poisoning',
+        'AI slop (sobreingeniería)',
+        'Token overflow',
+        'Hallucination cascade'
+      ],
+      ans: 1,
+      exp: '¡Exacto! "AI slop" describe la tendencia de la IA a generar contenido técnicamente correcto pero genérico.'
+    },
+    {
+      cat: 'PRINCIPIOS 26',
+      q: '¿Cuál de estos es un principio de la categoría "Estructura y Claridad" para mejorar prompts?',
+      opts: [
+        'Usar lenguaje poético y metafórico',
+        'Evitar toda puntuación para mayor fluidez',
+        'Uso de delimitadores (###) e instrucciones afirmativas ("haz")',
+        'Escribir los prompts en mayúsculas exclusivamente'
+      ],
+      ans: 2,
+      exp: '¡Correcto! Los delimitadores y las instrucciones afirmativas son principios clave de estructura y claridad.'
+    },
+    {
+      cat: 'AUTOMATIZACIÓN',
+      q: '¿Cuál es el riesgo de "Automatización del Prejuicio" descrito en el documento?',
+      opts: [
+        'Que la IA aprenda idiomas extranjeros sin permiso',
+        'Que los supervisores confíen excesivamente en las recomendaciones de la IA sin cuestionarlas',
+        'Que los prompts sean demasiado largos para procesarse',
+        'Que la IA rechace responder preguntas éticas'
+      ],
+      ans: 1,
+      exp: '¡Exacto! La confianza ciega en las recomendaciones de la IA sin cuestionamiento crítico amplifica los sesgos.'
+    }
+  ]
+};
+
+/* ════════════════════════════════════════════
+   GAME STATE
+════════════════════════════════════════════ */
+const CONFIG = {
+  easy:   { time: 15, pts: 10,  lives: 3, label: 'FÁCIL'  },
+  medium: { time: 10, pts: 20,  lives: 3, label: 'MEDIO'  },
+  hard:   { time: 6,  pts: 35,  lives: 3, label: 'DIFÍCIL' }
+};
+
+const state = {
+  diff: 'easy',
+  questions: [],
+  qIdx: 0,
+  score: 0,
+  lives: 3,
+  correct: 0,
+  wrong: 0,
+  streak: 0,
+  maxStreak: 0,
+  timer: null,
+  timeLeft: 15,
+  answered: false
+};
+
+/* ════════════════════════════════════════════
+   DOM REFERENCES
+════════════════════════════════════════════ */
+const $$ = id => document.getElementById(id);
+const screens = {
+  start: $$('start-screen'),
+  game:  $$('game-screen'),
+  end:   $$('end-screen')
+};
+const hud        = $$('hud');
+const timerSvg   = $$('timer-svg');
+const badge      = $$('badge');
+
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.classList.add('hidden'));
+  screens[name].classList.remove('hidden');
+}
+
+function showHud(show) {
+  hud.classList.toggle('hidden', !show);
+  timerSvg.classList.toggle('hidden', !show);
+}
+
+/* ════════════════════════════════════════════
+   START SCREEN LOGIC
+════════════════════════════════════════════ */
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.diff = btn.dataset.diff;
+  });
+});
+
+$$('start-btn').addEventListener('click', startGame);
+
+/* ════════════════════════════════════════════
+   GAME INIT
+════════════════════════════════════════════ */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startGame() {
+  const cfg = CONFIG[state.diff];
+  state.questions = shuffle([...QUESTIONS[state.diff]]);
+  state.qIdx      = 0;
+  state.score     = 0;
+  state.lives     = cfg.lives;
+  state.correct   = 0;
+  state.wrong     = 0;
+  state.streak    = 0;
+  state.maxStreak = 0;
+  state.answered  = false;
+
+  $$('hud-diff-label').textContent = cfg.label;
+  updateHUD();
+  renderLives();
+  showScreen('game');
+  showHud(true);
+  loadQuestion();
+}
+
+/* ════════════════════════════════════════════
+   HUD UPDATE
+════════════════════════════════════════════ */
+function updateHUD() {
+  $$('hud-score').textContent = state.score;
+  $$('hud-level').textContent = state.qIdx + 1;
+  const pct = (state.qIdx / state.questions.length) * 100;
+  $$('prog-bar').style.width = pct + '%';
+}
+
+function renderLives() {
+  const row = $$('lives-row');
+  row.innerHTML = '';
+  for (let i = 0; i < CONFIG[state.diff].lives; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart' + (i >= state.lives ? ' lost' : '');
+    h.textContent = '♥';
+    row.appendChild(h);
+  }
+}
+
+/* ════════════════════════════════════════════
+   QUESTION RENDER
+════════════════════════════════════════════ */
+function loadQuestion() {
+  if (state.qIdx >= state.questions.length) { endGame(true); return; }
+  const q = state.questions[state.qIdx];
+  state.answered = false;
+
+  $$('q-category').textContent = q.cat;
+  $$('q-counter').textContent  = `${state.qIdx+1} / ${state.questions.length}`;
+  $$('q-text').textContent     = q.q;
+  $$('feedback-bar').textContent = '';
+  $$('feedback-bar').className = 'feedback-bar';
+
+  const grid = $$('options-grid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = `${['A','B','C','D'][i]}) ${opt}`;
+    btn.addEventListener('click', () => selectAnswer(i, btn, q));
+    grid.appendChild(btn);
+  });
+
+  updateHUD();
+  startTimer();
+}
+
+/* ════════════════════════════════════════════
+   TIMER
+════════════════════════════════════════════ */
+function startTimer() {
+  clearInterval(state.timer);
+  state.timeLeft = CONFIG[state.diff].time;
+  const ring = $$('timer-ring');
+  const circ = 138.2;
+
+  function tick() {
+    if (state.answered) return;
+    const frac = state.timeLeft / CONFIG[state.diff].time;
+    ring.style.strokeDashoffset = circ * (1 - frac);
+    const hue = Math.round(frac * 120);
+    ring.style.stroke = `hsl(${hue},100%,55%)`;
+    state.timeLeft--;
+    if (state.timeLeft < 0) {
+      clearInterval(state.timer);
+      timeOut();
+    }
+  }
+  tick();
+  state.timer = setInterval(tick, 1000);
+}
+
+function timeOut() {
+  if (state.answered) return;
+  state.answered = true;
+  clearInterval(state.timer);
+  const q = state.questions[state.qIdx];
+  document.querySelectorAll('.opt-btn').forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+  });
+  showFeedback('⏱ ¡Tiempo agotado! La respuesta era: ' + ['A','B','C','D'][q.ans], false);
+  loseLife();
+  setTimeout(nextQuestion, 2400);
+}
+
+/* ════════════════════════════════════════════
+   ANSWER LOGIC
+════════════════════════════════════════════ */
+function selectAnswer(idx, btn, q) {
+  if (state.answered) return;
+  state.answered = true;
+  clearInterval(state.timer);
+
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+
+  if (idx === q.ans) {
+    btn.classList.add('correct');
+    const bonus = state.streak >= 2 ? Math.round(CONFIG[state.diff].pts * 1.5) : CONFIG[state.diff].pts;
+    state.score += bonus;
+    state.correct++;
+    state.streak++;
+    state.maxStreak = Math.max(state.maxStreak, state.streak);
+    const streakMsg = state.streak >= 2 ? ` 🔥 RACHA x${state.streak} (+${bonus}pts)` : `+${bonus} pts`;
+    showFeedback('✓ ' + q.exp + ' ' + streakMsg, true);
+    showBadge('✓ CORRECTO', 'ok');
+    spawnOrbEffect(true);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn')[q.ans].classList.add('correct');
+    state.wrong++;
+    state.streak = 0;
+    showFeedback('✗ ' + q.exp, false);
+    showBadge('✗ ERROR', 'bad');
+    loseLife();
+    spawnOrbEffect(false);
+  }
+
+  $$('hud-score').textContent = state.score;
+  renderLives();
+
+  if (state.lives <= 0) {
+    setTimeout(() => endGame(false), 2200);
+  } else {
+    setTimeout(nextQuestion, 2400);
+  }
+}
+
+function loseLife() {
+  state.lives = Math.max(0, state.lives - 1);
+}
+
+function nextQuestion() {
+  state.qIdx++;
+  if (state.qIdx >= state.questions.length) { endGame(true); return; }
+  loadQuestion();
+}
+
+function showFeedback(msg, ok) {
+  const el = $$('feedback-bar');
+  el.textContent = msg;
+  el.className = 'feedback-bar ' + (ok ? 'ok' : 'bad');
+}
+
+/* ════════════════════════════════════════════
+   BADGE ANIMATION
+════════════════════════════════════════════ */
+function showBadge(text, type) {
+  badge.textContent = text;
+  badge.className   = `${type} show`;
+  clearTimeout(badge._t);
+  badge._t = setTimeout(() => { badge.className = type; }, 900);
+}
+
+/* ════════════════════════════════════════════
+   THREE.JS ORB EFFECT
+════════════════════════════════════════════ */
+function spawnOrbEffect(correct) {
+  const orbs = window._threeScene.orbs;
+  orbs.forEach(o => {
+    const mat = o.material;
+    const orig = mat.emissiveIntensity;
+    mat.emissiveIntensity = correct ? 1.2 : .8;
+    mat.color.setHex(correct ? 0x00ff88 : 0xff3366);
+    mat.emissive.setHex(correct ? 0x00ff88 : 0xff3366);
+    setTimeout(() => {
+      mat.color.setHex([0x00f5ff,0xff00c8,0xffd700,0x00ff88,0xff6644][Math.floor(Math.random()*5)]);
+      mat.emissive.copy(mat.color);
+      mat.emissiveIntensity = orig;
+    }, 600);
+  });
+}
+
+/* ════════════════════════════════════════════
+   END GAME
+════════════════════════════════════════════ */
+function endGame(won) {
+  clearInterval(state.timer);
+  showScreen('end');
+  showHud(false);
+
+  const pct = Math.round((state.correct / state.questions.length) * 100);
+  const title = $$('end-title');
+
+  if (won && pct >= 70) {
+    title.textContent = '🏆 MISIÓN COMPLETADA';
+    title.className   = 'end-title win';
+  } else if (won && pct >= 40) {
+    title.textContent = '✦ NIVEL SUPERADO';
+    title.className   = 'end-title win';
+  } else {
+    title.textContent = '☠ MISIÓN FALLIDA';
+    title.className   = 'end-title lose';
+  }
+
+  $$('final-score').textContent  = state.score;
+  $$('stat-correct').textContent = state.correct;
+  $$('stat-wrong').textContent   = state.wrong;
+  $$('stat-streak').textContent  = state.maxStreak;
+
+  const msgs = {
+    90: '¡Eres un maestro de la Ingeniería de Prompts! Tu comprensión de la ética en IA y los sistemas agénticos es excepcional.',
+    70: '¡Excelente trabajo! Tienes un sólido dominio de los conceptos de prompts y ética en IA.',
+    40: 'Buen intento. Repasa los conceptos de Few-Shot, Chain-of-Thought y los 26 principios para mejorar.',
+    0:  'La IA también aprende de sus errores. Estudia el documento y vuelve a intentarlo. ¡Tú puedes!'
+  };
+  const key = Object.keys(msgs).reverse().find(k => pct >= +k);
+  $$('end-msg').textContent = msgs[key];
+}
+
+/* ════════════════════════════════════════════
+   END SCREEN BUTTONS
+════════════════════════════════════════════ */
+$$('play-again-btn').addEventListener('click', () => startGame());
+$$('menu-btn').addEventListener('click', () => {
+  showScreen('start');
+  showHud(false);
+});
+</script>
+</body>
+</html>

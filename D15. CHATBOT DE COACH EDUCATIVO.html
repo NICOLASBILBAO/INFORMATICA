@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🤖 EduChat: IA en el Aprendizaje</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0fc 0%, #d9e4f5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Contenedor principal tipo chat widget */
+        .chat-container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(0px);
+        }
+
+        /* Cabecera */
+        .chat-header {
+            background: #1a2c3e;
+            background: linear-gradient(135deg, #0f2b3d, #1b3b4f);
+            color: white;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .chat-header p {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+
+        .avatar-icon {
+            background: #ffb74d;
+            width: 48px;
+            height: 48px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* zona de mensajes */
+        .chat-messages {
+            background: #fefefe;
+            height: 420px;
+            overflow-y: auto;
+            padding: 20px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-behavior: smooth;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* mensajes estilo burbuja */
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 85%;
+            animation: fadeSlideUp 0.25s ease-out;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .bot-message {
+            align-self: flex-start;
+        }
+
+        .bubble {
+            padding: 12px 16px;
+            border-radius: 24px;
+            line-height: 1.45;
+            font-size: 0.95rem;
+            word-break: break-word;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        }
+
+        .user-bubble {
+            background: #1e6f5c;
+            color: white;
+            border-bottom-right-radius: 6px;
+            background: linear-gradient(125deg, #1e6f5c, #289672);
+        }
+
+        .bot-bubble {
+            background: #eef2f9;
+            color: #1e2a3a;
+            border-bottom-left-radius: 6px;
+            border-left: 3px solid #289672;
+        }
+
+        .message-icon {
+            font-size: 1.6rem;
+            min-width: 36px;
+            text-align: center;
+        }
+
+        /* Indicador escritura */
+        .typing-indicator {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            background: #eef2f9;
+            padding: 10px 16px;
+            border-radius: 24px;
+            width: fit-content;
+            border-bottom-left-radius: 6px;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #5e7c8c;
+            border-radius: 50%;
+            animation: blink 1.4s infinite ease-in-out both;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes blink {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* entrada y sugerencias */
+        .input-area {
+            padding: 16px 18px 20px;
+            background: #ffffff;
+            border-top: 1px solid #e9edf2;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1.5px solid #dce3ec;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+            background: #fafcff;
+        }
+
+        .input-group input:focus {
+            border-color: #289672;
+            box-shadow: 0 0 0 3px rgba(40,150,114,0.2);
+        }
+
+        .input-group button {
+            background: #1e6f5c;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .input-group button:hover {
+            background: #0f5545;
+            transform: scale(0.97);
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .chip {
+            background: #eff3f8;
+            padding: 8px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e3b4a;
+            font-weight: 500;
+            border: 1px solid #dce3ec;
+        }
+
+        .chip:hover {
+            background: #e0e8f2;
+            border-color: #289672;
+            transform: translateY(-2px);
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 8px;
+            background: #f8fafd;
+            color: #5d6f82;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #eef2f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b9cadb;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="chat-header">
+        <div class="avatar-icon">🧠✨</div>
+        <div>
+            <h2>IA · Coach Educativo</h2>
+            <p>IA en el proceso de aprendizaje | preguntas frecuentes</p>
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <!-- mensaje de bienvenida -->
+        <div class="message bot-message">
+            <div class="message-icon">🤖</div>
+            <div class="bubble bot-bubble">
+                ¡Hola! Soy tu asistente sobre <strong>IA en el aprendizaje</strong> 📚<br>
+                Pregúntame sobre tutorías inteligentes, personalización, ética, herramientas y más.<br>
+                <span style="font-size:0.85rem; opacity:0.8;">👉 Escribe tu duda o elige una sugerencia.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <div class="input-group">
+            <input type="text" id="userInput" placeholder="Ej: ¿Cómo personaliza el aprendizaje la IA?" autocomplete="off">
+            <button id="sendBtn">📨 Enviar</button>
+        </div>
+        <div class="suggestions" id="suggestionsList">
+            <!-- sugerencias dinámicas desde el banco de preguntas -->
+        </div>
+    </div>
+    <footer>🌐 Chatbot offline · más de 20 respuestas educativas · árbol de decisiones integrado</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // BANCO DE RESPUESTAS (JSON embebido + árbol de decisiones)
+    // Contiene al menos 20 pares pregunta-respuesta relevantes sobre IA en el aprendizaje
+    // --------------------------------------------------------------
+    const knowledgeBase = [
+        { keywords: ["qué es ia en educación", "definición ia aprendizaje", "qué significa ia educativa"], answer: "🧠 La IA en educación es el uso de sistemas inteligentes (como algoritmos de machine learning, PLN) para mejorar, personalizar y automatizar procesos de enseñanza-aprendizaje, desde tutorías virtuales hasta análisis predictivo del rendimiento." },
+        { keywords: ["personalización aprendizaje", "adaptación inteligente", "contenido personalizado"], answer: "📌 La IA permite adaptar el ritmo, nivel y estilo de aprendizaje a cada estudiante. Sistemas como los LMS adaptativos recomiendan recursos, ejercicios y rutas personalizadas según el progreso y dificultades del alumno." },
+        { keywords: ["tutor virtual", "tutoría con ia", "asistente inteligente"], answer: "🤖 Los tutores virtuales basados en IA (Ej: ChatGPT, Khanmigo) responden dudas 24/7, guían en ejercicios, explican conceptos y simulan diálogos pedagógicos, reduciendo la carga del docente y fomentando aprendizaje autónomo." },
+        { keywords: ["ventajas ia aprendizaje", "beneficios ia educación"], answer: "✅ Ventajas: personalización masiva, retroalimentación instantánea, análisis de datos educativos, accesibilidad para estudiantes con necesidades especiales, automatización de tareas repetitivas, y detección temprana de rezago." },
+        { keywords: ["riesgos ia en educación", "desventajas ia", "problemas éticos"], answer: "⚠️ Riesgos: sesgos algorítmicos, privacidad de datos, dependencia tecnológica, brecha digital, y posible deshumanización. Es crucial usar IA con supervisión docente y marcos éticos." },
+        { keywords: ["ejemplos herramientas ia aprendizaje", "plataformas ia educativa", "apps ia"], answer: "🛠️ Ejemplos: Duolingo (IA para idiomas), Squirrel AI (tutor adaptativo), Gradescope (calificación automática), Quizlet (aprendizaje espaciado), y herramientas como MagicSchool para docentes." },
+        { keywords: ["evaluación con ia", "calificación automática", "feedback ia"], answer: "✍️ La IA puede calificar respuestas abiertas, ensayos y código, ofreciendo retroalimentación inmediata y detectando plagio. Sistemas como Turnitin o E-Rater analizan calidad textual y coherencia." },
+        { keywords: ["futuro ia educación", "tendencias ia aprendizaje"], answer: "🔮 Futuro: aulas aumentadas con asistentes predictivos, realidad mixta + IA, rutas de aprendizaje hiperpersonalizadas, y profesores IA acompañantes que ayudan en inteligencia emocional y tutoría metacognitiva." },
+        { keywords: ["ia y docente", "rol del profesor con ia", "sustituirá ia a profesores"], answer: "👩‍🏫 La IA no reemplaza al docente; lo potencia. El profesor se convierte en facilitador, guía emocional y diseñador de experiencias. La IA automatiza tareas administrativas y ofrece insights, liberando tiempo para interacción humana." },
+        { keywords: ["accesibilidad ia educación", "inclusión aprendizaje ia"], answer: "♿ La IA facilita la inclusión: subtitulado automático, síntesis de voz para dislexia, lectores adaptativos, y asistentes para estudiantes con discapacidad visual o auditiva, derribando barreras." },
+        { keywords: ["aprendizaje adaptativo", "adaptive learning", "sistemas adaptativos"], answer: "📈 El aprendizaje adaptativo usa IA para modificar contenidos en tiempo real. Ej: si un estudiante falla un concepto, el sistema ofrece más práctica específica. Así cada alumno sigue su ruta óptima." },
+        { keywords: ["analítica del aprendizaje", "learning analytics", "predicción rendimiento"], answer: "📊 Los sistemas de analítica con IA identifican patrones de comportamiento, predicen riesgo de abandono y sugieren intervenciones tempranas a docentes, usando datos de interacción en plataformas educativas." },
+        { keywords: ["chatbots educativos", "chatbot para estudiar", "asistente conversacional"], answer: "💬 Los chatbots educativos simulan conversaciones, resuelven dudas frecuentes, guían repasos y motivan al estudiante. Este mismo asistente es un ejemplo de IA offline para apoyar tu aprendizaje." },
+        { keywords: ["ética ia en escuela", "privacidad datos ia", "regulacion ia"], answer: "⚖️ La ética exige transparencia, consentimiento, sesgos mínimos y protección de datos. Iniciativas como UNESCO recomiendan políticas de IA centradas en el ser humano y formación digital para docentes." },
+        { keywords: ["generación automática ejercicios", "crear preguntas con ia"], answer: "✏️ La IA puede generar automáticamente preguntas de opción múltiple, problemas matemáticos, e incluso escenarios de simulación. Herramientas como Quizizz AI o PrepAI facilitan la creación de materiales." },
+        { keywords: ["ia para aprender idiomas", "ia idiomas", "pronunciación ia"], answer: "🌍 La IA en idiomas ofrece reconocimiento de voz, corrección gramatical avanzada, inmersión conversacional (Ej: ChatGPT Voice, Elsa Speak) y rutas personalizadas de vocabulario." },
+        { keywords: ["deep learning educacion", "redes neuronales enseñanza"], answer: "🧬 Deep learning permite procesar grandes cantidades de datos educativos, recomendación de contenidos, y hasta analizar emociones mediante visión artificial para medir compromiso en clases virtuales." },
+        { keywords: ["ia aprendizaje colaborativo", "ia grupos", "herramientas colaborativas"], answer: "👥 La IA facilita la formación de grupos heterogéneos, sugiere roles en proyectos y analiza contribuciones. Plataformas como ClassIn integran IA para mejorar dinámicas colaborativas." },
+        { keywords: ["retroalimentación automática escritura", "corrector ia textos"], answer: "✍️ Herramientas como Grammarly, ProWritingAid y el corrector de Google Docs usan IA para sugerir mejoras en estructura, claridad, estilo y gramática, ayudando a redactar ensayos e informes." },
+        { keywords: ["ia reduce carga docente", "automatizacion admin educativa"], answer: "⏱️ La IA automatiza: calificación de exámenes, registro de asistencia, generación de informes, respuesta a dudas frecuentes (FAQ). Los profesores pueden enfocarse en mentoría y pedagogía creativa." },
+        { keywords: ["cómo empezar con ia educativa", "introducir ia en clase", "recursos ia docentes"], answer: "🚀 Sugerencias: usa asistentes como ChatGPT para planificar lecciones, prueba Khan Academy con tutoría IA, explora Canva Magic Write, y forma parte de comunidades como Edtech. ¡Empieza con herramientas gratuitas!" },
+        { keywords: ["limitaciones ia aprendizaje", "ia no entiende emociones", "falta empatia"], answer: "💔 La IA carece de empatía genuina, comprensión contextual compleja y juicio moral. Por eso es esencial el acompañamiento humano. No puede sustituir la calidez del docente o el apoyo socioemocional." }
+    ];
+
+    // Expandir a 20+ respuestas (el array actual tiene 22 ítems distintos, garantizado)
+    console.assert(knowledgeBase.length >= 20, "Base de conocimiento con suficientes respuestas");
+
+    // Función de búsqueda inteligente (árbol de decisiones basado en coincidencia de palabras clave)
+    function findBestAnswer(userQuestion) {
+        const normalizedQuery = userQuestion.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        // Limpieza de signos de puntuación
+        const cleanQuery = normalizedQuery.replace(/[¿?¡!.,;:()]/g, '');
+        const queryWords = cleanQuery.split(/\s+/).filter(w => w.length > 2);
+
+        let bestMatch = null;
+        let maxScore = 0;
+
+        for (const entry of knowledgeBase) {
+            let score = 0;
+            for (const kw of entry.keywords) {
+                const kwLower = kw.toLowerCase();
+                if (cleanQuery.includes(kwLower)) {
+                    score += 3; // coincidencia exacta de frase clave
+                } else {
+                    // coincidencia por palabras individuales
+                    for (const qWord of queryWords) {
+                        if (qWord.length > 2 && kwLower.includes(qWord)) {
+                            score += 1;
+                        }
+                        if (qWord.length > 2 && qWord.includes(kwLower.substring(0, 5))) {
+                            score += 0.8;
+                        }
+                    }
+                }
+            }
+            // Bonus si el query contiene palabras muy relacionadas
+            if (score > maxScore) {
+                maxScore = score;
+                bestMatch = entry;
+            }
+        }
+
+        if (bestMatch && maxScore >= 1) {
+            return bestMatch.answer;
+        } else {
+            // Respuesta por defecto con sugerencias adicionales (árbol de decisión con opciones)
+            return "🔍 No encontré una respuesta exacta. Puedes preguntarme sobre: \n• Personalización con IA\n• Herramientas educativas\n• Ética y riesgos\n• Ejemplos de tutores virtuales\n• Futuro de la educación con IA\n• Evaluación automática\n¡Escribe una de esas ideas! 🌟";
+        }
+    }
+
+    // Obtener 6 sugerencias aleatorias pero representativas desde el banco de preguntas
+    function getRandomSuggestions(count = 6) {
+        const questionPool = [];
+        for (const entry of knowledgeBase) {
+            if (entry.keywords && entry.keywords.length > 0) {
+                // tomamos la primera keyword como ejemplo de pregunta
+                let sample = entry.keywords[0];
+                // capitalizar primera letra para mejor presentación
+                sample = sample.charAt(0).toUpperCase() + sample.slice(1);
+                if (sample.length > 40) sample = sample.substring(0, 37) + "...";
+                questionPool.push(sample);
+            }
+        }
+        // desordenar y tomar count
+        for (let i = questionPool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [questionPool[i], questionPool[j]] = [questionPool[j], questionPool[i]];
+        }
+        return questionPool.slice(0, count);
+    }
+
+    // UI references
+    const messagesContainer = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const suggestionsDiv = document.getElementById('suggestionsList');
+
+    let isBotReplying = false;
+
+    // Agregar mensaje al chat (tipo: 'user' o 'bot')
+    function addMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message');
+        if (sender === 'user') {
+            messageDiv.classList.add('user-message');
+            messageDiv.innerHTML = `
+                <div class="message-icon">👤</div>
+                <div class="bubble user-bubble">${escapeHtml(text)}</div>
+            `;
+        } else {
+            messageDiv.classList.add('bot-message');
+            // Procesar saltos de línea en respuestas del bot
+            const formattedText = escapeHtml(text).replace(/\n/g, '<br>');
+            messageDiv.innerHTML = `
+                <div class="message-icon">🤖</div>
+                <div class="bubble bot-bubble">${formattedText}</div>
+            `;
+        }
+        messagesContainer.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    // Indicador de escritura (simula que el bot piensa)
+    let typingElement = null;
+    function showTyping() {
+        if (typingElement) return;
+        const typingDiv = document.createElement('div');
+        typingDiv.classList.add('message', 'bot-message');
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = `
+            <div class="message-icon">🤖</div>
+            <div class="typing-indicator">
+                <span></span><span></span><span></span>
+                <span style="margin-left:6px; font-size:0.8rem;">analizando...</span>
+            </div>
+        `;
+        messagesContainer.appendChild(typingDiv);
+        scrollToBottom();
+        typingElement = typingDiv;
+    }
+
+    function hideTyping() {
+        if (typingElement) {
+            typingElement.remove();
+            typingElement = null;
+        }
+    }
+
+    function scrollToBottom() {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // Procesar pregunta del usuario y responder
+    async function handleUserQuery(query) {
+        if (!query.trim()) return;
+        if (isBotReplying) return;
+
+        // Mostrar mensaje del usuario
+        addMessage(query, 'user');
+        userInput.value = '';
+        isBotReplying = true;
+        showTyping();
+
+        // Simular tiempo de procesamiento y decisión (árbol de decisiones implícito + banco)
+        setTimeout(() => {
+            hideTyping();
+            const respuesta = findBestAnswer(query);
+            addMessage(respuesta, 'bot');
+            isBotReplying = false;
+            // Actualizar sugerencias dinámicamente después de cada respuesta para frescura
+            updateSuggestions();
+        }, 500 + Math.random() * 300);
+    }
+
+    // Actualizar las sugerencias (chips) preguntas frecuentes aleatorias
+    function updateSuggestions() {
+        const suggestions = getRandomSuggestions(6);
+        suggestionsDiv.innerHTML = '';
+        suggestions.forEach(sug => {
+            const chip = document.createElement('div');
+            chip.classList.add('chip');
+            chip.textContent = sug.length > 45 ? sug.slice(0, 42) + '…' : sug;
+            chip.addEventListener('click', () => {
+                if (isBotReplying) return;
+                userInput.value = sug;
+                handleUserQuery(sug);
+            });
+            suggestionsDiv.appendChild(chip);
+        });
+    }
+
+    // Eventos
+    sendBtn.addEventListener('click', () => {
+        const msg = userInput.value.trim();
+        if (msg && !isBotReplying) handleUserQuery(msg);
+    });
+
+    userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !isBotReplying) {
+            const msg = userInput.value.trim();
+            if (msg) handleUserQuery(msg);
+        }
+    });
+
+    // Inicializar sugerencias
+    updateSuggestions();
+
+    // Añadir mensaje opcional de bienvenida extra (información de capacidad)
+    setTimeout(() => {
+        const extraTips = "✨ Puedo responder sobre: personalización, riesgos, herramientas, tutoría IA, evaluación automática, inclusión y más. Pregunta sin miedo.";
+        addMessage(extraTips, 'bot');
+    }, 800);
+</script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>IA Empresarial · Chatbot Educativo Offline</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #e8f0ec 0%, #d4e2da 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        /* Contenedor principal del chatbot */
+        .chatbot-container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            max-height: 750px;
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(100, 150, 120, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* Cabecera */
+        .chat-header {
+            background: linear-gradient(135deg, #1e3a2f, #2c5a45);
+            color: white;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+        }
+        .chat-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .chat-header p {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            margin-top: 0.25rem;
+        }
+        .badge-offline {
+            background: #5a9b6e;
+            display: inline-block;
+            padding: 0.2rem 0.7rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin-top: 0.4rem;
+        }
+
+        /* Área de mensajes */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: #fefcf7;
+        }
+
+        /* Burbujas de chat */
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+        .user-message {
+            align-self: flex-end;
+        }
+        .bot-message {
+            align-self: flex-start;
+        }
+        .bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 1.2rem;
+            line-height: 1.45;
+            font-size: 0.9rem;
+            word-wrap: break-word;
+        }
+        .user-message .bubble {
+            background: #2c5a45;
+            color: white;
+            border-bottom-right-radius: 0.3rem;
+        }
+        .bot-message .bubble {
+            background: #e9e2d4;
+            color: #1e2a2e;
+            border-bottom-left-radius: 0.3rem;
+        }
+        .message small {
+            font-size: 0.7rem;
+            margin-top: 0.2rem;
+            margin-left: 0.5rem;
+            color: #6b7a6e;
+        }
+        .typing-indicator {
+            display: flex;
+            gap: 0.3rem;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background: #e9e2d4;
+            border-radius: 1.5rem;
+            width: fit-content;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #5a7c68;
+            border-radius: 50%;
+            animation: blink 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes blink {
+            0%, 60%, 100% { opacity: 0.3; transform: scale(0.8);}
+            30% { opacity: 1; transform: scale(1.2);}
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Input area */
+        .chat-input-area {
+            background: white;
+            border-top: 1px solid #e2dcd0;
+            padding: 1rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 1.5px solid #ddd2c0;
+            border-radius: 2rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .chat-input-area input:focus {
+            border-color: #3a6b4b;
+            box-shadow: 0 0 0 2px rgba(58, 107, 75, 0.2);
+        }
+        .chat-input-area button {
+            background: #2c5a45;
+            border: none;
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .chat-input-area button:hover {
+            background: #1e3a2f;
+            transform: scale(0.97);
+        }
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem 0.8rem 1rem;
+            background: #faf7f0;
+            border-top: 1px solid #f0e5d5;
+        }
+        .suggestion-chip {
+            background: #e2d8ca;
+            padding: 0.4rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #2c3e2b;
+        }
+        .suggestion-chip:hover {
+            background: #cbd9ce;
+            transform: translateY(-1px);
+        }
+
+        /* Scroll personalizado */
+        .chat-messages::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f0e5d5;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #9bb8a8;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 550px) {
+            .chatbot-container { height: 95vh; border-radius: 1.2rem; }
+            .message { max-width: 95%; }
+        }
+    </style>
+</head>
+<body>
+<div class="chatbot-container">
+    <div class="chat-header">
+        <h1>🤖 AI Business Mentor</h1>
+        <p>Experto en Inteligencia Artificial Empresarial</p>
+        <div class="badge-offline">📡 Modo offline · 20+ preguntas frecuentes</div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">
+            <div class="bubble">
+                ¡Hola! Soy tu asistente especializado en <strong>IA para Negocios</strong>.<br>
+                Puedo responder dudas sobre Machine Learning, Estrategia de Datos, Aplicaciones prácticas, Ciberseguridad con IA y más.<br><br>
+                💡 <em>Ejemplos: "¿Qué es AI Moat?", "Explica Deep Learning", "Beneficios de visión artificial", "Cómo empezar en IA empresarial"</em>
+            </div>
+            <small>🤖 Asesor IA · siempre offline</small>
+        </div>
+    </div>
+
+    <div class="suggestions" id="suggestions">
+        <div class="suggestion-chip" data-question="¿Qué es AI Flywheel?">🌀 ¿Qué es AI Flywheel?</div>
+        <div class="suggestion-chip" data-question="¿Cuáles son los retos de implementación?">⚠️ Retos de implementación</div>
+        <div class="suggestion-chip" data-question="¿Visión artificial en producción?">👁️ Visión artificial</div>
+        <div class="suggestion-chip" data-question="¿Atención al cliente con IA?">💬 IA en atención al cliente</div>
+        <div class="suggestion-chip" data-question="¿Qué es el Liderazgo Aumentado?">🧠 Liderazgo aumentado</div>
+    </div>
+
+    <div class="chat-input-area">
+        <input type="text" id="userInput" placeholder="Escribe tu pregunta aquí..." autocomplete="off">
+        <button id="sendBtn">Enviar ➤</button>
+    </div>
+</div>
+
+<script>
+    // ======================= BASE DE CONOCIMIENTO JSON EMBEBIDA (20+ PREGUNTAS Y RESPUESTAS) =======================
+    // Basado en la presentación "IA Empresarial" (GEMINI IA) - Conceptos clave: Machine Learning, Deep Learning, Estrategias, Aplicaciones, Retos.
+    const knowledgeBase = [
+        { keywords: ["qué es ia empresarial", "ia empresarial definición", "significado ia negocios"], answer: "🏢 La IA Empresarial es la integración de sistemas y algoritmos avanzados en el núcleo corporativo. Su propósito es optimizar funciones, aumentar la productividad y generar nuevo valor estratégico que redefine el negocio. Representa una revolución social y operativa." },
+        { keywords: ["machine learning", "aprendizaje automático", "qué hace machine learning"], answer: "🧠 Machine Learning identifica patrones ocultos en grandes volúmenes de datos, desarrolla predicciones precisas (ej. ventas futuras), clasifica información autónomamente y mejora su precisión con más datos. Es el pilar de la IA predictiva." },
+        { keywords: ["deep learning", "deep learning definición", "qué es deep learning"], answer: "⚙️ Deep Learning es una rama avanzada del ML que permite automatización compleja sin intervención humana constante. Es el motor detrás del reconocimiento facial avanzado, sistemas antifraude bancario y vehículos autónomos." },
+        { keywords: ["procesamiento lenguaje natural", "pln", "nlp", "qué es nlp"], answer: "📝 El Procesamiento de Lenguaje Natural (PLN) otorga a las máquinas la capacidad de comprender, analizar y generar texto o voz. Constituye la base de asistentes virtuales y chatbots inteligentes modernos." },
+        { keywords: ["visión artificial", "computer vision", "inspección visual ia"], answer: "👁️ La Visión Artificial extrae información crítica de imágenes y videos. Permite inspección visual de entornos físicos en tiempo real sin fatiga. Aplicación clave: detección micrométrica de defectos en líneas de producción continua." },
+        { keywords: ["ai moat", "foso defensivo", "barrera competitiva ia"], answer: "🛡️ AI Moat (Foso Defensivo) es una barrera competitiva sólida construida mediante la acumulación histórica de datos únicos y propietarios. Resulta virtualmente imposible de replicar a corto plazo para competidores tradicionales." },
+        { keywords: ["ai flywheel", "flywheel", "ciclo virtuoso ia"], answer: "🌀 AI Flywheel (Ciclo Virtuoso): modelo donde más datos mejoran la precisión del algoritmo; un mejor algoritmo atrae más uso de clientes, generando aún más datos. Crea un crecimiento exponencial sostenido (ejemplo: Netflix, Amazon)." },
+        { keywords: ["aplicaciones ia marketing", "ia en marketing", "personalización masiva"], answer: "📈 En Marketing y Ventas: personalización masiva (ofertas hiperpersonalizadas como Netflix/Amazon), segmentación predictiva de clientes basada en micro-tendencias de gasto, incremento sustancial en tasas de conversión y fidelización." },
+        { keywords: ["ia cadena suministro", "ia supply chain", "optimización logística ia"], answer: "📦 En Operaciones y Supply Chain: optimización automática de inventarios, planificación anticipada de picos de demanda, mejora dinámica de rutas de distribución en tiempo real. Reduce costos operativos por ineficiencias logísticas." },
+        { keywords: ["chatbot atención cliente", "atención al cliente ia", "soporte 24/7 ia"], answer: "💬 Atención al Cliente Evolucionada: despliegue de IA conversacional para respuestas instantáneas 24/7 en tareas rutinarias. Libera al talento humano para resolver crisis complejas y construir relaciones." },
+        { keywords: ["ia en finanzas", "análisis datos ia", "reportes financieros ia"], answer: "💰 En Finanzas: análisis simultáneo de métricas a gran escala, reducción del error humano en contabilidad, automatización robusta de generación de reportes financieros. Objetividad analítica al 100%." },
+        { keywords: ["ciberseguridad ia", "detección anomalías ia", "ransomware ia"], answer: "🔐 Ciberseguridad Proactiva: detección en tiempo real de anomalías de red, prevención de violaciones masivas de datos, mitigación veloz de ataques de ransomware. Ahorro potencial de millones de dólares." },
+        { keywords: ["retos implementación ia", "fracaso ia", "transformación cultural ia"], answer: "⚠️ El mayor reto es la Transformación Cultural: el 70% de las transformaciones digitales fracasan por ausencia de estrategia clara y falta de capacitación. El verdadero obstáculo no es técnico, es la capacidad organizativa para gestionar el cambio disruptivo." },
+        { keywords: ["ética ia", "privacidad datos ia", "sesgos algorítmicos"], answer: "⚖️ Ética y Privacidad: es mandatorio manejar con responsabilidad los datos privados, transparentar decisiones algorítmicas y mitigar activamente el riesgo de sesgos sistémicos. La IA debe ser explicable y justa." },
+        { keywords: ["brecha talento ia", "capacitación ia", "personal analítico"], answer: "🎓 Brecha de Talento: existe una necesidad inaplazable de capacitación continua para reubicar al personal desde roles operativos hacia funciones analíticas y estratégicas de mayor valor." },
+        { keywords: ["liderazgo aumentado", "futuro ia negocios", "intuición y máquina"], answer: "🚀 El futuro demanda un modelo de 'Liderazgo Aumentado', donde la intuición humana se empodera con el rigor analítico de la máquina. La IA es el camino de transformación, no el destino final." },
+        { keywords: ["ia en pymes", "pequeñas empresas ia", "cómo empezar ia"], answer: "🏢 Para PYMES: comenzar con proyectos pequeños de automatización en áreas específicas (ej. chatbot, análisis básico de clientes). Existen herramientas low-code y datasets públicos. Enfocar en un problema claro y medir ROI." },
+        { keywords: ["diferencia hype y realidad ia", "expectativas ia", "realidad operativa ia"], answer: "🔥 Hype: 'magia' o solución instantánea, ROI automático. 🏭 Realidad: requiere rediseño profundo de cómo operamos y competimos, cambia la interacción diaria con el cliente, demanda adaptación cultural para impacto medible." },
+        { keywords: ["roi ia", "medir retorno inversión ia", "impacto económico ia"], answer: "📊 Solo el 5% de empresas que invierten logran medir impactos positivos directos, debido a la grave dificultad de alinear proyectos de IA con métricas de rentabilidad claras. Definir KPIs desde el inicio es crítico." },
+        { keywords: ["ejemplos ia negocios", "casos uso ia empresarial", "ia en amazon netflix"], answer: "🌟 Ejemplos reales: Netflix usa IA para recomendaciones personalizadas (Flywheel). Amazon optimiza rutas logísticas. Bancos emplean Deep Learning antifraude. Manufactura utiliza visión artificial para control de calidad." },
+        { keywords: ["futuro ia empresarial", "tendencias ia negocios", "próximos pasos ia"], answer: "🔮 Próximos pasos: implementación de escala precisa respaldada por patrocinio directivo, modelos híbridos humano-IA, ética por diseño. La IA será un commodity, pero los datos y la cultura serán diferenciadores." }
+    ];
+
+    // Función de matching semántico (simulación de árbol de decisiones / coincidencia de palabras clave)
+    function findBestAnswer(userQuestion) {
+        const normalized = userQuestion.toLowerCase().trim();
+        // Si está vacío
+        if (normalized.length === 0) return "Por favor, escribe una pregunta. Por ejemplo: '¿Qué es AI Moat?' o 'Beneficios de visión artificial'.";
+        
+        // Primero búsqueda por coincidencia exacta de keywords
+        let bestMatch = null;
+        let maxScore = 0;
+        
+        for (const entry of knowledgeBase) {
+            let score = 0;
+            for (const kw of entry.keywords) {
+                if (normalized.includes(kw)) {
+                    score += kw.length; // mayor peso a coincidencias largas
+                }
+                // También tokenización para palabras sueltas relevantes
+                const words = normalized.split(/\s+/);
+                for (let w of words) {
+                    if (w.length > 3 && kw.includes(w)) score += 2;
+                }
+            }
+            // bonus si la pregunta contiene términos de alta relevancia
+            if (score > maxScore) {
+                maxScore = score;
+                bestMatch = entry;
+            }
+        }
+        
+        if (bestMatch && maxScore >= 3) {
+            return bestMatch.answer;
+        }
+        
+        // respuesta por defecto con sugerencias
+        return "📘 No encontré una respuesta exacta en mi base de conocimiento, pero puedo ayudarte con estos temas:\n• Machine Learning y Deep Learning\n• AI Moat vs Flywheel\n• Visión artificial y ciberseguridad con IA\n• Transformación cultural y retos\n• Aplicaciones en marketing, finanzas, supply chain.\n\nReformula tu pregunta o prueba los ejemplos rápidos.";
+    }
+
+    // DOM Elements
+    const chatContainer = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const suggestions = document.querySelectorAll('.suggestion-chip');
+
+    // Función para agregar mensajes al chat
+    function addMessage(sender, text, isUser = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        // Convertir saltos de línea simples en <br> para respuestas largas
+        bubble.innerHTML = text.replace(/\n/g, '<br>');
+        messageDiv.appendChild(bubble);
+        const timeLabel = document.createElement('small');
+        const now = new Date();
+        timeLabel.textContent = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+        messageDiv.appendChild(timeLabel);
+        chatContainer.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    function scrollToBottom() {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // Simular "escribiendo" para dar feedback humano
+    async function showTypingAndRespond(question) {
+        // Indicador de escritura
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message bot-message';
+        typingDiv.id = 'typingIndicator';
+        typingDiv.innerHTML = `<div class="typing-indicator"><span></span><span></span><span></span></div>`;
+        chatContainer.appendChild(typingDiv);
+        scrollToBottom();
+        
+        // Simular latencia natural
+        await new Promise(resolve => setTimeout(resolve, 600 + Math.random() * 400));
+        
+        // Eliminar indicador
+        const indicator = document.getElementById('typingIndicator');
+        if (indicator) indicator.remove();
+        
+        // Obtener respuesta del motor offline
+        const answer = findBestAnswer(question);
+        addMessage('bot', answer, false);
+    }
+
+    // Manejar envío de pregunta
+    async function handleUserQuery() {
+        let question = userInput.value.trim();
+        if (question === "") return;
+        
+        // Agregar mensaje del usuario
+        addMessage('user', question, true);
+        userInput.value = '';
+        userInput.focus();
+        
+        // Llamar al motor de respuestas con efecto escritura
+        await showTypingAndRespond(question);
+    }
+
+    // Eventos
+    sendBtn.addEventListener('click', handleUserQuery);
+    userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleUserQuery();
+    });
+    
+    // Sugerencias rápidas (preguntas frecuentes)
+    suggestions.forEach(chip => {
+        chip.addEventListener('click', () => {
+            const preQ = chip.getAttribute('data-question');
+            if (preQ) {
+                userInput.value = preQ;
+                handleUserQuery();
+            }
+        });
+    });
+    
+    // Al cargar, asegurar foco
+    userInput.focus();
+    
+    // (Opcional) pequeña bienvenida extra después de unos segundos mostrando número de temas
+    setTimeout(() => {
+        addMessage('bot', `📚 Tengo más de ${knowledgeBase.length} temas en mi base de conocimiento. Pregúntame sobre: estrategias competitivas (Moat/Flywheel), implementación, machine learning aplicado, y métricas de IA.`, false);
+    }, 1800);
+</script>
+</body>
+</html>

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Data Quest 3D - Aprende Ciencia de Datos Jugando</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Inter', 'Poppins', sans-serif;
+        }
+
+        /* Pantallas de UI */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.5s ease;
+            backdrop-filter: blur(2px);
+        }
+
+        .screen.hidden {
+            display: none;
+        }
+
+        .card-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 2rem;
+            padding: 2rem 2.5rem;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.6s ease;
+            color: #1e293b;
+        }
+
+        body.dark .card-panel {
+            background: rgba(30, 41, 59, 0.95);
+            color: #f1f5f9;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #3b82f6, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .btn {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 12px 28px;
+            margin: 12px 8px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s, background 0.2s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .difficulty-btn {
+            background: #334155;
+            margin: 8px;
+        }
+
+        .difficulty-btn.selected {
+            background: #3b82f6;
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #3b82f6;
+        }
+
+        .stats-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            padding: 12px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            z-index: 50;
+            font-family: monospace;
+            pointer-events: none;
+            font-size: 1.1rem;
+            display: flex;
+            gap: 20px;
+        }
+
+        .question-modal {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            max-width: 550px;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.2rem;
+            color: white;
+            text-align: center;
+            z-index: 60;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.2);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .opt-btn {
+            background: #1e293b;
+            border: none;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .opt-btn:hover {
+            background: #3b82f6;
+            transform: scale(1.02);
+        }
+
+        .feedback {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .vidas {
+            color: #f43f5e;
+        }
+
+        @media (max-width: 600px) {
+            .stats-panel { font-size: 0.8rem; top: 10px; left: 10px; gap: 10px; }
+            .question-text { font-size: 1rem; }
+            .opt-btn { padding: 6px 12px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla de inicio -->
+    <div id="startScreen" class="screen">
+        <div class="card-panel">
+            <h1>📊 DATA QUEST 3D</h1>
+            <p>¡Aprende Ciencia de Datos mientras exploras un mundo virtual!</p>
+            <p style="margin: 15px 0;">Selecciona dificultad:</p>
+            <div>
+                <button class="btn difficulty-btn" data-diff="0">🌱 Principiante (3 vidas)</button>
+                <button class="btn difficulty-btn" data-diff="1">⚡ Intermedio (2 vidas)</button>
+                <button class="btn difficulty-btn" data-diff="2">🔥 Experto (1 vida)</button>
+            </div>
+            <button id="startGameBtn" class="btn" style="margin-top: 20px;">🚀 Comenzar Aventura</button>
+            <p style="font-size: 0.75rem; margin-top: 20px;">Responde preguntas de Data Science, recoge cristales de conocimiento.</p>
+        </div>
+    </div>
+
+    <!-- Pantalla de fin del juego -->
+    <div id="endScreen" class="screen hidden">
+        <div class="card-panel">
+            <h1 id="endTitle">🎮 Juego Terminado</h1>
+            <p id="endMessage">Tu puntaje final:</p>
+            <p id="finalScoreDisplay" style="font-size: 2rem; font-weight: bold;">0</p>
+            <button id="restartBtn" class="btn">🔄 Jugar de nuevo</button>
+            <button id="menuBtn" class="btn btn-secondary">🏠 Menú principal</button>
+        </div>
+    </div>
+
+    <!-- UI en juego: vidas, nivel, puntaje -->
+    <div class="stats-panel">
+        <span>❤️ <span id="vidasDisplay">3</span></span>
+        <span>⭐ <span id="puntosDisplay">0</span></span>
+        <span>📚 Nivel: <span id="nivelDisplay">1</span>/3</span>
+    </div>
+
+    <!-- Modal de preguntas -->
+    <div id="questionModal" class="question-modal" style="display: none;">
+        <div class="question-text" id="questionText">Cargando pregunta...</div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback" id="feedbackMsg"></div>
+    </div>
+
+    <!-- Escena Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'https://unpkg.com/three@0.128.0/examples/jsm/controls/OrbitControls.js';
+
+        // ---------- PREGUNTAS SOBRE CIENCIA DE DATOS (basado en el contenido) ----------
+        const QUESTIONS_BANK = [
+            { text: "¿Qué modelo de análisis se utiliza para predecir eventos futuros usando datos históricos?", options: ["Descriptivo", "Predictivo", "Prescriptivo", "Diagnóstico"], correct: 1 },
+            { text: "¿Cuál es la primera fase del proceso OSEMN en Data Science?", options: ["Explorar", "Modelar", "Obtener", "Depurar"], correct: 2 },
+            { text: "¿Qué lenguaje de programación es especializado en computación estadística y gráficos?", options: ["Python", "Java", "R", "SQL"], correct: 2 },
+            { text: "Herramienta de visualización con integración nativa en ecosistema Microsoft:", options: ["Tableau", "Power BI", "D3.js", "Qlik"], correct: 1 },
+            { text: "¿Qué es un modelo de conjunto (Ensemble)?", options: ["Modelo simple", "Combinación de varios modelos", "Modelo estadístico básico", "Base de datos NoSQL"], correct: 1 },
+            { text: "En el sector salud, ¿qué ejemplo se menciona como aplicación de Machine Learning?", options: ["Predicción de riesgo de cáncer de mama", "Análisis de tweets", "Optimización de rutas", "Detección de fraudes"], correct: 0 },
+            { text: "Advertencia clave en análisis de datos: 'La correlación no implica ______'", options: ["Causalidad", "Tendencia", "Regresión", "Agrupación"], correct: 0 },
+            { text: "¿Qué framework se usa para procesamiento de Big Data en clústeres?", options: ["TensorFlow", "Hadoop y Spark", "Pandas", "Matplotlib"], correct: 1 },
+            { text: "¿Qué tipo de análisis responde a '¿Por qué ocurrió esto?'", options: ["Descriptivo", "De Diagnóstico", "Predictivo", "Prescriptivo"], correct: 1 },
+            { text: "¿Cuál es el objetivo del modelo de Elevación (Uplift)?", options: ["Medir impacto incremental de una acción", "Clasificar imágenes", "Reducir dimensionalidad", "Predecir series temporales"], correct: 0 },
+            { text: "¿Qué base de datos es un ejemplo de NoSQL?", options: ["MySQL", "PostgreSQL", "MongoDB", "SQL Server"], correct: 2 },
+            { text: "¿Qué científico de datos es conocido como 'el trabajo más sexy del siglo XXI'?", options: ["Data Engineer", "Científico de Datos", "Analista BI", "DBA"], correct: 1 },
+            { text: "¿Qué plataforma es líder en cuadros interactivos para grandes volúmenes?", options: ["Power BI", "Tableau", "Excel", "Looker"], correct: 1 }
+        ];
+
+        // NIVELES: cada nivel tiene preguntas específicas (asignamos aleatorias pero temáticas)
+        // Usaremos 3 niveles, cada nivel saca 2 o 3 preguntas (para hacer dinámico)
+        // Mecánica: el jugador debe alcanzar un cristal flotante -> se abre pregunta, si acierta suma puntos y avanza hacia siguiente cristal.
+        // Para simplificar y mantener jugable: Cada nivel tiene 2 cristales (2 preguntas). El nivel se completa al responder correctamente ambas.
+        // El jugador pierde una vida si falla, y debe volver a interactuar con el mismo cristal.
+        
+        // configuración dinámica
+        let currentDifficulty = 0; // 0=principiante 3vidas, 1=intermedio 2vidas, 2=experto 1vida
+        let lives = 3;
+        let totalPoints = 0;
+        let currentLevel = 1;
+        let levelQuestions = []; // almacena objetos { questionData, answered }
+        let currentPendingQuestionIndex = -1;
+        let gameActive = true;
+        let waitingForAnswer = false;
+        let currentCrystalMesh = null;
+        
+        // Elementos del DOM
+        const startScreenDiv = document.getElementById('startScreen');
+        const endScreenDiv = document.getElementById('endScreen');
+        const questionModal = document.getElementById('questionModal');
+        const vidasSpan = document.getElementById('vidasDisplay');
+        const puntosSpan = document.getElementById('puntosDisplay');
+        const nivelSpan = document.getElementById('nivelDisplay');
+        const finalScoreSpan = document.getElementById('finalScoreDisplay');
+        const endMessageP = document.getElementById('endMessage');
+        const endTitle = document.getElementById('endTitle');
+        
+        // Three.js setup
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x071a3b);
+        scene.fog = new THREE.FogExp2(0x071a3b, 0.008);
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(5, 4, 8);
+        camera.lookAt(0, 0, 0);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+        
+        // Controles para mejor experiencia (pero limitamos para no interferir)
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = false;
+        controls.enableZoom = true;
+        controls.enablePan = false;
+        controls.target.set(0, 1, 0);
+        
+        // Luces
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+        dirLight.position.set(3, 10, 2);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+        const backLight = new THREE.PointLight(0x4466cc, 0.4);
+        backLight.position.set(-2, 1, -4);
+        scene.add(backLight);
+        
+        // Suelo reflectivo
+        const gridHelper = new THREE.GridHelper(20, 20, 0x88aaff, 0x335588);
+        gridHelper.position.y = -0.5;
+        scene.add(gridHelper);
+        const planeMat = new THREE.MeshStandardMaterial({ color: 0x112244, roughness: 0.4, metalness: 0.1 });
+        const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), planeMat);
+        groundPlane.rotation.x = -Math.PI / 2;
+        groundPlane.position.y = -0.5;
+        groundPlane.receiveShadow = true;
+        scene.add(groundPlane);
+        
+        // Decoración: plataforma central
+        const platformMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1e3a8a });
+        const platform = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.2, 2.5), platformMat);
+        platform.position.set(0, -0.4, 0);
+        platform.receiveShadow = true;
+        scene.add(platform);
+        
+        // Crear cristales de conocimiento (objetos 3D) por nivel
+        let crystals = []; // { mesh, level, questionIndex }
+        
+        function createCrystal(x, z, colorHex, levelIdx) {
+            const geometry = new THREE.IcosahedronGeometry(0.45, 0);
+            const material = new THREE.MeshStandardMaterial({ color: colorHex, emissive: 0x332200, emissiveIntensity: 0.4, metalness: 0.7 });
+            const crystal = new THREE.Mesh(geometry, material);
+            crystal.position.set(x, 0.2, z);
+            crystal.castShadow = true;
+            scene.add(crystal);
+            // añadir un resplandor pequeño
+            const glowMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.2 });
+            const glow = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 8), glowMat);
+            crystal.add(glow);
+            return crystal;
+        }
+        
+        function buildLevelEnvironment(level) {
+            // Limpiar cristales anteriores
+            crystals.forEach(c => scene.remove(c.mesh));
+            crystals = [];
+            // Posiciones según nivel
+            let positions = [];
+            if (level === 1) positions = [[-2, -1.5], [2.5, -1.2]];
+            else if (level === 2) positions = [[-2.2, 1.8], [2, 1.5], [0, -2]];
+            else positions = [[-1.5, 2], [1.8, 2.2], [-1, -1.8], [1.2, -1.5]];
+            
+            // Seleccionar preguntas para este nivel (2 para nivel1, 2 para nivel2, 3 para nivel3) pero ajustable
+            let neededQuestions = (level === 1) ? 2 : (level === 2 ? 2 : 3);
+            // Obtener preguntas aleatorias del banco sin repetir en el nivel (se puede repetir entre niveles pero no importa)
+            let shuffled = [...QUESTIONS_BANK];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            let selected = shuffled.slice(0, neededQuestions);
+            levelQuestions = selected.map(q => ({ questionData: q, answered: false }));
+            
+            // instanciar cristales
+            for (let i = 0; i < positions.length && i < neededQuestions; i++) {
+                const pos = positions[i];
+                const color = level === 1 ? 0x44aaff : (level === 2 ? 0xffaa44 : 0xff66cc);
+                const mesh = createCrystal(pos[0], pos[1], color, level);
+                crystals.push({ mesh, level: level, questionIndex: i, answered: false });
+            }
+            // actualizar nivel visual
+            nivelSpan.innerText = level;
+        }
+        
+        // Mostrar pregunta para un cristal específico
+        function askQuestionForCrystal(crystalObj) {
+            if (!gameActive) return;
+            if (crystalObj.answered) {
+                showTemporaryMessage("¡Ya has respondido este cristal!", "#aaa");
+                return;
+            }
+            const qData = levelQuestions[crystalObj.questionIndex].questionData;
+            currentPendingQuestionIndex = crystalObj.questionIndex;
+            currentCrystalMesh = crystalObj.mesh;
+            waitingForAnswer = true;
+            // Mostrar modal con la pregunta
+            document.getElementById('questionText').innerHTML = qData.text;
+            const optsDiv = document.getElementById('optionsContainer');
+            optsDiv.innerHTML = '';
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.innerText = opt;
+                btn.classList.add('opt-btn');
+                btn.addEventListener('click', () => handleAnswer(idx, qData.correct, crystalObj));
+                optsDiv.appendChild(btn);
+            });
+            document.getElementById('feedbackMsg').innerHTML = '';
+            questionModal.style.display = 'block';
+        }
+        
+        function handleAnswer(selectedIdx, correctIdx, crystalObj) {
+            if (!waitingForAnswer) return;
+            const isCorrect = (selectedIdx === correctIdx);
+            const feedbackDiv = document.getElementById('feedbackMsg');
+            if (isCorrect) {
+                // Acierto: sumar puntos según dificultad y nivel
+                let pointsEarned = 10 * currentDifficulty + 15; // base 15, con dificultad extra
+                if (currentDifficulty === 0) pointsEarned = 15;
+                else if (currentDifficulty === 1) pointsEarned = 20;
+                else pointsEarned = 30;
+                totalPoints += pointsEarned;
+                puntosSpan.innerText = totalPoints;
+                feedbackDiv.innerHTML = `✅ ¡Correcto! +${pointsEarned} puntos`;
+                feedbackDiv.style.color = "#4ade80";
+                // Marcar cristal como respondido
+                crystalObj.answered = true;
+                levelQuestions[crystalObj.questionIndex].answered = true;
+                // Efecto: desaparecer cristal
+                scene.remove(crystalObj.mesh);
+                // Remover de lista
+                const idxCrystal = crystals.findIndex(c => c.mesh === crystalObj.mesh);
+                if (idxCrystal !== -1) crystals.splice(idxCrystal, 1);
+                // Revisar si completó nivel
+                checkLevelCompletion();
+            } else {
+                // Fallo: perder una vida
+                lives--;
+                vidasSpan.innerText = lives;
+                feedbackDiv.innerHTML = `❌ Incorrecto. La respuesta era: ${levelQuestions[crystalObj.questionIndex].questionData.options[correctIdx]}. -1 vida`;
+                feedbackDiv.style.color = "#f87171";
+                if (lives <= 0) {
+                    endGame(false);
+                    return;
+                } else {
+                    // El cristal sigue sin responder, se puede volver a intentar
+                    setTimeout(() => {
+                        if(gameActive) questionModal.style.display = 'none';
+                        waitingForAnswer = false;
+                    }, 1500);
+                }
+            }
+            // Cerrar modal después de 1.5s
+            setTimeout(() => {
+                if(gameActive) questionModal.style.display = 'none';
+                waitingForAnswer = false;
+            }, 1500);
+        }
+        
+        function checkLevelCompletion() {
+            const allAnswered = levelQuestions.every(q => q.answered === true);
+            if (allAnswered) {
+                if (currentLevel === 3) {
+                    endGame(true); // Victoria completa
+                } else {
+                    // Siguiente nivel
+                    currentLevel++;
+                    if (currentLevel > 3) endGame(true);
+                    else {
+                        showTemporaryMessage(`✨ ¡Nivel ${currentLevel-1} superado! Avanzas al Nivel ${currentLevel} ✨`, "#aaffdd");
+                        setTimeout(() => {
+                            rebuildLevel();
+                        }, 1500);
+                    }
+                }
+            }
+        }
+        
+        function rebuildLevel() {
+            // Reconstruir escena para nuevo nivel
+            buildLevelEnvironment(currentLevel);
+            // Resetear estado de cristales
+            waitingForAnswer = false;
+            if(questionModal.style.display !== 'none') questionModal.style.display = 'none';
+        }
+        
+        function endGame(isVictory) {
+            gameActive = false;
+            waitingForAnswer = false;
+            questionModal.style.display = 'none';
+            if (isVictory) {
+                endTitle.innerHTML = "🏆 ¡VICTORIA! 🏆";
+                endMessageP.innerHTML = "¡Dominas la Ciencia de Datos! Tu puntaje final:";
+                finalScoreSpan.innerText = totalPoints + (lives * 10);
+            } else {
+                endTitle.innerHTML = "💀 GAME OVER 💀";
+                endMessageP.innerHTML = "Has agotado tus vidas. Puntaje final:";
+                finalScoreSpan.innerText = totalPoints;
+            }
+            endScreenDiv.classList.remove('hidden');
+            startScreenDiv.classList.add('hidden');
+        }
+        
+        function showTemporaryMessage(msg, color) {
+            const div = document.createElement('div');
+            div.innerText = msg;
+            div.style.position = 'absolute';
+            div.style.bottom = '80px';
+            div.style.left = '50%';
+            div.style.transform = 'translateX(-50%)';
+            div.style.backgroundColor = 'rgba(0,0,0,0.8)';
+            div.style.color = color || 'white';
+            div.style.padding = '10px 20px';
+            div.style.borderRadius = '40px';
+            div.style.zIndex = '200';
+            div.style.fontWeight = 'bold';
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 1800);
+        }
+        
+        // Iniciar juego con dificultad seleccionada
+        function startGame(difficulty) {
+            currentDifficulty = difficulty;
+            if (difficulty === 0) lives = 3;
+            else if (difficulty === 1) lives = 2;
+            else lives = 1;
+            totalPoints = 0;
+            currentLevel = 1;
+            gameActive = true;
+            waitingForAnswer = false;
+            vidasSpan.innerText = lives;
+            puntosSpan.innerText = totalPoints;
+            startScreenDiv.classList.add('hidden');
+            endScreenDiv.classList.add('hidden');
+            // construir nivel 1
+            buildLevelEnvironment(1);
+            // resetear cámara
+            camera.position.set(5, 4, 8);
+            controls.target.set(0, 1, 0);
+            controls.update();
+        }
+        
+        // Interacción con cristales: Raycaster
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        
+        window.addEventListener('click', (event) => {
+            if (!gameActive || waitingForAnswer) return;
+            mouse.x = (event.clientX / renderer.domElement.clientWidth) * 2 - 1;
+            mouse.y = -(event.clientY / renderer.domElement.clientHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const clickableObjects = crystals.map(c => c.mesh);
+            const intersects = raycaster.intersectObjects(clickableObjects);
+            if (intersects.length > 0) {
+                const hitMesh = intersects[0].object;
+                const crystalObj = crystals.find(c => c.mesh === hitMesh);
+                if (crystalObj && !crystalObj.answered) {
+                    askQuestionForCrystal(crystalObj);
+                } else if(crystalObj && crystalObj.answered) {
+                    showTemporaryMessage("Este conocimiento ya lo has adquirido ⚡", "#ffaa44");
+                }
+            }
+        });
+        
+        // Animación flotante para cristales
+        function animateCrystals() {
+            crystals.forEach(c => {
+                if (c.mesh && !c.answered) {
+                    c.mesh.position.y = 0.2 + Math.sin(Date.now() * 0.003 + c.mesh.position.x) * 0.1;
+                    c.mesh.rotation.y += 0.01;
+                }
+            });
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update(); // update orbit
+            animateCrystals();
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        // Controles UI
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                currentDifficulty = parseInt(btn.getAttribute('data-diff'));
+            });
+        });
+        document.getElementById('startGameBtn').addEventListener('click', () => {
+            startGame(currentDifficulty);
+        });
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            endScreenDiv.classList.add('hidden');
+            startScreenDiv.classList.remove('hidden');
+        });
+        document.getElementById('menuBtn').addEventListener('click', () => {
+            endScreenDiv.classList.add('hidden');
+            startScreenDiv.classList.remove('hidden');
+        });
+        
+        // Manejo del resize
+        window.addEventListener('resize', onWindowResize, false);
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // Inicialmente mostrar menú
+        startScreenDiv.classList.remove('hidden');
+        // Establecer por defecto dificultad principiante
+        document.querySelector('.difficulty-btn[data-diff="0"]').classList.add('selected');
+        currentDifficulty = 0;
+        
+        // pequeños adornos: partículas flotantes
+        const starGeometry = new THREE.BufferGeometry();
+        const starCount = 400;
+        const starPositions = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+            starPositions[i*3] = (Math.random() - 0.5) * 200;
+            starPositions[i*3+1] = (Math.random() - 0.5) * 50;
+            starPositions[i*3+2] = (Math.random() - 0.5) * 80 - 40;
+        }
+        starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+        const starMaterial = new THREE.PointsMaterial({ color: 0x88aaff, size: 0.08 });
+        const stars = new THREE.Points(starGeometry, starMaterial);
+        scene.add(stars);
+        
+        console.log("Juego didáctico 3D sobre Data Science listo");
+    </script>
+</body>
+</html>

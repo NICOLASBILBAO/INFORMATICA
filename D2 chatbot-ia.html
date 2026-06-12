@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🤖 ChatBot — IA Generativa Clase 6</title>
+<style>
+:root{
+  --primary:#4361EE;--primary-d:#3451D1;--primary-l:#EDF0FF;
+  --secondary:#7B2D8B;--secondary-l:#F7EEFA;
+  --accent:#06D6A0;--accent-l:#E0FBF4;
+  --danger:#EF476F;--warning:#FF9F1C;
+  --bg:#F2F5FF;--white:#FFFFFF;
+  --text:#1A1A2E;--text2:#4A4E69;--text3:#9A9BB8;
+  --border:#DDE2F4;--shadow:0 4px 24px rgba(67,97,238,.1);
+  --r:16px;--r-sm:10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
+
+/* ── LAYOUT ── */
+.app{display:flex;flex-direction:column;height:100vh;max-width:860px;margin:0 auto;background:var(--white);box-shadow:0 0 60px rgba(67,97,238,.13);}
+
+/* ── HEADER ── */
+header{
+  padding:16px 22px;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;display:flex;align-items:center;gap:14px;flex-shrink:0;
+}
+.bot-avatar{
+  width:46px;height:46px;border-radius:50%;
+  background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;
+}
+.bot-info h1{font-size:1.1rem;font-weight:700;line-height:1.2;}
+.bot-info p{font-size:.78rem;opacity:.85;}
+.online-dot{
+  width:9px;height:9px;border-radius:50%;background:#06D6A0;
+  display:inline-block;margin-right:5px;animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.header-right{margin-left:auto;display:flex;gap:8px;}
+.hbtn{
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  color:#fff;padding:6px 13px;border-radius:20px;font-size:.78rem;
+  font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap;
+}
+.hbtn:hover{background:rgba(255,255,255,.3);}
+
+/* ── CHAT AREA ── */
+.chat-area{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:14px;}
+.chat-area::-webkit-scrollbar{width:5px;}
+.chat-area::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ── MESSAGES ── */
+.msg{display:flex;gap:10px;align-items:flex-end;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.msg.bot{flex-direction:row;}
+.msg.user{flex-direction:row-reverse;}
+
+.msg-avatar{
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+}
+.bot .msg-avatar{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;}
+.user .msg-avatar{background:linear-gradient(135deg,var(--accent),#00B894);color:#fff;}
+
+.bubble{
+  max-width:78%;padding:12px 16px;border-radius:18px;
+  font-size:.91rem;line-height:1.65;
+}
+.bot .bubble{
+  background:var(--bg);border:1.5px solid var(--border);
+  border-bottom-left-radius:4px;color:var(--text);
+}
+.user .bubble{
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;border-bottom-right-radius:4px;
+}
+.bubble strong{color:var(--primary);}
+.user .bubble strong{color:#fff;}
+.bubble .tag{
+  display:inline-block;background:var(--primary-l);color:var(--primary);
+  font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:10px;margin:2px;
+}
+.bubble ul{padding-left:18px;margin-top:6px;}
+.bubble li{margin-bottom:4px;}
+.bubble .hl{
+  background:var(--accent-l);border-left:3px solid var(--accent);
+  padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0;font-size:.88rem;
+}
+.bubble .warn{
+  background:#FFF8EC;border-left:3px solid var(--warning);
+  padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0;font-size:.88rem;
+}
+.bubble .danger{
+  background:#FFE8EE;border-left:3px solid var(--danger);
+  padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0;font-size:.88rem;
+}
+
+/* ── TYPING INDICATOR ── */
+.typing{display:flex;gap:4px;align-items:center;padding:10px 14px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text3);animation:bounce .9s infinite;}
+.dot:nth-child(2){animation-delay:.18s;}
+.dot:nth-child(3){animation-delay:.36s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-7px);}}
+
+/* ── QUICK REPLIES ── */
+.qr-wrap{padding:10px 18px 6px;display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0;}
+.qr-label{width:100%;font-size:.72rem;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
+.qr-btn{
+  background:var(--white);border:2px solid var(--border);color:var(--text);
+  padding:8px 14px;border-radius:20px;font-size:.83rem;font-weight:600;
+  cursor:pointer;transition:all .2s;text-align:left;
+}
+.qr-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-l);}
+.qr-btn.category{
+  border-color:var(--primary);color:var(--primary);background:var(--primary-l);
+  font-weight:700;
+}
+.qr-btn.quiz-opt{
+  border-color:var(--border);width:100%;border-radius:12px;padding:10px 14px;
+  display:flex;align-items:center;gap:10px;
+}
+.qr-btn.quiz-opt:hover{border-color:var(--primary);background:var(--primary-l);}
+.qr-btn.correct-ans{border-color:var(--accent)!important;background:var(--accent-l)!important;color:#00A878!important;}
+.qr-btn.wrong-ans{border-color:var(--danger)!important;background:#FFE8EE!important;color:var(--danger)!important;}
+
+/* ── SCORE BAR ── */
+.score-bar-wrap{padding:0 18px 12px;flex-shrink:0;display:none;}
+.score-bar-wrap.visible{display:block;}
+.score-info{display:flex;justify-content:space-between;font-size:.78rem;color:var(--text3);font-weight:700;margin-bottom:5px;}
+.score-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.score-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:3px;transition:width .5s ease;}
+
+/* ── INPUT AREA ── */
+.input-area{
+  padding:12px 16px;border-top:1px solid var(--border);
+  display:flex;gap:10px;align-items:center;flex-shrink:0;
+  background:var(--white);
+}
+.input-field{
+  flex:1;padding:10px 16px;border:2px solid var(--border);border-radius:24px;
+  font-family:inherit;font-size:.9rem;color:var(--text);background:var(--bg);
+  outline:none;transition:border-color .2s;
+}
+.input-field:focus{border-color:var(--primary);}
+.send-btn{
+  width:42px;height:42px;border-radius:50%;border:none;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;font-size:1.1rem;cursor:pointer;transition:all .2s;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.send-btn:hover{transform:scale(1.08);box-shadow:0 4px 16px rgba(67,97,238,.4);}
+
+/* ── QUIZ RESULT ── */
+.result-card{
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;border-radius:var(--r);padding:24px;text-align:center;margin:8px 0;
+}
+.result-score{font-size:3rem;font-weight:800;line-height:1;}
+.result-msg{font-size:.95rem;opacity:.9;margin-top:8px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .bubble{max-width:90%;}
+  .hbtn span{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="bot-avatar">🤖</div>
+    <div class="bot-info">
+      <h1>Asistente IA — Clase 6</h1>
+      <p><span class="online-dot"></span>Sin conexión · IA Generativa &amp; Prompting</p>
+    </div>
+    <div class="header-right">
+      <button class="hbtn" onclick="resetChat()">🔄 <span>Reiniciar</span></button>
+      <button class="hbtn" onclick="startQuiz()">🎯 <span>Quiz</span></button>
+    </div>
+  </header>
+
+  <!-- SCORE BAR (quiz mode) -->
+  <div class="score-bar-wrap" id="scoreBarWrap">
+    <div class="score-info">
+      <span id="quizProgress">Pregunta 1 de 8</span>
+      <span id="quizScoreText">✅ 0 correctas</span>
+    </div>
+    <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area" id="chatArea"></div>
+
+  <!-- QUICK REPLIES -->
+  <div class="qr-wrap" id="qrWrap"></div>
+
+  <!-- INPUT -->
+  <div class="input-area">
+    <input class="input-field" id="inputField" type="text" placeholder="Escribe tu pregunta o usa los botones de arriba…" onkeydown="if(event.key==='Enter')sendText()"/>
+    <button class="send-btn" onclick="sendText()">➤</button>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   KNOWLEDGE BASE
+============================================================ */
+const KB = {
+
+  bienvenida: {
+    text: `¡Hola! 👋 Soy tu asistente de la <strong>Clase 6 de IA Generativa & Prompting</strong>.<br><br>
+Puedo explicarte todos los temas de la clase. Selecciona una categoría para comenzar:`,
+    replies: [
+      {label:'🤖 Fundamentos de IA', key:'fundamentos'},
+      {label:'⚙️ ¿Cómo funciona la IA?', key:'como_funciona'},
+      {label:'💬 ¿Qué es el Prompting?', key:'prompting'},
+      {label:'🎯 Técnicas de Prompting', key:'tecnicas'},
+      {label:'📝 Tipos de Prompts', key:'tipos_prompt'},
+      {label:'🌐 Aplicaciones de IA', key:'aplicaciones'},
+      {label:'⚖️ Ética en IA', key:'etica'},
+      {label:'🔮 Futuro de la IA', key:'futuro'},
+      {label:'📖 Glosario completo', key:'glosario'},
+      {label:'🎯 Hacer el Quiz', key:'iniciar_quiz'},
+    ]
+  },
+
+  fundamentos: {
+    text: `<strong>🤖 Fundamentos de la IA Generativa</strong><br><br>
+<strong>¿Qué es la Inteligencia Artificial?</strong><br>
+La IA es la capacidad de una máquina para realizar tareas que normalmente requieren inteligencia humana: <strong>aprender, razonar y tomar decisiones</strong>.<br><br>
+<strong>¿Qué es la IA Generativa?</strong><br>
+Son modelos capaces de <strong>crear contenido nuevo y original</strong> que no existía previamente:<br>
+<ul>
+  <li>✍️ Texto</li>
+  <li>🖼️ Imágenes</li>
+  <li>🎵 Audio</li>
+  <li>🎬 Video</li>
+  <li>💻 Código de programación</li>
+</ul>
+<div class="hl">💡 Aprenden de grandes conjuntos de datos para comprender patrones y generar resultados coherentes y creativos.</div>
+Las bases de estudio de la IA son: <strong>(1) el cuerpo humano</strong> (redes neuronales inspiradas en el cerebro) y <strong>(2) el ordenador electrónico</strong> (hardware para procesamiento masivo).`,
+    replies: [
+      {label:'⚙️ ¿Cómo funciona internamente?', key:'como_funciona'},
+      {label:'🏗️ Arquitecturas (GAN, Transformer...)', key:'arquitecturas'},
+      {label:'📖 Ver Glosario', key:'glosario'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  como_funciona: {
+    text: `<strong>⚙️ ¿Cómo funciona la IA Generativa?</strong><br><br>
+Los modelos de IA Generativa operan así:<br>
+<ul>
+  <li>🗂️ Se entrenan con <strong>grandes conjuntos de datos</strong></li>
+  <li>🧠 Aprenden <strong>patrones y estructuras</strong></li>
+  <li>✨ Generan contenido <strong>nuevo y coherente</strong> basado en lo aprendido</li>
+  <li>🔄 Mejoran continuamente con más datos y retroalimentación</li>
+</ul>
+<strong>Principales arquitecturas:</strong><br>
+<span class="tag">GAN</span> <span class="tag">Transformer</span> <span class="tag">Modelos de Difusión</span>`,
+    replies: [
+      {label:'🏗️ ¿Qué son las GANs?', key:'gan'},
+      {label:'🔄 ¿Qué es un Transformer?', key:'transformer'},
+      {label:'🌊 Modelos de Difusión', key:'difusion'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  arquitecturas: {
+    text: `<strong>🏗️ Las 3 Arquitecturas Principales</strong><br><br>
+<strong>1️⃣ GAN — Red Generativa Antagónica</strong><br>
+Dos redes en competencia: el <em>generador</em> crea datos y el <em>discriminador</em> detecta datos falsos. Usadas en: imágenes hiperrealistas.<br><br>
+<strong>2️⃣ Transformer</strong><br>
+Usa mecanismos de "atención" para entender el contexto completo de secuencias. Es la base de GPT, Claude y Gemini.<br><br>
+<strong>3️⃣ Modelos de Difusión</strong><br>
+Generan imágenes eliminando gradualmente ruido aleatorio. Son la base de DALL-E, Stable Diffusion y Midjourney.`,
+    replies: [
+      {label:'🏗️ Más sobre GANs', key:'gan'},
+      {label:'🔄 Más sobre Transformers', key:'transformer'},
+      {label:'🌊 Más sobre Difusión', key:'difusion'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  gan: {
+    text: `<strong>🏗️ GANs — Redes Generativas Antagónicas</strong><br><br>
+Las GANs (Generative Adversarial Networks) tienen <strong>dos redes que compiten entre sí</strong>:<br><br>
+<strong>Generador 🎨</strong><br>
+Crea datos falsos intentando engañar al discriminador. Cada vez genera contenido más realista.<br><br>
+<strong>Discriminador 🔍</strong><br>
+Evalúa si los datos son reales o falsos. Obliga al generador a mejorar constantemente.<br><br>
+<div class="hl">💡 Esta competencia hace que el generador mejore continuamente hasta producir contenido casi indistinguible del real.</div>
+<strong>Usos principales:</strong> Imágenes hiperrealistas, deepfakes, arte generado por IA.`,
+    replies: [
+      {label:'🔄 Ver Transformers', key:'transformer'},
+      {label:'🌊 Ver Difusión', key:'difusion'},
+      {label:'🎭 ¿Qué son los Deepfakes?', key:'deepfakes'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  transformer: {
+    text: `<strong>🔄 Transformers — La arquitectura detrás de GPT y Claude</strong><br><br>
+Los Transformers usan un mecanismo llamado <strong>"atención" (attention)</strong> que les permite:<br>
+<ul>
+  <li>📖 Entender el <strong>contexto completo</strong> de una secuencia</li>
+  <li>🔗 Relacionar palabras distantes entre sí</li>
+  <li>⚡ Procesar texto en paralelo (más rápido que las RNNs)</li>
+</ul>
+<strong>Modelos basados en Transformers:</strong><br>
+<span class="tag">GPT-4</span> <span class="tag">Claude</span> <span class="tag">Gemini</span> <span class="tag">LLaMA</span><br><br>
+<div class="hl">💡 Son la base de todos los grandes modelos de lenguaje (LLMs) actuales.</div>`,
+    replies: [
+      {label:'🏗️ Ver GANs', key:'gan'},
+      {label:'💬 ¿Qué es el Prompting?', key:'prompting'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  difusion: {
+    text: `<strong>🌊 Modelos de Difusión</strong><br><br>
+Los modelos de difusión generan imágenes mediante un proceso de <strong>dos etapas</strong>:<br><br>
+<strong>Etapa 1 — Ruido (Entrenamiento) 📊</strong><br>
+El modelo aprende cómo el ruido aleatorio corrompe una imagen gradualmente.<br><br>
+<strong>Etapa 2 — Generación ✨</strong><br>
+Partiendo de ruido puro, el modelo <em>elimina gradualmente el ruido</em> para revelar una imagen coherente basada en el prompt.<br><br>
+<strong>Modelos de Difusión populares:</strong><br>
+<span class="tag">DALL-E 3</span> <span class="tag">Stable Diffusion</span> <span class="tag">Midjourney</span> <span class="tag">Adobe Firefly</span>`,
+    replies: [
+      {label:'💬 ¿Cómo se usan con Prompting?', key:'prompting'},
+      {label:'🌐 Aplicaciones de IA', key:'aplicaciones'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  prompting: {
+    text: `<strong>💬 ¿Qué es el Prompting?</strong><br><br>
+El prompting es el <strong>arte y ciencia de formular instrucciones</strong> a los modelos de IA Generativa para obtener resultados precisos, creativos y de calidad.<br><br>
+<strong>¿Por qué importa?</strong><br>
+<ul>
+  <li>🎯 La calidad del prompt determina la calidad de la respuesta</li>
+  <li>🔍 Un buen prompt = resultados más precisos y útiles</li>
+  <li>⚡ Evita respuestas ambiguas o incorrectas</li>
+</ul>
+<div class="warn">⚠️ Desafío principal: La <strong>ambigüedad</strong> en los prompts puede llevar a malinterpretaciones del modelo.</div>
+<strong>Elementos clave de un buen prompt:</strong><br>
+<span class="tag">Rol</span> <span class="tag">Tarea</span> <span class="tag">Contexto</span> <span class="tag">Formato</span> <span class="tag">Ejemplos</span>`,
+    replies: [
+      {label:'🎯 Técnicas de Prompting', key:'tecnicas'},
+      {label:'📝 Tipos de Prompts', key:'tipos_prompt'},
+      {label:'🧪 ¿Cómo construir un prompt?', key:'construir_prompt'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  tecnicas: {
+    text: `<strong>🎯 Técnicas Avanzadas de Prompting</strong><br><br>
+<strong>🎭 Role Prompting</strong><br>
+Asignar un rol de experto a la IA: <em>"Actúa como un médico especialista en…"</em><br><br>
+<strong>📸 Few-Shot Prompting</strong><br>
+Proporcionar 2-3 ejemplos de la salida esperada dentro del prompt.<br><br>
+<strong>0️⃣ Zero-Shot Prompting</strong><br>
+Solicitar sin proporcionar ejemplos, dependiendo del entrenamiento previo.<br><br>
+<strong>🧠 Chain-of-Thought (CoT)</strong><br>
+Pedir que la IA razone paso a paso: <em>"Piensa paso a paso…"</em><br><br>
+<strong>🌳 Tree of Thought (ToT)</strong><br>
+Explorar múltiples caminos de razonamiento antes de converger en la solución óptima.`,
+    replies: [
+      {label:'📸 Más sobre Few-Shot', key:'few_shot'},
+      {label:'🧠 Más sobre Chain-of-Thought', key:'cot'},
+      {label:'📝 Tipos de Prompts', key:'tipos_prompt'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  few_shot: {
+    text: `<strong>📸 Few-Shot Prompting — Guiar con ejemplos</strong><br><br>
+El Few-Shot Prompting consiste en proporcionar <strong>2 o 3 ejemplos</strong> de la salida esperada dentro del mismo prompt.<br><br>
+<strong>Ejemplo práctico:</strong><br>
+<div class="hl">
+Clasifica el sentimiento de estas frases:<br>
+"Me encanta este producto" → Positivo<br>
+"El servicio fue pésimo" → Negativo<br>
+"La entrega llegó a tiempo" → ?
+</div>
+<strong>¿Por qué funciona?</strong><br>
+<ul>
+  <li>✅ El modelo imita el patrón mostrado</li>
+  <li>✅ Reduce la ambigüedad drásticamente</li>
+  <li>✅ Mejora la consistencia de las respuestas</li>
+</ul>`,
+    replies: [
+      {label:'0️⃣ Ver Zero-Shot', key:'zero_shot'},
+      {label:'🎯 Más técnicas', key:'tecnicas'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  zero_shot: {
+    text: `<strong>0️⃣ Zero-Shot Prompting</strong><br><br>
+Solicitar a la IA que realice una tarea <strong>sin proporcionar ejemplos previos</strong>, dependiendo únicamente de su entrenamiento.<br><br>
+<strong>Ejemplo:</strong><br>
+<div class="hl">"Traduce el siguiente texto al inglés: 'La IA está transformando el mundo'"</div>
+<strong>Cuándo usarlo:</strong><br>
+<ul>
+  <li>✅ Tareas simples y bien definidas</li>
+  <li>✅ Cuando el modelo ya conoce bien el dominio</li>
+  <li>⚠️ Puede fallar en tareas muy específicas o complejas</li>
+</ul>
+<div class="hl">💡 Para tareas complejas, prefiere Few-Shot Prompting.</div>`,
+    replies: [
+      {label:'📸 Ver Few-Shot', key:'few_shot'},
+      {label:'🧠 Ver Chain-of-Thought', key:'cot'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  cot: {
+    text: `<strong>🧠 Chain-of-Thought (Cadena de Pensamiento)</strong><br><br>
+Técnica que pide a la IA que <strong>desglose su razonamiento paso a paso</strong>, lo que mejora la precisión en tareas complejas.<br><br>
+<strong>Ejemplo:</strong><br>
+<div class="hl">"Resuelve este problema paso a paso. Primero identifica los datos, luego aplica la fórmula, finalmente verifica el resultado."</div>
+<strong>Beneficios:</strong><br>
+<ul>
+  <li>🎯 Mayor precisión en problemas matemáticos y lógicos</li>
+  <li>🔍 Permite detectar errores en el razonamiento</li>
+  <li>📊 Mejora en tareas de múltiples pasos</li>
+</ul>
+<strong>Tree of Thought (ToT)</strong> es la versión avanzada: explora <em>múltiples caminos</em> de razonamiento simultáneamente.`,
+    replies: [
+      {label:'🌳 Ver Tree of Thought', key:'tot'},
+      {label:'🎯 Todas las técnicas', key:'tecnicas'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  tot: {
+    text: `<strong>🌳 Tree of Thought (Árbol de Pensamiento)</strong><br><br>
+Técnica avanzada que <strong>explora múltiples caminos de razonamiento</strong> antes de converger en la solución óptima.<br><br>
+<strong>¿Cómo funciona?</strong><br>
+<ul>
+  <li>🌿 La IA genera varias "ramas" de razonamiento posibles</li>
+  <li>🔍 Evalúa cada camino</li>
+  <li>✅ Selecciona el más prometedor</li>
+  <li>🎯 Converge en la respuesta óptima</li>
+</ul>
+<div class="hl">💡 Es especialmente útil en problemas complejos donde hay múltiples soluciones posibles: planificación, escritura creativa, código complejo.</div>`,
+    replies: [
+      {label:'🧠 Ver Chain-of-Thought', key:'cot'},
+      {label:'📝 Tipos de Prompts', key:'tipos_prompt'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  tipos_prompt: {
+    text: `<strong>📝 Tipos de Prompts según la Clase</strong><br><br>
+La clase define <strong>5 tipos principales</strong> de prompts:<br><br>
+<strong>🎭 1. Rol/Experto</strong><br>
+Asigna una identidad experta a la IA. <em>"Actúa como un nutricionista…"</em><br><br>
+<strong>📄 2. Descriptivo</strong><br>
+Describe detalladamente lo que se necesita.<br><br>
+<strong>🚫 3. Limitador/Excluyente</strong><br>
+Define lo que la IA <em>no</em> debe hacer o incluir.<br><br>
+<strong>🎨 4. Estilístico</strong><br>
+Especifica el tono, estilo o voz de la respuesta.<br><br>
+<strong>📋 5. De Formato</strong><br>
+Define la estructura de la salida: lista, tabla, párrafo, JSON…<br><br>
+<div class="warn">⚠️ "Matemático" NO es un tipo de prompt en esta clasificación.</div>`,
+    replies: [
+      {label:'🧪 Construir un prompt completo', key:'construir_prompt'},
+      {label:'🎯 Técnicas avanzadas', key:'tecnicas'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  construir_prompt: {
+    text: `<strong>🧪 Cómo construir un Prompt Perfecto</strong><br><br>
+Un prompt de alta calidad combina estos elementos:<br><br>
+<strong>1. 🎭 Rol</strong> (+20 pts)<br>
+<em>"Actúa como un experto en marketing digital…"</em><br><br>
+<strong>2. 📋 Tarea</strong> (+30 pts) — ¡La más importante!<br>
+<em>"Crea un plan de contenidos para Instagram…"</em><br><br>
+<strong>3. 🌍 Contexto / Audiencia</strong> (+20 pts)<br>
+<em>"El resultado está dirigido a emprendedores de 25-40 años…"</em><br><br>
+<strong>4. 📐 Formato</strong> (+15 pts)<br>
+<em>"Formato: lista numerada de 5 puntos…"</em><br><br>
+<strong>5. 📸 Ejemplo (Few-Shot)</strong> (+15 pts)<br>
+<em>"Ejemplo de salida esperada: 'Día 1: Publicar sobre…'"</em><br><br>
+<div class="hl">🏆 Con los 5 elementos = Prompt Experto (100/100 pts)</div>`,
+    replies: [
+      {label:'📝 Ver tipos de Prompts', key:'tipos_prompt'},
+      {label:'🎯 Técnicas avanzadas', key:'tecnicas'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  aplicaciones: {
+    text: `<strong>🌐 Aplicaciones de la IA Generativa</strong><br><br>
+La IA Generativa ya se aplica en infinidad de campos:<br><br>
+<strong>✍️ Generación de Texto</strong><br>
+Redacción, traducción, resúmenes, código. <span class="tag">ChatGPT</span> <span class="tag">Claude</span> <span class="tag">Gemini</span><br><br>
+<strong>🖼️ Generación de Imágenes</strong><br>
+Arte digital, diseño, fotografía IA. <span class="tag">DALL-E</span> <span class="tag">Midjourney</span> <span class="tag">Stable Diffusion</span><br><br>
+<strong>🎵 Audio y Música</strong><br>
+Canciones, voces sintéticas, efectos de sonido.<br><br>
+<strong>🎬 Video</strong><br>
+Generación de clips, animaciones, deepfakes.<br><br>
+<strong>💻 Código</strong><br>
+Asistentes de programación. <span class="tag">GitHub Copilot</span> <span class="tag">Claude Code</span><br><br>
+<strong>🤖 Chatbots</strong><br>
+Atención al cliente, asistentes virtuales, educación.`,
+    replies: [
+      {label:'🎭 ¿Qué son los Deepfakes?', key:'deepfakes'},
+      {label:'⚖️ Ética en IA', key:'etica'},
+      {label:'🔮 Futuro de la IA', key:'futuro'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  etica: {
+    text: `<strong>⚖️ Ética en la IA Generativa</strong><br><br>
+La IA generativa plantea importantes dilemas éticos:<br><br>
+<strong>🎭 Deepfakes y Desinformación</strong><br>
+Contenido hiperrealista falso que puede usarse para manipulación. El 58% de las personas no detecta un deepfake.<br><br>
+<strong>©️ Propiedad Intelectual</strong><br>
+¿Quién posee los derechos del contenido generado por IA? ¿Es legal entrenar con datos protegidos?<br><br>
+<strong>🤖 Automatización Laboral</strong><br>
+La IA podría desplazar 85 millones de empleos, pero crear 97 millones nuevos (WEF).<br><br>
+<strong>⚖️ Sesgo (Bias)</strong><br>
+Distorsiones causadas por desequilibrios en los datos de entrenamiento.<br><br>
+<div class="danger">🚨 Es imperativo establecer principios éticos para garantizar el desarrollo responsable de la IA.</div>`,
+    replies: [
+      {label:'🎭 Profundizar en Deepfakes', key:'deepfakes'},
+      {label:'©️ Propiedad Intelectual', key:'propiedad'},
+      {label:'🤖 Automatización laboral', key:'automatizacion'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  deepfakes: {
+    text: `<strong>🎭 Deepfakes — El Riesgo de los Medios Sintéticos</strong><br><br>
+Los deepfakes son <strong>contenido multimedia hiperrealista falso</strong> (video, audio o imagen) generado por IA.<br><br>
+<strong>¿Cómo se crean?</strong><br>
+Principalmente usando GANs que aprenden a imitar el rostro, voz y gestos de una persona real.<br><br>
+<strong>Riesgos:</strong><br>
+<ul>
+  <li>📢 Desinformación masiva</li>
+  <li>💰 Fraude y estafas</li>
+  <li>🏛️ Manipulación política</li>
+  <li>👤 Daño a la reputación</li>
+</ul>
+<div class="danger">⚠️ El 58% de las personas que ve un deepfake no lo detecta. La desinformación viaja 6 veces más rápido que la verdad (MIT, 2018).</div>
+<strong>Solución:</strong> Transparencia absoluta, marcos legales y herramientas de detección.`,
+    replies: [
+      {label:'©️ Propiedad Intelectual', key:'propiedad'},
+      {label:'⚖️ Ver toda la ética', key:'etica'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  propiedad: {
+    text: `<strong>©️ Propiedad Intelectual y la IA</strong><br><br>
+Uno de los debates legales más activos de 2024-2025:<br><br>
+<strong>El problema:</strong><br>
+Las empresas de IA entrenan sus modelos con millones de libros, imágenes y obras protegidas por derechos de autor sin pedir permiso.<br><br>
+<strong>Casos legales activos:</strong><br>
+<ul>
+  <li>⚖️ NYT vs. OpenAI</li>
+  <li>🖼️ Getty Images vs. Stability AI</li>
+  <li>✍️ Demandas colectivas de autores</li>
+</ul>
+<strong>La pregunta clave:</strong><br>
+¿El entrenamiento en datos protegidos es "uso transformativo"?<br><br>
+<div class="warn">🤔 Actualmente no hay consenso legal global. Se necesitan marcos de compensación y atribución para los creadores.</div>`,
+    replies: [
+      {label:'🤖 Automatización laboral', key:'automatizacion'},
+      {label:'⚖️ Ver toda la ética', key:'etica'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  automatizacion: {
+    text: `<strong>🤖 Automatización Laboral e IA</strong><br><br>
+<strong>Datos del Foro Económico Mundial:</strong><br>
+<ul>
+  <li>📉 La IA podría desplazar <strong>85 millones de empleos</strong></li>
+  <li>📈 Pero podría crear <strong>97 millones de empleos nuevos</strong></li>
+  <li>⚖️ Saldo neto estimado: +12 millones de empleos</li>
+</ul>
+<strong>Responsabilidad ética de las empresas:</strong><br>
+<ul>
+  <li>🎓 Capacitar a los trabajadores en IA</li>
+  <li>💰 Compensación económica justa</li>
+  <li>🤝 Reintegración en nuevos roles</li>
+</ul>
+<div class="hl">💡 Las empresas que invierten en recapacitación reducen su rotación y mejoran su reputación. La clave es la <strong>transición justa</strong>.</div>`,
+    replies: [
+      {label:'🔮 Futuro de la IA', key:'futuro'},
+      {label:'⚖️ Ver toda la ética', key:'etica'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  futuro: {
+    text: `<strong>🔮 El Futuro de la IA Generativa</strong><br><br>
+Las tendencias más importantes para los próximos años:<br><br>
+<strong>🤖 Auto-Prompting</strong><br>
+IAs que generan y refinan automáticamente sus propios prompts de forma autónoma.<br><br>
+<strong>👁️ Multimodalidad</strong><br>
+Sistemas que procesan y generan simultáneamente: texto, imagen, audio y video.<br><br>
+<strong>🧩 IA Agéntica</strong><br>
+Agentes de IA que realizan tareas complejas de forma autónoma sin supervisión humana constante.<br><br>
+<strong>⚡ Modelos más eficientes</strong><br>
+Misma capacidad con mucho menos consumo energético y computacional.<br><br>
+<div class="hl">🌟 Comprender y aplicar la IA generativa será una <strong>competencia clave en la era digital</strong>.</div>`,
+    replies: [
+      {label:'🤖 ¿Qué es el Auto-Prompting?', key:'autoprompting'},
+      {label:'⚖️ Retos éticos del futuro', key:'etica'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  autoprompting: {
+    text: `<strong>🤖 Auto-Prompting — El Futuro de la IA</strong><br><br>
+El <strong>Auto-Prompting</strong> es la capacidad futura de las IAs para <strong>generar y refinar automáticamente sus propios prompts</strong> de forma autónoma y optimizada.<br><br>
+<strong>¿Qué significa esto?</strong><br>
+<ul>
+  <li>🔄 La IA no solo responde, sino que <em>diseña</em> sus propias instrucciones</li>
+  <li>📈 Se optimiza a sí misma sin intervención humana</li>
+  <li>🎯 Resultados más precisos con menos esfuerzo del usuario</li>
+</ul>
+<div class="hl">💡 Hoy el prompting requiere habilidad humana. En el futuro, la IA podría hacer ese trabajo por sí misma.</div>
+<strong>Implicación:</strong> Los prompt engineers evolucionarán a roles de supervisión y dirección estratégica de IA.`,
+    replies: [
+      {label:'🔮 Ver más sobre el Futuro', key:'futuro'},
+      {label:'💬 ¿Qué es el Prompting hoy?', key:'prompting'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  glosario: {
+    text: `<strong>📖 Glosario de Términos — Clase 6</strong><br><br>
+Selecciona el término que quieres conocer:`,
+    replies: [
+      {label:'🤖 IA & IA Generativa', key:'def_ia'},
+      {label:'🏗️ GAN', key:'def_gan'},
+      {label:'🔄 Transformer', key:'def_transformer'},
+      {label:'🌊 Modelo de Difusión', key:'def_difusion'},
+      {label:'💬 Prompt & Prompting', key:'def_prompt'},
+      {label:'📸 Few-Shot / Zero-Shot', key:'def_shots'},
+      {label:'🎭 Role Prompting', key:'def_role'},
+      {label:'🧠 Chain-of-Thought', key:'def_cot'},
+      {label:'🌳 Tree of Thought', key:'def_tot'},
+      {label:'🎭 Deepfake', key:'def_deepfake'},
+      {label:'⚖️ Sesgo (Bias)', key:'def_sesgo'},
+      {label:'🔮 Auto-Prompting', key:'def_autoprompt'},
+      {label:'👁️ Multimodalidad', key:'def_multimodal'},
+      {label:'🤖 Chatbot', key:'def_chatbot'},
+      {label:'🧠 Redes Neuronales', key:'def_redes'},
+      {label:'🏠 Menú principal', key:'menu'},
+    ]
+  },
+
+  def_ia: {
+    text: `<strong>🤖 Inteligencia Artificial (IA)</strong><br>
+Capacidad de una máquina para realizar tareas que normalmente requieren inteligencia humana: <em>aprender, razonar y tomar decisiones</em>.<br><br>
+<strong>✨ IA Generativa</strong><br>
+Modelos de IA capaces de crear contenido nuevo y original (texto, imágenes, audio, video, código) que no existía previamente.<br><br>
+<span class="tag">Categoría: Fundamentos</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_gan: {
+    text: `<strong>🏗️ GAN — Red Generativa Antagónica</strong><br>
+Arquitectura con dos redes en competencia: el <em>generador</em> (crea datos) y el <em>discriminador</em> (detecta datos falsos).<br><br>
+<span class="tag">Categoría: Arquitecturas</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_transformer: {
+    text: `<strong>🔄 Transformer</strong><br>
+Arquitectura de IA que usa mecanismos de "atención" para entender el contexto completo de secuencias de texto. Base de GPT, Claude, Gemini.<br><br>
+<span class="tag">Categoría: Arquitecturas</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_difusion: {
+    text: `<strong>🌊 Modelo de Difusión</strong><br>
+Genera imágenes eliminando gradualmente ruido aleatorio. Base de DALL-E, Stable Diffusion y Midjourney.<br><br>
+<span class="tag">Categoría: Arquitecturas</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_prompt: {
+    text: `<strong>💬 Prompt</strong><br>
+Instrucción o consulta que se le proporciona a un modelo de IA para guiar su respuesta o salida generada.<br><br>
+<strong>💬 Prompting</strong><br>
+Arte y ciencia de formular instrucciones a los modelos de IA Generativa para obtener resultados precisos, creativos y de calidad.<br><br>
+<span class="tag">Categoría: Prompting</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_shots: {
+    text: `<strong>📸 Few-Shot Prompting</strong><br>
+Técnica de proporcionar 2-3 ejemplos de la salida deseada dentro del prompt para guiar al modelo hacia el resultado esperado.<br><br>
+<strong>0️⃣ Zero-Shot Prompting</strong><br>
+Solicitar a la IA que realice una tarea sin proporcionar ejemplos previos, dependiendo únicamente de su entrenamiento previo.<br><br>
+<span class="tag">Categoría: Prompting</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_role: {
+    text: `<strong>🎭 Role Prompting</strong><br>
+Técnica de asignar un rol de experto específico a la IA para obtener respuestas desde una perspectiva especializada.<br><br>
+<em>Ejemplo: "Actúa como un abogado especialista en propiedad intelectual…"</em><br><br>
+<span class="tag">Categoría: Prompting</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_cot: {
+    text: `<strong>🧠 Chain-of-Thought</strong><br>
+Técnica de prompting que pide a la IA que desglose su razonamiento paso a paso, mejorando la precisión en tareas complejas.<br><br>
+<span class="tag">Categoría: Prompting</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_tot: {
+    text: `<strong>🌳 Tree of Thought</strong><br>
+Técnica avanzada que explora múltiples caminos de razonamiento antes de converger en la solución óptima.<br><br>
+<span class="tag">Categoría: Prompting</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_deepfake: {
+    text: `<strong>🎭 Deepfake</strong><br>
+Contenido multimedia hiperrealista falso (video, audio o imagen) generado por IA, usado potencialmente para desinformación o fraude.<br><br>
+<span class="tag">Categoría: Ética</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_sesgo: {
+    text: `<strong>⚖️ Sesgo (Bias)</strong><br>
+Distorsión sistemática en las salidas de la IA causada por desequilibrios o prejuicios presentes en los datos de entrenamiento.<br><br>
+<span class="tag">Categoría: Ética</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_autoprompt: {
+    text: `<strong>🔮 Auto-Prompting</strong><br>
+Capacidad futura de las IAs para generar y refinar automáticamente sus propios prompts de forma autónoma y optimizada.<br><br>
+<span class="tag">Categoría: Futuro</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_multimodal: {
+    text: `<strong>👁️ Multimodalidad</strong><br>
+Capacidad de los sistemas de IA para procesar y generar múltiples tipos de contenido simultáneamente: texto, imagen, audio y video.<br><br>
+<span class="tag">Categoría: Futuro</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_chatbot: {
+    text: `<strong>🤖 Chatbot</strong><br>
+Programa informático diseñado para simular conversaciones humanas mediante texto o voz, con o sin inteligencia artificial.<br><br>
+<span class="tag">Categoría: Aplicaciones</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+  def_redes: {
+    text: `<strong>🧠 Redes Neuronales</strong><br>
+Sistemas computacionales inspirados en el cerebro humano, compuestos por capas de nodos interconectados que aprenden de datos.<br><br>
+<span class="tag">Categoría: Fundamentos</span>`,
+    replies: [{label:'📖 Ver más términos', key:'glosario'},{label:'🏠 Menú principal', key:'menu'}]
+  },
+
+  menu: {
+    text: `¿Sobre qué tema quieres aprender ahora? Selecciona una categoría:`,
+    replies: [
+      {label:'🤖 Fundamentos de IA', key:'fundamentos'},
+      {label:'⚙️ ¿Cómo funciona la IA?', key:'como_funciona'},
+      {label:'💬 ¿Qué es el Prompting?', key:'prompting'},
+      {label:'🎯 Técnicas de Prompting', key:'tecnicas'},
+      {label:'📝 Tipos de Prompts', key:'tipos_prompt'},
+      {label:'🌐 Aplicaciones de IA', key:'aplicaciones'},
+      {label:'⚖️ Ética en IA', key:'etica'},
+      {label:'🔮 Futuro de la IA', key:'futuro'},
+      {label:'📖 Glosario completo', key:'glosario'},
+      {label:'🎯 Hacer el Quiz', key:'iniciar_quiz'},
+    ]
+  },
+
+  iniciar_quiz: {
+    text: `<strong>🎯 Quiz — IA Generativa Clase 6</strong><br><br>
+¡Vamos a poner a prueba tu conocimiento! El quiz tiene <strong>8 preguntas</strong> de opción múltiple.<br><br>
+Recibirás retroalimentación inmediata en cada respuesta. ¿Listo?`,
+    replies: [
+      {label:'▶️ Comenzar Quiz', key:'__quiz_start__'},
+      {label:'📖 Estudiar primero', key:'menu'},
+    ]
+  }
+};
+
+/* ============================================================
+   QUIZ DATA
+============================================================ */
+const QUIZ_QUESTIONS = [
+  {
+    q:'¿Qué tipo de contenido puede crear la Inteligencia Artificial Generativa?',
+    opts:['Solo texto escrito','Texto, imágenes, audio, video y código','Solo imágenes y videos','Únicamente código de programación'],
+    correct:1,
+    fb_ok:'¡Correcto! La IA Generativa puede producir texto, imágenes, audio, video y código.',
+    fb_fail:'Incorrecto. La IA Generativa puede crear texto, imágenes, audio, video y código.'
+  },
+  {
+    q:'¿Cómo funcionan las Redes Generativas Antagónicas (GANs)?',
+    opts:['Una sola red aprende de datos etiquetados por humanos','Dos redes compiten: una genera y otra discrimina datos','Procesan imágenes eliminando gradualmente ruido aleatorio','Usan solo mecanismos de atención para procesar datos'],
+    correct:1,
+    fb_ok:'¡Exacto! Las GANs usan dos redes que compiten: el generador y el discriminador.',
+    fb_fail:'Incorrecto. Las GANs usan dos redes: una genera datos y otra discrimina su autenticidad.'
+  },
+  {
+    q:'¿Cuál es la función principal del Prompting en la IA Generativa?',
+    opts:['Programar la IA desde cero con nuevas instrucciones','Entrenar modelos con conjuntos de datos nuevos','Formular instrucciones para guiar y dirigir la salida de la IA','Crear bases de datos de entrenamiento automatizadas'],
+    correct:2,
+    fb_ok:'¡Así es! El prompting guía y dirige la salida de la IA mediante instrucciones.',
+    fb_fail:'Incorrecto. El Prompting consiste en formular instrucciones para guiar la salida de la IA.'
+  },
+  {
+    q:'¿Qué técnica de prompting consiste en proporcionar ejemplos de la salida deseada?',
+    opts:['Zero-Shot Prompting','Role Prompting','Few-Shot Prompting','Chain-of-Thought'],
+    correct:2,
+    fb_ok:'¡Correcto! El Few-Shot Prompting consiste en dar ejemplos de la salida esperada.',
+    fb_fail:'Incorrecto. Few-Shot Prompting proporciona ejemplos de la salida deseada.'
+  },
+  {
+    q:'¿Cuál de los siguientes NO es un tipo de prompt mencionado en la clase?',
+    opts:['Descriptivo','Estilístico','Matemático','De Formato'],
+    correct:2,
+    fb_ok:'¡Muy bien! "Matemático" no es un tipo de prompt. Los tipos son: descriptivo, limitador, estilístico y de formato.',
+    fb_fail:'Incorrecto. "Matemático" no está en la lista. Los tipos son: descriptivo, limitador/excluyente, estilístico y de formato.'
+  },
+  {
+    q:'¿Qué son los Deepfakes en el contexto de la IA Generativa?',
+    opts:['Técnicas avanzadas para mejorar la calidad del prompting','Contenido hiperrealista falso (videos/audios) creado por IA','Modelos de difusión especializados en texto','Redes neuronales de última generación'],
+    correct:1,
+    fb_ok:'¡Exacto! Los Deepfakes son contenidos hiperrealistas falsos que representan un gran riesgo ético.',
+    fb_fail:'Incorrecto. Los Deepfakes son videos/audios hiperrealistas falsos creados con IA.'
+  },
+  {
+    q:'¿Cuál es uno de los principales desafíos del Prompting?',
+    opts:['La IA siempre produce resultados perfectos sin supervisión','Los prompts son completamente innecesarios con IA avanzada','La ambigüedad puede llevar a malinterpretaciones del modelo','No hay limitaciones en el tipo de contenido que puede generarse'],
+    correct:2,
+    fb_ok:'¡Correcto! La ambigüedad en los prompts puede llevar a malinterpretaciones del modelo.',
+    fb_fail:'Incorrecto. Uno de los desafíos es que la ambigüedad puede llevar a malinterpretaciones.'
+  },
+  {
+    q:'Según la clase, ¿qué es el Auto-Prompting en el futuro de la IA?',
+    opts:['Un usuario que optimiza sus propios prompts manualmente','IAs que generan y refinan sus propios prompts de forma autónoma','Plantillas de prompts prediseñadas por empresas tecnológicas','Prompts sin ningún tipo de instrucción específica'],
+    correct:1,
+    fb_ok:'¡Así es! El Auto-Prompting es la capacidad de la IA para generar y refinar sus propios prompts.',
+    fb_fail:'Incorrecto. Auto-Prompting se refiere a IAs que generan y refinan sus propios prompts.'
+  }
+];
+
+/* ============================================================
+   STATE
+============================================================ */
+let quizMode = false;
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+const letters = ['A','B','C','D'];
+
+/* ============================================================
+   CHAT ENGINE
+============================================================ */
+const chatArea = document.getElementById('chatArea');
+const qrWrap   = document.getElementById('qrWrap');
+
+function addMessage(html, isBot=true, delay=0) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const msg = document.createElement('div');
+      msg.className = 'msg ' + (isBot ? 'bot' : 'user');
+      msg.innerHTML = `
+        <div class="msg-avatar">${isBot ? '🤖' : '👤'}</div>
+        <div class="bubble">${html}</div>
+      `;
+      chatArea.appendChild(msg);
+      chatArea.scrollTop = chatArea.scrollHeight;
+      resolve();
+    }, delay);
+  });
+}
+
+function showTyping() {
+  const el = document.createElement('div');
+  el.className = 'msg bot';
+  el.id = 'typing-indicator';
+  el.innerHTML = `
+    <div class="msg-avatar">🤖</div>
+    <div class="bubble">
+      <div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+  `;
+  chatArea.appendChild(el);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+function setReplies(replies, label='Selecciona una opción:') {
+  qrWrap.innerHTML = '';
+  if (!replies || replies.length === 0) return;
+  const lbl = document.createElement('div');
+  lbl.className = 'qr-label';
+  lbl.textContent = label;
+  qrWrap.appendChild(lbl);
+  replies.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'qr-btn';
+    btn.textContent = r.label;
+    btn.onclick = () => handleKey(r.key, r.label);
+    qrWrap.appendChild(btn);
+  });
+}
+
+async function handleKey(key, userLabel) {
+  if (quizMode && key !== '__quiz_start__' && key !== 'menu' && key !== 'iniciar_quiz') {
+    return; // ignore non-quiz keys in quiz mode
+  }
+
+  if (key === '__quiz_start__') {
+    quizMode = true; quizIndex = 0; quizScore = 0;
+    document.getElementById('scoreBarWrap').classList.add('visible');
+    await addMessage(userLabel || 'Comenzar Quiz', false);
+    showQuizQuestion();
+    return;
+  }
+
+  if (key === 'menu' || key === 'iniciar_quiz' || KB[key]) {
+    if (userLabel) await addMessage(userLabel, false);
+    showTyping();
+    await new Promise(r => setTimeout(r, 600));
+    hideTyping();
+    const entry = KB[key];
+    if (entry) {
+      await addMessage(entry.text, true);
+      setReplies(entry.replies);
+    }
+  }
+}
+
+/* ============================================================
+   QUIZ ENGINE
+============================================================ */
+function updateScoreBar() {
+  const total = QUIZ_QUESTIONS.length;
+  const pct = (quizIndex / total) * 100;
+  document.getElementById('scoreFill').style.width = pct + '%';
+  document.getElementById('quizProgress').textContent = `Pregunta ${quizIndex + 1} de ${total}`;
+  document.getElementById('quizScoreText').textContent = `✅ ${quizScore} correctas`;
+}
+
+function showQuizQuestion() {
+  if (quizIndex >= QUIZ_QUESTIONS.length) {
+    finishQuiz();
+    return;
+  }
+  quizAnswered = false;
+  const q = QUIZ_QUESTIONS[quizIndex];
+  updateScoreBar();
+
+  qrWrap.innerHTML = '';
+  const lbl = document.createElement('div');
+  lbl.className = 'qr-label';
+  lbl.textContent = `Pregunta ${quizIndex + 1} de ${QUIZ_QUESTIONS.length}`;
+  qrWrap.appendChild(lbl);
+
+  const qText = document.createElement('div');
+  qText.style.cssText = 'width:100%;padding:12px 14px;background:var(--bg);border-radius:12px;font-weight:700;font-size:.93rem;color:var(--text);margin-bottom:4px;';
+  qText.textContent = q.q;
+  qrWrap.appendChild(qText);
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'qr-btn quiz-opt';
+    btn.id = `qopt-${i}`;
+    btn.innerHTML = `<span style="width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;flex-shrink:0">${letters[i]}</span>${opt}`;
+    btn.onclick = () => answerQuiz(i);
+    qrWrap.appendChild(btn);
+  });
+}
+
+async function answerQuiz(chosen) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = QUIZ_QUESTIONS[quizIndex];
+  const isCorrect = chosen === q.correct;
+  if (isCorrect) quizScore++;
+
+  // Style buttons
+  for (let i = 0; i < q.opts.length; i++) {
+    const btn = document.getElementById(`qopt-${i}`);
+    if (btn) {
+      if (i === q.correct) btn.classList.add('correct-ans');
+      else if (i === chosen && !isCorrect) btn.classList.add('wrong-ans');
+      btn.onclick = null;
+    }
+  }
+
+  // Show user answer as message
+  await addMessage(`${letters[chosen]}. ${q.opts[chosen]}`, false);
+
+  // Bot feedback
+  showTyping();
+  await new Promise(r => setTimeout(r, 700));
+  hideTyping();
+  const icon = isCorrect ? '✅' : '❌';
+  const fbClass = isCorrect ? 'hl' : 'danger';
+  await addMessage(`<div class="${fbClass}">${icon} <strong>${isCorrect ? '¡Correcto!' : 'Incorrecto'}</strong> — ${isCorrect ? q.fb_ok : q.fb_fail}</div>`, true);
+
+  // Next button
+  quizIndex++;
+  updateScoreBar();
+  qrWrap.innerHTML = '';
+
+  if (quizIndex < QUIZ_QUESTIONS.length) {
+    const lbl = document.createElement('div');
+    lbl.className = 'qr-label';
+    lbl.textContent = 'Continúa el quiz:';
+    qrWrap.appendChild(lbl);
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'qr-btn category';
+    nextBtn.textContent = `➡️ Siguiente pregunta (${quizIndex + 1}/${QUIZ_QUESTIONS.length})`;
+    nextBtn.onclick = () => showQuizQuestion();
+    qrWrap.appendChild(nextBtn);
+  } else {
+    finishQuiz();
+  }
+}
+
+async function finishQuiz() {
+  quizMode = false;
+  document.getElementById('scoreBarWrap').classList.remove('visible');
+  document.getElementById('scoreFill').style.width = '100%';
+
+  const total = QUIZ_QUESTIONS.length;
+  const pct = Math.round((quizScore / total) * 100);
+  let emoji, msg;
+  if (quizScore === total) { emoji = '🏆'; msg = '¡Perfecto! Eres un experto en IA Generativa.'; }
+  else if (quizScore >= 6) { emoji = '🌟'; msg = '¡Excelente! Dominas muy bien los conceptos.'; }
+  else if (quizScore >= 4) { emoji = '👍'; msg = 'Buen trabajo. Repasa los módulos para mejorar.'; }
+  else                     { emoji = '📖'; msg = 'Sigue estudiando, ¡puedes lograrlo!'; }
+
+  showTyping();
+  await new Promise(r => setTimeout(r, 900));
+  hideTyping();
+
+  await addMessage(`
+    <div class="result-card">
+      <div style="font-size:2.5rem">${emoji}</div>
+      <div class="result-score">${quizScore}/${total}</div>
+      <div class="result-msg">${msg} (${pct}%)</div>
+    </div>
+  `, true);
+
+  setReplies([
+    {label:'🔄 Reintentar el Quiz', key:'iniciar_quiz'},
+    {label:'📖 Estudiar los temas', key:'menu'},
+    {label:'🎯 Ver técnicas de Prompting', key:'tecnicas'},
+  ], '¿Qué quieres hacer ahora?');
+}
+
+/* ============================================================
+   TEXT INPUT HANDLER
+============================================================ */
+const TEXT_KEYWORDS = {
+  'ia generativa|inteligencia artificial|que es ia': 'fundamentos',
+  'gan|generativa antagonica|adversarial': 'gan',
+  'transformer|atencion|attention': 'transformer',
+  'difusion|diffusion|stable diffusion|dall-e|midjourney': 'difusion',
+  'prompting|prompt|instruccion': 'prompting',
+  'few.shot|pocos ejemplos': 'few_shot',
+  'zero.shot': 'zero_shot',
+  'chain.of.thought|cadena de pensamiento': 'cot',
+  'tree.of.thought|arbol de pensamiento': 'tot',
+  'role prompting|rol de experto': 'tecnicas',
+  'tipos de prompt|tipo de prompt': 'tipos_prompt',
+  'construir prompt|como hacer un prompt': 'construir_prompt',
+  'deepfake|deep fake': 'deepfakes',
+  'etica|sesgo|bias|propiedad intelectual': 'etica',
+  'automatizacion|empleo|trabajo': 'automatizacion',
+  'futuro|autoprompting|auto.prompting': 'futuro',
+  'glosario|terminos|definicion': 'glosario',
+  'aplicaciones|usos': 'aplicaciones',
+  'quiz|examen|prueba|test': 'iniciar_quiz',
+  'hola|buenos|buenas|saludo': 'menu',
+};
+
+function matchText(txt) {
+  const lower = txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for (const [pattern, key] of Object.entries(TEXT_KEYWORDS)) {
+    if (new RegExp(pattern).test(lower)) return key;
+  }
+  return null;
+}
+
+async function sendText() {
+  const field = document.getElementById('inputField');
+  const txt = field.value.trim();
+  if (!txt) return;
+  field.value = '';
+
+  await addMessage(txt, false);
+  const key = matchText(txt);
+
+  showTyping();
+  await new Promise(r => setTimeout(r, 700));
+  hideTyping();
+
+  if (key) {
+    const entry = KB[key];
+    await addMessage(entry.text, true);
+    setReplies(entry.replies);
+  } else {
+    await addMessage(`🤔 No encontré información específica sobre eso en la Clase 6.<br><br>
+Prueba usando los botones de abajo o escribe palabras como: <em>GAN, prompting, deepfake, transformer, tipos de prompt, ética, futuro</em>…`, true);
+    setReplies(KB.menu.replies, 'Explora estos temas:');
+  }
+}
+
+/* ============================================================
+   RESET & INIT
+============================================================ */
+function resetChat() {
+  chatArea.innerHTML = '';
+  qrWrap.innerHTML = '';
+  quizMode = false; quizIndex = 0; quizScore = 0;
+  document.getElementById('scoreBarWrap').classList.remove('visible');
+  init();
+}
+
+function startQuiz() {
+  chatArea.innerHTML = '';
+  qrWrap.innerHTML = '';
+  quizMode = false; quizIndex = 0; quizScore = 0;
+  handleKey('iniciar_quiz', null);
+}
+
+async function init() {
+  await addMessage(KB.bienvenida.text, true);
+  setReplies(KB.bienvenida.replies, 'Elige un tema para comenzar:');
+}
+
+init();
+</script>
+</body>
+</html>

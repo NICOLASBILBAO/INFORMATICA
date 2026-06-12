@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Ecosistemas de Datos | Real-Time Learning Hub</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Three.js CDN para el elemento 3D inmersivo -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #fdf8f0 0%, #f0f4fa 100%);
+            color: #1e2a3a;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* Paleta pastel con contraste accesible */
+        :root {
+            --bg-card: #ffffffdd;
+            --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.02);
+            --accent-primary: #3b82b6;
+            --accent-secondary: #f59e0b;
+            --accent-soft: #d9eef5;
+            --text-dark: #1f2f3e;
+            --text-muted: #3a5468;
+            --success: #10b981;
+            --warning: #f97316;
+            --info: #0ea5e9;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Header */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e4b6e, #3b82b6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+        .hero .tagline {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-top: 0.75rem;
+            border-top: 2px solid var(--accent-soft);
+            display: inline-block;
+            padding-top: 0.5rem;
+        }
+
+        /* Secciones generales */
+        section {
+            margin-bottom: 4rem;
+        }
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-left: 6px solid var(--accent-primary);
+            padding-left: 1rem;
+        }
+        .section-title i {
+            color: var(--accent-primary);
+            font-size: 1.6rem;
+        }
+
+        /* Cards de estudio */
+        .study-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.8rem;
+        }
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(2px);
+            border-radius: 28px;
+            padding: 1.4rem 1.6rem;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.12);
+        }
+        .card h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .card h3 i {
+            color: var(--accent-primary);
+            font-size: 1.4rem;
+        }
+        .card p, .card ul {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+        .card ul {
+            padding-left: 1.2rem;
+            list-style-type: circle;
+        }
+
+        /* Timeline simple */
+        .timeline {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .timeline-node {
+            flex: 1;
+            background: #fff0e0;
+            border-radius: 28px;
+            padding: 1rem;
+            text-align: center;
+            background: #fef7e6;
+            border-left: 4px solid var(--accent-secondary);
+        }
+
+        /* Cuestionario interactivo */
+        .quiz-wrapper {
+            background: #fffef7;
+            border-radius: 32px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+        }
+        .quiz-question {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #eef2f6;
+            transition: all 0.2s;
+        }
+        .quiz-question h4 {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 0.8rem 0;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f9fafc;
+            padding: 0.4rem 1rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #e2e8f0;
+        }
+        .option input {
+            accent-color: var(--accent-primary);
+            cursor: pointer;
+        }
+        .btn-submit {
+            background: var(--accent-primary);
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        .btn-submit:disabled {
+            background: #9bb9d0;
+            cursor: not-allowed;
+        }
+        .feedback {
+            font-size: 0.85rem;
+            margin-top: 0.6rem;
+            padding: 0.3rem 0;
+            border-radius: 20px;
+        }
+        .feedback.correct {
+            color: var(--success);
+            font-weight: 500;
+        }
+        .feedback.incorrect {
+            color: #e11d48;
+        }
+
+        /* Gamification panel */
+        .gamification-panel {
+            background: linear-gradient(120deg, #fff5e9, #ffffff);
+            border-radius: 32px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--card-shadow);
+        }
+        .points-badge {
+            display: flex;
+            gap: 2rem;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .points {
+            background: var(--accent-primary);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 60px;
+            font-weight: 700;
+        }
+        .badge-list {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .badge {
+            background: #f1f5f9;
+            padding: 0.3rem 0.8rem;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .badge.locked {
+            opacity: 0.4;
+            filter: grayscale(0.2);
+        }
+        .reset-btn {
+            background: #f1f3f5;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        /* 3D immersive container */
+        .three-container {
+            background: #10161c;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 25px 35px -12px rgba(0,0,0,0.25);
+            margin-top: 1rem;
+            position: relative;
+            min-height: 480px;
+        }
+        #canvas-3d {
+            width: 100%;
+            height: 480px;
+            display: block;
+        }
+        .speed-control {
+            position: absolute;
+            bottom: 16px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            padding: 8px 16px;
+            border-radius: 60px;
+            color: white;
+            font-size: 0.8rem;
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+            align-items: center;
+        }
+        .speed-control input {
+            width: 130px;
+            cursor: pointer;
+        }
+        @media (max-width: 760px) {
+            .container { padding: 1rem; }
+            .hero h1 { font-size: 2rem; }
+            .study-grid { grid-template-columns: 1fr; }
+            .timeline { flex-direction: column; }
+        }
+        footer {
+            text-align: center;
+            padding: 2rem 0 1rem;
+            font-size: 0.8rem;
+            color: #687e96;
+        }
+        button, .option, .btn-submit {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>⚡ El Poder del Tiempo Real</h1>
+        <div class="tagline">Visualización de Datos · Interactividad · Decisiones Estratégicas</div>
+    </div>
+
+    <!-- Sección de Estudio: Tarjetas + Línea de tiempo integrada -->
+    <section>
+        <div class="section-title">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>Ecosistema de Datos | Estudio Interactivo</span>
+        </div>
+        <div class="study-grid">
+            <div class="card">
+                <h3><i class="fas fa-chart-line"></i> Cambio de Paradigma</h3>
+                <p><strong>Ayer:</strong> Procesamiento por lotes, decisiones reactivas.<br>
+                <strong>Hoy:</strong> Streaming en tiempo real, decisiones proactivas.<br>
+                El puente: diseño centrado en el usuario + interactividad.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-timeline"></i> Evolución Histórica</h3>
+                <div class="timeline">
+                    <div class="timeline-node">🗺️ S. XIX<br>John Snow (Cólera) · Florence Nightingale</div>
+                    <div class="timeline-node">📊 Hoy<br>Big Data · IA · Dashboards inmersivos</div>
+                </div>
+                <p>La visualización salva vidas, hoy a escala masiva.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-microchip"></i> Anatomía del Tiempo Real</h3>
+                <p>1. Sensores → 2. Buses de eventos → 3. Motores analíticos → 4. Visualización/Alertas.<br>Flujo continuo de baja latencia.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-palette"></i> El Diseñador como Transformador</h3>
+                <p><strong>Atributos:</strong> Físico (rapidez), Cognitivo (sin fatiga), Afectivo (acción y confianza). Datos sin diseño = ruido.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-hand-pointer"></i> Interactividad y Atención</h3>
+                <p>Presentaciones lineales obsoletas. Engagement, navegación personalizada, feedback directo (quizzes, encuestas).</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-chart-simple"></i> Impacto Real</h3>
+                <p>🏥 Salud: tableros pandemia | 🔒 Seguridad: IA predictiva | 🚗 Comercio: KPIs en BI.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-shield-haltered"></i> Retos Éticos</h3>
+                <p>Privacidad (GDPR/HIPAA), costes de escalabilidad, sesgos en diseño. Evitar chartjunk.</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-road"></i> Mejores Prácticas</h3>
+                <p>✅ Simplicidad | ✅ Cultura data-driven | ✅ Co-creación | ✅ Equipos híbridos.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gamificación + Cuestionario (sección dual) -->
+    <div class="gamification-panel" id="gamificationPanel">
+        <div class="points-badge">
+            <div class="points" id="pointsDisplay">🏆 Puntos: 0</div>
+            <div class="badge-list" id="badgeContainer">
+                <!-- Badges dinámicos via JS -->
+            </div>
+        </div>
+        <button class="reset-btn" id="resetProgressBtn"><i class="fas fa-undo-alt"></i> Reiniciar progreso</button>
+    </div>
+
+    <section>
+        <div class="section-title">
+            <i class="fas fa-question-circle"></i>
+            <span>Evaluación Interactiva · ¡Demuestra tu dominio!</span>
+        </div>
+        <div class="quiz-wrapper" id="quizContainer">
+            <!-- Las preguntas se generarán dinámicamente desde JS -->
+        </div>
+    </section>
+
+    <!-- Elemento 3D inmersivo (simulación de flujo de datos) -->
+    <section>
+        <div class="section-title">
+            <i class="fas fa-cube"></i>
+            <span>Simulación de Datos en Movimiento (VR/3D)</span>
+        </div>
+        <div class="three-container">
+            <div id="canvas-3d"></div>
+            <div class="speed-control">
+                <span><i class="fas fa-tachometer-alt"></i> Velocidad flujo</span>
+                <input type="range" id="flowSpeed" min="0" max="1.5" step="0.01" value="0.8">
+            </div>
+        </div>
+        <p style="margin-top: 12px; font-size: 0.85rem; text-align: center;">🌀 Representación abstracta de datos en tiempo real: nodos interconectados y partículas dinámicas</p>
+    </section>
+    <footer>
+        <i class="fas fa-database"></i> Datos + diseño = transformación • Aprendizaje interactivo
+    </footer>
+</div>
+
+<script type="module">
+    // ----- CONFIGURACIÓN DEL CUESTIONARIO Y GAMIFICACIÓN -----
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Preguntas basadas en el contenido del PPT
+    const QUESTIONS = [
+        {
+            id: 0,
+            text: "¿Cuál es el cambio de paradigma clave en la presentación?",
+            options: [
+                "Procesamiento batch y decisiones reactivas → Streaming en tiempo real y decisiones proactivas",
+                "Más hardware = mejor visualización",
+                "Eliminar la interactividad para mayor velocidad",
+                "Solo usar dashboards estáticos"
+            ],
+            correct: 0,
+            explanation: "Se describe el paso de 'ayer' (batch/reactivo) a 'hoy' (streaming/proactivo)."
+        },
+        {
+            id: 1,
+            text: "Según la evolución histórica, ¿qué figura del siglo XIX usó mapas para combatir el cólera?",
+            options: [
+                "Florence Nightingale",
+                "John Snow",
+                "Ada Lovelace",
+                "Charles Minard"
+            ],
+            correct: 1,
+            explanation: "John Snow mapeó casos de cólera en Londres, precursor de la epidemiología visual."
+        },
+        {
+            id: 2,
+            text: "¿Cuáles son los 3 atributos del 'Diseñador como Transformador'?",
+            options: [
+                "Técnico, visual, analítico",
+                "Físico, cognitivo, afectivo",
+                "Rápido, económico, exacto",
+                "Abstracto, lineal, predictivo"
+            ],
+            correct: 1,
+            explanation: "Físico (encontrar info), Cognitivo (entender sin fatiga), Afectivo (acción y confianza)."
+        },
+        {
+            id: 3,
+            text: "De acuerdo a 'La cara oculta: retos y riesgos', ¿cuál es un desafío crítico?",
+            options: [
+                "Exceso de visualización amigable",
+                "Privacidad de datos (GDPR) y sesgos algorítmicos",
+                "Baja velocidad de internet",
+                "Falta de dispositivos táctiles"
+            ],
+            correct: 1,
+            explanation: "El PPT menciona privacidad, GDPR, sesgos en el diseño y chartjunk."
+        },
+        {
+            id: 4,
+            text: "¿Cuál de las siguientes es una 'mejor práctica' para implementar ecosistemas de datos?",
+            options: [
+                "Agregar muchos gráficos decorativos",
+                "Cultura data-driven y co-creación con usuarios",
+                "Procesar datos solo cada 24 horas",
+                "Ignorar al usuario final"
+            ],
+            correct: 1,
+            explanation: "Simplicidad, cultura data-driven, co-creación y equipos híbridos son las claves."
+        }
+    ];
+
+    // Estado global
+    let userPoints = 0;
+    let answeredQuestions = {}; // { id: true/false si ya respondió correctamente (y ganó puntos) }
+    const POINTS_PER_CORRECT = 5;
+    
+    // Badges thresholds
+    const BADGES = [
+        { name: "🌱 Explorador de Datos", threshold: 10, icon: "fa-seedling" },
+        { name: "📊 Visualizador Estratégico", threshold: 20, icon: "fa-chart-line" },
+        { name: "⚡ Gurú del Tiempo Real", threshold: 25, icon: "fa-bolt" }
+    ];
+
+    // Función para cargar datos desde localStorage
+    function loadProgress() {
+        const storedPoints = localStorage.getItem("rt_points");
+        const storedAnswered = localStorage.getItem("rt_answered");
+        if (storedPoints) userPoints = parseInt(storedPoints, 10);
+        if (storedAnswered) answeredQuestions = JSON.parse(storedAnswered);
+        else answeredQuestions = {};
+        updatePointsUI();
+        renderBadges();
+    }
+
+    function saveProgress() {
+        localStorage.setItem("rt_points", userPoints);
+        localStorage.setItem("rt_answered", JSON.stringify(answeredQuestions));
+    }
+
+    function updatePointsUI() {
+        document.getElementById("pointsDisplay").innerHTML = `🏆 Puntos: ${userPoints}`;
+        renderBadges();
+    }
+
+    function renderBadges() {
+        const container = document.getElementById("badgeContainer");
+        container.innerHTML = "";
+        BADGES.forEach(badge => {
+            const unlocked = userPoints >= badge.threshold;
+            const badgeDiv = document.createElement("div");
+            badgeDiv.className = `badge ${!unlocked ? 'locked' : ''}`;
+            badgeDiv.innerHTML = `<i class="fas ${badge.icon}"></i> ${badge.name} ${unlocked ? '✅' : '🔒'}`;
+            container.appendChild(badgeDiv);
+        });
+    }
+
+    function awardPoints(questionId) {
+        if (answeredQuestions[questionId]) return false; // ya recibió puntos
+        userPoints += POINTS_PER_CORRECT;
+        answeredQuestions[questionId] = true;
+        updatePointsUI();
+        saveProgress();
+        return true;
+    }
+
+    function resetAllProgress() {
+        userPoints = 0;
+        answeredQuestions = {};
+        saveProgress();
+        updatePointsUI();
+        // Recargar la UI del cuestionario para habilitar botones y resetear estados
+        renderQuiz();
+    }
+
+    // Renderizar dinámicamente el cuestionario y manejar eventos
+    function renderQuiz() {
+        const container = document.getElementById("quizContainer");
+        if (!container) return;
+        container.innerHTML = "";
+        QUESTIONS.forEach(q => {
+            const questionDiv = document.createElement("div");
+            questionDiv.classList.add("quiz-question");
+            questionDiv.dataset.qid = q.id;
+            const title = document.createElement("h4");
+            title.innerHTML = `<strong>${q.id+1}. ${q.text}</strong>`;
+            questionDiv.appendChild(title);
+            
+            const optionsDiv = document.createElement("div");
+            optionsDiv.classList.add("options");
+            q.options.forEach((opt, idx) => {
+                const optionLabel = document.createElement("label");
+                optionLabel.classList.add("option");
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = `q${q.id}`;
+                radio.value = idx;
+                radio.disabled = !!answeredQuestions[q.id]; // si ya respondió correctamente, deshabilitar
+                const span = document.createElement("span");
+                span.innerText = opt;
+                optionLabel.appendChild(radio);
+                optionLabel.appendChild(span);
+                optionsDiv.appendChild(optionLabel);
+            });
+            questionDiv.appendChild(optionsDiv);
+            
+            const submitBtn = document.createElement("button");
+            submitBtn.innerText = "✓ Verificar respuesta";
+            submitBtn.classList.add("btn-submit");
+            if (answeredQuestions[q.id]) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = "✓ Respondida correctamente";
+            }
+            const feedbackDiv = document.createElement("div");
+            feedbackDiv.classList.add("feedback");
+            
+            submitBtn.addEventListener("click", (e) => {
+                if (answeredQuestions[q.id]) {
+                    feedbackDiv.innerHTML = "✅ Ya respondiste correctamente esta pregunta.";
+                    feedbackDiv.className = "feedback correct";
+                    return;
+                }
+                const selectedRadio = questionDiv.querySelector(`input[name="q${q.id}"]:checked`);
+                if (!selectedRadio) {
+                    feedbackDiv.innerHTML = "⚠️ Selecciona una opción antes de enviar.";
+                    feedbackDiv.className = "feedback incorrect";
+                    return;
+                }
+                const selectedVal = parseInt(selectedRadio.value);
+                const isCorrect = (selectedVal === q.correct);
+                if (isCorrect) {
+                    awardPoints(q.id);
+                    feedbackDiv.innerHTML = `✅ ¡Correcto! ${q.explanation} +${POINTS_PER_CORRECT} pts.`;
+                    feedbackDiv.className = "feedback correct";
+                    submitBtn.disabled = true;
+                    submitBtn.innerText = "✓ Respondida correctamente";
+                    // deshabilitar radios
+                    questionDiv.querySelectorAll(`input[name="q${q.id}"]`).forEach(inp => inp.disabled = true);
+                } else {
+                    feedbackDiv.innerHTML = `❌ Incorrecto. Respuesta correcta: ${q.options[q.correct]}. ${q.explanation}`;
+                    feedbackDiv.className = "feedback incorrect";
+                }
+                // guardar estado visual
+                if (isCorrect) saveProgress();
+            });
+            questionDiv.appendChild(submitBtn);
+            questionDiv.appendChild(feedbackDiv);
+            
+            // si ya estaba respondido, mostrar mensaje
+            if (answeredQuestions[q.id]) {
+                const infoMsg = document.createElement("div");
+                infoMsg.classList.add("feedback", "correct");
+                infoMsg.innerHTML = `✔️ Ya has completado esta pregunta (+${POINTS_PER_CORRECT} pts obtenidos)`;
+                questionDiv.appendChild(infoMsg);
+            }
+            container.appendChild(questionDiv);
+        });
+    }
+
+    // ----- INICIALIZACIÓN 3D (flujo de datos inmersivo) -----
+    function init3DScene() {
+        const container = document.getElementById("canvas-3d");
+        if (!container) return;
+        const width = container.clientWidth;
+        const height = 480;
+        
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0f1a);
+        scene.fog = new THREE.FogExp2(0x0a0f1a, 0.008);
+        
+        const camera = new THREE.PerspectiveCamera(45, width/height, 0.1, 1000);
+        camera.position.set(4, 3, 6);
+        camera.lookAt(0, 0, 0);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+        
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.autoRotate = false;
+        controls.enableZoom = true;
+        controls.enablePan = true;
+        
+        // luz ambiental y puntual
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+        dirLight.position.set(2, 5, 3);
+        scene.add(dirLight);
+        const backLight = new THREE.PointLight(0x2266ff, 0.5);
+        backLight.position.set(-2, 1, -3);
+        scene.add(backLight);
+        
+        // elemento principal: torus anudado + partículas de datos
+        const knotGeo = new THREE.TorusKnotGeometry(1.2, 0.28, 180, 24, 3, 4);
+        const knotMat = new THREE.MeshStandardMaterial({ color: 0x3b82b6, emissive: 0x1e3a5f, roughness: 0.3, metalness: 0.7 });
+        const knot = new THREE.Mesh(knotGeo, knotMat);
+        scene.add(knot);
+        
+        // Anillo secundario
+        const ringGeo = new THREE.TorusGeometry(1.6, 0.05, 64, 300);
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xa25900 });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        scene.add(ring);
+        
+        // Sistema de partículas (simula flujo de datos)
+        const particleCount = 2000;
+        const particlesGeometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        for (let i = 0; i < particleCount; i++) {
+            // distribución esférica + toroidal
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            const r = 2.2 + Math.random() * 0.8;
+            positions[i*3] = r * Math.sin(phi) * Math.cos(theta);
+            positions[i*3+1] = r * Math.sin(phi) * Math.sin(theta) * 0.8;
+            positions[i*3+2] = r * Math.cos(phi);
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const particleMat = new THREE.PointsMaterial({ color: 0x88aaff, size: 0.05, transparent: true, blending: THREE.AdditiveBlending });
+        const particles = new THREE.Points(particlesGeometry, particleMat);
+        scene.add(particles);
+        
+        // Líneas dinámicas extra: algunos arcos
+        const linesGroup = [];
+        for (let i=0; i<120; i++) {
+            const pointsArray = [];
+            const rad = 1.9;
+            pointsArray.push(new THREE.Vector3(rad * Math.cos(i*0.3), rad * Math.sin(i*0.5), rad * Math.sin(i*0.2)));
+            pointsArray.push(new THREE.Vector3(rad * Math.cos(i*0.3+1.2), rad * Math.sin(i*0.5+0.7), rad * Math.sin(i*0.2+0.9)));
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(pointsArray);
+            const lineMat = new THREE.LineBasicMaterial({ color: 0x3b82b6 });
+            const lineObj = new THREE.Line(lineGeo, lineMat);
+            scene.add(lineObj);
+            linesGroup.push(lineObj);
+        }
+        
+        let speed = 0.008;
+        const speedSlider = document.getElementById("flowSpeed");
+        if (speedSlider) {
+            speedSlider.addEventListener("input", (e) => {
+                speed = parseFloat(e.target.value) * 0.016;
+            });
+        }
+        
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += speed;
+            knot.rotation.x = time * 0.6;
+            knot.rotation.y = time * 0.8;
+            ring.rotation.z = time * 0.4;
+            ring.rotation.x = time * 0.3;
+            particles.rotation.y = time * 0.15;
+            particles.rotation.x = Math.sin(time * 0.2) * 0.2;
+            linesGroup.forEach((line, idx) => {
+                line.rotation.y = time * 0.2;
+                line.rotation.x = time * 0.1;
+            });
+            controls.update(); // si se interactúa manualmente
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        window.addEventListener("resize", () => {
+            const newWidth = container.clientWidth;
+            const newHeight = 480;
+            camera.aspect = newWidth / newHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(newWidth, newHeight);
+        });
+    }
+    
+    // Cargar todo al inicio
+    function init() {
+        loadProgress();
+        renderQuiz();
+        // Inicializar 3D después de que exista el DOM
+        setTimeout(() => {
+            if(document.getElementById("canvas-3d")) init3DScene();
+        }, 200);
+    }
+    
+    document.getElementById("resetProgressBtn")?.addEventListener("click", () => {
+        if(confirm("¿Reiniciar todo el progreso? Perderás puntos y respuestas.")) {
+            resetAllProgress();
+        }
+    });
+    
+    init();
+</script>
+</body>
+</html>

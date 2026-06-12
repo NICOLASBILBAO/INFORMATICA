@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduBot IA — Aprende sobre IA en la Educación</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --user-bubble: #1d2d4a;
+    --bot-bubble: #131f35;
+    --glow: 0 0 20px rgba(0,212,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(124,58,237,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(0,212,255,0.08) 0%, transparent 60%);
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 24px;
+    background: rgba(17,24,39,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+  .bot-avatar {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #7c3aed, #00d4ff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 16px rgba(124,58,237,0.5);
+    flex-shrink: 0;
+  }
+  .header-info h1 {
+    font-size: 1rem; font-weight: 700; letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #fff, #00d4ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header-info p {
+    font-size: 0.72rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;
+  }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 6px var(--accent3);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .badge {
+    font-size: 0.65rem; font-family: 'JetBrains Mono', monospace;
+    color: var(--accent); border: 1px solid rgba(0,212,255,0.3);
+    padding: 3px 8px; border-radius: 99px;
+    background: rgba(0,212,255,0.06);
+  }
+
+  /* ── Chat area ── */
+  #chat {
+    flex: 1; overflow-y: auto;
+    padding: 24px 20px 12px;
+    display: flex; flex-direction: column; gap: 18px;
+    scroll-behavior: smooth;
+  }
+  #chat::-webkit-scrollbar { width: 4px; }
+  #chat::-webkit-scrollbar-track { background: transparent; }
+  #chat::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  .msg { display: flex; gap: 10px; max-width: 760px; width: 100%; animation: fadeUp .3s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.bot  { align-self: flex-start; }
+
+  .msg-avatar {
+    width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .msg.bot  .msg-avatar { background: linear-gradient(135deg, #7c3aed44, #00d4ff33); border: 1px solid #00d4ff30; }
+  .msg.user .msg-avatar { background: linear-gradient(135deg, #1d2d4a, #2a3f60); border: 1px solid #ffffff15; }
+
+  .bubble {
+    padding: 12px 16px; border-radius: 16px; max-width: calc(100% - 44px);
+    font-size: 0.875rem; line-height: 1.65; position: relative;
+  }
+  .msg.bot  .bubble {
+    background: var(--bot-bubble);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .msg.user .bubble {
+    background: var(--user-bubble);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-bottom-right-radius: 4px;
+    color: #c9d8f0;
+  }
+
+  .bubble strong { color: var(--accent); font-weight: 600; }
+  .bubble em { color: var(--accent3); font-style: normal; font-weight: 500; }
+  .bubble ul { padding-left: 1.2em; margin-top: 6px; }
+  .bubble ul li { margin-bottom: 4px; }
+
+  .timestamp {
+    font-size: 0.65rem; color: var(--text-muted); margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 0 4px;
+  }
+  .msg.user .timestamp { text-align: right; }
+
+  /* Typing indicator */
+  .typing-indicator .bubble {
+    padding: 14px 18px;
+  }
+  .dots { display: flex; gap: 5px; }
+  .dots span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); opacity: 0.6;
+    animation: bounce .9s infinite;
+  }
+  .dots span:nth-child(2){animation-delay:.2s}
+  .dots span:nth-child(3){animation-delay:.4s}
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  /* ── Quick suggestions ── */
+  #suggestions {
+    padding: 10px 20px 0;
+    display: flex; flex-wrap: wrap; gap: 7px;
+    flex-shrink: 0;
+  }
+  .chip {
+    font-size: 0.73rem; padding: 6px 12px; border-radius: 99px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface2); color: var(--text-dim);
+    transition: all .2s; font-family: 'Sora', sans-serif; white-space: nowrap;
+  }
+  .chip:hover {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(0,212,255,0.06); box-shadow: var(--glow);
+  }
+
+  /* ── Input bar ── */
+  #input-bar {
+    padding: 12px 20px 20px;
+    display: flex; gap: 10px; align-items: flex-end;
+    background: rgba(10,14,26,0.7); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  #user-input {
+    flex: 1; min-height: 44px; max-height: 120px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'Sora', sans-serif; font-size: 0.875rem;
+    border-radius: 12px; padding: 12px 16px; resize: none; outline: none;
+    transition: border-color .2s, box-shadow .2s; line-height: 1.5;
+  }
+  #user-input::placeholder { color: var(--text-muted); }
+  #user-input:focus { border-color: rgba(0,212,255,0.4); box-shadow: 0 0 0 3px rgba(0,212,255,0.07); }
+
+  #send-btn {
+    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(135deg, #7c3aed, #00d4ff);
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 12px rgba(0,212,255,0.25);
+  }
+  #send-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,212,255,0.35); }
+  #send-btn:active { transform: scale(0.96); }
+  #send-btn svg { width: 18px; height: 18px; fill: white; }
+
+  /* Welcome card */
+  .welcome-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 18px; padding: 20px 22px;
+    border-left: 3px solid var(--accent);
+  }
+  .welcome-card h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: #fff; }
+  .welcome-card p  { font-size: 0.83rem; color: var(--text-dim); line-height: 1.6; }
+  .topic-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .topic-tag {
+    font-size: 0.7rem; padding: 4px 10px; border-radius: 6px;
+    background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2);
+    color: var(--accent); font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Responsive */
+  @media(max-width:480px){
+    header { padding: 12px 16px; }
+    #chat  { padding: 16px 12px 10px; }
+    #input-bar { padding: 10px 12px 16px; }
+    #suggestions { padding: 8px 12px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="bot-avatar">🤖</div>
+  <div class="header-info">
+    <h1>EduBot IA</h1>
+    <p>Asistente educativo · IA en el Aprendizaje</p>
+  </div>
+  <div class="header-right">
+    <div class="status-dot"></div>
+    <span class="badge">OFFLINE</span>
+  </div>
+</header>
+
+<!-- ── Chat messages ── -->
+<div id="chat"></div>
+
+<!-- ── Quick chips ── -->
+<div id="suggestions"></div>
+
+<!-- ── Input ── -->
+<div id="input-bar">
+  <textarea id="user-input" placeholder="Escribe tu pregunta sobre IA en educación…" rows="1"></textarea>
+  <button id="send-btn" title="Enviar">
+    <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+  </button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//  BASE DE CONOCIMIENTO — 25+ preguntas y respuestas
+// ════════════════════════════════════════════════
+const KB = [
+  {
+    id: 1,
+    keys: ["qué es la ia","que es la ia","inteligencia artificial","definición ia","definicion ia","ia significa","ia es"],
+    q: "¿Qué es la Inteligencia Artificial?",
+    a: "<strong>Inteligencia Artificial (IA)</strong> es la rama de la informática que desarrolla sistemas capaces de realizar tareas que normalmente requieren inteligencia humana: razonar, aprender, tomar decisiones y procesar lenguaje natural.<br><br>En educación, la IA permite adaptar el aprendizaje a cada estudiante, automatizar retroalimentación y detectar dificultades en tiempo real."
+  },
+  {
+    id: 2,
+    keys: ["ia en educacion","ia en la educación","ia educativa","educación con ia","ia y enseñanza"],
+    q: "¿Qué es la IA en la educación?",
+    a: "La <strong>IA en la educación</strong> abarca el uso de tecnologías inteligentes para mejorar la enseñanza y el aprendizaje. Sus aplicaciones incluyen:<ul><li>Plataformas de aprendizaje adaptativo</li><li>Tutores virtuales personalizados</li><li>Evaluación automática</li><li>Detección de estilos de aprendizaje</li><li>Análisis del progreso estudiantil</li></ul>"
+  },
+  {
+    id: 3,
+    keys: ["beneficios","ventajas ia","beneficios ia","aportes","mejoras","ventajas en educacion"],
+    q: "¿Cuáles son los beneficios de la IA en el aprendizaje?",
+    a: "<strong>Principales beneficios:</strong><ul><li><em>Personalización:</em> adapta el contenido al ritmo de cada estudiante</li><li><em>Disponibilidad 24/7:</em> acceso al material en cualquier momento</li><li><em>Retroalimentación inmediata:</em> el alumno sabe al instante qué mejorar</li><li><em>Reducción de brecha:</em> iguala oportunidades de acceso a educación de calidad</li><li><em>Análisis profundo:</em> identifica patrones de aprendizaje difíciles de detectar manualmente</li></ul>"
+  },
+  {
+    id: 4,
+    keys: ["riesgos","desventajas","peligros","problemas ia","riesgos educación","desventajas ia"],
+    q: "¿Cuáles son los riesgos o desventajas de la IA en la educación?",
+    a: "Entre los <strong>principales riesgos</strong> se encuentran:<ul><li>Dependencia excesiva de la tecnología</li><li>Pérdida de habilidades de pensamiento crítico si se usa sin supervisión</li><li>Brecha digital entre quienes tienen acceso y quienes no</li><li>Privacidad y seguridad de los datos de los estudiantes</li><li>Posible sesgo algorítmico en las evaluaciones</li><li>Reducción de la interacción humana en el aula</li></ul>"
+  },
+  {
+    id: 5,
+    keys: ["chatgpt","chat gpt","gpt educacion","uso chatgpt","chatgpt en clase"],
+    q: "¿Cómo puede usarse ChatGPT en la educación?",
+    a: "<strong>ChatGPT</strong> puede emplearse de múltiples formas educativas:<ul><li>Tutorías personalizadas y resolución de dudas</li><li>Generación de resúmenes y esquemas de estudio</li><li>Práctica de idiomas mediante conversación</li><li>Retroalimentación en redacciones y ensayos</li><li>Creación de ejercicios y cuestionarios</li></ul>Es importante usarlo como herramienta de apoyo, no como reemplazo del pensamiento propio."
+  },
+  {
+    id: 6,
+    keys: ["aprendizaje adaptativo","personalización","personalizado","adapta","ritmo propio"],
+    q: "¿Qué es el aprendizaje adaptativo con IA?",
+    a: "El <strong>aprendizaje adaptativo</strong> usa algoritmos de IA para ajustar en tiempo real el contenido, la dificultad y el ritmo de aprendizaje según el desempeño de cada estudiante.<br><br>Plataformas como <em>Khan Academy, Duolingo o Knewton</em> son ejemplos que ajustan los ejercicios según las respuestas del usuario, logrando una experiencia única para cada persona."
+  },
+  {
+    id: 7,
+    keys: ["tutor virtual","tutores ia","asistente virtual","chatbot educativo","asistente ia"],
+    q: "¿Qué es un tutor virtual con IA?",
+    a: "Un <strong>tutor virtual</strong> es un sistema de IA que simula la función de un profesor particular: responde preguntas, explica conceptos, detecta errores y guía al estudiante paso a paso.<br><br>A diferencia de un humano, está disponible las 24 horas, puede atender a miles de estudiantes simultáneamente y tiene paciencia ilimitada para repetir explicaciones."
+  },
+  {
+    id: 8,
+    keys: ["evaluación automática","calificación automática","correción","corregir","evaluar ia","evaluacion ia"],
+    q: "¿Puede la IA evaluar o calificar a los estudiantes?",
+    a: "Sí. La IA puede <strong>evaluar automáticamente</strong>:<ul><li>Exámenes de opción múltiple y verdadero/falso</li><li>Ensayos y redacciones (análisis de gramática, coherencia y estructura)</li><li>Código de programación (pruebas automatizadas)</li><li>Presentaciones orales (análisis de voz y pronunciación)</li></ul>La evaluación humana sigue siendo clave para aspectos creativos y emocionales, pero la IA reduce carga administrativa al docente."
+  },
+  {
+    id: 9,
+    keys: ["docentes","profesores","maestros","rol docente","futuro docentes","reemplazar docentes","docente ia"],
+    q: "¿La IA reemplazará a los docentes?",
+    a: "<strong>No.</strong> La IA es una herramienta, no un sustituto del docente.<br><br>Los profesores aportan empatía, motivación, juicio ético, relaciones humanas y contexto cultural que la IA no puede replicar. Sin embargo, sí cambia el rol: el docente pasa de transmitir información a ser <em>facilitador, mentor y curador de experiencias de aprendizaje</em>."
+  },
+  {
+    id: 10,
+    keys: ["plagio","trampa","deshonestidad","copiar ia","detectar ia","plagio ia","hacer trampa"],
+    q: "¿Cómo afecta la IA a la deshonestidad académica?",
+    a: "La IA plantea nuevos desafíos para la <strong>integridad académica</strong>:<ul><li>Los estudiantes pueden generar textos automáticamente para entregas</li><li>Existen herramientas de detección como Turnitin AI o GPTZero</li><li>La solución a largo plazo es rediseñar evaluaciones: proyectos, debates, portafolios y reflexión crítica son más difíciles de delegar a la IA</li></ul>El foco debe estar en el proceso de aprendizaje, no solo en el producto final."
+  },
+  {
+    id: 11,
+    keys: ["ética","ético","ética ia","valores","privacidad","datos","sesgo","bias","algoritmo"],
+    q: "¿Cuáles son los dilemas éticos de la IA en educación?",
+    a: "<strong>Dilemas éticos principales:</strong><ul><li><em>Privacidad:</em> los datos de los estudiantes deben protegerse</li><li><em>Sesgo algorítmico:</em> los modelos pueden perpetuar desigualdades si se entrenan con datos sesgados</li><li><em>Transparencia:</em> ¿cómo decide la IA qué enseñar a quién?</li><li><em>Autonomía:</em> ¿quién controla el camino de aprendizaje del estudiante?</li><li><em>Acceso equitativo:</em> no todos tienen las mismas condiciones tecnológicas</li></ul>"
+  },
+  {
+    id: 12,
+    keys: ["herramientas","plataformas","aplicaciones","software","tools","apps educativas","ejemplos"],
+    q: "¿Qué herramientas de IA existen para la educación?",
+    a: "<strong>Herramientas populares de IA educativa:</strong><ul><li><em>Duolingo:</em> aprendizaje de idiomas con IA adaptativa</li><li><em>Khan Academy + Khanmigo:</em> tutor IA para matemáticas y ciencias</li><li><em>Grammarly:</em> escritura asistida por IA</li><li><em>Quizlet:</em> tarjetas de estudio con IA</li><li><em>Coursera / edX:</em> MOOCs con rutas personalizadas</li><li><em>ChatGPT / Claude:</em> asistentes conversacionales para aprendizaje</li><li><em>Socratic by Google:</em> resolución de problemas escolares</li></ul>"
+  },
+  {
+    id: 13,
+    keys: ["gamificación","juegos","gamification","aprender jugando","juegos educativos"],
+    q: "¿Cómo combina la IA la gamificación y el aprendizaje?",
+    a: "La IA potencia la <strong>gamificación educativa</strong> al:<ul><li>Ajustar la dificultad de los juegos en tiempo real</li><li>Personalizar recompensas y desafíos según el perfil del estudiante</li><li>Analizar en qué puntos el estudiante pierde motivación</li><li>Generar narrativas adaptativas donde las decisiones del jugador cambian el contenido educativo</li></ul>Esto hace el aprendizaje más inmersivo y motivador."
+  },
+  {
+    id: 14,
+    keys: ["inclusion","inclusión","discapacidad","necesidades especiales","accesibilidad","diversidad"],
+    q: "¿Cómo apoya la IA la educación inclusiva?",
+    a: "La IA es un aliado poderoso para la <strong>educación inclusiva</strong>:<ul><li>Transcripción automática para estudiantes con discapacidad auditiva</li><li>Lectura de texto en voz alta para personas con dislexia</li><li>Subtítulos en tiempo real en clases virtuales</li><li>Traducción instantánea para estudiantes con barreras idiomáticas</li><li>Interfaces adaptadas a distintas capacidades motrices</li></ul>"
+  },
+  {
+    id: 15,
+    keys: ["futuro","tendencias","futuro educacion","futuro ia","proximo","proximos años","2030"],
+    q: "¿Cuál es el futuro de la IA en la educación?",
+    a: "Las <strong>tendencias futuras</strong> más prometedoras son:<ul><li>Entornos de realidad virtual + IA para simulaciones inmersivas</li><li>IA generativa que cree materiales didácticos personalizados al instante</li><li>Análisis predictivo para identificar en riesgo de abandono escolar</li><li>Microcredenciales y rutas de aprendizaje completamente personalizadas</li><li>Asistentes IA como compañeros permanentes de estudio a lo largo de la vida</li></ul>"
+  },
+  {
+    id: 16,
+    keys: ["aprendizaje profundo","deep learning","machine learning","redes neuronales","modelo","algoritmo ia"],
+    q: "¿Qué tipos de IA se usan en educación?",
+    a: "<strong>Tecnologías de IA aplicadas en educación:</strong><ul><li><em>Machine Learning:</em> analiza patrones de aprendizaje y predice resultados</li><li><em>Procesamiento de Lenguaje Natural (PLN):</em> permite chatbots, corrección de textos y análisis de respuestas</li><li><em>Computer Vision:</em> detecta emociones o atención en clases virtuales</li><li><em>Sistemas expertos:</em> guían al estudiante con reglas de decisión estructuradas</li><li><em>IA generativa:</em> crea contenido educativo, ejercicios y retroalimentación</li></ul>"
+  },
+  {
+    id: 17,
+    keys: ["competencias","habilidades","skills","siglo xxi","habilidades futuro","prepararse","competencias digitales"],
+    q: "¿Qué habilidades deben desarrollar los estudiantes ante la IA?",
+    a: "En la era de la IA, los estudiantes deben fortalecer:<ul><li><em>Pensamiento crítico:</em> evaluar y cuestionar la información generada por IA</li><li><em>Creatividad:</em> producir ideas que la IA no puede replicar</li><li><em>Alfabetización en IA:</em> entender cómo funcionan estos sistemas</li><li><em>Ética digital:</em> usar la tecnología de forma responsable</li><li><em>Colaboración humana:</em> trabajar con equipos diversos en contextos tecnológicos</li><li><em>Aprendizaje continuo (lifelong learning)</em></li></ul>"
+  },
+  {
+    id: 18,
+    keys: ["motivación","motivar","engagement","interés","estudiante aburrido","desmotivación"],
+    q: "¿Puede la IA aumentar la motivación de los estudiantes?",
+    a: "Sí. La IA contribuye a la <strong>motivación</strong> mediante:<ul><li>Contenido adaptado al nivel real del estudiante (ni muy fácil ni muy difícil)</li><li>Retroalimentación positiva e inmediata que refuerza el progreso</li><li>Rutas de aprendizaje alineadas a los intereses personales del alumno</li><li>Detección de frustración o desenganche para intervenir a tiempo</li></ul>Sin embargo, la conexión humana docente-estudiante sigue siendo el motor motivacional más potente."
+  },
+  {
+    id: 19,
+    keys: ["colombia","latinoamerica","latin america","america latina","paises desarrollo","región"],
+    q: "¿Cómo avanza la IA educativa en Colombia y Latinoamérica?",
+    a: "Latinoamérica está en etapa de <strong>adopción temprana</strong> de la IA educativa:<ul><li>Colombia tiene iniciativas como el <em>Plan Nacional de Educación Digital</em></li><li>Plataformas como Platzi, Crehana y Coursera en español amplían el acceso</li><li>La brecha digital (acceso a internet y dispositivos) es el principal obstáculo</li><li>Universidades como los Andes, EAFIT y Nacional investigan IA aplicada a educación</li><li>El desafío es garantizar que la IA reduzca (y no amplíe) las desigualdades regionales</li></ul>"
+  },
+  {
+    id: 20,
+    keys: ["padres","familia","casa","hogar","educacion en casa","padres ia","rol padres"],
+    q: "¿Qué papel juegan los padres en el uso de IA educativa?",
+    a: "Los padres son <strong>actores clave</strong> en la integración de la IA educativa:<ul><li>Supervisar el uso de herramientas IA en casa para evitar el abuso</li><li>Fomentar el pensamiento crítico: enseñar que la IA puede equivocarse</li><li>Establecer límites de tiempo de pantalla equilibrados</li><li>Aprender junto a sus hijos sobre estas tecnologías</li><li>Reportar preocupaciones sobre privacidad de datos a las escuelas</li></ul>"
+  },
+  {
+    id: 21,
+    keys: ["cómo funciona","como funciona","funciona ia","mecanismo","proceso","trabaja ia"],
+    q: "¿Cómo funciona la IA en plataformas educativas?",
+    a: "Las plataformas educativas con IA funcionan en varios pasos:<ol style='padding-left:1.2em;margin-top:6px'><li>Recopilan datos de interacción del estudiante (tiempo, errores, clics)</li><li>Un modelo de ML analiza patrones y predice el nivel actual</li><li>El sistema ajusta el contenido siguiente según esa predicción</li><li>Se genera retroalimentación automática y personalizada</li><li>El ciclo se repite y el modelo mejora con cada sesión</li></ol>"
+  },
+  {
+    id: 22,
+    keys: ["crítica","critica","limitaciones","no puede ia","fallas ia","problemas","qué no puede"],
+    q: "¿Cuáles son las limitaciones actuales de la IA en educación?",
+    a: "<strong>Limitaciones reales de la IA educativa hoy:</strong><ul><li>No comprende el contexto emocional y social del estudiante</li><li>Puede generar información incorrecta (alucinaciones en IA generativa)</li><li>Requiere grandes volúmenes de datos para funcionar bien</li><li>Es costosa de implementar en entornos de bajos recursos</li><li>No puede sustituir la socialización y el aprendizaje entre pares</li><li>Su eficacia depende de cómo los docentes la integren pedagógicamente</li></ul>"
+  },
+  {
+    id: 23,
+    keys: ["pensamiento crítico","critico","razonamiento","reflexión","analizar","evaluar"],
+    q: "¿La IA debilita el pensamiento crítico?",
+    a: "Depende del <strong>uso que se haga</strong> de ella:<br><br>Puede debilitarlo si el estudiante delega todo el pensamiento a la IA sin reflexionar. Pero puede fortalecerlo si se usa para:<ul><li>Contrastar fuentes y detectar errores en las respuestas de la IA</li><li>Debatir sobre las implicaciones éticas de las decisiones algorítmicas</li><li>Resolver problemas complejos usando la IA como herramienta, no como respuesta</li></ul>El docente es clave para orientar este uso reflexivo."
+  },
+  {
+    id: 24,
+    keys: ["analítica","analítica aprendizaje","learning analytics","datos estudiante","seguimiento","monitorear"],
+    q: "¿Qué es la analítica del aprendizaje (Learning Analytics)?",
+    a: "<strong>Learning Analytics</strong> es la medición, recopilación y análisis de datos sobre los estudiantes para comprender y optimizar el aprendizaje.<br><br>Permite a los docentes:<ul><li>Identificar estudiantes en riesgo de reprobación</li><li>Detectar patrones de estudio efectivos</li><li>Personalizar intervenciones pedagógicas</li><li>Tomar decisiones basadas en evidencia en lugar de intuición</li></ul>"
+  },
+  {
+    id: 25,
+    keys: ["preparar docente","formación docente","capacitar","capacitación ia","maestros ia","docentes digitales"],
+    q: "¿Cómo deben prepararse los docentes para la IA?",
+    a: "Los docentes necesitan desarrollar <strong>competencias en IA</strong>:<ul><li>Alfabetización en IA: entender qué puede y qué no puede hacer</li><li>Manejo de plataformas educativas inteligentes</li><li>Diseño de actividades que complementen (no dupliquen) lo que la IA hace</li><li>Evaluación crítica de herramientas antes de implementarlas en clase</li><li>Reflexión ética sobre el uso de datos estudiantiles</li></ul>La formación continua y las comunidades de práctica docente son esenciales."
+  },
+  {
+    id: 26,
+    keys: ["hola","buenos días","buenas tardes","buenas noches","saludos","hi","hey","inicio"],
+    q: "Saludo",
+    a: "¡Hola! 👋 Soy <strong>EduBot IA</strong>, tu asistente educativo sobre <em>Inteligencia Artificial en el proceso de aprendizaje</em>.<br><br>Puedes preguntarme sobre beneficios, riesgos, herramientas, el rol docente, ética, y mucho más. ¿Por dónde empezamos?"
+  },
+  {
+    id: 27,
+    keys: ["gracias","muchas gracias","ok gracias","perfecto","excelente","genial","bien"],
+    q: "Agradecimiento",
+    a: "¡Con gusto! 🎓 Recuerda que el aprendizaje sobre IA es un proceso continuo. Si tienes más preguntas, estoy aquí para ayudarte. ¿Hay algo más que quieras explorar?"
+  }
+];
+
+// Chips de sugerencias rápidas
+const SUGGESTIONS = [
+  "¿Qué es la IA en educación?",
+  "Beneficios de la IA",
+  "¿Reemplazará a los docentes?",
+  "Riesgos y desventajas",
+  "Herramientas educativas IA",
+  "IA y pensamiento crítico",
+  "¿Cómo funciona?",
+  "IA e inclusión"
+];
+
+// ── Búsqueda por palabras clave ──────────────────
+function findAnswer(input) {
+  const q = input.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  let best = null, bestScore = 0;
+
+  for (const item of KB) {
+    let score = 0;
+    for (const kw of item.keys) {
+      const k = kw.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+      if (q.includes(k)) score += k.split(" ").length;
+    }
+    if (score > bestScore) { bestScore = score; best = item; }
+  }
+  return best;
+}
+
+// ── DOM helpers ──────────────────────────────────
+const chat = document.getElementById("chat");
+const input = document.getElementById("user-input");
+const suggestionsEl = document.getElementById("suggestions");
+
+function getTime() {
+  return new Date().toLocaleTimeString("es-CO", {hour:"2-digit",minute:"2-digit"});
+}
+
+function addMsg(html, role, rawText) {
+  const wrap = document.createElement("div");
+  wrap.className = `msg ${role}`;
+
+  const av = document.createElement("div");
+  av.className = "msg-avatar";
+  av.textContent = role === "bot" ? "🤖" : "👤";
+
+  const inner = document.createElement("div");
+  inner.style.display = "flex";
+  inner.style.flexDirection = "column";
+  inner.style.maxWidth = "calc(100% - 44px)";
+  if (role === "user") inner.style.alignItems = "flex-end";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = html;
+
+  const ts = document.createElement("div");
+  ts.className = "timestamp";
+  ts.textContent = getTime();
+
+  inner.appendChild(bubble);
+  inner.appendChild(ts);
+  wrap.appendChild(av);
+  wrap.appendChild(inner);
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+  return wrap;
+}
+
+function showTyping() {
+  const el = addMsg('<div class="dots"><span></span><span></span><span></span></div>', "bot");
+  el.classList.add("typing-indicator");
+  return el;
+}
+
+function renderSuggestions() {
+  suggestionsEl.innerHTML = "";
+  SUGGESTIONS.forEach(s => {
+    const c = document.createElement("button");
+    c.className = "chip";
+    c.textContent = s;
+    c.onclick = () => handleSend(s);
+    suggestionsEl.appendChild(c);
+  });
+}
+
+// ── Welcome message ──────────────────────────────
+function showWelcome() {
+  const html = `
+    <div class="welcome-card">
+      <h2>¡Bienvenido/a a EduBot IA! 🎓</h2>
+      <p>Soy tu asistente educativo sobre <strong>Inteligencia Artificial en el proceso de aprendizaje</strong>. Tengo respuestas para más de 25 preguntas frecuentes del tema.</p>
+      <div class="topic-grid">
+        <span class="topic-tag">Conceptos básicos</span>
+        <span class="topic-tag">Herramientas IA</span>
+        <span class="topic-tag">Rol docente</span>
+        <span class="topic-tag">Ética</span>
+        <span class="topic-tag">Futuro educativo</span>
+        <span class="topic-tag">Inclusión</span>
+        <span class="topic-tag">Riesgos</span>
+        <span class="topic-tag">Colombia/LATAM</span>
+      </div>
+    </div>`;
+  addMsg(html, "bot");
+}
+
+// ── Core send logic ──────────────────────────────
+function handleSend(text) {
+  const msg = (text || input.value).trim();
+  if (!msg) return;
+  input.value = "";
+  input.style.height = "44px";
+  addMsg(msg, "user");
+
+  const typing = showTyping();
+  setTimeout(() => {
+    typing.remove();
+    const match = findAnswer(msg);
+    if (match) {
+      addMsg(match.a, "bot");
+    } else {
+      addMsg(`Lo siento, no tengo una respuesta específica para eso. 🤔<br><br>Puedes preguntarme sobre: <em>beneficios de la IA, herramientas educativas, rol docente, ética, aprendizaje adaptativo, gamificación, inclusión</em> o cualquier otro aspecto de la IA en la educación.`, "bot");
+    }
+    chat.scrollTop = chat.scrollHeight;
+  }, 700 + Math.random() * 400);
+}
+
+// ── Events ──────────────────────────────────────
+document.getElementById("send-btn").addEventListener("click", () => handleSend());
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    handleSend();
+  }
+});
+
+input.addEventListener("input", () => {
+  input.style.height = "44px";
+  input.style.height = Math.min(input.scrollHeight, 120) + "px";
+});
+
+// ── Init ─────────────────────────────────────────
+renderSuggestions();
+showWelcome();
+</script>
+</body>
+</html>

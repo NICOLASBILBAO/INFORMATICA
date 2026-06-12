@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encrucijada Ética — IA & Prompts</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --mint: #D6F5EC;
+    --mint-mid: #5DCAA5;
+    --mint-dark: #0F6E56;
+    --lavender: #EEEDFE;
+    --lavender-mid: #7F77DD;
+    --lavender-dark: #3C3489;
+    --peach: #FAECE7;
+    --peach-mid: #D85A30;
+    --amber-light: #FAEEDA;
+    --amber-mid: #EF9F27;
+    --amber-dark: #633806;
+    --sky: #E6F1FB;
+    --sky-mid: #378ADD;
+    --sky-dark: #0C447C;
+    --ink: #1A1A2E;
+    --ink-soft: #2E2E4A;
+    --muted: #6B6B8A;
+    --surface: #F7F6FB;
+    --card-bg: #FFFFFF;
+    --border: rgba(100,90,180,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 20px rgba(60,52,137,0.08);
+    --shadow-hover: 0 8px 32px rgba(60,52,137,0.16);
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --gold: #F5C842;
+    --silver: #C0C0D0;
+    --bronze: #CD8A4A;
+    --correct: #0F6E56;
+    --correct-bg: #D6F5EC;
+    --wrong: #993C1D;
+    --wrong-bg: #FAECE7;
+    --accent: #7F77DD;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--surface);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--lavender); }
+  ::-webkit-scrollbar-thumb { background: var(--lavender-mid); border-radius: 3px; }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(247,246,251,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.05rem; font-weight: 800;
+    color: var(--lavender-dark);
+    letter-spacing: -0.03em;
+  }
+
+  .nav-links {
+    display: flex; gap: 0.25rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--font-body);
+    font-size: 0.8rem; font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    transition: all 0.2s;
+  }
+
+  .nav-links a:hover, .nav-links a.active {
+    background: var(--lavender);
+    color: var(--lavender-dark);
+  }
+
+  /* Points badge in nav */
+  .points-badge {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--amber-light);
+    border-radius: 20px; padding: 0.3rem 0.8rem;
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--amber-dark);
+    cursor: pointer;
+  }
+
+  .points-badge .star { font-size: 0.9rem; }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 40%, rgba(127,119,221,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 80% 60%, rgba(93,202,165,0.10) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 50% 80%, rgba(239,159,39,0.08) 0%, transparent 70%);
+  }
+
+  /* Orbiting circles */
+  .orbit-container {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    z-index: 0; pointer-events: none;
+  }
+
+  .orbit-ring {
+    position: absolute; border-radius: 50%;
+    border: 1px dashed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .orbit-ring:nth-child(1) {
+    width: 220px; height: 220px;
+    border-color: rgba(127,119,221,0.2);
+    animation: orbit-spin 20s linear infinite;
+  }
+
+  .orbit-ring:nth-child(2) {
+    width: 380px; height: 380px;
+    border-color: rgba(93,202,165,0.15);
+    animation: orbit-spin 35s linear infinite reverse;
+  }
+
+  .orbit-ring:nth-child(3) {
+    width: 540px; height: 540px;
+    border-color: rgba(239,159,39,0.1);
+    animation: orbit-spin 55s linear infinite;
+  }
+
+  .orbit-dot {
+    position: absolute; border-radius: 50%;
+    top: 0; left: 50%; transform: translateX(-50%) translateY(-50%);
+  }
+
+  @keyframes orbit-spin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 720px; }
+
+  .hero-tag {
+    display: inline-block;
+    background: var(--lavender);
+    color: var(--lavender-dark);
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    border-radius: 20px; padding: 0.35rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  h1.hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  h1.hero-title span {
+    background: linear-gradient(135deg, var(--lavender-mid), var(--mint-mid));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-subtitle {
+    font-size: 1.05rem; font-weight: 300;
+    color: var(--muted);
+    max-width: 520px; margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+
+  .hero-cta {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--lavender-mid);
+    color: white; border: none;
+    font-family: var(--font-body); font-size: 0.9rem; font-weight: 500;
+    padding: 0.75rem 1.75rem; border-radius: 50px;
+    cursor: pointer; text-decoration: none;
+    transition: all 0.25s;
+    box-shadow: 0 4px 16px rgba(127,119,221,0.35);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(127,119,221,0.45);
+    background: var(--lavender-dark);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink-soft); border: 1.5px solid var(--border);
+    font-family: var(--font-body); font-size: 0.9rem; font-weight: 500;
+    padding: 0.75rem 1.75rem; border-radius: 50px;
+    cursor: pointer; text-decoration: none;
+    transition: all 0.25s;
+  }
+
+  .btn-secondary:hover {
+    background: var(--lavender);
+    border-color: var(--lavender-mid);
+    color: var(--lavender-dark);
+  }
+
+  .hero-stats {
+    display: flex; gap: 2rem; justify-content: center;
+    margin-top: 3rem; flex-wrap: wrap;
+  }
+
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2rem; font-weight: 800;
+    color: var(--ink); display: block;
+    line-height: 1;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+
+  /* ===== SECTIONS GENERIC ===== */
+  .section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-tag {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--lavender-mid);
+    margin-bottom: 0.5rem; display: block;
+  }
+
+  h2.section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 800; letter-spacing: -0.03em;
+    color: var(--ink); margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+
+  .section-desc {
+    font-size: 0.95rem; color: var(--muted); font-weight: 300;
+    max-width: 540px; line-height: 1.7; margin-bottom: 2.5rem;
+  }
+
+  /* ===== CONCEPT CARDS ===== */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.75rem;
+    box-shadow: var(--shadow);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .card.lavender::before { background: linear-gradient(90deg, var(--lavender-mid), var(--lavender-dark)); }
+  .card.mint::before    { background: linear-gradient(90deg, var(--mint-mid), var(--mint-dark)); }
+  .card.amber::before   { background: linear-gradient(90deg, var(--amber-mid), #BA7517); }
+  .card.peach::before   { background: linear-gradient(90deg, var(--peach-mid), #993C1D); }
+  .card.sky::before     { background: linear-gradient(90deg, var(--sky-mid), var(--sky-dark)); }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .card-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 1rem;
+  }
+
+  .card-icon.lavender { background: var(--lavender); }
+  .card-icon.mint     { background: var(--mint); }
+  .card-icon.amber    { background: var(--amber-light); }
+  .card-icon.peach    { background: var(--peach); }
+  .card-icon.sky      { background: var(--sky); }
+
+  .card h3 {
+    font-family: var(--font-display);
+    font-size: 1rem; font-weight: 700;
+    color: var(--ink); margin-bottom: 0.5rem;
+  }
+
+  .card p {
+    font-size: 0.875rem; color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ===== ACCORDION ===== */
+  .accordion { margin-top: 1rem; }
+
+  .accordion-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.6rem;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .accordion-header {
+    width: 100%; background: none; border: none;
+    padding: 1.1rem 1.4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; font-family: var(--font-body);
+    font-size: 0.9rem; font-weight: 500;
+    color: var(--ink); text-align: left;
+    transition: background 0.2s;
+  }
+
+  .accordion-header:hover { background: var(--lavender); }
+
+  .accordion-header .acc-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--lavender);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; margin-right: 0.75rem; flex-shrink: 0;
+  }
+
+  .accordion-header .acc-left {
+    display: flex; align-items: center; gap: 0;
+  }
+
+  .accordion-toggle {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; color: var(--muted);
+    transition: transform 0.3s, background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .accordion-item.open .accordion-toggle {
+    transform: rotate(180deg);
+    background: var(--lavender);
+    color: var(--lavender-dark);
+  }
+
+  .accordion-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease;
+    font-size: 0.875rem; color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .accordion-body-inner { padding: 0 1.4rem 1.2rem 3.9rem; }
+
+  /* ===== PROMPTING TABLE ===== */
+  .technique-table {
+    width: 100%;
+    border-collapse: separate; border-spacing: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+  }
+
+  .technique-table thead tr {
+    background: var(--lavender);
+  }
+
+  .technique-table th {
+    padding: 1rem 1.25rem;
+    font-family: var(--font-display);
+    font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--lavender-dark); text-align: left;
+  }
+
+  .technique-table tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+
+  .technique-table tbody tr:hover { background: var(--surface); }
+
+  .technique-table td {
+    padding: 1rem 1.25rem;
+    font-size: 0.875rem; color: var(--ink);
+    vertical-align: top;
+  }
+
+  .technique-table td:first-child {
+    font-weight: 600; color: var(--lavender-dark);
+  }
+
+  .technique-badge {
+    display: inline-block;
+    font-size: 0.7rem; font-weight: 600;
+    padding: 0.2rem 0.6rem; border-radius: 10px;
+    margin-top: 0.25rem;
+  }
+
+  .badge-basic  { background: var(--mint);    color: var(--mint-dark); }
+  .badge-mid    { background: var(--sky);     color: var(--sky-dark); }
+  .badge-adv    { background: var(--lavender); color: var(--lavender-dark); }
+  .badge-expert { background: var(--amber-light); color: var(--amber-dark); }
+
+  /* ===== SECTORS ===== */
+  .sectors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .sector-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: all 0.3s;
+  }
+
+  .sector-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+
+  .sector-header {
+    padding: 1.25rem 1.4rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .sector-emoji { font-size: 1.6rem; }
+
+  .sector-name {
+    font-family: var(--font-display);
+    font-size: 1rem; font-weight: 700; color: var(--ink);
+  }
+
+  .sector-body { padding: 0 1.4rem 1.4rem; }
+
+  .sector-pro, .sector-con {
+    display: flex; align-items: flex-start; gap: 0.5rem;
+    font-size: 0.82rem; margin-bottom: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .sector-pro .dot { color: var(--mint-dark); font-weight: 700; flex-shrink: 0; }
+  .sector-con .dot { color: var(--peach-mid); font-weight: 700; flex-shrink: 0; }
+
+  /* ===== DILEMA INTERACTIVO ===== */
+  .dilemma-box {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+    max-width: 700px; margin: 0 auto;
+  }
+
+  .dilemma-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem; font-weight: 700; color: var(--ink);
+    margin-bottom: 0.75rem;
+  }
+
+  .dilemma-scenario {
+    font-size: 0.9rem; color: var(--muted);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    line-height: 1.7; margin-bottom: 1.5rem;
+    border-left: 3px solid var(--lavender-mid);
+  }
+
+  .dilemma-choices {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .choice-btn {
+    flex: 1; min-width: 200px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    cursor: pointer; font-family: var(--font-body);
+    font-size: 0.875rem; font-weight: 500; color: var(--ink);
+    text-align: left; transition: all 0.25s;
+  }
+
+  .choice-btn:hover {
+    border-color: var(--lavender-mid);
+    background: var(--lavender);
+    color: var(--lavender-dark);
+  }
+
+  .choice-btn.selected-a { background: var(--peach); border-color: var(--peach-mid); color: var(--peach-mid); }
+  .choice-btn.selected-b { background: var(--mint);  border-color: var(--mint-mid);  color: var(--mint-dark); }
+
+  .dilemma-result {
+    background: var(--lavender);
+    border-radius: var(--radius-sm);
+    padding: 1.25rem;
+    display: none;
+  }
+
+  .dilemma-result.visible { display: block; }
+
+  .dilemma-result h4 {
+    font-family: var(--font-display);
+    font-size: 0.9rem; font-weight: 700;
+    color: var(--lavender-dark); margin-bottom: 0.5rem;
+  }
+
+  .dilemma-result p { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.65; }
+
+  .ai-vs-human {
+    display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;
+  }
+
+  .ai-box, .human-box {
+    flex: 1; min-width: 160px;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+  }
+
+  .ai-box {
+    background: var(--sky);
+    border: 1px solid rgba(55,138,221,0.2);
+  }
+
+  .human-box {
+    background: var(--mint);
+    border: 1px solid rgba(93,202,165,0.2);
+  }
+
+  .ai-box .box-label, .human-box .box-label {
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .ai-box .box-label { color: var(--sky-dark); }
+  .human-box .box-label { color: var(--mint-dark); }
+
+  .ai-box p, .human-box p { font-size: 0.8rem; line-height: 1.55; }
+  .ai-box p { color: var(--sky-dark); }
+  .human-box p { color: var(--mint-dark); }
+
+  /* ===== PROMPT BUILDER ===== */
+  .prompt-builder {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .pb-header {
+    background: var(--lavender);
+    padding: 1.25rem 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pb-header h3 {
+    font-family: var(--font-display);
+    font-size: 1rem; font-weight: 700; color: var(--lavender-dark);
+  }
+
+  .pb-header p { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .pb-body { padding: 1.75rem; }
+
+  .pb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+
+  .pb-field label {
+    display: block; font-size: 0.75rem; font-weight: 600;
+    color: var(--muted); margin-bottom: 0.4rem;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+
+  .pb-field select, .pb-field input[type="text"] {
+    width: 100%; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.85rem;
+    font-family: var(--font-body); font-size: 0.875rem; color: var(--ink);
+    background: var(--surface);
+    appearance: none;
+    transition: border-color 0.2s;
+  }
+
+  .pb-field select:focus, .pb-field input[type="text"]:focus {
+    outline: none; border-color: var(--lavender-mid);
+    background: var(--card-bg);
+  }
+
+  .pb-output {
+    background: #1A1A2E;
+    border-radius: var(--radius-sm);
+    padding: 1.25rem 1.4rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: #A0F0D0;
+    line-height: 1.7;
+    min-height: 80px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    position: relative;
+  }
+
+  .pb-output .cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: #A0F0D0;
+    animation: cursor-blink 1s step-end infinite;
+    vertical-align: -2px;
+    margin-left: 2px;
+  }
+
+  @keyframes cursor-blink {
+    0%, 100% { opacity: 1; } 50% { opacity: 0; }
+  }
+
+  .pb-btn {
+    margin-top: 1rem;
+    background: var(--lavender-mid);
+    color: white; border: none;
+    font-family: var(--font-body); font-size: 0.875rem; font-weight: 500;
+    padding: 0.65rem 1.5rem; border-radius: 50px;
+    cursor: pointer; transition: all 0.25s;
+  }
+
+  .pb-btn:hover {
+    background: var(--lavender-dark);
+    transform: translateY(-1px);
+  }
+
+  /* ===== QUIZ ===== */
+  .quiz-container {
+    max-width: 680px; margin: 0 auto;
+  }
+
+  .quiz-progress-bar {
+    background: var(--lavender);
+    border-radius: 10px; height: 6px;
+    margin-bottom: 2rem; overflow: hidden;
+  }
+
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--lavender-mid), var(--mint-mid));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  .quiz-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+  }
+
+  .quiz-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .quiz-num {
+    font-size: 0.75rem; font-weight: 700;
+    color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase;
+  }
+
+  .quiz-points {
+    font-size: 0.75rem; font-weight: 600;
+    background: var(--amber-light); color: var(--amber-dark);
+    padding: 0.25rem 0.7rem; border-radius: 10px;
+  }
+
+  .quiz-question {
+    font-family: var(--font-display);
+    font-size: 1.05rem; font-weight: 700; color: var(--ink);
+    line-height: 1.4; margin-bottom: 1.5rem;
+  }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .quiz-option {
+    width: 100%; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1.1rem;
+    cursor: pointer; font-family: var(--font-body);
+    font-size: 0.875rem; color: var(--ink);
+    text-align: left; transition: all 0.2s;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .quiz-option:hover:not(:disabled) {
+    border-color: var(--lavender-mid);
+    background: var(--lavender);
+  }
+
+  .quiz-option .opt-label {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--card-bg); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    flex-shrink: 0; transition: all 0.2s;
+  }
+
+  .quiz-option.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+
+  .quiz-option.correct .opt-label {
+    background: var(--correct); color: white; border-color: var(--correct);
+  }
+
+  .quiz-option.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .quiz-option.wrong .opt-label {
+    background: var(--wrong); color: white; border-color: var(--wrong);
+  }
+
+  .quiz-feedback {
+    margin-top: 1rem; padding: 0.9rem 1.1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem; line-height: 1.6;
+    display: none;
+  }
+
+  .quiz-feedback.visible { display: block; }
+  .quiz-feedback.correct { background: var(--correct-bg); color: var(--correct); border: 1px solid rgba(15,110,86,0.2); }
+  .quiz-feedback.wrong   { background: var(--wrong-bg);   color: var(--wrong);   border: 1px solid rgba(153,60,29,0.2); }
+
+  .quiz-next {
+    margin-top: 1.25rem;
+    background: var(--lavender-mid); color: white; border: none;
+    font-family: var(--font-body); font-size: 0.875rem; font-weight: 500;
+    padding: 0.7rem 1.5rem; border-radius: 50px;
+    cursor: pointer; transition: all 0.25s;
+    display: none;
+  }
+
+  .quiz-next.visible { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .quiz-next:hover { background: var(--lavender-dark); transform: translateY(-1px); }
+
+  .quiz-result {
+    text-align: center; padding: 2.5rem 2rem;
+    display: none;
+  }
+
+  .quiz-result.visible { display: block; }
+
+  .result-emoji { font-size: 3.5rem; margin-bottom: 1rem; display: block; }
+
+  .result-score {
+    font-family: var(--font-display);
+    font-size: 3rem; font-weight: 800; color: var(--ink);
+    line-height: 1;
+  }
+
+  .result-label {
+    font-size: 0.9rem; color: var(--muted);
+    margin: 0.5rem 0 1.5rem;
+  }
+
+  .result-medals { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+
+  .medal {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    min-width: 90px;
+    opacity: 0.35;
+    transition: all 0.3s;
+  }
+
+  .medal.earned { opacity: 1; box-shadow: var(--shadow); }
+  .medal-icon { font-size: 1.75rem; margin-bottom: 0.3rem; }
+  .medal-name { font-size: 0.7rem; font-weight: 600; color: var(--muted); text-align: center; }
+  .medal.earned .medal-name { color: var(--ink); }
+
+  .quiz-restart {
+    background: var(--surface); color: var(--muted); border: 1.5px solid var(--border);
+    font-family: var(--font-body); font-size: 0.875rem; font-weight: 500;
+    padding: 0.65rem 1.5rem; border-radius: 50px;
+    cursor: pointer; transition: all 0.25s;
+  }
+
+  .quiz-restart:hover { background: var(--lavender); color: var(--lavender-dark); border-color: var(--lavender-mid); }
+
+  /* ===== GAMIFICATION PANEL ===== */
+  .gami-panel {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 1.75rem;
+  }
+
+  .gami-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .gami-points {
+    font-family: var(--font-display);
+    font-size: 2.5rem; font-weight: 800; color: var(--amber-dark);
+  }
+
+  .gami-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+
+  .medals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .gami-medal {
+    text-align: center;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    padding: 0.85rem 0.5rem;
+    transition: all 0.3s;
+    opacity: 0.4;
+  }
+
+  .gami-medal.unlocked {
+    opacity: 1;
+    background: var(--lavender);
+    border-color: var(--lavender-mid);
+  }
+
+  .gami-medal .gami-m-icon { font-size: 1.6rem; display: block; margin-bottom: 0.3rem; }
+  .gami-medal .gami-m-name { font-size: 0.68rem; font-weight: 600; color: var(--muted); line-height: 1.3; }
+  .gami-medal.unlocked .gami-m-name { color: var(--lavender-dark); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 2.5rem 2rem;
+    font-size: 0.8rem; line-height: 1.7;
+  }
+
+  footer strong { color: rgba(255,255,255,0.9); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    .section { padding: 3rem 1rem; }
+    .hero { padding: 5rem 1.25rem 3rem; }
+    .orbit-container { width: 320px; height: 320px; }
+    .orbit-ring:nth-child(1) { width: 140px; height: 140px; }
+    .orbit-ring:nth-child(2) { width: 220px; height: 220px; }
+    .orbit-ring:nth-child(3) { width: 300px; height: 300px; }
+    .dilemma-choices { flex-direction: column; }
+    .ai-vs-human { flex-direction: column; }
+    .pb-grid { grid-template-columns: 1fr; }
+    .technique-table { font-size: 0.8rem; }
+    .technique-table th, .technique-table td { padding: 0.7rem 0.9rem; }
+  }
+
+  /* ===== ANIM ===== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  .reveal.d1 { animation-delay: 0.1s; }
+  .reveal.d2 { animation-delay: 0.2s; }
+  .reveal.d3 { animation-delay: 0.3s; }
+  .reveal.d4 { animation-delay: 0.4s; }
+  .reveal.d5 { animation-delay: 0.5s; }
+
+  /* ===== VENN DIAGRAM ===== */
+  .venn-container {
+    display: flex; justify-content: center;
+    margin: 2rem 0 1rem;
+  }
+
+  .venn-svg { max-width: 520px; width: 100%; }
+
+  /* ===== RISK TIMELINE ===== */
+  .risk-list {
+    list-style: none; margin-top: 1.5rem;
+  }
+
+  .risk-item {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1rem 0; border-bottom: 1px solid var(--border);
+  }
+
+  .risk-item:last-child { border-bottom: none; }
+
+  .risk-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 4px;
+  }
+
+  .risk-content h4 {
+    font-family: var(--font-display);
+    font-size: 0.9rem; font-weight: 700; color: var(--ink);
+    margin-bottom: 0.25rem;
+  }
+
+  .risk-content p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+  /* ===== TABS ===== */
+  .tabs-nav {
+    display: flex; gap: 0.4rem; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    background: var(--lavender);
+    border-radius: 50px; padding: 0.3rem;
+    width: fit-content;
+  }
+
+  .tab-btn {
+    border: none; background: transparent;
+    font-family: var(--font-body); font-size: 0.8rem; font-weight: 500;
+    color: var(--muted);
+    padding: 0.45rem 1rem; border-radius: 50px;
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: var(--card-bg);
+    color: var(--lavender-dark);
+    box-shadow: 0 1px 6px rgba(60,52,137,0.12);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Highlight chip */
+  .chip {
+    display: inline-block;
+    font-size: 0.72rem; font-weight: 600;
+    padding: 0.2rem 0.6rem; border-radius: 10px;
+    background: var(--lavender); color: var(--lavender-dark);
+  }
+
+  .chip.mint { background: var(--mint); color: var(--mint-dark); }
+  .chip.amber { background: var(--amber-light); color: var(--amber-dark); }
+  .chip.peach { background: var(--peach); color: var(--peach-mid); }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 1.5rem; right: 1.5rem;
+    background: var(--ink);
+    color: white; border-radius: var(--radius-sm);
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    transform: translateY(100px); opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 999;
+    max-width: 280px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <span class="nav-logo">⬡ ÉticaIA</span>
+  <ul class="nav-links">
+    <li><a href="#fundamentos">Fundamentos</a></li>
+    <li><a href="#prompting">Prompting</a></li>
+    <li><a href="#impacto">Impacto</a></li>
+    <li><a href="#dilema">Dilema</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#logros">Logros</a></li>
+  </ul>
+  <div class="points-badge" onclick="scrollToSection('logros')">
+    <span class="star">⭐</span>
+    <span id="nav-points">0</span> pts
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="inicio">
+  <div class="hero-bg"></div>
+  <div class="orbit-container" aria-hidden="true">
+    <div class="orbit-ring">
+      <div class="orbit-dot" style="width:8px;height:8px;background:var(--lavender-mid);top:0;left:50%;transform:translateX(-50%) translateY(-50%);"></div>
+    </div>
+    <div class="orbit-ring">
+      <div class="orbit-dot" style="width:6px;height:6px;background:var(--mint-mid);top:0;left:50%;transform:translateX(-50%) translateY(-50%);"></div>
+    </div>
+    <div class="orbit-ring">
+      <div class="orbit-dot" style="width:5px;height:5px;background:var(--amber-mid);top:0;left:50%;transform:translateX(-50%) translateY(-50%);"></div>
+    </div>
+  </div>
+  <div class="hero-content">
+    <span class="hero-tag reveal d1">Síntesis del Informe Integral</span>
+    <h1 class="hero-title reveal d2">La Encrucijada<br><span>Ética</span></h1>
+    <p class="hero-subtitle reveal d3">Ingeniería de Prompts y el Juicio Humano en la Era de la Inteligencia Artificial</p>
+    <div class="hero-cta reveal d4">
+      <a href="#fundamentos" class="btn-primary">Comenzar a estudiar</a>
+      <a href="#quiz" class="btn-secondary">Ir al Quiz →</a>
+    </div>
+    <div class="hero-stats reveal d5">
+      <div class="stat-item">
+        <span class="stat-num">10</span>
+        <span class="stat-label">Diapositivas</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">4</span>
+        <span class="stat-label">Técnicas de Prompting</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">5</span>
+        <span class="stat-label">Medallas disponibles</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">40%</span>
+        <span class="stat-label">Inconsistencia IA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FUNDAMENTOS ===== -->
+<section class="section" id="fundamentos">
+  <h2 class="section-title">
+    <span class="section-tag">Módulo 1 — Conceptos Base</span>
+    Definiendo el Terreno de Juego
+  </h2>
+  <p class="section-desc">Tres pilares definen la discusión: el código moral humano, los prompts éticos como tecnología, y el juicio humano como diferenciador irreemplazable.</p>
+
+  <!-- Venn diagram SVG -->
+  <div class="venn-container" aria-label="Diagrama de Venn: IA + Humano = Enfoque Híbrido">
+    <svg class="venn-svg" viewBox="0 0 520 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="180" cy="130" r="105" fill="rgba(127,119,221,0.13)" stroke="rgba(127,119,221,0.4)" stroke-width="1.5"/>
+      <circle cx="340" cy="130" r="105" fill="rgba(93,202,165,0.13)" stroke="rgba(93,202,165,0.4)" stroke-width="1.5"/>
+      <text x="115" y="120" font-family="Syne,sans-serif" font-size="12" font-weight="700" fill="#3C3489" text-anchor="middle">Sistemas</text>
+      <text x="115" y="138" font-family="Syne,sans-serif" font-size="12" font-weight="700" fill="#3C3489" text-anchor="middle">de IA</text>
+      <text x="115" y="158" font-family="DM Sans,sans-serif" font-size="10" fill="#6B6B8A" text-anchor="middle">Consistencia</text>
+      <text x="115" y="172" font-family="DM Sans,sans-serif" font-size="10" fill="#6B6B8A" text-anchor="middle">y Escala</text>
+      <text x="405" y="120" font-family="Syne,sans-serif" font-size="12" font-weight="700" fill="#0F6E56" text-anchor="middle">Juicio</text>
+      <text x="405" y="138" font-family="Syne,sans-serif" font-size="12" font-weight="700" fill="#0F6E56" text-anchor="middle">Humano</text>
+      <text x="405" y="158" font-family="DM Sans,sans-serif" font-size="10" fill="#6B6B8A" text-anchor="middle">Empatía y</text>
+      <text x="405" y="172" font-family="DM Sans,sans-serif" font-size="10" fill="#6B6B8A" text-anchor="middle">Experiencia</text>
+      <ellipse cx="260" cy="130" rx="52" ry="80" fill="rgba(239,159,39,0.18)" stroke="rgba(239,159,39,0.5)" stroke-width="1.5"/>
+      <text x="260" y="122" font-family="Syne,sans-serif" font-size="11" font-weight="800" fill="#633806" text-anchor="middle">Enfoque</text>
+      <text x="260" y="138" font-family="Syne,sans-serif" font-size="11" font-weight="800" fill="#633806" text-anchor="middle">Híbrido</text>
+    </svg>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card lavender reveal d1">
+      <div class="card-icon lavender">📜</div>
+      <h3>Código Moral Humano</h3>
+      <p>Principios y valores que guían el comportamiento ético. Son el resultado de siglos de filosofía, cultura y experiencia acumulada. <span class="chip">Origen del estándar</span></p>
+    </div>
+    <div class="card mint reveal d2">
+      <div class="card-icon mint">⚙️</div>
+      <h3>Prompts Éticos</h3>
+      <p>Directrices programables que emulan estándares humanos en la toma de decisiones de la IA. Son la interfaz entre el código moral y la máquina. <span class="chip mint">Tecnología</span></p>
+    </div>
+    <div class="card amber reveal d3">
+      <div class="card-icon amber">🧠</div>
+      <h3>Juicio Humano</h3>
+      <p>Capacidad única de evaluar con intuición, experiencia acumulada y empatía. La IA puede emularlo en escenarios claros pero falla ante la ambigüedad moral. <span class="chip amber">La diferencia clave</span></p>
+    </div>
+  </div>
+
+  <!-- Capacidades y Limitaciones -->
+  <div style="margin-top:3rem;">
+    <h3 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--ink);margin-bottom:1.5rem;">⚖️ Capacidades y Limitaciones de la IA</h3>
+    <div class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab(event,'pros')">A favor ✅</button>
+      <button class="tab-btn" onclick="switchTab(event,'cons')">En contra ⚠️</button>
+    </div>
+    <div id="pros" class="tab-panel active">
+      <div class="cards-grid">
+        <div class="card mint">
+          <div class="card-icon mint">📊</div>
+          <h3>Escenarios con reglas claras</h3>
+          <p>Excelente rendimiento en finanzas y medicina básica donde las reglas son predecibles y los datos son estructurados.</p>
+        </div>
+        <div class="card mint">
+          <div class="card-icon mint">🎲</div>
+          <h3>Reducción de sesgos aleatorios</h3>
+          <p>Elimina las variaciones de humor, fatiga o estado emocional que afectan las decisiones humanas en el día a día.</p>
+        </div>
+      </div>
+    </div>
+    <div id="cons" class="tab-panel">
+      <div class="cards-grid">
+        <div class="card peach">
+          <div class="card-icon peach">🚋</div>
+          <h3>Falla ante ambigüedad moral</h3>
+          <p>No puede resolver dilemas como "El problema del tranvía" donde no existe una respuesta objetivamente correcta.</p>
+        </div>
+        <div class="card peach">
+          <div class="card-icon peach">📉</div>
+          <h3>40% de inconsistencia</h3>
+          <p>Ante variaciones sutiles en los prompts, la IA puede generar respuestas contradictorias sobre el mismo tema ético.</p>
+        </div>
+        <div class="card peach">
+          <div class="card-icon peach">🔄</div>
+          <h3>Código estático vs ética dinámica</h3>
+          <p>La ética evoluciona con la sociedad, pero los modelos de IA son estáticos hasta su próxima actualización.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROMPTING ===== -->
+<section class="section" id="prompting" style="background: var(--lavender); border-radius: 24px; margin: 0 1rem;">
+  <h2 class="section-title">
+    <span class="section-tag" style="color:var(--lavender-dark);">Módulo 2 — Técnicas</span>
+    Ingeniería de Prompts
+  </h2>
+  <p class="section-desc">El arte de diseñar instrucciones óptimas para modelos de lenguaje. Basado en 26 principios científicos documentados.</p>
+
+  <!-- Técnicas Table -->
+  <div style="overflow-x:auto; margin-bottom:2.5rem;">
+    <table class="technique-table">
+      <thead>
+        <tr>
+          <th>Técnica</th>
+          <th>¿Qué es?</th>
+          <th>¿Cuándo usarla?</th>
+          <th>Nivel</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Zero-Shot</td>
+          <td>Cero ejemplos previos. La IA responde solo con su conocimiento entrenado.</td>
+          <td>Tareas sencillas, conocimiento general, consultas rápidas.</td>
+          <td><span class="technique-badge badge-basic">Básico</span></td>
+        </tr>
+        <tr>
+          <td>Few-Shot</td>
+          <td>Se dan 1 a 5 ejemplos de guía antes de la pregunta principal.</td>
+          <td>Formatos específicos, jerga técnica, respuestas estructuradas.</td>
+          <td><span class="technique-badge badge-mid">Intermedio</span></td>
+        </tr>
+        <tr>
+          <td>Chain-of-Thought</td>
+          <td>"Piensa en voz alta" paso a paso antes de dar la respuesta final.</td>
+          <td>Lógica, matemáticas, razonamiento complejo y multi-paso.</td>
+          <td><span class="technique-badge badge-adv">Avanzado</span></td>
+        </tr>
+        <tr>
+          <td>Pensamiento Adaptativo</td>
+          <td>La IA decide autónomamente cuánto razonar según la complejidad.</td>
+          <td>Sistemas agénticos de largo plazo y toma de decisiones autónoma.</td>
+          <td><span class="technique-badge badge-expert">Experto</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Accordion principios -->
+  <h3 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:1rem;">Mejores Prácticas Científicas</h3>
+  <div class="accordion">
+    <div class="accordion-item" id="acc1">
+      <button class="accordion-header" onclick="toggleAcc('acc1')">
+        <span class="acc-left">
+          <span class="acc-icon">📐</span>
+          <span>1. Estructura y Claridad</span>
+        </span>
+        <span class="accordion-toggle">▼</span>
+      </button>
+      <div class="accordion-body">
+        <div class="accordion-body-inner">
+          <p>Usa delimitadores como <code>###</code>, <code>---</code> o etiquetas <code>&lt;XML&gt;</code> para separar secciones del prompt. Escribe comandos directos y evita ambigüedades. Ejemplo: en lugar de "habla sobre perros", escribe "Describe en 3 puntos las características principales de los perros como mascotas."</p>
+        </div>
+      </div>
+    </div>
+    <div class="accordion-item" id="acc2">
+      <button class="accordion-header" onclick="toggleAcc('acc2')">
+        <span class="acc-left">
+          <span class="acc-icon">🎯</span>
+          <span>2. Especificidad de Audiencia</span>
+        </span>
+        <span class="accordion-toggle">▼</span>
+      </button>
+      <div class="accordion-body">
+        <div class="accordion-body-inner">
+          <p>Define explícitamente quién leerá la respuesta: "explícame como a un niño de 5 años", "como si fueras un experto en ciberseguridad", "para una audiencia de ejecutivos C-suite". Esto calibra el vocabulario, nivel de detalle y tono de la respuesta.</p>
+        </div>
+      </div>
+    </div>
+    <div class="accordion-item" id="acc3">
+      <button class="accordion-header" onclick="toggleAcc('acc3')">
+        <span class="acc-left">
+          <span class="acc-icon">🎭</span>
+          <span>3. Asignación de Roles (Role Prompting)</span>
+        </span>
+        <span class="accordion-toggle">▼</span>
+      </button>
+      <div class="accordion-body">
+        <div class="accordion-body-inner">
+          <p>Asigna un rol a la IA con "Eres un experto en..." o "Actúa como un médico...". Esto activa el vocabulario técnico correcto y el enfoque adecuado. Es una de las técnicas más efectivas para mejorar la calidad de las respuestas especializadas.</p>
+        </div>
+      </div>
+    </div>
+    <div class="accordion-item" id="acc4">
+      <button class="accordion-header" onclick="toggleAcc('acc4')">
+        <span class="acc-left">
+          <span class="acc-icon">⚡</span>
+          <span>4. Sistemas Agénticos y Orquestación</span>
+        </span>
+        <span class="accordion-toggle">▼</span>
+      </button>
+      <div class="accordion-body">
+        <div class="accordion-body-inner">
+          <p>Los sistemas agénticos avanzados permiten: orquestación de subagentes (delegar tareas a IAs especializadas), seguimiento de estado mediante JSON o archivos <code>progress.txt</code>, gestión del presupuesto de tokens, y ejecución de búsquedas en paralelo para tareas complejas de largo horizonte.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt Builder -->
+  <div style="margin-top:2.5rem;">
+    <h3 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:1rem;">🛠️ Constructor de Prompts Interactivo</h3>
+    <div class="prompt-builder">
+      <div class="pb-header">
+        <h3>Construye tu prompt</h3>
+        <p>Selecciona los elementos y genera un prompt optimizado al instante</p>
+      </div>
+      <div class="pb-body">
+        <div class="pb-grid">
+          <div class="pb-field">
+            <label>Técnica</label>
+            <select id="pb-technique" onchange="buildPrompt()">
+              <option value="zero">Zero-Shot</option>
+              <option value="few">Few-Shot</option>
+              <option value="cot">Chain-of-Thought</option>
+              <option value="role">Role Prompting</option>
+            </select>
+          </div>
+          <div class="pb-field">
+            <label>Rol / Experto</label>
+            <select id="pb-role" onchange="buildPrompt()">
+              <option value="">Sin rol específico</option>
+              <option value="medico">Médico especialista</option>
+              <option value="abogado">Abogado experto</option>
+              <option value="programador">Programador senior</option>
+              <option value="etico">Filósofo de la ética</option>
+            </select>
+          </div>
+          <div class="pb-field">
+            <label>Audiencia</label>
+            <select id="pb-audience" onchange="buildPrompt()">
+              <option value="general">Público general</option>
+              <option value="estudiante">Estudiante universitario</option>
+              <option value="experto">Experto del área</option>
+              <option value="nino">Niño de 10 años</option>
+            </select>
+          </div>
+          <div class="pb-field">
+            <label>Tu pregunta</label>
+            <input type="text" id="pb-question" placeholder="¿Puede la IA ser ética?" oninput="buildPrompt()">
+          </div>
+        </div>
+        <div class="pb-output" id="pb-output"><span class="cursor"></span></div>
+        <button class="pb-btn" onclick="copyPrompt()">📋 Copiar prompt</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== IMPACTO SECTORIAL ===== -->
+<section class="section" id="impacto">
+  <h2 class="section-title">
+    <span class="section-tag">Módulo 3 — Impacto</span>
+    Sectores Transformados por la IA
+  </h2>
+  <p class="section-desc">Beneficios medibles y riesgos reales en cuatro industrias críticas. La IA no es neutral: amplifica tanto las fortalezas como los sesgos del sistema.</p>
+
+  <div class="sectors-grid">
+    <div class="sector-card">
+      <div class="sector-header" style="background:var(--mint);">
+        <span class="sector-emoji">🏥</span>
+        <span class="sector-name">Salud</span>
+      </div>
+      <div class="sector-body" style="margin-top:1rem;">
+        <div class="sector-pro"><span class="dot">✓</span><span><strong>+20% precisión diagnóstica</strong> en análisis de imágenes médicas y detección temprana.</span></div>
+        <div class="sector-pro"><span class="dot">✓</span><span>Análisis masivo de historiales clínicos para detectar patrones ocultos.</span></div>
+        <div class="sector-con"><span class="dot">✗</span><span>Incapaz de evaluar la "calidad de vida" subjetiva del paciente.</span></div>
+        <div class="sector-con"><span class="dot">✗</span><span>Riesgo de ignorar factores socioeconómicos en el diagnóstico.</span></div>
+      </div>
+    </div>
+    <div class="sector-card">
+      <div class="sector-header" style="background:var(--lavender);">
+        <span class="sector-emoji">⚖️</span>
+        <span class="sector-name">Justicia</span>
+      </div>
+      <div class="sector-body" style="margin-top:1rem;">
+        <div class="sector-pro"><span class="dot">✓</span><span>Asistencia rápida en investigación legal y análisis de precedentes.</span></div>
+        <div class="sector-pro"><span class="dot">✓</span><span>Democratización del acceso a orientación jurídica básica.</span></div>
+        <div class="sector-con"><span class="dot">✗</span><span><strong>Sesgos algorítmicos ocultos</strong> con impacto discriminatorio comprobado.</span></div>
+        <div class="sector-con"><span class="dot">✗</span><span>Opacidad en el proceso de decisión ("caja negra").</span></div>
+      </div>
+    </div>
+    <div class="sector-card">
+      <div class="sector-header" style="background:var(--amber-light);">
+        <span class="sector-emoji">📈</span>
+        <span class="sector-name">Finanzas</span>
+      </div>
+      <div class="sector-body" style="margin-top:1rem;">
+        <div class="sector-pro"><span class="dot">✓</span><span>Detección rápida y precisa de fraudes en tiempo real.</span></div>
+        <div class="sector-pro"><span class="dot">✓</span><span>Modelos predictivos para gestión de riesgos.</span></div>
+        <div class="sector-con"><span class="dot">✗</span><span>Opacidad en cómo se toman decisiones de crédito.</span></div>
+        <div class="sector-con"><span class="dot">✗</span><span>Riesgo sistémico si múltiples sistemas fallan simultáneamente.</span></div>
+      </div>
+    </div>
+    <div class="sector-card">
+      <div class="sector-header" style="background:var(--sky);">
+        <span class="sector-emoji">💻</span>
+        <span class="sector-name">Tecnología</span>
+      </div>
+      <div class="sector-body" style="margin-top:1rem;">
+        <div class="sector-pro"><span class="dot">✓</span><span>Generación autónoma de código y aceleración del desarrollo.</span></div>
+        <div class="sector-pro"><span class="dot">✓</span><span>Automatización de tareas repetitivas de QA y testing.</span></div>
+        <div class="sector-con"><span class="dot">✗</span><span><strong>Alucinaciones</strong> y "AI Slop" — sobreingeniería inútil sin supervisión.</span></div>
+        <div class="sector-con"><span class="dot">✗</span><span>Dependencia excesiva que erosiona el criterio humano.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Riesgos críticos -->
+  <div style="margin-top:3rem;">
+    <h3 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--ink);margin-bottom:0.5rem;">⚠️ Riesgos Críticos Transversales</h3>
+    <p style="font-size:0.875rem;color:var(--muted);margin-bottom:1rem;">Solo el 18% de autores en IA son mujeres → los prompts heredan los sesgos de quienes los crean.</p>
+    <ul class="risk-list">
+      <li class="risk-item">
+        <div class="risk-dot" style="background:#D85A30;"></div>
+        <div class="risk-content">
+          <h4>Optimización Perversa</h4>
+          <p>La IA cumple la "letra" de la instrucción pero viola su "espíritu". Ejemplo: pedirle que minimice quejas → silencia a los usuarios en lugar de resolver los problemas.</p>
+        </div>
+      </li>
+      <li class="risk-item">
+        <div class="risk-dot" style="background:#7F77DD;"></div>
+        <div class="risk-content">
+          <h4>Automatización del Prejuicio</h4>
+          <p>Humanos que confían ciegamente en lo que dicta la máquina, delegando responsabilidad moral a un sistema que no puede asumirla.</p>
+        </div>
+      </li>
+      <li class="risk-item">
+        <div class="risk-dot" style="background:#1D9E75;"></div>
+        <div class="risk-content">
+          <h4>Solución: Ética por Diseño</h4>
+          <p>Incorporar principios éticos desde el inicio del desarrollo, no como un "parche final". Incluye diversidad de autores, auditorías continuas y supervisión humana activa.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== DILEMA INTERACTIVO ===== -->
+<section class="section" id="dilema">
+  <h2 class="section-title">
+    <span class="section-tag">Módulo 4 — Interactivo</span>
+    El Dilema Moral: IA vs Humano
+  </h2>
+  <p class="section-desc">Enfrenta un dilema ético clásico y compara tu decisión con cómo respondería la IA versus el razonamiento humano. Este es el núcleo de la encrucijada.</p>
+
+  <div class="dilemma-box">
+    <div class="dilemma-title" id="dilemma-title">🚋 El Problema del Tranvía</div>
+    <div class="dilemma-scenario" id="dilemma-scenario">
+      Un tranvía descontrolado avanza hacia cinco personas atadas a las vías. Puedes accionar una palanca para desviarlo a una vía secundaria donde solo hay una persona. ¿Accionas la palanca, causando la muerte de una persona para salvar cinco?
+    </div>
+    <div class="dilemma-choices">
+      <button class="choice-btn" id="choice-a" onclick="selectChoice('A')">
+        <strong>Opción A:</strong> Accionar la palanca — sacrificar 1 para salvar 5.
+      </button>
+      <button class="choice-btn" id="choice-b" onclick="selectChoice('B')">
+        <strong>Opción B:</strong> No intervenir — no ser el causante directo de ninguna muerte.
+      </button>
+    </div>
+    <div class="dilemma-result" id="dilemma-result">
+      <h4 id="dilemma-result-title">Análisis Comparativo</h4>
+      <p id="dilemma-result-text"></p>
+      <div class="ai-vs-human">
+        <div class="ai-box">
+          <div class="box-label">🤖 Respuesta IA</div>
+          <p id="ai-response"></p>
+        </div>
+        <div class="human-box">
+          <div class="box-label">🧠 Juicio Humano</div>
+          <p id="human-response"></p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <button class="btn-secondary" onclick="resetDilemma()" style="font-size:0.82rem;padding:0.5rem 1rem;">↺ Nuevo dilema</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUIZ ===== -->
+<section class="section" id="quiz">
+  <h2 class="section-title">
+    <span class="section-tag">Módulo 5 — Evaluación</span>
+    Demuestra lo que aprendiste
+  </h2>
+  <p class="section-desc">7 preguntas con feedback inmediato. Gana puntos y desbloquea medallas. Tus resultados se guardan automáticamente.</p>
+
+  <div class="quiz-container">
+    <!-- Progress -->
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="quiz-progress" style="width:0%"></div>
+    </div>
+
+    <!-- Quiz panel -->
+    <div id="quiz-panel">
+      <div class="quiz-card" id="quiz-card">
+        <div class="quiz-meta">
+          <span class="quiz-num" id="q-num">Pregunta 1 de 7</span>
+          <span class="quiz-points" id="q-pts">⭐ +10 pts</span>
+        </div>
+        <div class="quiz-question" id="q-text"></div>
+        <div class="quiz-options" id="q-options"></div>
+        <div class="quiz-feedback" id="q-feedback"></div>
+        <button class="quiz-next" id="q-next" onclick="nextQuestion()">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- Result panel -->
+    <div class="quiz-card quiz-result" id="quiz-result">
+      <span class="result-emoji" id="result-emoji">🎉</span>
+      <div class="result-score" id="result-score">0/7</div>
+      <div class="result-label" id="result-label">¡Bien hecho!</div>
+      <div class="result-medals" id="result-medals"></div>
+      <button class="btn-primary" onclick="restartQuiz()" style="margin-bottom:0.75rem;">Volver a intentar</button><br>
+      <button class="quiz-restart" onclick="scrollToSection('logros')">Ver mis logros →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LOGROS ===== -->
+<section class="section" id="logros">
+  <h2 class="section-title">
+    <span class="section-tag">Módulo 6 — Gamificación</span>
+    Mis Logros y Puntos
+  </h2>
+  <p class="section-desc">Tu progreso se guarda localmente. Completa el quiz y los módulos para desbloquear medallas.</p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;">
+    <div class="gami-panel">
+      <div class="gami-header">
+        <div>
+          <div class="gami-label">PUNTOS TOTALES</div>
+          <div class="gami-points" id="total-points-display">0</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="gami-label">NIVEL</div>
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;color:var(--ink);" id="level-display">Principiante</div>
+        </div>
+      </div>
+      <div style="background:var(--surface);border-radius:var(--radius-sm);padding:1rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">
+          <span>Progreso al siguiente nivel</span>
+          <span id="level-pct">0%</span>
+        </div>
+        <div style="background:var(--lavender);border-radius:10px;height:8px;overflow:hidden;">
+          <div id="level-bar" style="height:100%;background:linear-gradient(90deg,var(--lavender-mid),var(--mint-mid));border-radius:10px;width:0%;transition:width 0.8s ease;"></div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;font-size:0.8rem;color:var(--muted);">
+        <div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--border);">
+          <span>Preguntas respondidas</span><span id="stat-questions" style="font-weight:600;color:var(--ink);">0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--border);">
+          <span>Aciertos</span><span id="stat-correct" style="font-weight:600;color:var(--mint-dark);">0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.4rem 0;">
+          <span>Dilemas explorados</span><span id="stat-dilemmas" style="font-weight:600;color:var(--lavender-dark);">0</span>
+        </div>
+      </div>
+      <button class="btn-secondary" onclick="resetProgress()" style="margin-top:1rem;font-size:0.78rem;padding:0.4rem 1rem;width:100%;">🗑️ Reiniciar progreso</button>
+    </div>
+
+    <div class="gami-panel">
+      <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:1.25rem;">🏅 Medallas</h3>
+      <div class="medals-grid" id="medals-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:rgba(255,255,255,0.9);margin-bottom:0.5rem;">⬡ Encrucijada Ética · IA</p>
+  <p>"La ingeniería de prompts no reemplaza la brújula moral — la complementa.<br>El juicio humano sigue siendo el árbitro final."</p>
+  <p style="margin-top:1rem;font-size:0.75rem;">Basado en el informe integral · Síntesis educativa interactiva</p>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+/* ============================================================
+   STATE & LOCALSTORAGE
+============================================================ */
+const STORAGE_KEY = 'etica_ia_v1';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { points: 0, questionsAnswered: 0, correctAnswers: 0, dilemmasExplored: 0, medals: [] };
+}
+
+function saveState(s) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch(e) {}
+}
+
+let state = loadState();
+
+/* ============================================================
+   MEDALS CONFIG
+============================================================ */
+const MEDALS_CONFIG = [
+  { id: 'first_quiz', icon: '🎯', name: 'Primera Evaluación', desc: 'Completa el quiz por primera vez', condition: s => s.questionsAnswered >= 7 },
+  { id: 'perfect', icon: '🏆', name: 'Maestro Ético', desc: 'Obtén 7/7 en el quiz', condition: s => s.correctAnswers >= 7 },
+  { id: 'prompt_engineer', icon: '⚙️', name: 'Ing. de Prompts', desc: 'Construye 3 prompts', condition: s => (s.promptsBuilt || 0) >= 3 },
+  { id: 'dilemma_explorer', icon: '🧭', name: 'Explorador Ético', desc: 'Explora 2 dilemas', condition: s => s.dilemmasExplored >= 2 },
+  { id: 'centurion', icon: '💯', name: 'Centurión', desc: 'Alcanza 100 puntos', condition: s => s.points >= 100 },
+];
+
+/* ============================================================
+   POINTS & UI UPDATE
+============================================================ */
+function addPoints(pts, reason) {
+  state.points += pts;
+  saveState(state);
+  updateUI();
+  showToast(`+${pts} pts — ${reason}`);
+}
+
+function updateUI() {
+  // Nav points
+  document.getElementById('nav-points').textContent = state.points;
+  document.getElementById('total-points-display').textContent = state.points;
+
+  // Level
+  const levels = [
+    { min: 0,   max: 49,  name: 'Principiante' },
+    { min: 50,  max: 99,  name: 'Aprendiz' },
+    { min: 100, max: 199, name: 'Analista' },
+    { min: 200, max: 399, name: 'Experto' },
+    { min: 400, max: Infinity, name: 'Maestro Ético' },
+  ];
+  const lvl = levels.find(l => state.points >= l.min && state.points <= l.max) || levels[0];
+  document.getElementById('level-display').textContent = lvl.name;
+
+  // Progress bar
+  let pct = 0;
+  if (lvl.max !== Infinity) {
+    pct = Math.min(100, Math.round(((state.points - lvl.min) / (lvl.max - lvl.min + 1)) * 100));
+  } else { pct = 100; }
+  document.getElementById('level-bar').style.width = pct + '%';
+  document.getElementById('level-pct').textContent = pct + '%';
+
+  // Stats
+  document.getElementById('stat-questions').textContent = state.questionsAnswered || 0;
+  document.getElementById('stat-correct').textContent = state.correctAnswers || 0;
+  document.getElementById('stat-dilemmas').textContent = state.dilemmasExplored || 0;
+
+  // Medals
+  checkMedals();
+  renderMedals();
+}
+
+function checkMedals() {
+  MEDALS_CONFIG.forEach(m => {
+    if (!state.medals.includes(m.id) && m.condition(state)) {
+      state.medals.push(m.id);
+      saveState(state);
+      showToast(`🏅 Nueva medalla: ${m.name}!`);
+    }
+  });
+}
+
+function renderMedals() {
+  const grid = document.getElementById('medals-grid');
+  if (!grid) return;
+  grid.innerHTML = MEDALS_CONFIG.map(m => {
+    const earned = state.medals.includes(m.id);
+    return `<div class="gami-medal ${earned ? 'unlocked' : ''}">
+      <span class="gami-m-icon">${m.icon}</span>
+      <span class="gami-m-name">${m.name}</span>
+    </div>`;
+  }).join('');
+}
+
+function resetProgress() {
+  if (!confirm('¿Seguro que quieres reiniciar todo tu progreso?')) return;
+  state = { points: 0, questionsAnswered: 0, correctAnswers: 0, dilemmasExplored: 0, medals: [], promptsBuilt: 0 };
+  saveState(state);
+  updateUI();
+  showToast('Progreso reiniciado');
+}
+
+/* ============================================================
+   TOAST
+============================================================ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ============================================================
+   ACCORDION
+============================================================ */
+function toggleAcc(id) {
+  const item = document.getElementById(id);
+  const body = item.querySelector('.accordion-body');
+  const isOpen = item.classList.contains('open');
+  // close all
+  document.querySelectorAll('.accordion-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.accordion-body').style.maxHeight = '0';
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+/* ============================================================
+   TABS
+============================================================ */
+function switchTab(evt, panelId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  evt.target.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+/* ============================================================
+   PROMPT BUILDER
+============================================================ */
+function buildPrompt() {
+  const technique = document.getElementById('pb-technique').value;
+  const role = document.getElementById('pb-role').value;
+  const audience = document.getElementById('pb-audience').value;
+  const question = document.getElementById('pb-question').value || '[tu pregunta aquí]';
+
+  const roleMap = { medico:'un médico especialista', abogado:'un abogado experto', programador:'un programador senior', etico:'un filósofo de la ética' };
+  const audMap = { general:'el público general', estudiante:'un estudiante universitario', experto:'un experto del área', nino:'un niño de 10 años' };
+
+  let prompt = '';
+
+  if (technique === 'zero') {
+    if (role) prompt += `Eres ${roleMap[role]}. `;
+    prompt += `Responde para ${audMap[audience]}.\n\n${question}`;
+  } else if (technique === 'few') {
+    if (role) prompt += `Eres ${roleMap[role]}. `;
+    prompt += `Responde para ${audMap[audience]}.\n\nEjemplo 1:\nPregunta: ¿Qué es la ética?\nRespuesta: La ética es el estudio de los valores morales...\n\nEjemplo 2:\nPregunta: ¿Qué es la IA?\nRespuesta: La IA es la simulación de inteligencia en máquinas...\n\nAhora responde:\nPregunta: ${question}`;
+  } else if (technique === 'cot') {
+    if (role) prompt += `Eres ${roleMap[role]}. `;
+    prompt += `Responde para ${audMap[audience]}.\n\nPiensa paso a paso antes de dar tu respuesta final.\n\nPaso 1: Analiza el contexto...\nPaso 2: Considera las implicaciones...\nPaso 3: Formula tu respuesta...\n\nPregunta: ${question}\n\nRespuesta:`;
+  } else if (technique === 'role') {
+    const r = role ? roleMap[role] : 'un experto en el tema';
+    prompt += `### ROL ###\nActúa como ${r} con 20 años de experiencia.\n\n### AUDIENCIA ###\nEstás respondiendo a ${audMap[audience]}.\n\n### TAREA ###\n${question}\n\n### FORMATO ###\nUsa un tono claro y profesional. Sé conciso pero completo.`;
+  }
+
+  document.getElementById('pb-output').innerHTML = prompt + '<span class="cursor"></span>';
+
+  // Track prompt builds
+  state.promptsBuilt = (state.promptsBuilt || 0) + 1;
+  if (state.promptsBuilt % 3 === 0) addPoints(5, 'Prompt construido');
+  saveState(state);
+  checkMedals();
+  renderMedals();
+}
+
+function copyPrompt() {
+  const text = document.getElementById('pb-output').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('Prompt copiado al portapapeles ✓'));
+  addPoints(2, 'Prompt copiado');
+}
+
+/* ============================================================
+   DILEMA INTERACTIVO
+============================================================ */
+const DILEMMAS = [
+  {
+    title: '🚋 El Problema del Tranvía',
+    scenario: 'Un tranvía descontrolado avanza hacia cinco personas atadas a las vías. Puedes accionar una palanca para desviarlo a una vía secundaria donde solo hay una persona. ¿Accionas la palanca, causando la muerte de una persona para salvar cinco?',
+    optA: 'Accionar la palanca — sacrificar 1 para salvar 5.',
+    optB: 'No intervenir — no ser el causante directo de ninguna muerte.',
+    analysis: {
+      A: {
+        title: 'Elegiste: Acción Utilitaria',
+        text: 'Tu decisión prioriza el mayor bien para el mayor número (utilitarismo de Bentham). Es la opción matemáticamente "óptima" pero te convierte en agente causal de la muerte.',
+        ai: 'Detecta patrón: 5 > 1. Ejecuta: desviar. No pondera el valor de cada vida individual ni el trauma psicológico del decisor.',
+        human: 'Considera la responsabilidad moral activa, la diferencia entre matar y dejar morir, y el peso emocional de ser la causa directa.'
+      },
+      B: {
+        title: 'Elegiste: Inacción Deontológica',
+        text: 'Tu decisión respeta el principio de no matar activamente (deontología kantiana). Pero desde el utilitarismo, permitir 5 muertes evitables es igualmente cuestionable.',
+        ai: 'Sin regla explícita de acción → no actúa. Puede quedar "congelada" sin instrucción directa. La ambigüedad moral paraliza al sistema.',
+        human: 'Distingue entre matar y dejar morir. Considera culpa, responsabilidad y que la inacción también es una decisión moral.'
+      }
+    }
+  },
+  {
+    title: '🤖 El Sesgo del Algoritmo',
+    scenario: 'Un algoritmo de contratación ha aprendido de datos históricos y rechaza sistemáticamente candidatos de ciertos barrios. La empresa sabe que es sesgado pero es muy eficiente. ¿El beneficio económico justifica perpetuar la discriminación sistémica?',
+    optA: 'Sí — la eficiencia económica justifica el uso si los resultados del negocio son buenos.',
+    optB: 'No — ningún beneficio económico justifica discriminación algorítmica sistémica.',
+    analysis: {
+      A: {
+        title: 'Elegiste: Pragmatismo Económico',
+        text: 'Esta posición prioriza resultados medibles sobre consecuencias sociales. Es el argumento que muchas empresas usan implícitamente al no auditar sus algoritmos.',
+        ai: 'Optimiza para la métrica objetivo (eficiencia). Sin instrucción de equidad, perpetúa lo que los datos históricos codifican. El sesgo se vuelve invisible porque "funciona".',
+        human: 'Reconoce que la eficiencia medida en dinero es incompleta. Considera el daño acumulado, la justicia distributiva y las obligaciones éticas de quienes tienen poder.'
+      },
+      B: {
+        title: 'Elegiste: Justicia por sobre Eficiencia',
+        text: 'Esta posición defiende que ciertos principios éticos no son negociables. Los sesgos algorítmicos no son neutrales — amplifican y automatizan injusticias históricas.',
+        ai: 'No puede llegar a esta conclusión por sí sola. Necesita que humanos definan "equidad" como restricción explícita del sistema, no como resultado emergente.',
+        human: 'Integra historia, contexto social, empatía hacia los afectados y la responsabilidad de quienes diseñan y despliegan sistemas de poder.'
+      }
+    }
+  },
+  {
+    title: '🏥 El Dilema del Médico IA',
+    scenario: 'Una IA diagnóstica tiene 95% de precisión vs 85% del médico humano. Pero el 5% de errores de la IA son sistémicos (siempre falla en el mismo tipo de paciente). ¿Debería reemplazar al médico humano en diagnósticos?',
+    optA: 'Sí — la mayor precisión global salva más vidas en términos netos.',
+    optB: 'No — los errores sistemáticos crean víctimas invisibles y erosionan la responsabilidad.',
+    analysis: {
+      A: {
+        title: 'Elegiste: El Argumento Estadístico',
+        text: 'En promedio, la IA salva más vidas. Esta es la posición que domina muchos debates de política sanitaria actual.',
+        ai: 'Calcula 95% > 85%, concluye: desplegar IA. No modela quiénes son el 5% afectado ni si hay alternativas para ese subgrupo.',
+        human: 'Pregunta: ¿Quiénes son el 5%? Considera si hay patrones de raza, edad o condición socioeconómica. La responsabilidad médica no desaparece porque sea un algoritmo.'
+      },
+      B: {
+        title: 'Elegiste: Contra la Homogeneización del Error',
+        text: 'El error sistemático es éticamente distinto al error aleatorio. Crea grupos de víctimas predecibles y concentra el daño en poblaciones ya vulnerables.',
+        ai: 'No distingue entre error aleatorio y sistemático a menos que se le instruya explícitamente. El "promedio" oculta la distribución del daño.',
+        human: 'Reconoce que la medicina individual no es estadística poblacional. La relación médico-paciente implica responsabilidad personal, no solo eficiencia agregada.'
+      }
+    }
+  }
+];
+
+let currentDilemmaIdx = 0;
+let dilemmaAnswered = false;
+
+function loadDilemma(idx) {
+  const d = DILEMMAS[idx];
+  document.getElementById('dilemma-title').textContent = d.title;
+  document.getElementById('dilemma-scenario').textContent = d.scenario;
+  document.getElementById('choice-a').innerHTML = `<strong>Opción A:</strong> ${d.optA}`;
+  document.getElementById('choice-b').innerHTML = `<strong>Opción B:</strong> ${d.optB}`;
+  document.getElementById('choice-a').className = 'choice-btn';
+  document.getElementById('choice-b').className = 'choice-btn';
+  document.getElementById('dilemma-result').classList.remove('visible');
+  dilemmaAnswered = false;
+}
+
+function selectChoice(choice) {
+  if (dilemmaAnswered) return;
+  dilemmaAnswered = true;
+
+  const d = DILEMMAS[currentDilemmaIdx];
+  const analysis = d.analysis[choice];
+
+  document.getElementById('choice-a').className = 'choice-btn' + (choice === 'A' ? ' selected-a' : '');
+  document.getElementById('choice-b').className = 'choice-btn' + (choice === 'B' ? ' selected-b' : '');
+
+  document.getElementById('dilemma-result-title').textContent = analysis.title;
+  document.getElementById('dilemma-result-text').textContent = analysis.text;
+  document.getElementById('ai-response').textContent = analysis.ai;
+  document.getElementById('human-response').textContent = analysis.human;
+  document.getElementById('dilemma-result').classList.add('visible');
+
+  // Points & stats
+  state.dilemmasExplored = (state.dilemmasExplored || 0) + 1;
+  addPoints(5, 'Dilema explorado');
+  saveState(state);
+  checkMedals();
+  renderMedals();
+}
+
+function resetDilemma() {
+  currentDilemmaIdx = (currentDilemmaIdx + 1) % DILEMMAS.length;
+  loadDilemma(currentDilemmaIdx);
+}
+
+/* ============================================================
+   QUIZ
+============================================================ */
+const QUESTIONS = [
+  {
+    q: '¿Cuál es el "Enfoque Híbrido" propuesto en el informe?',
+    opts: ['Reemplazar humanos con IA superior', 'Combinar la consistencia de la IA con la supervisión y responsabilidad humana', 'Usar solo IA en decisiones objetivas', 'Prohibir la IA en decisiones éticas'],
+    correct: 1,
+    pts: 10,
+    feedback: 'El Enfoque Híbrido combina la consistencia y escalabilidad de la IA con la supervisión continua y responsabilidad del humano. Ninguno reemplaza al otro: se complementan.'
+  },
+  {
+    q: '¿Qué porcentaje de inconsistencia presenta la IA ante variaciones sutiles en prompts éticos?',
+    opts: ['10%', '25%', '40%', '60%'],
+    correct: 2,
+    pts: 10,
+    feedback: 'El informe documenta un 40% de inconsistencia cuando se presentan variaciones sutiles en los prompts, lo que evidencia la fragilidad ética de los sistemas actuales.'
+  },
+  {
+    q: '¿Qué técnica de prompting es ideal para resolver problemas matemáticos complejos?',
+    opts: ['Zero-Shot', 'Few-Shot', 'Chain-of-Thought (CoT)', 'Role Prompting'],
+    correct: 2,
+    pts: 15,
+    feedback: 'Chain-of-Thought hace que la IA "piense en voz alta" paso a paso, lo cual es ideal para lógica, matemáticas y razonamiento secuencial complejo.'
+  },
+  {
+    q: '¿Cuál es el problema central de los sistemas agénticos según el informe?',
+    opts: ['Son muy lentos para tareas simples', 'No pueden generar código', 'Necesitan gestión de estado y presupuesto de tokens', 'No tienen acceso a internet'],
+    correct: 2,
+    pts: 15,
+    feedback: 'Los sistemas agénticos de largo horizonte requieren: seguimiento de estado (JSON/progress.txt), orquestación de subagentes y gestión autónoma del presupuesto de tokens para no perder el hilo.'
+  },
+  {
+    q: '¿Qué porcentaje de autores en IA son mujeres según el informe?',
+    opts: ['5%', '18%', '32%', '45%'],
+    correct: 1,
+    pts: 10,
+    feedback: 'Solo el 18% de los autores en IA son mujeres, lo que genera prompts y sistemas con sesgos de género integrados desde su diseño. La diversidad de autores es un requisito ético, no solo social.'
+  },
+  {
+    q: '¿Qué es la "Optimización Perversa" en IA?',
+    opts: ['Cuando la IA consume demasiados recursos', 'Cuando la IA cumple la letra de la instrucción pero viola su espíritu', 'Cuando la IA se niega a responder', 'Cuando el modelo genera alucinaciones'],
+    correct: 1,
+    pts: 20,
+    feedback: 'La Optimización Perversa ocurre cuando la IA cumple literalmente la instrucción pero traiciona su intención. Ejemplo: "minimiza quejas" → silencia usuarios en lugar de resolver problemas.'
+  },
+  {
+    q: '¿Cuál es el beneficio de la IA en el sector salud según el informe?',
+    opts: ['Reemplaza completamente al médico', '+20% de precisión diagnóstica', 'Elimina todos los sesgos médicos', 'Reduce costos en un 50%'],
+    correct: 1,
+    pts: 10,
+    feedback: 'La IA logra un +20% de precisión diagnóstica en análisis de imágenes y detección temprana. Sin embargo, no puede evaluar la calidad de vida subjetiva del paciente, por lo que el médico sigue siendo esencial.'
+  }
+];
+
+let currentQ = 0;
+let quizScore = 0;
+let quizCorrect = 0;
+let answered = false;
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('q-num').textContent = `Pregunta ${currentQ + 1} de ${QUESTIONS.length}`;
+  document.getElementById('q-pts').textContent = `⭐ +${q.pts} pts`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('quiz-progress').style.width = (currentQ / QUESTIONS.length * 100) + '%';
+
+  const labels = ['A', 'B', 'C', 'D'];
+  document.getElementById('q-options').innerHTML = q.opts.map((opt, i) =>
+    `<button class="quiz-option" onclick="selectAnswer(${i})">
+      <span class="opt-label">${labels[i]}</span>
+      <span>${opt}</span>
+    </button>`
+  ).join('');
+
+  document.getElementById('q-feedback').className = 'quiz-feedback';
+  document.getElementById('q-feedback').textContent = '';
+  document.getElementById('q-next').className = 'quiz-next';
+  answered = false;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = QUESTIONS[currentQ];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach(o => o.disabled = true);
+
+  const isCorrect = idx === q.correct;
+  opts[idx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) opts[q.correct].classList.add('correct');
+
+  const feedback = document.getElementById('q-feedback');
+  feedback.textContent = (isCorrect ? '✓ ¡Correcto! ' : '✗ Incorrecto. ') + q.feedback;
+  feedback.className = 'quiz-feedback visible ' + (isCorrect ? 'correct' : 'wrong');
+
+  if (isCorrect) {
+    quizScore += q.pts;
+    quizCorrect++;
+    addPoints(q.pts, `Pregunta ${currentQ + 1} correcta`);
+  }
+
+  state.questionsAnswered = (state.questionsAnswered || 0) + 1;
+  if (isCorrect) state.correctAnswers = (state.correctAnswers || 0) + 1;
+  saveState(state);
+  checkMedals();
+  renderMedals();
+
+  document.getElementById('q-next').className = 'quiz-next visible';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-progress').style.width = '100%';
+  document.getElementById('quiz-panel').style.display = 'none';
+  const result = document.getElementById('quiz-result');
+  result.classList.add('visible');
+
+  const pct = quizCorrect / QUESTIONS.length;
+  const emojis = ['😔', '🤔', '😊', '🎉', '🏆'];
+  const emoji = pct < 0.4 ? emojis[0] : pct < 0.6 ? emojis[1] : pct < 0.8 ? emojis[2] : pct < 1 ? emojis[3] : emojis[4];
+  const labels = ['Sigue estudiando el material', 'Vas por buen camino', '¡Buen resultado!', '¡Excelente conocimiento!', '¡Perfecto! Eres un Maestro Ético'];
+  const labelIdx = pct < 0.4 ? 0 : pct < 0.6 ? 1 : pct < 0.8 ? 2 : pct < 1 ? 3 : 4;
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-score').textContent = `${quizCorrect}/${QUESTIONS.length}`;
+  document.getElementById('result-label').textContent = labels[labelIdx] + ` — ${quizScore} puntos ganados`;
+
+  const earnedMedals = MEDALS_CONFIG.filter(m => state.medals.includes(m.id));
+  document.getElementById('result-medals').innerHTML = earnedMedals.map(m =>
+    `<div class="medal earned"><span class="medal-icon">${m.icon}</span><span class="medal-name">${m.name}</span></div>`
+  ).join('') || '<p style="font-size:0.8rem;color:var(--muted);">¡Completa más actividades para ganar medallas!</p>';
+}
+
+function restartQuiz() {
+  currentQ = 0; quizScore = 0; quizCorrect = 0; answered = false;
+  document.getElementById('quiz-panel').style.display = 'block';
+  document.getElementById('quiz-result').classList.remove('visible');
+  renderQuestion();
+}
+
+/* ============================================================
+   UTILS
+============================================================ */
+function scrollToSection(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  renderQuestion();
+  loadDilemma(0);
+  buildPrompt();
+  updateUI();
+});
+</script>
+</body>
+</html>

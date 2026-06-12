@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Neuron Quest - Aprende Redes Neuronales en 3D</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        
+        /* Pantallas de UI */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.5s ease;
+            backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.7);
+        }
+        
+        .screen.hidden {
+            display: none;
+        }
+        
+        .panel {
+            background: linear-gradient(135deg, rgba(255,248,240,0.95), rgba(255,235,215,0.95));
+            border-radius: 48px;
+            padding: 2rem 3rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.3);
+            border: 1px solid rgba(180,105,60,0.3);
+            animation: fadeInUp 0.4s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        h1 {
+            color: #3c6e71;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        h2 {
+            color: #b4693c;
+            font-size: 1.8rem;
+            margin: 0.5rem 0;
+        }
+        
+        .subtitle {
+            color: #4a5b6e;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: #b4693c;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            margin: 8px;
+            transition: transform 0.2s, background 0.2s;
+            font-family: inherit;
+        }
+        
+        button:hover {
+            background: #9c572f;
+            transform: scale(1.05);
+        }
+        
+        .difficulty-btn {
+            background: #4a5b6e;
+            margin: 5px;
+            width: 120px;
+        }
+        
+        .difficulty-btn.selected {
+            background: #3c6e71;
+            box-shadow: 0 0 0 2px #d9bf77;
+        }
+        
+        .game-stats {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            padding: 12px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            z-index: 20;
+            font-size: 1.2rem;
+            pointer-events: none;
+            font-family: monospace;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .question-modal {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            padding: 20px 30px;
+            border-radius: 32px;
+            color: white;
+            max-width: 400px;
+            width: 80%;
+            text-align: center;
+            z-index: 25;
+            border: 2px solid #d9bf77;
+            transition: all 0.3s;
+            pointer-events: auto;
+        }
+        
+        .question-modal.hidden {
+            display: none;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option-btn {
+            background: #2c4c5c;
+            padding: 8px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .option-btn:hover {
+            background: #b4693c;
+        }
+        
+        .life {
+            color: #ff6b6b;
+            font-size: 1.3rem;
+        }
+        
+        @media (max-width: 600px) {
+            .panel { padding: 1.5rem; }
+            h1 { font-size: 1.8rem; }
+            .game-stats { font-size: 0.9rem; top: 10px; left: 10px; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="startScreen" class="screen">
+        <div class="panel">
+            <h1>🧠 NEURON QUEST</h1>
+            <div class="subtitle">Aprende Redes Neuronales en 3D</div>
+            <p style="margin: 15px 0;">Recoge las <strong style="color:#b4693c;">neuronas doradas</strong> y responde preguntas para avanzar.<br>
+            ¡Cuidado con los obstáculos! Cada error cuesta una vida.</p>
+            <div style="margin: 20px 0;">
+                <p><strong>Selecciona dificultad:</strong></p>
+                <button id="easyBtn" class="difficulty-btn" data-diff="easy">🌟 Fácil</button>
+                <button id="mediumBtn" class="difficulty-btn" data-diff="medium">⚡ Media</button>
+                <button id="hardBtn" class="difficulty-btn" data-diff="hard">🔥 Difícil</button>
+            </div>
+            <button id="startGameBtn">🎮 Comenzar Juego</button>
+            <p style="font-size:0.8rem; margin-top:15px;">📚 Contenido: Perceptrón, Backpropagation, Hopfield, aprendizaje supervisado y más.</p>
+        </div>
+    </div>
+
+    <div id="gameOverScreen" class="screen hidden">
+        <div class="panel">
+            <h2>🏁 Partida Finalizada</h2>
+            <div id="finalScoreMsg" style="font-size: 1.5rem; margin: 20px;">Puntuación: 0</div>
+            <div id="finalLevelMsg">Nivel alcanzado: 0</div>
+            <button id="restartBtn">🔄 Jugar de nuevo</button>
+            <button id="mainMenuBtn">🏠 Menú principal</button>
+        </div>
+    </div>
+
+    <div id="gameHUD" class="game-stats" style="display: none;">
+        <div>⭐ PUNTOS: <span id="scoreValue">0</span></div>
+        <div>❤️ VIDAS: <span id="livesValue" class="life">3</span></div>
+        <div>📊 NIVEL: <span id="levelValue">1</span>/3</div>
+        <div>🎯 OBJETIVO: <span id="goalValue">0</span>/<span id="maxGoal">5</span></div>
+    </div>
+
+    <div id="questionModal" class="question-modal hidden">
+        <div class="question-text" id="questionText">Pregunta</div>
+        <div class="options" id="optionsContainer"></div>
+    </div>
+
+    <!-- Import Three.js core y add-ons -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // --- Configuración del juego ---
+        let scene, camera, renderer, labelRenderer, controls;
+        let player, cubes = [], powerUps = [], obstacles = [];
+        let keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false };
+        
+        // Estado del juego
+        let score = 0;
+        let lives = 3;
+        let level = 1;
+        let currentDifficulty = 'easy'; // easy, medium, hard
+        let gameActive = true;
+        let collectedInLevel = 0;
+        let requiredPerLevel = { 1: 5, 2: 6, 3: 7 };
+        let playerSpeed = 5;
+        let animationId;
+        
+        // Preguntas por nivel (basadas en contenido del PDF)
+        const questionsDB = {
+            1: [
+                { text: "¿Qué arquitectura fue la primera en clasificar patrones linealmente separables?", options: ["Hopfield", "Perceptrón", "Backpropagation", "Kohonen"], correct: 1 },
+                { text: "¿Qué libro de Minsky y Papert causó el estancamiento de las ANN en los 70?", options: ["Perceptrons", "Neural Computing", "Parallel Distributed Processing", "The Organization of Behavior"], correct: 0 },
+                { text: "¿Cuál es una característica clave de las redes neuronales?", options: ["Memoria centralizada", "Tolerancia a fallos", "Programación explícita", "CPU única"], correct: 1 },
+                { text: "¿Qué tipo de aprendizaje usa pares entrada-salida?", options: ["No supervisado", "Supervisado", "Por refuerzo", "Hebbiano"], correct: 1 },
+                { text: "¿Qué red recurrente se usa en optimización y memoria asociativa?", options: ["Adaline", "Madaline", "Hopfield", "SOM"], correct: 2 }
+            ],
+            2: [
+                { text: "¿Algoritmo que popularizó el resurgimiento en 1986?", options: ["Descenso gradiente", "Backpropagation", "Regla Delta", "Hebb"], correct: 1 },
+                { text: "Las redes de Kohonen son de tipo:", options: ["Supervisado", "No supervisado", "Híbrido", "Recurrente"], correct: 1 },
+                { text: "¿Qué red combina Kohonen y Grossberg?", options: ["Counterpropagation", "Hopfield", "Backprop", "Perceptrón multicapa"], correct: 0 },
+                { text: "Función de activación clásica en Backpropagation:", options: ["Step", "Sigmoide", "Lineal", "Gaussiana"], correct: 1 },
+                { text: "¿Qué mide la convergencia en Backpropagation?", options: ["MSE/RMS", "Entropía", "Precisión", "F1 Score"], correct: 0 }
+            ],
+            3: [
+                { text: "¿Qué autor desarrolló el aprendizaje competitivo?", options: ["Rumelhart", "Kohonen", "Hopfield", "Widrow"], correct: 1 },
+                { text: "¿Aplicación de ANN en visión artificial?", options: ["Reconocimiento de escritura", "Simulación climática", "Compresión de audio", "Enrutamiento"], correct: 0 },
+                { text: "¿Qué modelo usa una superficie de energía?", options: ["Backprop", "Hopfield", "Perceptrón", "Adaline"], correct: 1 },
+                { text: "¿Qué significa 'generalización' en ANN?", options: ["Memorizar datos", "Responder bien a datos nuevos", "Sobrecargar pesos", "Mayor velocidad"], correct: 1 },
+                { text: "¿Qué tipo de red es ideal para mapas auto-organizados?", options: ["MLP", "SOM (Kohonen)", "RNN", "CNN"], correct: 1 }
+            ]
+        };
+        
+        let pendingQuestion = null;
+        let pendingCollectCallback = null;
+        
+        // Configurar Three.js
+        function initThree() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0a1030);
+            scene.fog = new THREE.FogExp2(0x0a1030, 0.008);
+            
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(12, 8, 15);
+            camera.lookAt(0, 0, 0);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            document.body.appendChild(renderer.domElement);
+            
+            labelRenderer = new CSS2DRenderer();
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.domElement.style.position = 'absolute';
+            labelRenderer.domElement.style.top = '0px';
+            labelRenderer.domElement.style.left = '0px';
+            labelRenderer.domElement.style.pointerEvents = 'none';
+            document.body.appendChild(labelRenderer.domElement);
+            
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.enableZoom = true;
+            controls.zoomSpeed = 1.0;
+            controls.target.set(0, 0, 0);
+            
+            // Luz ambiental y direccional
+            const ambientLight = new THREE.AmbientLight(0x404060);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+            dirLight.position.set(5, 10, 7);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+            const backLight = new THREE.PointLight(0x4466cc, 0.3);
+            backLight.position.set(-2, 2, -5);
+            scene.add(backLight);
+            
+            // Suelo con cuadrícula
+            const gridHelper = new THREE.GridHelper(30, 20, 0xd9bf77, 0x88aadd);
+            gridHelper.position.y = -1.2;
+            scene.add(gridHelper);
+            
+            // Plataforma decorativa
+            const planeMat = new THREE.MeshStandardMaterial({ color: 0x2a3f4a, roughness: 0.7, metalness: 0.1 });
+            const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(25, 25), planeMat);
+            groundPlane.rotation.x = -Math.PI / 2;
+            groundPlane.position.y = -1.3;
+            groundPlane.receiveShadow = true;
+            scene.add(groundPlane);
+            
+            // Crear jugador (un cubo brillante con antena)
+            const geometry = new THREE.BoxGeometry(0.8, 0.8, 0.8);
+            const material = new THREE.MeshStandardMaterial({ color: 0x4c9f9c, emissive: 0x1a5f5c, metalness: 0.6 });
+            player = new THREE.Mesh(geometry, material);
+            player.castShadow = true;
+            player.position.set(0, 0, 0);
+            scene.add(player);
+            
+            // Añadir una esfera encima
+            const topSphere = new THREE.Mesh(new THREE.SphereGeometry(0.35), new THREE.MeshStandardMaterial({ color: 0xd9bf77, emissive: 0x442200 }));
+            topSphere.position.y = 0.6;
+            player.add(topSphere);
+        }
+        
+        function createCollectible(x, z, type = 'neuron') {
+            const geometry = new THREE.SphereGeometry(0.45, 16, 16);
+            const material = new THREE.MeshStandardMaterial({ color: 0xffaa66, emissive: 0x442200, metalness: 0.8 });
+            const item = new THREE.Mesh(geometry, material);
+            item.position.set(x, 0, z);
+            item.castShadow = true;
+            scene.add(item);
+            // Animación flotante
+            item.userData = { floatOffset: Math.random() * Math.PI * 2, type: 'collect' };
+            powerUps.push(item);
+            return item;
+        }
+        
+        function createObstacle(x, z) {
+            const geometry = new THREE.CylinderGeometry(0.5, 0.7, 0.9, 8);
+            const material = new THREE.MeshStandardMaterial({ color: 0xaa4444, emissive: 0x330000 });
+            const obs = new THREE.Mesh(geometry, material);
+            obs.position.set(x, -0.4, z);
+            obs.castShadow = true;
+            scene.add(obs);
+            obstacles.push(obs);
+            return obs;
+        }
+        
+        function generateLevel(levelNum) {
+            // Limpiar elementos previos
+            powerUps.forEach(p => scene.remove(p));
+            obstacles.forEach(o => scene.remove(o));
+            powerUps = [];
+            obstacles = [];
+            
+            const countCollect = requiredPerLevel[levelNum];
+            const countObstacles = (levelNum === 1 ? 3 : (levelNum === 2 ? 5 : 7)) + (currentDifficulty === 'hard' ? 2 : 0);
+            const range = 9;
+            
+            // Posiciones aleatorias sin mucha superposición
+            for (let i = 0; i < countCollect; i++) {
+                let x = (Math.random() - 0.5) * range * 2;
+                let z = (Math.random() - 0.5) * range * 2;
+                x = Math.max(-8, Math.min(8, x));
+                z = Math.max(-8, Math.min(8, z));
+                createCollectible(x, z);
+            }
+            
+            for (let i = 0; i < countObstacles; i++) {
+                let x = (Math.random() - 0.5) * range * 2;
+                let z = (Math.random() - 0.5) * range * 2;
+                x = Math.max(-7, Math.min(7, x));
+                z = Math.max(-7, Math.min(7, z));
+                createObstacle(x, z);
+            }
+            
+            document.getElementById('maxGoal').innerText = countCollect;
+            document.getElementById('goalValue').innerText = collectedInLevel;
+        }
+        
+        function updateHUD() {
+            document.getElementById('scoreValue').innerText = score;
+            document.getElementById('livesValue').innerText = lives;
+            document.getElementById('levelValue').innerText = level;
+            document.getElementById('goalValue').innerText = collectedInLevel;
+        }
+        
+        function showQuestion(collectCallback) {
+            if (!gameActive) return;
+            const levelQuestions = questionsDB[level] || questionsDB[1];
+            const randomQ = { ...levelQuestions[Math.floor(Math.random() * levelQuestions.length)] };
+            pendingCollectCallback = collectCallback;
+            
+            const modal = document.getElementById('questionModal');
+            const questionText = document.getElementById('questionText');
+            const optionsDiv = document.getElementById('optionsContainer');
+            
+            questionText.innerText = randomQ.text;
+            optionsDiv.innerHTML = '';
+            randomQ.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    const isCorrect = (idx === randomQ.correct);
+                    if (isCorrect) {
+                        // Respuesta correcta: suma puntos extra y otorga el coleccionable
+                        score += (10 * level);
+                        if (pendingCollectCallback) pendingCollectCallback(true);
+                        showTemporaryMessage("✅ +" + (10*level) + " pts", "#8bc34a");
+                    } else {
+                        // Error: pierde vida, no recolecta y el objeto desaparece igual (penalización)
+                        lives--;
+                        if (pendingCollectCallback) pendingCollectCallback(false);
+                        showTemporaryMessage("❌ Incorrecto! -1 vida", "#ff8888");
+                        if (lives <= 0) {
+                            gameActive = false;
+                            endGame();
+                        }
+                    }
+                    updateHUD();
+                    modal.classList.add('hidden');
+                    if (lives <= 0) return;
+                };
+                optionsDiv.appendChild(btn);
+            });
+            modal.classList.remove('hidden');
+        }
+        
+        function showTemporaryMessage(msg, color) {
+            const div = document.createElement('div');
+            div.innerText = msg;
+            div.style.position = 'absolute';
+            div.style.bottom = '30%';
+            div.style.left = '50%';
+            div.style.transform = 'translateX(-50%)';
+            div.style.backgroundColor = 'rgba(0,0,0,0.8)';
+            div.style.color = color;
+            div.style.padding = '8px 20px';
+            div.style.borderRadius = '40px';
+            div.style.zIndex = '100';
+            div.style.fontWeight = 'bold';
+            div.style.pointerEvents = 'none';
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 1200);
+        }
+        
+        function collectItem(item) {
+            if (!gameActive) return;
+            // Mostrar pregunta antes de agregar punto
+            showQuestion((success) => {
+                if (success) {
+                    collectedInLevel++;
+                    score += 5;
+                    updateHUD();
+                    showTemporaryMessage("🧠 Neurona capturada!", "#ffd966");
+                    // Verificar si completó el nivel
+                    if (collectedInLevel >= requiredPerLevel[level]) {
+                        if (level < 3) {
+                            level++;
+                            collectedInLevel = 0;
+                            generateLevel(level);
+                            updateHUD();
+                            showTemporaryMessage(`🎉 NIVEL ${level} DESBLOQUEADO! 🎉`, "#d9bf77");
+                            // Ajustar velocidad según dificultad
+                            if (currentDifficulty === 'easy') playerSpeed = 5.5;
+                            else if (currentDifficulty === 'medium') playerSpeed = 6.5;
+                            else playerSpeed = 8;
+                        } else {
+                            // Victoria final
+                            gameActive = false;
+                            endGame(true);
+                        }
+                    }
+                    updateHUD();
+                } else {
+                    // Ya se restó vida en showQuestion
+                    // También se elimina el item pero sin ganar recolecta
+                    if (lives <= 0) endGame();
+                }
+                scene.remove(item);
+                const index = powerUps.indexOf(item);
+                if (index !== -1) powerUps.splice(index, 1);
+            });
+        }
+        
+        function hitObstacle() {
+            if (!gameActive) return;
+            lives--;
+            updateHUD();
+            showTemporaryMessage("⚠️ Obstáculo! -1 vida", "#ffaa66");
+            if (lives <= 0) {
+                gameActive = false;
+                endGame();
+            }
+            // retroceder al jugador ligeramente
+            player.position.x *= 0.9;
+            player.position.z *= 0.9;
+        }
+        
+        function endGame(isWin = false) {
+            gameActive = false;
+            const finalScreen = document.getElementById('gameOverScreen');
+            const finalScoreSpan = document.getElementById('finalScoreMsg');
+            const finalLevelSpan = document.getElementById('finalLevelMsg');
+            finalScoreSpan.innerHTML = `🏆 Puntuación final: ${score} puntos`;
+            if (isWin && level >= 3 && lives > 0) {
+                finalLevelSpan.innerHTML = `✨ ¡Has dominado las Redes Neuronales! Nivel máximo alcanzado. ✨`;
+            } else {
+                finalLevelSpan.innerHTML = `Nivel alcanzado: ${level} | Vidas restantes: ${lives}`;
+            }
+            finalScreen.classList.remove('hidden');
+            document.getElementById('gameHUD').style.display = 'none';
+            if (animationId) cancelAnimationFrame(animationId);
+        }
+        
+        function resetGame() {
+            score = 0;
+            lives = 3;
+            level = 1;
+            collectedInLevel = 0;
+            gameActive = true;
+            player.position.set(0, 0, 0);
+            if (currentDifficulty === 'easy') playerSpeed = 5;
+            else if (currentDifficulty === 'medium') playerSpeed = 6;
+            else playerSpeed = 7.5;
+            
+            generateLevel(1);
+            updateHUD();
+            document.getElementById('gameHUD').style.display = 'flex';
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('questionModal').classList.add('hidden');
+            startGameLoop();
+        }
+        
+        // Movimiento y colisiones
+        function updateMovement(deltaTime) {
+            if (!gameActive) return;
+            let moveX = 0, moveZ = 0;
+            if (keys.ArrowUp) moveZ -= 1;
+            if (keys.ArrowDown) moveZ += 1;
+            if (keys.ArrowLeft) moveX -= 1;
+            if (keys.ArrowRight) moveX += 1;
+            if (moveX !== 0 || moveZ !== 0) {
+                const len = Math.hypot(moveX, moveZ);
+                moveX /= len; moveZ /= len;
+            }
+            const speed = playerSpeed * deltaTime;
+            let newX = player.position.x + moveX * speed;
+            let newZ = player.position.z + moveZ * speed;
+            newX = Math.max(-9, Math.min(9, newX));
+            newZ = Math.max(-9, Math.min(9, newZ));
+            player.position.x = newX;
+            player.position.z = newZ;
+            
+            // Rotación orientativa
+            if (moveX !== 0 || moveZ !== 0) {
+                const angle = Math.atan2(moveX, moveZ);
+                player.rotation.y = angle;
+            }
+            
+            // Colisión con coleccionables
+            for (let i = 0; i < powerUps.length; i++) {
+                const item = powerUps[i];
+                const dist = player.position.distanceTo(item.position);
+                if (dist < 0.9) {
+                    collectItem(item);
+                    break;
+                }
+            }
+            // Colisión con obstáculos
+            for (let i = 0; i < obstacles.length; i++) {
+                const obs = obstacles[i];
+                const dist = player.position.distanceTo(obs.position);
+                if (dist < 0.9) {
+                    hitObstacle();
+                    scene.remove(obs);
+                    obstacles.splice(i,1);
+                    break;
+                }
+            }
+        }
+        
+        function animateObjects() {
+            const time = Date.now() * 0.003;
+            powerUps.forEach((item, idx) => {
+                item.position.y = 0.2 + Math.sin(time + idx) * 0.2;
+                item.rotation.y += 0.03;
+            });
+            obstacles.forEach(obs => {
+                obs.rotation.y += 0.02;
+            });
+        }
+        
+        let lastTime = 0;
+        function animate(currentTime = 0) {
+            const delta = Math.min(0.033, (currentTime - lastTime) / 1000);
+            lastTime = currentTime;
+            if (delta > 0.01) updateMovement(delta);
+            animateObjects();
+            
+            controls.update(); // para permitir rotar cámara
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        function startGameLoop() {
+            if (animationId) cancelAnimationFrame(animationId);
+            lastTime = performance.now();
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        function initGame() {
+            initThree();
+            generateLevel(1);
+            startGameLoop();
+            
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+                    keys[e.key] = true;
+            });
+            window.addEventListener('keyup', (e) => {
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+                    keys[e.key] = false;
+            });
+        }
+        
+        // Eventos UI
+        document.getElementById('easyBtn').addEventListener('click', () => { currentDifficulty = 'easy'; highlightDiff('easy'); });
+        document.getElementById('mediumBtn').addEventListener('click', () => { currentDifficulty = 'medium'; highlightDiff('medium'); });
+        document.getElementById('hardBtn').addEventListener('click', () => { currentDifficulty = 'hard'; highlightDiff('hard'); });
+        function highlightDiff(diff) {
+            [document.getElementById('easyBtn'), document.getElementById('mediumBtn'), document.getElementById('hardBtn')].forEach(btn => btn.classList.remove('selected'));
+            if (diff === 'easy') document.getElementById('easyBtn').classList.add('selected');
+            if (diff === 'medium') document.getElementById('mediumBtn').classList.add('selected');
+            if (diff === 'hard') document.getElementById('hardBtn').classList.add('selected');
+        }
+        document.getElementById('startGameBtn').addEventListener('click', () => {
+            document.getElementById('startScreen').classList.add('hidden');
+            resetGame();
+        });
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            resetGame();
+        });
+        document.getElementById('mainMenuBtn').addEventListener('click', () => {
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+            if (animationId) cancelAnimationFrame(animationId);
+        });
+        
+        highlightDiff('easy');
+        initGame();
+    </script>
+</body>
+</html>

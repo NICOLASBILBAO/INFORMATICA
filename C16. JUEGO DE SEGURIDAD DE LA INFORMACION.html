@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Zero Trust Defender · Juego 3D de Ciberseguridad</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        /* Pantallas UI */
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .screen {
+            background: rgba(15, 25, 45, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 2rem 2.5rem;
+            text-align: center;
+            color: white;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(59,130,246,0.5);
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+            pointer-events: auto;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .screen h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .screen h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: #facc15;
+        }
+
+        .screen button {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 3rem;
+            margin: 10px 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+        .screen button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 20px rgba(59,130,246,0.4);
+        }
+
+        .difficulty-btn {
+            background: #1e293b;
+            border: 1px solid #475569;
+        }
+
+        .difficulty-btn.selected {
+            background: #3b82f6;
+            border-color: #93c5fd;
+            box-shadow: 0 0 12px rgba(59,130,246,0.6);
+        }
+
+        .game-stats {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 1.2rem;
+            z-index: 50;
+            pointer-events: none;
+            display: flex;
+            gap: 20px;
+            border-left: 4px solid #facc15;
+        }
+
+        .game-stats span {
+            color: #facc15;
+        }
+
+        .question-panel {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(16px);
+            padding: 16px 24px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-align: center;
+            z-index: 50;
+            pointer-events: auto;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            border: 1px solid #3b82f6;
+            max-width: 90%;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .question-panel button {
+            background: #2d3a5e;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .question-panel button:hover {
+            background: #3b82f6;
+        }
+        .question-text {
+            margin-right: 15px;
+        }
+        @media (max-width: 700px) {
+            .question-panel { flex-direction: column; align-items: center; border-radius: 24px; width: 90%; gap: 8px; bottom: 15px; }
+            .game-stats { font-size: 0.9rem; top: 10px; left: 10px; }
+        }
+        .controls-hint {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.4);
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #ccc;
+            font-size: 0.7rem;
+            font-family: monospace;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body>
+    <div class="ui-overlay" id="uiOverlay">
+        <!-- Pantalla de Inicio -->
+        <div id="startScreen" class="screen">
+            <h1>🛡️ ZERO TRUST DEFENDER</h1>
+            <p style="margin-bottom: 1rem;">Protege la red · Valida cada acceso · Nunca confíes</p>
+            <div style="margin: 20px 0;">
+                <h3>🎮 Selecciona dificultad:</h3>
+                <button id="easyBtn" class="difficulty-btn" data-diff="0">🟢 FÁCIL</button>
+                <button id="mediumBtn" class="difficulty-btn" data-diff="1">🟡 MEDIO</button>
+                <button id="hardBtn" class="difficulty-btn" data-diff="2">🔴 EXPERTO</button>
+            </div>
+            <button id="startGameBtn">🚀 COMENZAR MISION</button>
+            <p style="font-size: 0.75rem; margin-top: 15px;">📖 Responde preguntas sobre Confianza Cero, Tríada CIA, NIST SP 1800-35.<br>⭐ Acierta + puntos · ❌ Error = -1 vida.</p>
+        </div>
+
+        <!-- Pantalla Game Over / Victoria -->
+        <div id="endScreen" class="screen" style="display: none;">
+            <h2 id="endTitle">🎯 MISIÓN COMPLETADA</h2>
+            <p id="endMessage">Tu puntaje final:</p>
+            <p style="font-size: 2.5rem; font-weight: bold;" id="finalScore">0</p>
+            <button id="restartBtn">🔄 Jugar de nuevo</button>
+        </div>
+    </div>
+
+    <!-- UI en tiempo real -->
+    <div class="game-stats" id="gameStats" style="display: none;">
+        <div>❤️ Vidas: <span id="livesValue">3</span></div>
+        <div>⭐ Puntos: <span id="pointsValue">0</span></div>
+        <div>📊 Nivel: <span id="levelValue">1</span>/3</div>
+    </div>
+    <div class="question-panel" id="questionPanel" style="display: none;">
+        <div class="question-text" id="questionText">Pregunta aquí</div>
+        <div id="answersContainer" style="display: flex; gap: 10px; flex-wrap: wrap;"></div>
+    </div>
+    <div class="controls-hint">🖱️ Arrastra para rotar cámara | Responde para defender</div>
+
+    <!-- Import Three.js core y addons -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // ---------- CONFIGURACIÓN DEL JUEGO ----------
+        const questionsBank = [
+            // NIVEL 1 - Conceptos básicos
+            { level: 1, text: "¿Qué representa la 'C' en la Tríada CIA de seguridad?", options: ["Copia de seguridad", "Confidencialidad", "Certificación", "Control de acceso"], correct: 1, explanation: "Confidencialidad: acceso restringido solo a autorizados." },
+            { level: 1, text: "¿Cuál es el principio fundamental de Zero Trust Architecture (ZTA)?", options: ["Confiar siempre en la red interna", "Validación continua y nunca confiar implícitamente", "Solo firewall perimetral", "Contraseñas cada 30 días"], correct: 1, explanation: "ZTA elimina la confianza implícita, verifica cada solicitud." },
+            { level: 1, text: "¿Qué significa 'Privilegio mínimo' en seguridad?", options: ["Acceso solo a lo estrictamente necesario", "Máximos permisos para todos", "Acceso root por defecto", "Solo lectura universal"], correct: 0, explanation: "Cada usuario tiene sólo los accesos indispensables para su tarea." },
+            // NIVEL 2 - Riesgo y NIST
+            { level: 2, text: "Según la fórmula R = P x I, ¿qué significa 'I'?", options: ["Integridad", "Impacto", "Identidad", "Interrupción"], correct: 1, explanation: "Impacto: severidad de la materialización de una amenaza." },
+            { level: 2, text: "¿Cuál de estas NO es un componente de validación en ZTA (NIST SP 1800-35)?", options: ["Identidad", "Dispositivo", "Antivirus central", "Flujo/Contexto"], correct: 2, explanation: "ZTA verifica identidad, dispositivo y contexto; no depende de antivirus central." },
+            { level: 2, text: "¿Qué prioridad tiene la seguridad en entornos OT (Industrial)?", options: ["Confidencialidad", "Disponibilidad", "Integridad", "Autenticidad"], correct: 1, explanation: "En OT, detener sistemas puede causar daños físicos; prima disponibilidad." },
+            // NIVEL 3 - Avanzado + Marcos
+            { level: 3, text: "Según NIST SP 1800-35, ¿qué implica la 'Visibilidad total'?", options: ["Monitorear solo tráfico norte-sur", "Monitoreo constante incluyendo tráfico lateral (este-oeste)", "Ocultar logs internos", "Solo auditoría anual"], correct: 1, explanation: "Monitoreo completo de todo el tráfico, especialmente lateral." },
+            { level: 3, text: "Estándar internacional para Sistemas de Gestión de Seguridad de la Información (SGSI):", options: ["ISO 9001", "ISO/IEC 27001", "NIST CSF", "MSPI Colombia"], correct: 1, explanation: "ISO/IEC 27001 es el estándar global para SGSI." },
+            { level: 3, text: "¿Cuál es la principal diferencia entre Seguridad de la Información y Ciberseguridad?", options: ["Son lo mismo", "La primera protege datos en cualquier medio (físico/digital); la segunda se enfoca en infraestructura digital", "Ciberseguridad solo es para móviles", "No hay diferencia"], correct: 1, explanation: "Seguridad de la información abarca todo tipo de datos; ciberseguridad lo digital." }
+        ];
+
+        // Estado del juego
+        let currentLevel = 1;
+        let lives = 3;
+        let totalPoints = 0;
+        let currentQuestionIndex = 0;
+        let questionsForLevel = [];
+        let gameActive = true;
+        let selectedDifficulty = 0; // 0 fácil, 1 medio, 2 experto
+        let awaitingAnswer = false;
+        
+        // elementos DOM
+        const startScreenDiv = document.getElementById('startScreen');
+        const endScreenDiv = document.getElementById('endScreen');
+        const gameStatsDiv = document.getElementById('gameStats');
+        const questionPanelDiv = document.getElementById('questionPanel');
+        const livesSpan = document.getElementById('livesValue');
+        const pointsSpan = document.getElementById('pointsValue');
+        const levelSpan = document.getElementById('levelValue');
+        const finalScoreSpan = document.getElementById('finalScore');
+        const endTitle = document.getElementById('endTitle');
+        const endMessage = document.getElementById('endMessage');
+        
+        // Three.js globals
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050b1a);
+        scene.fog = new THREE.FogExp2(0x050b1a, 0.008);
+        
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(5, 4, 8);
+        camera.lookAt(0, 0, 0);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+        
+        // CSS2 para textos educativos flotantes
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.left = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        document.body.appendChild(labelRenderer.domElement);
+        
+        // Controles
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = false;
+        controls.enableZoom = true;
+        controls.enablePan = true;
+        controls.target.set(0, 1, 0);
+        
+        // ----- ILUMINACIÓN Y OBJETOS 3D (Estilo centro de datos / firewall) -----
+        // Luz ambiental
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1);
+        mainLight.position.set(5, 10, 7);
+        mainLight.castShadow = true;
+        scene.add(mainLight);
+        const fillLight = new THREE.PointLight(0x3366cc, 0.4);
+        fillLight.position.set(-2, 3, 4);
+        scene.add(fillLight);
+        const backLight = new THREE.PointLight(0xffaa33, 0.3);
+        backLight.position.set(0, 2, -5);
+        scene.add(backLight);
+        
+        // Suelo reflectivo
+        const gridHelper = new THREE.GridHelper(20, 20, 0x3b82f6, 0x2d3a6e);
+        gridHelper.position.y = -0.5;
+        scene.add(gridHelper);
+        
+        // Objeto central: escudo / núcleo de seguridad
+        const coreGeo = new THREE.IcosahedronGeometry(0.9, 0);
+        const coreMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x1e3a8a, emissiveIntensity: 0.5, metalness: 0.7 });
+        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+        coreMesh.castShadow = true;
+        coreMesh.position.set(0, 1, 0);
+        scene.add(coreMesh);
+        
+        // Anillo giratorio (Zero Trust)
+        const ringGeo = new THREE.TorusGeometry(1.3, 0.08, 64, 200);
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xaa8800 });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.position.set(0, 1, 0);
+        scene.add(ring);
+        
+        // Cubos flotantes representando dispositivos / recursos
+        const cubes = [];
+        const positions = [[-2.2, 0.6, -1.5], [2.3, 0.8, -1.2], [-1.5, 1.2, 2], [1.8, 0.5, 2.2], [0, 1.8, -2]];
+        positions.forEach(pos => {
+            const box = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshStandardMaterial({ color: 0x8b5cf6, metalness: 0.3 }));
+            box.position.set(pos[0], pos[1], pos[2]);
+            box.castShadow = true;
+            scene.add(box);
+            cubes.push(box);
+        });
+        
+        // Partículas estilo "data stream"
+        const particleCount = 600;
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlePositions = new Float32Array(particleCount * 3);
+        for (let i = 0; i < particleCount; i++) {
+            particlePositions[i*3] = (Math.random() - 0.5) * 25;
+            particlePositions[i*3+1] = (Math.random() - 0.5) * 8 + 1;
+            particlePositions[i*3+2] = (Math.random() - 0.5) * 15 - 5;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+        const particleMat = new THREE.PointsMaterial({ color: 0x60a5fa, size: 0.07 });
+        const particles = new THREE.Points(particlesGeometry, particleMat);
+        scene.add(particles);
+        
+        // Texto CSS2D flotante: recordatorio ZT
+        const makeLabel = (text, x, y, z, color = '#a5f3fc') => {
+            const div = document.createElement('div');
+            div.textContent = text;
+            div.style.color = color;
+            div.style.fontSize = '14px';
+            div.style.fontWeight = 'bold';
+            div.style.textShadow = '1px 1px 0px black';
+            div.style.background = 'rgba(0,0,0,0.5)';
+            div.style.padding = '2px 8px';
+            div.style.borderRadius = '20px';
+            div.style.backdropFilter = 'blur(4px)';
+            const label = new CSS2DObject(div);
+            label.position.set(x, y, z);
+            scene.add(label);
+            return label;
+        };
+        makeLabel("🔐 Nunca confíes, siempre verifica", -2.5, 2.8, -1.2, "#facc15");
+        makeLabel("🛡️ Validación continua", 2, 2.5, 1.8, "#93c5fd");
+        makeLabel("⚡ Privilegio mínimo", -1.8, 2.2, 2.5, "#c4b5fd");
+        
+        // Animación
+        let time = 0;
+        
+        // ---------- LÓGICA DEL JUEGO ----------
+        function filterQuestionsByLevel(level) {
+            return questionsBank.filter(q => q.level === level);
+        }
+        
+        function loadLevel(level) {
+            const allForLevel = filterQuestionsByLevel(level);
+            if (allForLevel.length === 0) {
+                // si no hay más niveles, terminar juego (victoria)
+                endGame(true);
+                return false;
+            }
+            // Mezclar preguntas según dificultad: en experto más preguntas, pero usamos todas disponibles + repetición si es necesario?
+            let pool = [...allForLevel];
+            if (selectedDifficulty === 1) { // medio: 2 preguntas
+                pool = pool.slice(0, Math.min(2, pool.length));
+            } else if (selectedDifficulty === 2) { // experto: 3 preguntas
+                pool = pool.slice(0, Math.min(3, pool.length));
+            } else { // facil: 2 preguntas pero más sencillas? usamos 2 también
+                pool = pool.slice(0, Math.min(2, pool.length));
+            }
+            if(pool.length === 0) pool = [...allForLevel].slice(0,2);
+            questionsForLevel = pool;
+            currentQuestionIndex = 0;
+            return true;
+        }
+        
+        function showCurrentQuestion() {
+            if (!gameActive) return;
+            if (currentQuestionIndex >= questionsForLevel.length) {
+                // nivel completado
+                if (currentLevel < 3) {
+                    currentLevel++;
+                    levelSpan.innerText = currentLevel;
+                    if (!loadLevel(currentLevel)) {
+                        endGame(true);
+                        return;
+                    }
+                    showCurrentQuestion();
+                } else {
+                    endGame(true);
+                }
+                return;
+            }
+            const q = questionsForLevel[currentQuestionIndex];
+            document.getElementById('questionText').innerHTML = `📌 ${q.text}`;
+            const answersDiv = document.getElementById('answersContainer');
+            answersDiv.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.textContent = opt;
+                btn.style.background = "#1e2a44";
+                btn.onclick = () => handleAnswer(idx);
+                answersDiv.appendChild(btn);
+            });
+            awaitingAnswer = true;
+        }
+        
+        function handleAnswer(selectedIdx) {
+            if (!gameActive || !awaitingAnswer) return;
+            const q = questionsForLevel[currentQuestionIndex];
+            const isCorrect = (selectedIdx === q.correct);
+            if (isCorrect) {
+                let pointsGain = 15;
+                if (selectedDifficulty === 1) pointsGain = 12;
+                if (selectedDifficulty === 2) pointsGain = 20;
+                totalPoints += pointsGain;
+                pointsSpan.innerText = totalPoints;
+                // feedback visual rápido: resplandor
+                coreMat.emissiveIntensity = 0.9;
+                setTimeout(() => { coreMat.emissiveIntensity = 0.3; }, 200);
+            } else {
+                lives--;
+                livesSpan.innerText = lives;
+                // feedback rojo
+                const oldColor = coreMat.color.getHex();
+                coreMat.color.setHex(0xef4444);
+                setTimeout(() => { coreMat.color.setHex(oldColor); }, 300);
+                if (lives <= 0) {
+                    endGame(false);
+                    return;
+                }
+            }
+            awaitingAnswer = false;
+            currentQuestionIndex++;
+            setTimeout(() => {
+                showCurrentQuestion();
+            }, 600);
+        }
+        
+        function endGame(isVictory) {
+            gameActive = false;
+            gameStatsDiv.style.display = 'none';
+            questionPanelDiv.style.display = 'none';
+            startScreenDiv.style.display = 'none';
+            endScreenDiv.style.display = 'flex';
+            if (isVictory) {
+                endTitle.innerText = "🏆 ¡VICTORIA! ZTA IMPLEMENTADA";
+                endMessage.innerText = "Has defendido la red con el modelo Zero Trust.";
+            } else {
+                endTitle.innerText = "💀 ACCESO DENEGADO - FALLO CRÍTICO";
+                endMessage.innerText = "Las amenazas vulneraron el sistema. Vuelve a intentarlo.";
+            }
+            finalScoreSpan.innerText = totalPoints + " pts";
+        }
+        
+        function resetGame(difficultyValue) {
+            selectedDifficulty = difficultyValue;
+            currentLevel = 1;
+            lives = 3;
+            totalPoints = 0;
+            gameActive = true;
+            currentQuestionIndex = 0;
+            livesSpan.innerText = lives;
+            pointsSpan.innerText = totalPoints;
+            levelSpan.innerText = currentLevel;
+            
+            if (!loadLevel(1)) {
+                console.warn("error cargando nivel");
+            }
+            // UI display
+            gameStatsDiv.style.display = 'flex';
+            questionPanelDiv.style.display = 'flex';
+            startScreenDiv.style.display = 'none';
+            endScreenDiv.style.display = 'none';
+            showCurrentQuestion();
+            
+            // reset cámara
+            camera.position.set(5, 4, 8);
+            controls.target.set(0,1,0);
+            controls.update();
+        }
+        
+        // --- EVENTOS UI ---
+        document.getElementById('startGameBtn').onclick = () => {
+            if (selectedDifficulty !== undefined) {
+                resetGame(selectedDifficulty);
+            } else {
+                alert("Selecciona una dificultad primero");
+            }
+        };
+        document.getElementById('easyBtn').onclick = () => {
+            selectedDifficulty = 0;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('easyBtn').classList.add('selected');
+        };
+        document.getElementById('mediumBtn').onclick = () => {
+            selectedDifficulty = 1;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('mediumBtn').classList.add('selected');
+        };
+        document.getElementById('hardBtn').onclick = () => {
+            selectedDifficulty = 2;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('hardBtn').classList.add('selected');
+        };
+        document.getElementById('restartBtn').onclick = () => {
+            startScreenDiv.style.display = 'flex';
+            endScreenDiv.style.display = 'none';
+            gameActive = false;
+            gameStatsDiv.style.display = 'none';
+            questionPanelDiv.style.display = 'none';
+        };
+        
+        // empezar con selección por defecto fácil
+        document.getElementById('easyBtn').classList.add('selected');
+        selectedDifficulty = 0;
+        
+        // Animación loop
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.012;
+            // Rotación del anillo y núcleo
+            ring.rotation.y = time * 0.8;
+            ring.rotation.x = Math.sin(time * 0.5) * 0.2;
+            coreMesh.rotation.y = time * 0.4;
+            cubes.forEach((cube, i) => {
+                cube.rotation.x = time * 0.6;
+                cube.rotation.y = time * 0.4 + i;
+            });
+            particles.rotation.y += 0.002;
+            
+            controls.update(); // si orbit
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+        animate();
+        
+        // Ajuste responsive
+        window.addEventListener('resize', onWindowResize, false);
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        // mostramos la intro con el menú
+        startScreenDiv.style.display = 'flex';
+        endScreenDiv.style.display = 'none';
+        gameStatsDiv.style.display = 'none';
+        questionPanelDiv.style.display = 'none';
+    </script>
+</body>
+</html>

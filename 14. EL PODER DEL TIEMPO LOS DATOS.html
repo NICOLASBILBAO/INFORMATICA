@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ecosistemas de Datos e Interactividad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════════ */
+:root {
+  /* Pastel palette — high contrast on white */
+  --sky:      #c8e6f5;
+  --sky-d:    #4a9ec7;
+  --mint:     #c8f0e0;
+  --mint-d:   #2da870;
+  --peach:    #fde8d8;
+  --peach-d:  #e07040;
+  --lavender: #e4dff8;
+  --lav-d:    #7c5cbf;
+  --gold:     #fef3c7;
+  --gold-d:   #d97706;
+  --rose:     #fce7f3;
+  --rose-d:   #be185d;
+
+  --ink:      #0f172a;
+  --ink2:     #334155;
+  --ink3:     #64748b;
+  --paper:    #fafaf9;
+  --paper2:   #f1f0ef;
+  --white:    #ffffff;
+  --border:   #e2e8f0;
+
+  --shadow-sm:  0 1px 3px rgba(15,23,42,.08);
+  --shadow-md:  0 4px 16px rgba(15,23,42,.10);
+  --shadow-lg:  0 12px 40px rgba(15,23,42,.14);
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: var(--font-body); cursor: pointer; border: none; outline: none; }
+img { max-width: 100%; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--paper2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ═══════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════ */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(250,250,249,.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 8px;
+}
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--ink);
+  flex: 1;
+  white-space: nowrap;
+}
+.nav-brand span { color: var(--sky-d); }
+.nav-links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink3);
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: all .2s;
+}
+.nav-links a:hover,
+.nav-links a.active {
+  background: var(--sky);
+  color: var(--sky-d);
+}
+
+/* Progress bar global */
+#global-progress {
+  position: fixed;
+  top: 64px; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--sky-d), var(--mint-d), var(--peach-d));
+  transition: width .6s ease;
+  z-index: 99;
+  width: 0%;
+}
+
+/* ── HAMBURGER (mobile) ── */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  width: 22px; height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: all .25s;
+}
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 64px; left: 0; right: 0;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  z-index: 98;
+  flex-direction: column;
+  gap: 4px;
+}
+.mobile-menu a {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink2);
+  padding: 10px 12px;
+  border-radius: 8px;
+  transition: background .2s;
+}
+.mobile-menu a:hover { background: var(--sky); color: var(--sky-d); }
+.mobile-menu.open { display: flex; }
+
+@media(max-width:768px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+}
+
+/* ═══════════════════════════════════════════════════
+   GAMIFICATION BAR
+═══════════════════════════════════════════════════ */
+#game-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 100;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 -4px 20px rgba(15,23,42,.06);
+}
+.game-pts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold-d);
+}
+.game-pts-icon { font-size: 18px; }
+.game-pts-val { font-family: var(--font-display); font-size: 20px; }
+.game-badges {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+}
+.badge-slot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--paper2);
+  border: 2px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  filter: grayscale(1);
+  opacity: .4;
+  transition: all .4s;
+  position: relative;
+  cursor: help;
+}
+.badge-slot.earned {
+  filter: grayscale(0);
+  opacity: 1;
+  border-color: var(--gold-d);
+  box-shadow: 0 0 0 3px rgba(217,119,6,.2);
+  animation: badgePop .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes badgePop {
+  from { transform: scale(0) rotate(-20deg); }
+  to   { transform: scale(1) rotate(0); }
+}
+.badge-slot[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 200;
+}
+.game-streak {
+  font-size: 12px;
+  color: var(--ink3);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.streak-num { font-weight: 700; color: var(--peach-d); }
+
+/* ═══════════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 100px 24px 120px;
+  position: relative;
+  overflow: hidden;
+}
+/* Animated canvas background */
+#data-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: .55;
+}
+.hero-content { position: relative; z-index: 2; max-width: 720px; }
+.hero-kicker {
+  display: inline-block;
+  background: var(--sky);
+  color: var(--sky-d);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+.hero-title .gradient {
+  background: linear-gradient(135deg, var(--sky-d) 0%, var(--mint-d) 50%, var(--peach-d) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-sub {
+  font-size: clamp(.95rem, 2vw, 1.15rem);
+  color: var(--ink3);
+  max-width: 520px;
+  margin: 0 auto 36px;
+  font-weight: 400;
+}
+.hero-cta-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+  padding: 14px 32px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all .25s;
+  box-shadow: var(--shadow-md);
+}
+.btn-primary:hover {
+  background: var(--sky-d);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--ink2);
+  border: 1.5px solid var(--border);
+  padding: 14px 32px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all .25s;
+}
+.btn-outline:hover {
+  border-color: var(--sky-d);
+  color: var(--sky-d);
+  background: var(--sky);
+}
+
+/* Scroll indicator */
+.scroll-hint {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink3);
+  letter-spacing: .1em;
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+@keyframes scrollBounce {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(8px); }
+}
+.scroll-hint::after {
+  content: '';
+  width: 1px;
+  height: 32px;
+  background: linear-gradient(to bottom, var(--ink3), transparent);
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION LAYOUT
+═══════════════════════════════════════════════════ */
+.section {
+  padding: 96px 24px 80px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.section-header {
+  text-align: center;
+  margin-bottom: 56px;
+}
+.section-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 10px;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.section-desc {
+  font-size: 1rem;
+  color: var(--ink3);
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* Divider */
+.wave-divider {
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+.wave-divider svg { display: block; }
+
+/* ═══════════════════════════════════════════════════
+   PARADIGM SECTION — two columns
+═══════════════════════════════════════════════════ */
+#paradigm { background: var(--white); }
+.paradigm-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.paradigm-col {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 32px 28px;
+  box-shadow: var(--shadow-sm);
+}
+.paradigm-col.past { border-top: 4px solid #94a3b8; }
+.paradigm-col.now  { border-top: 4px solid var(--mint-d); }
+.paradigm-col-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 12px;
+}
+.paradigm-col-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.paradigm-col.past .paradigm-col-title { color: #64748b; }
+.paradigm-col.now  .paradigm-col-title { color: var(--mint-d); }
+.paradigm-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.paradigm-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+.paradigm-arrow {
+  font-size: 2.5rem;
+  color: var(--sky-d);
+  font-weight: 300;
+  text-align: center;
+}
+@media(max-width:600px) {
+  .paradigm-grid { grid-template-columns: 1fr; }
+  .paradigm-arrow { transform: rotate(90deg); }
+}
+
+/* ═══════════════════════════════════════════════════
+   TIMELINE — historia
+═══════════════════════════════════════════════════ */
+#historia { background: var(--paper); }
+.timeline {
+  position: relative;
+  padding-left: 40px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 14px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--sky-d), var(--peach-d));
+  border-radius: 2px;
+}
+.tl-item {
+  position: relative;
+  margin-bottom: 40px;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all .5s ease;
+}
+.tl-item.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.tl-dot {
+  position: absolute;
+  left: -34px;
+  top: 6px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 3px solid var(--sky-d);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+}
+.tl-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+}
+.tl-era {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--sky-d);
+  margin-bottom: 6px;
+}
+.tl-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+.tl-card p  { font-size: .9rem; color: var(--ink3); line-height: 1.55; }
+
+/* ═══════════════════════════════════════════════════
+   PIPELINE — arquitectura animada
+═══════════════════════════════════════════════════ */
+#arquitectura { background: var(--ink); padding: 96px 24px; }
+#arquitectura .section-title { color: #fff; }
+#arquitectura .section-kicker { color: #94a3b8; }
+#arquitectura .section-desc { color: #94a3b8; }
+
+.pipeline {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  padding: 12px 0 24px;
+}
+.pipeline-step {
+  flex: 1;
+  min-width: 180px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1);
+  border-right: none;
+  padding: 28px 20px;
+  text-align: center;
+  position: relative;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all .5s ease;
+}
+.pipeline-step:first-child { border-radius: var(--r-md) 0 0 var(--r-md); }
+.pipeline-step:last-child  { border-radius: 0 var(--r-md) var(--r-md) 0; border-right: 1px solid rgba(255,255,255,.1); }
+.pipeline-step.visible { opacity: 1; transform: translateY(0); }
+.pipeline-step:hover {
+  background: rgba(255,255,255,.09);
+  z-index: 2;
+}
+/* animated data particle between steps */
+.pipeline-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: -1px; top: 50%;
+  transform: translateY(-50%);
+  width: 0; height: 0;
+  border-top: 12px solid transparent;
+  border-bottom: 12px solid transparent;
+  border-left: 12px solid rgba(255,255,255,.15);
+  z-index: 3;
+}
+.step-icon { font-size: 2.2rem; margin-bottom: 12px; }
+.step-num {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--sky-d);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.step-name { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.step-desc { font-size: .82rem; color: #94a3b8; line-height: 1.5; }
+
+/* Flowing particles canvas */
+#flow-canvas {
+  display: block;
+  width: 100%;
+  height: 60px;
+  margin-top: 16px;
+}
+
+/* ═══════════════════════════════════════════════════
+   VENN — diseñador como transformador
+═══════════════════════════════════════════════════ */
+#transformador { background: var(--white); }
+.venn-wrap {
+  display: flex;
+  gap: 48px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.venn-svg-wrap {
+  flex-shrink: 0;
+  width: 300px;
+  position: relative;
+}
+.venn-svg-wrap svg { width: 100%; height: auto; overflow: visible; }
+.venn-circle {
+  fill-opacity: .22;
+  transition: fill-opacity .3s;
+  cursor: pointer;
+}
+.venn-circle:hover { fill-opacity: .45; }
+.venn-label { font-family: var(--font-body); font-size: 13px; font-weight: 700; }
+.venn-center {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.venn-info { flex: 1; min-width: 260px; }
+.venn-cards { display: flex; flex-direction: column; gap: 12px; }
+.venn-card {
+  border-radius: var(--r-sm);
+  padding: 16px 18px;
+  border-left: 4px solid;
+  cursor: pointer;
+  transition: all .25s;
+  opacity: .7;
+}
+.venn-card:hover, .venn-card.active { opacity: 1; transform: translateX(6px); box-shadow: var(--shadow-sm); }
+.venn-card.fisico   { background: var(--sky);      border-color: var(--sky-d);  }
+.venn-card.cognitivo{ background: var(--mint);     border-color: var(--mint-d); }
+.venn-card.afectivo { background: var(--rose);     border-color: var(--rose-d); }
+.venn-card h4 { font-size: .9rem; font-weight: 700; margin-bottom: 4px; }
+.venn-card p  { font-size: .82rem; color: var(--ink3); line-height: 1.5; }
+
+/* ═══════════════════════════════════════════════════
+   FLIP CARDS — casos de éxito
+═══════════════════════════════════════════════════ */
+#casos { background: var(--paper); }
+.flip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+.flip-card {
+  height: 220px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+.flip-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .55s cubic-bezier(.4,0,.2,1);
+}
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-front, .flip-back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-md);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.flip-front { background: var(--white); }
+.flip-back  {
+  background: var(--ink);
+  color: #fff;
+  transform: rotateY(180deg);
+}
+.flip-icon  { font-size: 2.4rem; margin-bottom: 10px; }
+.flip-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+.flip-hint  { font-size: 11px; color: var(--ink3); margin-top: auto; display: flex; align-items: center; gap: 4px; }
+.flip-back p { font-size: .88rem; color: #cbd5e1; line-height: 1.55; }
+.flip-back .flip-stat { font-size: 1.5rem; font-weight: 700; color: var(--mint); margin-bottom: 6px; }
+.flip-back .tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(255,255,255,.12);
+  margin-bottom: 10px;
+}
+
+/* ═══════════════════════════════════════════════════
+   RIESGOS — accordion
+═══════════════════════════════════════════════════ */
+#riesgos { background: var(--white); }
+.risk-accordion { display: flex; flex-direction: column; gap: 10px; }
+.risk-item {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  transition: box-shadow .2s;
+}
+.risk-item:hover { box-shadow: var(--shadow-md); }
+.risk-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--paper);
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background .2s;
+}
+.risk-header:hover { background: var(--paper2); }
+.risk-header.open  { background: var(--peach); }
+.risk-icon { font-size: 1.3rem; flex-shrink: 0; }
+.risk-chevron {
+  margin-left: auto;
+  transition: transform .3s;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.risk-header.open .risk-chevron { transform: rotate(180deg); }
+.risk-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .35s ease, padding .35s;
+  padding: 0 20px;
+  font-size: .9rem;
+  color: var(--ink2);
+  line-height: 1.65;
+}
+.risk-body.open {
+  max-height: 300px;
+  padding: 16px 20px 20px;
+}
+.risk-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--peach);
+  color: var(--peach-d);
+  margin-bottom: 8px;
+}
+
+/* ═══════════════════════════════════════════════════
+   BUENAS PRÁCTICAS — roadmap steps
+═══════════════════════════════════════════════════ */
+#practicas { background: var(--paper); }
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+.road-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 28px 22px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  transition: all .25s;
+  overflow: hidden;
+}
+.road-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+}
+.road-card:nth-child(1)::before { background: var(--sky-d); }
+.road-card:nth-child(2)::before { background: var(--mint-d); }
+.road-card:nth-child(3)::before { background: var(--peach-d); }
+.road-card:nth-child(4)::before { background: var(--lav-d); }
+.road-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.road-num {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--border);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.road-icon { font-size: 1.6rem; margin-bottom: 10px; }
+.road-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.road-desc  { font-size: .85rem; color: var(--ink3); line-height: 1.55; }
+
+/* ═══════════════════════════════════════════════════
+   QUIZ
+═══════════════════════════════════════════════════ */
+#evaluacion { background: var(--ink); padding: 96px 24px; }
+#evaluacion .section-title { color: #fff; }
+#evaluacion .section-kicker { color: #94a3b8; }
+#evaluacion .section-desc   { color: #94a3b8; }
+
+.quiz-card {
+  max-width: 680px;
+  margin: 0 auto;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--r-lg);
+  padding: 36px 32px;
+}
+.quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.quiz-progress-track {
+  flex: 1;
+  height: 6px;
+  background: rgba(255,255,255,.1);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-right: 16px;
+}
+.quiz-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sky-d), var(--mint-d));
+  border-radius: 3px;
+  transition: width .4s ease;
+}
+.quiz-counter { font-size: 13px; color: #94a3b8; white-space: nowrap; }
+.quiz-q {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+.quiz-q .q-cat {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--sky-d);
+  margin-bottom: 8px;
+}
+.quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+.quiz-opt {
+  background: rgba(255,255,255,.06);
+  border: 1.5px solid rgba(255,255,255,.15);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: .92rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  text-align: left;
+  transition: all .2s;
+}
+.quiz-opt:hover:not(:disabled) {
+  background: rgba(255,255,255,.12);
+  border-color: var(--sky-d);
+  color: #fff;
+  transform: translateX(4px);
+}
+.quiz-opt.correct {
+  background: rgba(45,168,112,.2);
+  border-color: var(--mint-d);
+  color: #a7f3d0;
+}
+.quiz-opt.wrong {
+  background: rgba(239,68,68,.15);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+.quiz-feedback {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: .88rem;
+  line-height: 1.5;
+  min-height: 50px;
+  display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.ok   { background: rgba(45,168,112,.15); color: #a7f3d0; }
+.quiz-feedback.bad  { background: rgba(239,68,68,.12);  color: #fca5a5; }
+.quiz-next {
+  margin-top: 20px;
+  width: 100%;
+  padding: 14px;
+  background: var(--sky-d);
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  display: none;
+  transition: all .25s;
+}
+.quiz-next:hover { background: var(--mint-d); transform: translateY(-2px); }
+.quiz-next.show { display: block; }
+
+/* Quiz result */
+.quiz-result {
+  text-align: center;
+  display: none;
+}
+.quiz-result.show { display: block; }
+.result-score {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 800;
+  color: var(--gold-d);
+  line-height: 1;
+  margin: 16px 0 8px;
+}
+.result-label { color: #94a3b8; margin-bottom: 24px; }
+.result-msg { font-size: 1.1rem; font-weight: 600; color: #fff; margin-bottom: 20px; }
+.quiz-restart {
+  padding: 14px 36px;
+  background: var(--sky-d);
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  transition: all .25s;
+}
+.quiz-restart:hover { background: var(--mint-d); }
+
+/* ═══════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════ */
+footer {
+  background: var(--ink);
+  color: #64748b;
+  text-align: center;
+  padding: 32px 24px 80px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+footer strong { color: #94a3b8; }
+
+/* ═══════════════════════════════════════════════════
+   GLOSSARY TOOLTIP
+═══════════════════════════════════════════════════ */
+.glos {
+  border-bottom: 1.5px dashed var(--sky-d);
+  cursor: help;
+  position: relative;
+}
+.glos:hover::after {
+  content: attr(data-def);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  padding: 8px 12px;
+  border-radius: 8px;
+  width: 220px;
+  text-align: left;
+  z-index: 50;
+  pointer-events: none;
+  line-height: 1.5;
+  box-shadow: var(--shadow-lg);
+}
+
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+#toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: all .35s;
+  z-index: 200;
+  white-space: nowrap;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media(max-width:768px) {
+  .section { padding: 72px 16px 60px; }
+  .quiz-card { padding: 24px 18px; }
+  .venn-svg-wrap { width: 240px; }
+  .pipeline { gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAVIGATION ══ -->
+<nav>
+  <div class="nav-brand">Datos<span>.</span>Vivos</div>
+  <ul class="nav-links">
+    <li><a href="#paradigma">Paradigma</a></li>
+    <li><a href="#historia">Historia</a></li>
+    <li><a href="#arquitectura">Arquitectura</a></li>
+    <li><a href="#transformador">Diseño</a></li>
+    <li><a href="#casos">Casos</a></li>
+    <li><a href="#riesgos">Riesgos</a></li>
+    <li><a href="#evaluacion">Quiz</a></li>
+  </ul>
+  <button class="hamburger" id="ham-btn" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#paradigma" onclick="closeMobileMenu()">Cambio de Paradigma</a>
+  <a href="#historia"  onclick="closeMobileMenu()">Historia</a>
+  <a href="#arquitectura" onclick="closeMobileMenu()">Arquitectura</a>
+  <a href="#transformador" onclick="closeMobileMenu()">El Transformador</a>
+  <a href="#casos"     onclick="closeMobileMenu()">Casos de Éxito</a>
+  <a href="#riesgos"   onclick="closeMobileMenu()">Riesgos</a>
+  <a href="#practicas" onclick="closeMobileMenu()">Buenas Prácticas</a>
+  <a href="#evaluacion" onclick="closeMobileMenu()">Evaluación</a>
+</div>
+
+<!-- Progreso global -->
+<div id="global-progress"></div>
+
+<!-- ══ GAMIFICATION BAR ══ -->
+<div id="game-bar">
+  <div class="game-pts">
+    <span class="game-pts-icon">⭐</span>
+    <span class="game-pts-val" id="pts-display">0</span>
+    <span style="font-size:12px;color:var(--ink3);font-weight:400">puntos</span>
+  </div>
+  <div class="game-badges">
+    <div class="badge-slot" id="badge-1" data-tip="Explorador — visita todas las secciones">🧭</div>
+    <div class="badge-slot" id="badge-2" data-tip="Analista — completa el quiz">📊</div>
+    <div class="badge-slot" id="badge-3" data-tip="Maestro — 80% o más en el quiz">🏆</div>
+    <div class="badge-slot" id="badge-4" data-tip="Arquitecto — lee los riesgos y prácticas">🏗️</div>
+    <div class="badge-slot" id="badge-5" data-tip="Data Master — máxima puntuación">🎓</div>
+  </div>
+  <div class="game-streak">🔥 Racha: <span class="streak-num" id="streak-display">0</span></div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<section id="home">
+  <canvas id="data-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-kicker">📡 Visualización &amp; Decisiones Estratégicas</div>
+    <h1 class="hero-title">
+      El Poder del<br>
+      <span class="gradient">Tiempo Real</span>
+    </h1>
+    <p class="hero-sub">
+      De los datos crudos a los <em>insights accionables</em>. Descubre cómo la visualización, 
+      la interactividad y la arquitectura de streaming están redefiniendo las decisiones estratégicas.
+    </p>
+    <div class="hero-cta-row">
+      <button class="btn-primary" onclick="document.getElementById('paradigma').scrollIntoView({behavior:'smooth'})">
+        Comenzar el recorrido →
+      </button>
+      <button class="btn-outline" onclick="document.getElementById('evaluacion').scrollIntoView({behavior:'smooth'})">
+        Ir al Quiz 🎯
+      </button>
+    </div>
+  </div>
+  <div class="scroll-hint">DESPLAZA</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     PARADIGMA
+══════════════════════════════════════════════════ -->
+<section id="paradigma">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-kicker">02 — Cambio de Paradigma</div>
+      <h2 class="section-title">De lo Estático a lo Dinámico</h2>
+      <p class="section-desc">El mundo de los datos ha vivido una revolución silenciosa pero profunda en dos décadas.</p>
+    </div>
+    <div class="paradigm-grid">
+      <div class="paradigm-col past">
+        <div class="paradigm-col-label">Ayer</div>
+        <div class="paradigm-col-title">Procesamiento por Lotes</div>
+        <div class="paradigm-item"><span class="paradigm-icon">📦</span><span><strong><span class="glos" data-def="Batch: procesamiento de grandes volúmenes de datos en bloques, sin procesarlos en tiempo real.">Batch processing</span></strong> — datos acumulados y procesados periódicamente</span></div>
+        <div class="paradigm-item"><span class="paradigm-icon">⏱️</span><span>Latencia alta — horas o días para obtener resultados</span></div>
+        <div class="paradigm-item"><span class="paradigm-icon">📉</span><span>Decisiones <em>reactivas</em>: reaccionamos después del evento</span></div>
+        <div class="paradigm-item"><span class="paradigm-icon">🗄️</span><span>Reportes estáticos en Excel o PDF</span></div>
+      </div>
+      <div class="paradigm-arrow">→</div>
+      <div class="paradigm-col now">
+        <div class="paradigm-col-label">Hoy</div>
+        <div class="paradigm-col-title">Streaming en Tiempo Real</div>
+        <div class="paradigm-item"><span class="paradigm-icon">⚡</span><span><strong><span class="glos" data-def="Streaming: flujo continuo de datos procesados al instante, en milisegundos.">Streaming</span></strong> — datos analizados en cuanto llegan</span></div>
+        <div class="paradigm-item"><span class="paradigm-icon">🚀</span><span>Latencia milimétrica — insights en milisegundos</span></div>
+        <div class="paradigm-item"><span class="paradigm-icon">📈</span><span>Decisiones <em>proactivas</em>: anticipamos el evento</span></div>
+        <div class="paradigm-item"><span class="paradigm-icon">📱</span><span>Dashboards interactivos, alertas y visualizaciones vivas</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     HISTORIA
+══════════════════════════════════════════════════ -->
+<section id="historia" style="background:var(--paper);">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-kicker">03 — Contexto Histórico</div>
+      <h2 class="section-title">La Visualización Siempre Ha Salvado Vidas</h2>
+      <p class="section-desc">Un recorrido por los hitos que transformaron los datos en herramientas de cambio.</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot">🗺️</div>
+        <div class="tl-card">
+          <div class="tl-era">Siglo XIX — 1854</div>
+          <h3>John Snow y el Mapa del Cólera</h3>
+          <p>El médico John Snow utilizó un mapa de puntos para identificar la bomba de agua de Broad Street como origen del brote de cólera en Londres. Es considerada la primera visualización de datos que salvó vidas directamente y fundó la epidemiología moderna.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🌹</div>
+        <div class="tl-card">
+          <div class="tl-era">Siglo XIX — 1858</div>
+          <h3>Florence Nightingale y los Gráficos de Mortalidad</h3>
+          <p>Enfermera y pionera estadística, Nightingale creó el "diagrama de rosa" para mostrar causas de mortalidad en hospitales militares. Su visualización convenció al gobierno británico de mejorar las condiciones sanitarias, reduciendo la mortalidad en un 90%.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">💻</div>
+        <div class="tl-card">
+          <div class="tl-era">Siglo XXI — 2000s</div>
+          <h3>Big Data e Inteligencia de Negocios</h3>
+          <p>La explosión de datos digitales impulsó herramientas como Tableau, Power BI y D3.js. Las empresas comenzaron a construir dashboards interactivos, democratizando el análisis de datos más allá de los especialistas en estadística.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🤖</div>
+        <div class="tl-card">
+          <div class="tl-era">Hoy — Era de la IA</div>
+          <h3>Visualización Inmersiva e Inteligencia Artificial</h3>
+          <p>Los modelos de ML generan predicciones en tiempo real integradas directamente en dashboards. La visualización ahora incluye realidad aumentada, gráficos adaptativos generados por IA y narrativas automatizadas que explican los datos al usuario.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     ARQUITECTURA — PIPELINE
+══════════════════════════════════════════════════ -->
+<section id="arquitectura">
+  <div style="max-width:1100px;margin:0 auto;padding:0 24px;">
+    <div class="section-header">
+      <div class="section-kicker">04 — Anatomía del Tiempo Real</div>
+      <h2 class="section-title">Cómo se Mueve la Información</h2>
+      <p class="section-desc">Cada dato sigue un pipeline desde su origen hasta convertirse en acción estratégica.</p>
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="step-icon">📡</div>
+        <div class="step-num">Paso 1</div>
+        <div class="step-name">Ingestión</div>
+        <div class="step-desc">Sensores IoT, APIs, logs de apps y eventos de usuario generan el flujo crudo de datos.</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-icon">🚌</div>
+        <div class="step-num">Paso 2</div>
+        <div class="step-name">Transporte</div>
+        <div class="step-desc"><span class="glos" data-def="Bus de eventos: sistema que transmite mensajes entre productores y consumidores con baja latencia. Ej: Apache Kafka.">Buses de eventos</span> de baja latencia distribuyen los datos a los procesadores en tiempo real.</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-icon">⚙️</div>
+        <div class="step-num">Paso 3</div>
+        <div class="step-name">Procesamiento</div>
+        <div class="step-desc">Motores de análisis en movimiento filtran, agregan y enriquecen los datos al vuelo.</div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-icon">📊</div>
+        <div class="step-num">Paso 4</div>
+        <div class="step-name">Acción</div>
+        <div class="step-desc">Dashboards vivos, alertas automatizadas y reportes que disparan decisiones estratégicas.</div>
+      </div>
+    </div>
+    <!-- Animated flow canvas -->
+    <canvas id="flow-canvas"></canvas>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     VENN — EL TRANSFORMADOR
+══════════════════════════════════════════════════ -->
+<section id="transformador" style="background:var(--white);">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-kicker">05 — El Rol del Diseño</div>
+      <h2 class="section-title">Los Datos sin Diseño son Ruido</h2>
+      <p class="section-desc">El diseñador como "Transformador" actúa en tres dimensiones humanas para convertir datos en decisiones.</p>
+    </div>
+    <div class="venn-wrap">
+      <!-- SVG Venn interactivo -->
+      <div class="venn-svg-wrap">
+        <svg viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- Circles -->
+          <circle class="venn-circle" id="vc-fis" cx="130" cy="100" r="90" fill="#4a9ec7" onclick="activateVenn('fisico')"/>
+          <circle class="venn-circle" id="vc-cog" cx="170" cy="100" r="90" fill="#2da870" onclick="activateVenn('cognitivo')"/>
+          <circle class="venn-circle" id="vc-afe" cx="150" cy="155" r="90" fill="#be185d" onclick="activateVenn('afectivo')"/>
+          <!-- Labels -->
+          <text class="venn-label" x="82"  y="58"  fill="#4a9ec7" text-anchor="middle">👁️ Físico</text>
+          <text class="venn-label" x="220" y="58"  fill="#2da870" text-anchor="middle">🧠 Cognitivo</text>
+          <text class="venn-label" x="150" y="250" fill="#be185d" text-anchor="middle">❤️ Afectivo</text>
+          <!-- Center -->
+          <text class="venn-center" x="150" y="140" text-anchor="middle" font-size="11" font-weight="800">El</text>
+          <text class="venn-center" x="150" y="153" text-anchor="middle" font-size="11" font-weight="800">Transformador</text>
+        </svg>
+      </div>
+      <!-- Info cards -->
+      <div class="venn-info">
+        <div class="venn-cards">
+          <div class="venn-card fisico" id="vcard-fisico" onclick="activateVenn('fisico')">
+            <h4>👁️ Físico — Encontrar</h4>
+            <p>Facilitar que el usuario localice la información relevante rápidamente. Esto incluye jerarquía visual, contraste, uso del espacio y guía de la mirada mediante elementos visuales.</p>
+          </div>
+          <div class="venn-card cognitivo" id="vcard-cognitivo" onclick="activateVenn('cognitivo')">
+            <h4>🧠 Cognitivo — Entender</h4>
+            <p>Reducir la carga mental necesaria para interpretar el dato. Gráficos claros, etiquetas precisas, patrones reconocibles y evitar el <span class="glos" data-def="Chartjunk: elementos visuales decorativos que no aportan información y aumentan la confusión.">chartjunk</span> son clave aquí.</p>
+          </div>
+          <div class="venn-card afectivo" id="vcard-afectivo" onclick="activateVenn('afectivo')">
+            <h4>❤️ Afectivo — Motivar</h4>
+            <p>Generar confianza, interés y motivación para actuar. El diseño debe emocionar y conectar con el usuario, convirtiéndolo de observador a protagonista de la decisión.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     CASOS DE ÉXITO — flip cards
+══════════════════════════════════════════════════ -->
+<section id="casos" style="background:var(--paper);">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-kicker">07 — Casos de Éxito</div>
+      <h2 class="section-title">Tecnología Transversal a Todas las Industrias</h2>
+      <p class="section-desc">Haz clic en cada tarjeta para descubrir el impacto real. 👆</p>
+    </div>
+    <div class="flip-grid">
+      <div class="flip-card" onclick="flipCard(this)" tabindex="0">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flip-icon">🏥</div>
+            <div class="flip-title">Salud Pública</div>
+            <p style="font-size:.85rem;color:var(--ink3);">Tableros de pandemia y flujo hospitalario en tiempo real.</p>
+            <div class="flip-hint">↩ Voltear para ver el impacto</div>
+          </div>
+          <div class="flip-back">
+            <div class="tag">Salud</div>
+            <div class="flip-stat">-40%</div>
+            <p>Reducción en tiempos de respuesta durante la pandemia COVID-19 gracias a dashboards de camas disponibles y proyecciones de contagio en tiempo real. Los diagramas de Sankey permitieron optimizar el flujo entre servicios hospitalarios.</p>
+          </div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="flipCard(this)" tabindex="0">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flip-icon">🛡️</div>
+            <div class="flip-title">Ciberseguridad</div>
+            <p style="font-size:.85rem;color:var(--ink3);">IA para predecir y visualizar amenazas estratégicas antes de que ocurran.</p>
+            <div class="flip-hint">↩ Voltear para ver el impacto</div>
+          </div>
+          <div class="flip-back">
+            <div class="tag">Seguridad</div>
+            <div class="flip-stat">3x más rápido</div>
+            <p>Los sistemas SIEM con visualización en tiempo real detectan patrones de ataque 3 veces más rápido que los analistas humanos sin asistencia. Los grafos de red permiten identificar vectores de amenaza antes de que escalen.</p>
+          </div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="flipCard(this)" tabindex="0">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flip-icon">🚗</div>
+            <div class="flip-title">Industria Automotriz</div>
+            <p style="font-size:.85rem;color:var(--ink3);">Análisis de ventas y KPIs estratégicos con Power BI.</p>
+            <div class="flip-hint">↩ Voltear para ver el impacto</div>
+          </div>
+          <div class="flip-back">
+            <div class="tag">Comercio</div>
+            <div class="flip-stat">+22% en ventas</div>
+            <p>Concesionarios que implementaron dashboards de KPIs en Power BI reportaron hasta un 22% de mejora en conversión al identificar cuellos de botella en el proceso de compra. Los datos de comportamiento de cliente son clave.</p>
+          </div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="flipCard(this)" tabindex="0">
+        <div class="flip-inner">
+          <div class="flip-front">
+            <div class="flip-icon">🎓</div>
+            <div class="flip-title">Educación</div>
+            <p style="font-size:.85rem;color:var(--ink3);">Plataformas como Prezi y Genially transforman la experiencia de aprendizaje.</p>
+            <div class="flip-hint">↩ Voltear para ver el impacto</div>
+          </div>
+          <div class="flip-back">
+            <div class="tag">Educación</div>
+            <div class="flip-stat">+60% retención</div>
+            <p>Estudios demuestran que las presentaciones interactivas (con quizzes, simulaciones y navegación no lineal) aumentan la retención de contenido hasta un 60% frente a presentaciones estáticas lineales.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     RIESGOS — accordion
+══════════════════════════════════════════════════ -->
+<section id="riesgos" style="background:var(--white);">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-kicker">08 — La Cara Oculta</div>
+      <h2 class="section-title">La Tecnología Requiere Gobierno</h2>
+      <p class="section-desc">Los datos en tiempo real traen poder y responsabilidad. Conoce los retos críticos.</p>
+    </div>
+    <div class="risk-accordion">
+      <div class="risk-item">
+        <button class="risk-header" onclick="toggleRisk(this)">
+          <span class="risk-icon">🔒</span>
+          <span>Privacidad y Cumplimiento Normativo</span>
+          <span class="risk-chevron">▼</span>
+        </button>
+        <div class="risk-body">
+          <div class="risk-badge">GDPR · HIPAA</div>
+          <p>Los flujos de datos en tiempo real frecuentemente incluyen información personal identificable (PII). Regulaciones como el <span class="glos" data-def="GDPR: Reglamento General de Protección de Datos de la Unión Europea, aplicable a cualquier empresa que procese datos de ciudadanos europeos.">GDPR</span> europeo y la <span class="glos" data-def="HIPAA: Ley estadounidense de portabilidad y responsabilidad de seguros médicos. Regula el tratamiento de datos de salud.">HIPAA</span> en salud exigen que los datos sensibles sean anonimizados en el pipeline, antes de visualizarse. El incumplimiento puede resultar en multas de hasta el 4% de la facturación global anual.</p>
+        </div>
+      </div>
+      <div class="risk-item">
+        <button class="risk-header" onclick="toggleRisk(this)">
+          <span class="risk-icon">💰</span>
+          <span>Costos de Infraestructura y Escalabilidad</span>
+          <span class="risk-chevron">▼</span>
+        </button>
+        <div class="risk-body">
+          <div class="risk-badge">INFRAESTRUCTURA</div>
+          <p>El procesamiento de streaming requiere infraestructura de alto rendimiento (Apache Kafka, Flink, sistemas cloud como AWS Kinesis). Los costos escalan con el volumen de datos y pueden convertirse en una barrera significativa para organizaciones medianas. La solución está en arquitecturas serverless y optimización de los pipelines para procesar solo lo necesario.</p>
+        </div>
+      </div>
+      <div class="risk-item">
+        <button class="risk-header" onclick="toggleRisk(this)">
+          <span class="risk-icon">⚠️</span>
+          <span>Sesgos en la Visualización (Chartjunk)</span>
+          <span class="risk-chevron">▼</span>
+        </button>
+        <div class="risk-body">
+          <div class="risk-badge">DISEÑO</div>
+          <p>Un dashboard mal diseñado puede inducir a conclusiones erróneas. El <span class="glos" data-def="Chartjunk: elementos gráficos decorativos sin valor informativo que distorsionan la percepción de los datos. Concepto de Edward Tufte.">chartjunk</span> (efectos 3D en gráficos de barras, escalas truncadas, colores engañosos) distorsiona la realidad. El diseño ético de datos exige que la visualización amplifique la verdad, nunca que la oculte.</p>
+        </div>
+      </div>
+      <div class="risk-item">
+        <button class="risk-header" onclick="toggleRisk(this)">
+          <span class="risk-icon">🌐</span>
+          <span>Dependencia Tecnológica y Disponibilidad</span>
+          <span class="risk-chevron">▼</span>
+        </button>
+        <div class="risk-body">
+          <div class="risk-badge">RESILIENCIA</div>
+          <p>Los sistemas en tiempo real crean dependencias críticas: si el pipeline falla, las decisiones se detienen. Es fundamental diseñar con arquitecturas de alta disponibilidad (HA), redundancia geográfica y procedimientos claros de fallback para cuando los datos en vivo no estén disponibles.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     BUENAS PRÁCTICAS — roadmap
+══════════════════════════════════════════════════ -->
+<section id="practicas" style="background:var(--paper);">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-kicker">09 — Hoja de Ruta</div>
+      <h2 class="section-title">Cómo Implementar con Éxito</h2>
+      <p class="section-desc">Cuatro pilares que toda organización data-driven debe dominar.</p>
+    </div>
+    <div class="roadmap">
+      <div class="road-card">
+        <div class="road-num">01</div>
+        <div class="road-icon">✂️</div>
+        <div class="road-title">Simplicidad ante todo</div>
+        <div class="road-desc">Menos es más. Cada elemento en un dashboard debe ganarse su lugar justificando qué decisión habilita. Elimina todo lo que no responde a una pregunta de negocio.</div>
+      </div>
+      <div class="road-card">
+        <div class="road-num">02</div>
+        <div class="road-icon">📐</div>
+        <div class="road-title">Cultura Data-Driven</div>
+        <div class="road-desc">Las herramientas sin cultura son inútiles. Los equipos deben tomar decisiones basadas en evidencia, cuestionar sus intuiciones con datos y fomentar la alfabetización analítica en todos los niveles.</div>
+      </div>
+      <div class="road-card">
+        <div class="road-num">03</div>
+        <div class="road-icon">🤝</div>
+        <div class="road-title">Co-creación con el Usuario</div>
+        <div class="road-desc">Involucra al usuario final desde el día uno. Los dashboards más efectivos nacen de entender qué preguntas reales enfrenta quien toma decisiones, no de lo que el analista cree que necesita.</div>
+      </div>
+      <div class="road-card">
+        <div class="road-num">04</div>
+        <div class="road-icon">⚗️</div>
+        <div class="road-title">Equipos Híbridos</div>
+        <div class="road-desc">La magia ocurre en la intersección: ingenieros de datos + diseñadores UX + especialistas de negocio. Los mejores sistemas de visualización son el producto de esta colaboración multidisciplinar.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     EVALUACIÓN — QUIZ
+══════════════════════════════════════════════════ -->
+<section id="evaluacion">
+  <div style="max-width:760px;margin:0 auto;padding:0 24px;">
+    <div class="section-header">
+      <div class="section-kicker">10 — Evaluación</div>
+      <h2 class="section-title">¿Cuánto Aprendiste?</h2>
+      <p class="section-desc">10 preguntas basadas en el contenido de esta lección. Responde y obtén retroalimentación inmediata.</p>
+    </div>
+
+    <!-- QUIZ WIDGET -->
+    <div class="quiz-card" id="quiz-widget">
+      <div id="quiz-main">
+        <div class="quiz-meta">
+          <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" id="quiz-prog"></div>
+          </div>
+          <div class="quiz-counter" id="quiz-counter">1 / 10</div>
+        </div>
+        <div class="quiz-q" id="quiz-q"><span class="q-cat" id="quiz-cat"></span><span id="quiz-text"></span></div>
+        <div class="quiz-opts" id="quiz-opts"></div>
+        <div class="quiz-feedback" id="quiz-fb"></div>
+        <button class="quiz-next" id="quiz-next" onclick="nextQ()">Siguiente pregunta →</button>
+      </div>
+      <!-- Resultado -->
+      <div class="quiz-result" id="quiz-result">
+        <div style="font-size:3rem;">🎯</div>
+        <div class="result-score" id="result-score">0/10</div>
+        <div class="result-label">respuestas correctas</div>
+        <div class="result-msg" id="result-msg"></div>
+        <button class="quiz-restart" onclick="restartQuiz()">↺ Reintentar el Quiz</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <strong>Ecosistemas de Datos e Interactividad</strong><br>
+  Visualización · Streaming · Decisiones Estratégicas<br>
+  <span style="font-size:11px;opacity:.6;margin-top:6px;display:block;">SPA educativa — 100% funcional sin conexión a internet · Progreso guardado en localStorage</span>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════ -->
+<script>
+/* ──────────────────────────────────────────
+   GAMIFICATION — LocalStorage
+────────────────────────────────────────── */
+const GS_KEY = 'datavivos_gs';
+let gs = JSON.parse(localStorage.getItem(GS_KEY) || '{"pts":0,"badges":[],"streak":0,"sectionsVisited":[],"quizDone":false}');
+
+function saveGS() { localStorage.setItem(GS_KEY, JSON.stringify(gs)); }
+
+function addPts(n, msg) {
+  gs.pts += n;
+  saveGS();
+  document.getElementById('pts-display').textContent = gs.pts;
+  showToast(`+${n} pts — ${msg}`);
+}
+
+function earnBadge(id, name) {
+  if (gs.badges.includes(id)) return;
+  gs.badges.push(id);
+  saveGS();
+  const el = document.getElementById(`badge-${id}`);
+  if (el) el.classList.add('earned');
+  showToast(`🏅 Medalla desbloqueada: ${name}`);
+}
+
+function initGS() {
+  document.getElementById('pts-display').textContent = gs.pts;
+  document.getElementById('streak-display').textContent = gs.streak;
+  gs.badges.forEach(id => {
+    const el = document.getElementById(`badge-${id}`);
+    if (el) el.classList.add('earned');
+  });
+}
+initGS();
+
+/* ── TOAST ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ──────────────────────────────────────────
+   SECTION OBSERVER — puntos por sección
+────────────────────────────────────────── */
+const sectionPts = {
+  'paradigma':    { pts: 10, msg: 'Paradigma explorado' },
+  'historia':     { pts: 10, msg: 'Historia revisada' },
+  'arquitectura': { pts: 15, msg: 'Arquitectura comprendida' },
+  'transformador':{ pts: 10, msg: 'El Transformador descubierto' },
+  'casos':        { pts: 10, msg: 'Casos de éxito analizados' },
+  'riesgos':      { pts: 15, msg: 'Riesgos estudiados' },
+  'practicas':    { pts: 15, msg: 'Prácticas conocidas' },
+};
+
+const secObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const id = entry.target.id;
+    if (id && sectionPts[id] && !gs.sectionsVisited.includes(id)) {
+      gs.sectionsVisited.push(id);
+      addPts(sectionPts[id].pts, sectionPts[id].msg);
+      // Update progress
+      updateGlobalProgress();
+      // Check badge 1 (Explorador)
+      if (Object.keys(sectionPts).every(k => gs.sectionsVisited.includes(k))) {
+        earnBadge(1, 'Explorador');
+      }
+      // Check badge 4 (Arquitecto)
+      if (gs.sectionsVisited.includes('riesgos') && gs.sectionsVisited.includes('practicas')) {
+        earnBadge(4, 'Arquitecto');
+      }
+    }
+  });
+}, { threshold: 0.25 });
+
+document.querySelectorAll('section[id]').forEach(s => secObserver.observe(s));
+
+function updateGlobalProgress() {
+  const total = Object.keys(sectionPts).length + 1; // +1 for quiz
+  const done  = gs.sectionsVisited.length + (gs.quizDone ? 1 : 0);
+  document.getElementById('global-progress').style.width = (done / total * 100) + '%';
+}
+updateGlobalProgress();
+
+/* ──────────────────────────────────────────
+   MOBILE MENU
+────────────────────────────────────────── */
+document.getElementById('ham-btn').addEventListener('click', () => {
+  document.getElementById('mobile-menu').classList.toggle('open');
+});
+function closeMobileMenu() {
+  document.getElementById('mobile-menu').classList.remove('open');
+}
+
+/* ──────────────────────────────────────────
+   SCROLL OBSERVER — timeline & pipeline
+────────────────────────────────────────── */
+const animObserver = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 120);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.tl-item, .pipeline-step').forEach(el => animObserver.observe(el));
+
+/* ──────────────────────────────────────────
+   HERO CANVAS — particle data flow
+────────────────────────────────────────── */
+(function heroCanvas() {
+  const canvas = document.getElementById('data-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function randBetween(a, b) { return a + Math.random() * (b - a); }
+
+  const COLORS = ['#4a9ec7','#2da870','#e07040','#7c5cbf','#d97706'];
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x  = randBetween(0, W);
+      this.y  = randBetween(0, H);
+      this.r  = randBetween(1.5, 4);
+      this.vx = randBetween(-.6, .6);
+      this.vy = randBetween(-.4, .4);
+      this.c  = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.a  = randBetween(.2, .6);
+      this.life = randBetween(80, 180);
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.life--;
+      if (this.life < 0) this.reset();
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.a;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.c;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  for (let i = 0; i < 90; i++) particles.push(new Particle());
+
+  // Draw connecting lines between close particles
+  function drawLines() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 100) {
+          ctx.save();
+          ctx.globalAlpha = (1 - dist / 100) * .12;
+          ctx.strokeStyle = particles[i].c;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    drawLines();
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* ──────────────────────────────────────────
+   FLOW CANVAS — pipeline animated particles
+────────────────────────────────────────── */
+(function flowCanvas() {
+  const canvas = document.getElementById('flow-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, dots = [];
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    canvas.height = 60;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const FCOLS = ['#4a9ec7','#2da870','#e07040','#7c5cbf'];
+
+  class Dot {
+    constructor() { this.reset(); }
+    reset() {
+      this.x  = -10;
+      this.y  = 30 + (Math.random() - .5) * 14;
+      this.r  = 3 + Math.random() * 3;
+      this.vx = 2 + Math.random() * 3;
+      this.c  = FCOLS[Math.floor(Math.random() * FCOLS.length)];
+      this.a  = .7 + Math.random() * .3;
+    }
+    update() { this.x += this.vx; if (this.x > W + 10) this.reset(); }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.a;
+      ctx.shadowColor = this.c;
+      ctx.shadowBlur  = 8;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.c;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  for (let i = 0; i < 18; i++) {
+    const d = new Dot();
+    d.x = Math.random() * W; // spread them initially
+    dots.push(d);
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, 60);
+    // faint track line
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.moveTo(0, 30);
+    ctx.lineTo(W, 30);
+    ctx.stroke();
+    ctx.restore();
+    dots.forEach(d => { d.update(); d.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ──────────────────────────────────────────
+   VENN INTERACTION
+────────────────────────────────────────── */
+function activateVenn(type) {
+  document.querySelectorAll('.venn-card').forEach(c => c.classList.remove('active'));
+  const card = document.getElementById(`vcard-${type}`);
+  if (card) card.classList.add('active');
+}
+
+/* ──────────────────────────────────────────
+   FLIP CARDS
+────────────────────────────────────────── */
+function flipCard(el) {
+  el.classList.toggle('flipped');
+  if (el.classList.contains('flipped')) addPts(5, 'Caso explorado');
+}
+
+/* ──────────────────────────────────────────
+   RISK ACCORDION
+────────────────────────────────────────── */
+function toggleRisk(btn) {
+  const body = btn.nextElementSibling;
+  const isOpen = btn.classList.contains('open');
+
+  // Close all
+  document.querySelectorAll('.risk-header').forEach(h => {
+    h.classList.remove('open');
+    h.nextElementSibling.classList.remove('open');
+  });
+
+  if (!isOpen) {
+    btn.classList.add('open');
+    body.classList.add('open');
+  }
+}
+
+/* ──────────────────────────────────────────
+   QUIZ ENGINE
+────────────────────────────────────────── */
+const QUESTIONS = [
+  {
+    cat: "Cambio de Paradigma",
+    q: "¿Cuál es la principal diferencia entre el procesamiento Batch y el Streaming?",
+    opts: [
+      "El batch procesa datos en tiempo real; el streaming los acumula",
+      "El batch acumula y procesa datos periódicamente; el streaming analiza los datos al instante",
+      "No hay diferencia significativa entre ambos modelos",
+      "El streaming es más costoso pero igual de lento"
+    ],
+    ans: 1,
+    exp: "Correcto. El batch agrupa datos y los procesa en bloques (reactivo), mientras el streaming los analiza en el momento en que llegan (proactivo)."
+  },
+  {
+    cat: "Historia de la Visualización",
+    q: "¿Qué médico usó un mapa de puntos en 1854 para identificar el origen de un brote de cólera?",
+    opts: ["Florence Nightingale", "Louis Pasteur", "John Snow", "Edward Jenner"],
+    ans: 2,
+    exp: "John Snow usó un mapa geoespacial para ubicar la bomba de agua infectada en Broad Street, Londres. Es el padre de la epidemiología moderna."
+  },
+  {
+    cat: "Arquitectura de Datos",
+    q: "En el pipeline de tiempo real, ¿qué papel cumple el 'Bus de Eventos'?",
+    opts: [
+      "Visualizar los datos en el dashboard",
+      "Almacenar datos de forma permanente en bases de datos",
+      "Transportar eventos entre productores y consumidores con baja latencia",
+      "Limpiar y anonimizar los datos sensibles"
+    ],
+    ans: 2,
+    exp: "Los buses de eventos (como Apache Kafka) son el canal de distribución: reciben los datos de los sensores/fuentes y los envían a los procesadores en milisegundos."
+  },
+  {
+    cat: "El Diseñador como Transformador",
+    q: "En el modelo de los 3 atributos del diseñador, ¿cuál corresponde a 'reducir la carga cognitiva del usuario'?",
+    opts: ["El atributo Físico", "El atributo Cognitivo", "El atributo Afectivo", "El atributo Técnico"],
+    ans: 1,
+    exp: "El atributo Cognitivo busca que el usuario entienda la información sin fatiga mental, usando gráficos claros y evitando el chartjunk."
+  },
+  {
+    cat: "Riesgos",
+    q: "¿Qué término describe los elementos visuales decorativos en un gráfico que no aportan información y pueden confundir al usuario?",
+    opts: ["Big Data", "Chartjunk", "Dashboard", "Streaming"],
+    ans: 1,
+    exp: "El Chartjunk (concepto de Edward Tufte) incluye efectos 3D innecesarios, fondos decorativos y colores engañosos que distorsionan la percepción de los datos."
+  },
+  {
+    cat: "Normativa y Privacidad",
+    q: "¿Qué regulación europea protege los datos personales de los ciudadanos y es clave al diseñar pipelines de datos?",
+    opts: ["HIPAA", "ISO 27001", "GDPR", "SOC 2"],
+    ans: 2,
+    exp: "El GDPR (Reglamento General de Protección de Datos) de la UE aplica a toda empresa que procese datos de ciudadanos europeos. Exige anonimización y consentimiento explícito."
+  },
+  {
+    cat: "Interactividad",
+    q: "¿Qué ventaja específica ofrecen las presentaciones interactivas frente a las lineales estáticas?",
+    opts: [
+      "Son más rápidas de crear",
+      "Permiten navegación personalizada y retroalimentación directa, aumentando el engagement",
+      "Requieren menos infraestructura tecnológica",
+      "Solo son útiles en contextos corporativos"
+    ],
+    ans: 1,
+    exp: "Las presentaciones interactivas (Prezi, Genially) permiten que el usuario navegue a su ritmo y reciba retroalimentación activa, aumentando el engagement y la retención."
+  },
+  {
+    cat: "Buenas Prácticas",
+    q: "¿Qué principio de implementación sugiere incluir al usuario final desde el inicio del diseño del dashboard?",
+    opts: ["Simplicidad", "Cultura Data-Driven", "Co-creación", "Equipos Híbridos"],
+    ans: 2,
+    exp: "La Co-creación involucra al usuario desde el día uno. Los dashboards más efectivos nacen de entender las preguntas reales que enfrenta quien toma decisiones."
+  },
+  {
+    cat: "Casos de Éxito",
+    q: "¿En qué sector se utilizan tableros de camas disponibles y proyecciones de contagio para optimizar la respuesta en crisis?",
+    opts: ["Seguridad nacional", "Comercio minorista", "Salud pública", "Educación superior"],
+    ans: 2,
+    exp: "En salud pública, los dashboards en tiempo real fueron críticos durante la pandemia COVID-19, mostrando disponibilidad de camas y proyecciones de contagio para tomar decisiones urgentes."
+  },
+  {
+    cat: "Estrategia y Visión",
+    q: "¿Cuál de estos equipos de trabajo es considerado el más efectivo para implementar un sistema de visualización de datos?",
+    opts: [
+      "Solo ingenieros de datos especializados",
+      "Solo diseñadores UX con experiencia en datos",
+      "Equipos híbridos: ingenieros + diseñadores + especialistas de negocio",
+      "Un único analista con todas las capacidades"
+    ],
+    ans: 2,
+    exp: "Los mejores sistemas de visualización nacen de la colaboración multidisciplinar. La intersección de ingeniería, diseño y conocimiento del negocio produce insights accionables."
+  }
+];
+
+let qIdx = 0, score = 0, streak = 0, answered = false;
+
+function renderQ() {
+  const q = QUESTIONS[qIdx];
+  document.getElementById('quiz-cat').textContent  = q.cat;
+  document.getElementById('quiz-text').textContent = q.q;
+  document.getElementById('quiz-counter').textContent = `${qIdx+1} / ${QUESTIONS.length}`;
+  document.getElementById('quiz-prog').style.width = (qIdx / QUESTIONS.length * 100) + '%';
+
+  const optsDiv = document.getElementById('quiz-opts');
+  optsDiv.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i, btn);
+    optsDiv.appendChild(btn);
+  });
+
+  document.getElementById('quiz-fb').className = 'quiz-feedback';
+  document.getElementById('quiz-fb').textContent = '';
+  document.getElementById('quiz-next').className = 'quiz-next';
+  answered = false;
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+
+  const q  = QUESTIONS[qIdx];
+  const fb = document.getElementById('quiz-fb');
+  const allBtns = document.querySelectorAll('.quiz-opt');
+  allBtns.forEach(b => b.disabled = true);
+
+  if (idx === q.ans) {
+    btn.classList.add('correct');
+    score++;
+    streak++;
+    addPts(streak > 1 ? 20 : 10, streak > 1 ? `Racha x${streak} — ¡Imparable!` : 'Respuesta correcta');
+    fb.textContent = '✓ ' + q.exp;
+    fb.className = 'quiz-feedback ok show';
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.ans].classList.add('correct');
+    streak = 0;
+    fb.textContent = '✗ ' + q.exp;
+    fb.className = 'quiz-feedback bad show';
+  }
+
+  document.getElementById('streak-display').textContent = streak;
+  gs.streak = Math.max(gs.streak, streak);
+  saveGS();
+
+  const nextBtn = document.getElementById('quiz-next');
+  nextBtn.className = 'quiz-next show';
+  nextBtn.textContent = qIdx < QUESTIONS.length - 1 ? 'Siguiente pregunta →' : 'Ver resultados 🎯';
+}
+
+function nextQ() {
+  qIdx++;
+  if (qIdx < QUESTIONS.length) {
+    renderQ();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-main').style.display = 'none';
+  const res = document.getElementById('quiz-result');
+  res.className = 'quiz-result show';
+  document.getElementById('result-score').textContent = `${score}/${QUESTIONS.length}`;
+
+  const pct = score / QUESTIONS.length;
+  let msg = '';
+  if (pct >= .9)      { msg = '🎓 ¡Extraordinario! Eres un verdadero Maestro de los Datos.'; earnBadge(3,'Maestro'); earnBadge(5,'Data Master'); }
+  else if (pct >= .7) { msg = '🥈 ¡Excelente trabajo! Dominas los conceptos clave.';          earnBadge(3,'Maestro'); }
+  else if (pct >= .5) { msg = '👍 Buen intento. Repasa las secciones y vuelve a intentarlo.'; }
+  else                { msg = '📚 Sigue estudiando — ¡cada repaso te acerca al dominio total!'; }
+
+  document.getElementById('result-msg').textContent = msg;
+  earnBadge(2, 'Analista');
+  gs.quizDone = true;
+  saveGS();
+  addPts(score * 15, `Quiz completado — ${score}/${QUESTIONS.length} correctas`);
+  updateGlobalProgress();
+}
+
+function restartQuiz() {
+  qIdx = 0; score = 0; streak = 0; answered = false;
+  document.getElementById('quiz-main').style.display = 'block';
+  document.getElementById('quiz-result').className = 'quiz-result';
+  renderQ();
+}
+
+// Init quiz
+renderQ();
+
+/* ──────────────────────────────────────────
+   NAV ACTIVE STATE on scroll
+────────────────────────────────────────── */
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  document.querySelectorAll('section[id]').forEach(sec => {
+    if (scrollY >= sec.offsetTop - 120) {
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + sec.id);
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>

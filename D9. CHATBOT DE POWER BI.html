@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BI Data Hero — Power View & Power BI</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════ TOKENS ═══════════════ */
+:root{
+  --bg:#050D1A;--bg2:#0A1628;--bg3:#0F1E35;--bg4:#14273F;
+  --cyan:#00E5FF;--lime:#A8FF3E;--pink:#FF3E8A;--gold:#FFD600;--violet:#A855F7;
+  --text:#E8F4FD;--muted:#7EA8CC;--border:rgba(0,229,255,.18);
+  --fd:'Orbitron',sans-serif;--fb:'Exo 2',sans-serif;
+  --gc:0 0 20px rgba(0,229,255,.45);--gp:0 0 20px rgba(255,62,138,.45);
+  --gl:0 0 20px rgba(168,255,62,.45);--gg:0 0 20px rgba(255,214,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── BG PARTICLES ── */
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 15% 50%,rgba(0,229,255,.04) 0%,transparent 55%),
+             radial-gradient(ellipse at 85% 15%,rgba(168,255,62,.03) 0%,transparent 55%),
+             radial-gradient(ellipse at 50% 90%,rgba(168,85,247,.03) 0%,transparent 55%);}
+.particle{position:fixed;border-radius:50%;pointer-events:none;z-index:0;animation:floatP linear infinite;}
+@keyframes floatP{0%{transform:translateY(100vh) rotate(0deg);opacity:0;}8%{opacity:.5;}92%{opacity:.5;}100%{transform:translateY(-60px) rotate(360deg);opacity:0;}}
+
+/* ── GRID LAYOUT ── */
+.wrapper{position:relative;z-index:1;display:grid;grid-template-columns:270px 1fr;min-height:100vh;}
+@media(max-width:900px){.wrapper{grid-template-columns:1fr;}}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;
+  gap:1.1rem;padding:1.4rem 1rem;position:sticky;top:0;height:100vh;overflow-y:auto;}
+@media(max-width:900px){.sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--border);}}
+
+.logo{text-align:center;}
+.logo-glyph{font-size:1.9rem;}
+.logo-title{font-family:var(--fd);font-size:.9rem;font-weight:700;color:var(--cyan);text-shadow:var(--gc);letter-spacing:.1em;}
+.logo-sub{font-size:.62rem;color:var(--muted);letter-spacing:.05em;}
+
+/* Player card */
+.player-card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:1rem;text-align:center;}
+.avatar-wrap{position:relative;width:58px;height:58px;margin:0 auto .65rem;}
+.avatar-circle{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.7rem;background:linear-gradient(135deg,#0A1628,#1A3060);border:2px solid var(--cyan);box-shadow:var(--gc);}
+.lvl-badge{position:absolute;bottom:-5px;right:-5px;background:var(--gold);color:#000;
+  font-family:var(--fd);font-size:.55rem;font-weight:700;padding:.15rem .38rem;border-radius:6px;}
+.player-name{font-family:var(--fd);font-size:.84rem;font-weight:700;margin-bottom:.2rem;}
+.player-rank{font-size:.66rem;color:var(--cyan);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.75rem;}
+.xp-row{display:flex;justify-content:space-between;font-size:.65rem;color:var(--muted);margin-bottom:.28rem;}
+.xp-track{height:7px;background:rgba(0,229,255,.1);border:1px solid var(--border);border-radius:100px;overflow:hidden;}
+.xp-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--cyan),var(--lime));
+  box-shadow:0 0 8px rgba(0,229,255,.6);transition:width .9s cubic-bezier(.4,0,.2,1);}
+.xp-total{font-family:var(--fd);font-size:1.4rem;font-weight:700;color:var(--gold);text-shadow:var(--gg);margin-top:.45rem;}
+.xp-total-sub{font-size:.6rem;color:var(--muted);}
+
+/* Nav */
+.nav-lbl{font-size:.6rem;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem;}
+.gnav{display:flex;flex-direction:column;gap:.35rem;}
+.gnav-btn{background:transparent;border:1px solid transparent;border-radius:10px;padding:.58rem .85rem;
+  display:flex;align-items:center;gap:.65rem;cursor:pointer;text-align:left;width:100%;
+  color:var(--muted);font-family:var(--fb);font-size:.82rem;font-weight:500;transition:all .18s ease;position:relative;}
+.gnav-btn:hover{background:rgba(0,229,255,.06);border-color:var(--border);color:var(--text);}
+.gnav-btn.active{background:rgba(0,229,255,.12);border-color:rgba(0,229,255,.35);color:var(--cyan);}
+.gnav-btn.done::after{content:'✓';position:absolute;right:.8rem;color:var(--lime);font-weight:700;}
+.gnav-icon{font-size:1.05rem;flex-shrink:0;}
+.gnav-name{font-weight:700;font-size:.8rem;display:block;}
+.gnav-xp{font-size:.64rem;color:var(--gold);font-weight:600;}
+
+/* Stats mini */
+.stats-mini{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;}
+.sm{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.5rem .4rem;text-align:center;}
+.sm-n{font-family:var(--fd);font-size:.95rem;font-weight:700;color:var(--cyan);}
+.sm-l{font-size:.58rem;color:var(--muted);}
+
+/* ── MAIN ── */
+.main{padding:1.75rem 1.75rem 4rem;overflow-y:auto;}
+@media(max-width:600px){.main{padding:1.1rem;}}
+
+/* ── SCREENS ── */
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* ── BUTTONS ── */
+.btn{cursor:pointer;font-family:var(--fd);font-size:.78rem;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;border-radius:10px;padding:.68rem 1.6rem;border:2px solid;transition:all .18s ease;}
+.btn-c{border-color:var(--cyan);color:var(--cyan);background:transparent;}
+.btn-c:hover{background:var(--cyan);color:var(--bg);box-shadow:var(--gc);transform:translateY(-2px);}
+.btn-l{border-color:var(--lime);color:var(--lime);background:transparent;}
+.btn-l:hover{background:var(--lime);color:var(--bg);box-shadow:var(--gl);transform:translateY(-2px);}
+.btn-p{border-color:var(--pink);color:var(--pink);background:transparent;}
+.btn-p:hover{background:var(--pink);color:#fff;box-shadow:var(--gp);transform:translateY(-2px);}
+.btn-g{border-color:var(--gold);color:var(--gold);background:transparent;}
+.btn-g:hover{background:var(--gold);color:var(--bg);transform:translateY(-2px);}
+.btn-solid{background:var(--cyan);color:var(--bg);border-color:var(--cyan);box-shadow:var(--gc);}
+.btn-solid:hover{filter:brightness(1.12);transform:translateY(-2px);}
+.btn:disabled{opacity:.32;cursor:not-allowed;transform:none!important;filter:none!important;}
+.btn-sm{padding:.4rem .85rem;font-size:.66rem;}
+
+/* ── INTRO ── */
+.intro-center{min-height:calc(100vh - 3.5rem);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;gap:1.4rem;}
+.intro-hero-icon{font-size:4rem;animation:heroPulse 2.5s ease infinite;}
+@keyframes heroPulse{0%,100%{transform:scale(1) rotate(-3deg);}50%{transform:scale(1.08) rotate(3deg);}}
+.intro-title{font-family:var(--fd);font-size:clamp(1.7rem,5vw,3rem);font-weight:900;color:var(--cyan);text-shadow:var(--gc);letter-spacing:.08em;}
+.intro-tagline{font-size:clamp(.88rem,2vw,1rem);color:var(--muted);max-width:460px;line-height:1.75;}
+.intro-games{display:flex;gap:.65rem;flex-wrap:wrap;justify-content:center;}
+.ig-pill{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:.65rem 1rem;text-align:center;min-width:90px;}
+.ig-pill .ig-e{font-size:1.5rem;}
+.ig-pill .ig-n{font-size:.65rem;color:var(--muted);margin-top:.28rem;}
+.intro-input-row{display:flex;gap:.65rem;flex-wrap:wrap;justify-content:center;}
+.intro-input{background:var(--bg3);border:2px solid var(--border);border-radius:11px;
+  padding:.68rem 1.15rem;font-family:var(--fb);font-size:.95rem;color:var(--text);
+  outline:none;min-width:210px;transition:border-color .2s;}
+.intro-input:focus{border-color:var(--cyan);box-shadow:var(--gc);}
+.intro-input::placeholder{color:var(--muted);}
+
+/* ── MENU ── */
+.menu-head{margin-bottom:1.6rem;}
+.menu-tag{font-family:var(--fd);font-size:.65rem;color:var(--cyan);letter-spacing:.1em;margin-bottom:.3rem;}
+.menu-title{font-family:var(--fd);font-size:clamp(1.4rem,3.5vw,2.2rem);font-weight:700;margin-bottom:.25rem;}
+.menu-sub{color:var(--muted);font-size:.88rem;}
+.game-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;}
+.gc-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:1.4rem;
+  cursor:pointer;transition:all .2s ease;position:relative;overflow:hidden;}
+.gc-card:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.35);}
+.gc-glow{position:absolute;top:0;right:0;width:80px;height:80px;border-radius:0 16px 0 80px;}
+.gc-icon{font-size:2.2rem;margin-bottom:.65rem;}
+.gc-name{font-family:var(--fd);font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.gc-desc{font-size:.78rem;color:var(--muted);line-height:1.55;margin-bottom:.9rem;}
+.gc-footer{display:flex;align-items:center;justify-content:space-between;}
+.gc-xp{font-family:var(--fd);font-size:.66rem;color:var(--gold);}
+.gc-badge{font-size:.62rem;padding:.18rem .52rem;border-radius:6px;font-weight:700;}
+.gc-badge.play{background:rgba(0,229,255,.12);color:var(--cyan);border:1px solid rgba(0,229,255,.3);}
+.gc-badge.done{background:rgba(168,255,62,.12);color:var(--lime);border:1px solid var(--lime);}
+.ach-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.75rem;}
+.ach-chip{display:flex;align-items:center;gap:.45rem;padding:.45rem .85rem;border-radius:10px;
+  border:1px solid var(--border);background:var(--bg2);font-size:.78rem;transition:all .2s;}
+.ach-chip.unlocked{border-color:rgba(168,255,62,.45);background:rgba(168,255,62,.06);}
+.ach-chip.locked{opacity:.35;filter:grayscale(.8);}
+.ach-chip .ae{font-size:1.05rem;}
+.ach-chip .at{font-weight:700;}
+.ach-chip .as{font-size:.65rem;color:var(--muted);}
+
+/* ── GAME HEADER ── */
+.game-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.4rem;flex-wrap:wrap;gap:.9rem;}
+.gh-tag-s{font-family:var(--fd);font-size:.62rem;color:var(--cyan);letter-spacing:.1em;margin-bottom:.28rem;}
+.gh-title{font-family:var(--fd);font-size:clamp(1.2rem,3vw,1.85rem);font-weight:700;margin-bottom:.25rem;}
+.gh-desc{font-size:.86rem;color:var(--muted);max-width:480px;line-height:1.6;}
+.score-box{text-align:right;}
+.score-num{font-family:var(--fd);font-size:2rem;font-weight:700;color:var(--gold);text-shadow:var(--gg);}
+.score-lbl{font-size:.62rem;color:var(--muted);}
+
+/* Timer bar */
+.timer-wrap{margin-bottom:1.15rem;}
+.timer-track{height:6px;background:rgba(255,62,138,.12);border-radius:100px;overflow:hidden;}
+.timer-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--lime),var(--gold),var(--pink));transition:width .1s linear;}
+.timer-num{font-family:var(--fd);font-size:.8rem;color:var(--pink);text-align:right;margin-top:.28rem;}
+
+/* ── MEMORY ── */
+.mem-info{display:flex;gap:1.25rem;margin-bottom:1.15rem;flex-wrap:wrap;}
+.mi{display:flex;align-items:center;gap:.4rem;font-size:.86rem;}
+.mi-val{font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--gold);}
+.mi-lbl{color:var(--muted);font-size:.75rem;}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;max-width:680px;margin:0 auto;}
+@media(max-width:500px){.mem-grid{grid-template-columns:repeat(3,1fr);}}
+.mc{aspect-ratio:1.5;perspective:700px;cursor:pointer;}
+.mc-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;border-radius:12px;transition:transform .45s cubic-bezier(.4,0,.2,1);}
+.mc.flipped .mc-inner,.mc.matched .mc-inner{transform:rotateY(180deg);}
+.mc.matched .mc-back{border-color:var(--lime);box-shadow:0 0 14px rgba(168,255,62,.4);}
+.mc-front,.mc-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.45rem;text-align:center;}
+.mc-front{background:var(--bg3);border:1px solid var(--border);font-size:1.35rem;}
+.mc-front:hover{border-color:var(--cyan);box-shadow:var(--gc);}
+.mc-back{background:linear-gradient(145deg,#0A1628,#0F2545);border:1px solid rgba(0,229,255,.28);transform:rotateY(180deg);}
+.mc-term{font-family:var(--fd);font-size:.68rem;font-weight:700;color:var(--cyan);margin-bottom:.22rem;}
+.mc-def{font-size:.55rem;color:var(--muted);line-height:1.4;}
+.mc-label{font-size:.5rem;color:var(--violet);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.18rem;}
+
+/* ── CLASSIFIER ── */
+.cls-wrap{display:flex;flex-direction:column;align-items:center;gap:1.35rem;}
+.cls-progress{font-size:.8rem;color:var(--muted);font-weight:600;}
+.cls-card{background:var(--bg3);border:2px solid var(--border);border-radius:16px;padding:1.85rem 1.6rem;
+  max-width:480px;width:100%;text-align:center;font-size:1rem;font-weight:600;line-height:1.65;}
+.cls-icon{font-size:1.9rem;margin-bottom:.6rem;}
+.cls-bins{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;}
+.cls-bin{flex:1;min-width:140px;max-width:185px;background:var(--bg3);border:2px solid var(--border);
+  border-radius:14px;padding:1.1rem .75rem;text-align:center;cursor:pointer;transition:all .2s ease;
+  font-family:var(--fd);font-size:.68rem;font-weight:700;letter-spacing:.05em;color:var(--muted);}
+.cls-bin .bin-e{font-size:1.7rem;margin-bottom:.4rem;}
+.cls-bin:hover{transform:translateY(-3px);}
+.cls-bin.pv:hover{border-color:var(--pink);color:var(--pink);box-shadow:var(--gp);}
+.cls-bin.pbi:hover{border-color:var(--lime);color:var(--lime);box-shadow:var(--gl);}
+.cls-bin.bot:hover{border-color:var(--gold);color:var(--gold);box-shadow:var(--gg);}
+.cls-fb{max-width:480px;width:100%;padding:.75rem 1rem;border-radius:10px;font-size:.86rem;
+  font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;transition:all .25s;}
+.cls-fb.ok{background:rgba(168,255,62,.1);border:1px solid var(--lime);color:var(--lime);}
+.cls-fb.fail{background:rgba(255,62,138,.1);border:1px solid var(--pink);color:var(--pink);}
+
+/* ── SPEED QUIZ ── */
+.sq-qbox{background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:1.6rem;
+  font-size:1.05rem;font-weight:600;line-height:1.6;margin-bottom:1.1rem;position:relative;}
+.sq-badge{position:absolute;top:0;left:1.4rem;background:var(--cyan);color:var(--bg);
+  font-family:var(--fd);font-size:.62rem;font-weight:700;padding:.16rem .5rem;border-radius:0 0 8px 8px;}
+.sq-opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.9rem;}
+@media(max-width:480px){.sq-opts{grid-template-columns:1fr;}}
+.sq-opt{background:var(--bg3);border:1.5px solid var(--border);border-radius:12px;padding:.85rem .95rem;
+  font-family:var(--fb);font-size:.88rem;font-weight:500;color:var(--text);cursor:pointer;text-align:left;
+  display:flex;align-items:center;gap:.65rem;transition:all .18s ease;}
+.sq-opt:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,.05);}
+.sq-opt.ok{border-color:var(--lime);background:rgba(168,255,62,.1);color:var(--lime);}
+.sq-opt.fail{border-color:var(--pink);background:rgba(255,62,138,.1);color:var(--pink);}
+.sq-opt:disabled{cursor:not-allowed;}
+.sq-letter{width:25px;height:25px;border-radius:6px;background:rgba(0,229,255,.1);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.65rem;font-weight:700;flex-shrink:0;}
+.sq-opt.ok .sq-letter{background:var(--lime);border-color:var(--lime);color:var(--bg);}
+.sq-opt.fail .sq-letter{background:var(--pink);border-color:var(--pink);color:#fff;}
+.sq-fb{padding:.68rem .95rem;border-radius:10px;font-size:.84rem;font-weight:600;display:none;margin-bottom:.7rem;}
+.sq-fb.show{display:block;}
+.sq-fb.ok{background:rgba(168,255,62,.1);border:1px solid var(--lime);color:var(--lime);}
+.sq-fb.fail{background:rgba(255,62,138,.1);border:1px solid var(--pink);color:var(--pink);}
+.sq-bonus{font-family:var(--fd);font-size:.72rem;color:var(--gold);margin-top:.35rem;}
+
+/* ── SCRAMBLE ── */
+.scr-center{display:flex;flex-direction:column;align-items:center;gap:1.15rem;}
+.scr-dots{display:flex;gap:.4rem;}
+.scr-dot{width:10px;height:10px;border-radius:50%;background:var(--bg4);border:1px solid var(--border);transition:all .3s;}
+.scr-dot.done{background:var(--lime);border-color:var(--lime);box-shadow:var(--gl);}
+.scr-dot.active{background:var(--cyan);border-color:var(--cyan);}
+.scr-letters{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;}
+.scr-l{width:46px;height:58px;background:var(--bg3);border:2px solid var(--border);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1.4rem;
+  font-weight:700;color:var(--cyan);text-shadow:var(--gc);animation:popIn .35s cubic-bezier(.34,1.56,.64,1) backwards;}
+@keyframes popIn{from{transform:scale(0) rotate(-10deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+.scr-hint{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.65rem 1.1rem;
+  font-size:.86rem;color:var(--muted);text-align:center;max-width:400px;line-height:1.5;}
+.scr-hint strong{color:var(--text);}
+.scr-input-row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;}
+.scr-input{background:var(--bg3);border:2px solid var(--border);border-radius:12px;
+  padding:.68rem 1.4rem;font-family:var(--fd);font-size:1.1rem;font-weight:700;color:var(--text);
+  text-align:center;outline:none;letter-spacing:.14em;text-transform:uppercase;width:240px;transition:border-color .2s;}
+.scr-input:focus{border-color:var(--cyan);box-shadow:var(--gc);}
+.scr-input.ok{border-color:var(--lime);color:var(--lime);box-shadow:var(--gl);}
+.scr-input.fail{border-color:var(--pink);animation:shake .3s ease;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+
+/* ── PIPELINE ── */
+.pl-note{background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:.75rem 1rem;font-size:.84rem;color:var(--muted);text-align:center;margin-bottom:1.15rem;}
+.pl-list{display:flex;flex-direction:column;gap:.55rem;margin-bottom:1.15rem;}
+.pl-item{background:var(--bg3);border:1.5px solid var(--border);border-radius:12px;padding:.85rem 1rem;
+  display:flex;align-items:center;gap:.8rem;cursor:pointer;transition:all .2s ease;position:relative;}
+.pl-item:hover:not(.pl-ok):not(.pl-fail){border-color:var(--cyan);transform:translateX(4px);}
+.pl-item.sel{border-color:var(--lime);background:rgba(168,255,62,.05);}
+.pl-item.pl-ok{border-color:var(--lime);box-shadow:var(--gl);}
+.pl-item.pl-fail{border-color:var(--pink);box-shadow:var(--gp);}
+.pl-num-box{width:32px;height:32px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--fd);font-size:.82rem;font-weight:700;background:rgba(0,229,255,.08);border:1px solid var(--border);color:var(--muted);transition:all .2s;}
+.pl-item.sel .pl-num-box{background:var(--lime);border-color:var(--lime);color:var(--bg);}
+.pl-icon-s{font-size:1.3rem;flex-shrink:0;}
+.pl-txt-n{font-weight:700;font-size:.88rem;}
+.pl-txt-d{font-size:.72rem;color:var(--muted);margin-top:.1rem;}
+.pl-rank{position:absolute;right:.75rem;background:var(--lime);color:var(--bg);
+  font-family:var(--fd);font-size:.6rem;font-weight:700;padding:.1rem .4rem;border-radius:6px;}
+.pl-btns{display:flex;gap:.7rem;flex-wrap:wrap;}
+
+/* ── RESULT ── */
+.result-center{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.4rem;
+  min-height:calc(100vh - 3.5rem);justify-content:center;}
+.res-trophy{font-size:4.5rem;animation:tBounce 1.2s ease infinite;}
+@keyframes tBounce{0%,100%{transform:translateY(0) rotate(-6deg);}50%{transform:translateY(-14px) rotate(6deg);}}
+.res-title{font-family:var(--fd);font-size:clamp(1.5rem,4vw,2.4rem);font-weight:900;color:var(--gold);text-shadow:var(--gg);}
+.res-xp{font-family:var(--fd);font-size:2.6rem;font-weight:700;color:var(--cyan);text-shadow:var(--gc);}
+.res-xp-lbl{font-size:.84rem;color:var(--muted);margin-top:-.7rem;}
+.res-stats{display:flex;gap:1.75rem;flex-wrap:wrap;justify-content:center;}
+.rst{text-align:center;}
+.rst-n{font-family:var(--fd);font-size:1.7rem;font-weight:700;}
+.rst-l{font-size:.7rem;color:var(--muted);}
+.res-msg{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.4rem;
+  max-width:420px;color:var(--muted);font-size:.88rem;line-height:1.7;}
+.res-btns{display:flex;gap:.85rem;flex-wrap:wrap;justify-content:center;}
+
+/* ── HALL OF FAME ── */
+.hof-table{width:100%;border-collapse:collapse;max-width:600px;}
+.hof-table th{text-align:left;font-family:var(--fd);font-size:.62rem;color:var(--muted);
+  letter-spacing:.08em;padding:.5rem .85rem;border-bottom:1px solid var(--border);}
+.hof-table td{padding:.8rem .85rem;border-bottom:1px solid rgba(0,229,255,.06);font-size:.86rem;}
+.hof-table tr:hover td{background:rgba(0,229,255,.04);}
+.hof-rank{font-family:var(--fd);font-weight:700;color:var(--gold);}
+.hof-xp{font-family:var(--fd);color:var(--cyan);font-weight:700;}
+
+/* ── MODAL LEVEL UP ── */
+.modal-bg{position:fixed;inset:0;background:rgba(5,13,26,.9);backdrop-filter:blur(12px);
+  z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .3s ease;}
+.modal-bg.show{opacity:1;visibility:visible;}
+.modal-box{background:var(--bg2);border:2px solid var(--gold);border-radius:20px;padding:2.75rem 2.25rem;
+  text-align:center;max-width:340px;width:90%;box-shadow:0 0 50px rgba(255,214,0,.25);
+  animation:modalBounce .45s cubic-bezier(.34,1.56,.64,1);}
+@keyframes modalBounce{from{transform:scale(.4) rotate(-8deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+.modal-ico{font-size:3.5rem;margin-bottom:.85rem;}
+.modal-ttl{font-family:var(--fd);font-size:1.35rem;font-weight:900;color:var(--gold);text-shadow:var(--gg);margin-bottom:.4rem;}
+.modal-lvl{font-family:var(--fd);font-size:.95rem;color:var(--cyan);text-shadow:var(--gc);margin-bottom:.8rem;}
+.modal-body{color:var(--muted);font-size:.86rem;line-height:1.7;margin-bottom:1.4rem;}
+
+/* ── FX ── */
+.float-score{position:fixed;pointer-events:none;z-index:3000;font-family:var(--fd);font-size:1.25rem;
+  font-weight:900;color:var(--lime);text-shadow:var(--gl);animation:floatS .9s ease forwards;}
+@keyframes floatS{0%{transform:translateY(0) scale(1);opacity:1;}100%{transform:translateY(-75px) scale(1.4);opacity:0;}}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9000;background:var(--bg2);
+  border:1.5px solid var(--lime);border-radius:12px;padding:.65rem 1rem;font-size:.84rem;
+  font-weight:600;color:var(--lime);box-shadow:var(--gl);min-width:190px;animation:toastIn .3s ease;transition:opacity .3s;}
+@keyframes toastIn{from{transform:translateX(110%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.confetti-el{position:fixed;pointer-events:none;z-index:9999;animation:confettiF linear forwards;}
+@keyframes confettiF{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+
+/* Utility */
+.hidden{display:none!important;}
+.highlight{color:var(--cyan);font-weight:700;}
+.flex-r{display:flex;gap:.85rem;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<div class="wrapper">
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-glyph">🎮</div>
+    <div class="logo-title">BI DATA HERO</div>
+    <div class="logo-sub">POWER VIEW · POWER BI</div>
+  </div>
+
+  <div class="player-card">
+    <div class="avatar-wrap">
+      <div class="avatar-circle" id="sAvatar">🧑‍💻</div>
+      <div class="lvl-badge" id="sLvlBadge">Nv1</div>
+    </div>
+    <div class="player-name" id="sName">Jugador</div>
+    <div class="player-rank" id="sRank">Aprendiz BI</div>
+    <div class="xp-row"><span>XP</span><span id="sXpTxt">0 / 150</span></div>
+    <div class="xp-track"><div class="xp-fill" id="sXpFill" style="width:0%"></div></div>
+    <div class="xp-total" id="sTotalXP">0</div>
+    <div class="xp-total-sub">XP TOTAL</div>
+  </div>
+
+  <div>
+    <div class="nav-lbl" style="margin-bottom:.45rem;">Misiones</div>
+    <div class="gnav">
+      <button class="gnav-btn active" id="nav-menu" onclick="goTo('menu')">
+        <span class="gnav-icon">🏠</span>
+        <div><span class="gnav-name">Menú Principal</span><span class="gnav-xp">Base de operaciones</span></div>
+      </button>
+      <button class="gnav-btn" id="nav-memory" onclick="launch('memory')">
+        <span class="gnav-icon">🧩</span>
+        <div><span class="gnav-name">Memory Match</span><span class="gnav-xp">Hasta 200 XP</span></div>
+      </button>
+      <button class="gnav-btn" id="nav-classifier" onclick="launch('classifier')">
+        <span class="gnav-icon">🎯</span>
+        <div><span class="gnav-name">Clasificador BI</span><span class="gnav-xp">Hasta 150 XP</span></div>
+      </button>
+      <button class="gnav-btn" id="nav-speedquiz" onclick="launch('speedquiz')">
+        <span class="gnav-icon">⚡</span>
+        <div><span class="gnav-name">Speed Quiz</span><span class="gnav-xp">Hasta 250 XP</span></div>
+      </button>
+      <button class="gnav-btn" id="nav-scramble" onclick="launch('scramble')">
+        <span class="gnav-icon">🔤</span>
+        <div><span class="gnav-name">Descodifica</span><span class="gnav-xp">Hasta 180 XP</span></div>
+      </button>
+      <button class="gnav-btn" id="nav-pipeline" onclick="launch('pipeline')">
+        <span class="gnav-icon">🔧</span>
+        <div><span class="gnav-name">Pipeline Builder</span><span class="gnav-xp">Hasta 120 XP</span></div>
+      </button>
+    </div>
+  </div>
+
+  <div class="stats-mini">
+    <div class="sm"><div class="sm-n" id="sGames">0</div><div class="sm-l">Jugados</div></div>
+    <div class="sm"><div class="sm-n" id="sStreak">0</div><div class="sm-l">Racha</div></div>
+    <div class="sm"><div class="sm-n" id="sAchs">0</div><div class="sm-l">Logros</div></div>
+    <div class="sm"><div class="sm-n" id="sLevel">1</div><div class="sm-l">Nivel</div></div>
+  </div>
+
+  <button class="btn btn-g btn-sm" onclick="goTo('hof')">🏆 Hall of Fame</button>
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<main class="main">
+
+  <!-- ── INTRO ── -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-center">
+      <div class="intro-hero-icon">🚀</div>
+      <div class="intro-title">BI DATA HERO</div>
+      <p class="intro-tagline">Domina Power View y Power BI a través de 5 mini-juegos épicos. Gana XP, sube de nivel y conviértete en el analista de datos definitivo.</p>
+      <div class="intro-games">
+        <div class="ig-pill"><div class="ig-e">🧩</div><div class="ig-n">Memory</div></div>
+        <div class="ig-pill"><div class="ig-e">🎯</div><div class="ig-n">Clasificador</div></div>
+        <div class="ig-pill"><div class="ig-e">⚡</div><div class="ig-n">Speed Quiz</div></div>
+        <div class="ig-pill"><div class="ig-e">🔤</div><div class="ig-n">Descodifica</div></div>
+        <div class="ig-pill"><div class="ig-e">🔧</div><div class="ig-n">Pipeline</div></div>
+      </div>
+      <div class="intro-input-row">
+        <input class="intro-input" id="nameInput" placeholder="Tu nombre de héroe..." maxlength="20"/>
+        <button class="btn btn-solid" onclick="beginGame()">▶ COMENZAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MENU ── -->
+  <div class="screen" id="screen-menu">
+    <div class="menu-head">
+      <div class="menu-tag">⚔️ CUARTEL GENERAL</div>
+      <div class="menu-title">Selecciona tu Misión</div>
+      <div class="menu-sub">Completa todas las misiones para alcanzar el rango de <span style="color:var(--gold);font-weight:700;">Leyenda del Dato</span></div>
+    </div>
+    <div class="game-cards" id="menuCards"></div>
+    <div style="margin-top:1.75rem;">
+      <div class="nav-lbl" style="margin-bottom:.65rem;">LOGROS DESBLOQUEADOS</div>
+      <div class="ach-row" id="achRow"></div>
+    </div>
+  </div>
+
+  <!-- ── MEMORY MATCH ── -->
+  <div class="screen" id="screen-memory">
+    <div class="game-hdr">
+      <div>
+        <div class="gh-tag-s">🧩 MISIÓN 1 / MEMORY MATCH</div>
+        <div class="gh-title">Conecta los Pares</div>
+        <div class="gh-desc">Encuentra los 8 pares de términos BI y sus definiciones. Menos movimientos = más XP.</div>
+      </div>
+      <div class="score-box">
+        <div class="score-num" id="mScore">0</div>
+        <div class="score-lbl">puntos</div>
+        <button class="btn btn-c btn-sm" style="margin-top:.45rem;" onclick="clearMem();goTo('menu')">← Menú</button>
+      </div>
+    </div>
+    <div class="mem-info">
+      <div class="mi"><span>🖱️</span><span class="mi-val" id="mMoves">0</span><span class="mi-lbl">mov.</span></div>
+      <div class="mi"><span>✅</span><span class="mi-val" id="mPairs">0</span><span class="mi-lbl">pares/8</span></div>
+      <div class="mi"><span>⏱️</span><span class="mi-val" id="mTime">0s</span><span class="mi-lbl">tiempo</span></div>
+    </div>
+    <div class="mem-grid" id="memGrid"></div>
+  </div>
+
+  <!-- ── CLASSIFIER ── -->
+  <div class="screen" id="screen-classifier">
+    <div class="game-hdr">
+      <div>
+        <div class="gh-tag-s">🎯 MISIÓN 2 / CLASIFICADOR BI</div>
+        <div class="gh-title">¿Power View, Power BI o Ambas?</div>
+        <div class="gh-desc">Clasifica correctamente cada característica. Los errores no suman puntos.</div>
+      </div>
+      <div class="score-box">
+        <div class="score-num" id="cScore">0</div>
+        <div class="score-lbl">puntos</div>
+        <button class="btn btn-c btn-sm" style="margin-top:.45rem;" onclick="goTo('menu')">← Menú</button>
+      </div>
+    </div>
+    <div class="cls-wrap">
+      <div class="cls-progress" id="cProgress">Item 1 de 12</div>
+      <div class="cls-card">
+        <div class="cls-icon" id="cIcon">📊</div>
+        <div id="cText">Cargando...</div>
+      </div>
+      <div class="cls-bins">
+        <div class="cls-bin pv" onclick="doClassify('pv')"><div class="bin-e">📊</div>POWER VIEW</div>
+        <div class="cls-bin pbi" onclick="doClassify('pbi')"><div class="bin-e">⚡</div>POWER BI</div>
+        <div class="cls-bin bot" onclick="doClassify('both')"><div class="bin-e">🔄</div>AMBAS</div>
+      </div>
+      <div class="cls-fb" id="cFb"></div>
+      <button class="btn btn-c" id="cNextBtn" style="display:none;" onclick="nextCls()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ── SPEED QUIZ ── -->
+  <div class="screen" id="screen-speedquiz">
+    <div class="game-hdr">
+      <div>
+        <div class="gh-tag-s">⚡ MISIÓN 3 / SPEED QUIZ</div>
+        <div class="gh-title">Contra el Reloj</div>
+        <div class="gh-desc">15 segundos por pregunta. Responder rápido te da puntos bonus.</div>
+      </div>
+      <div class="score-box">
+        <div class="score-num" id="qScore">0</div>
+        <div class="score-lbl">puntos</div>
+        <button class="btn btn-c btn-sm" style="margin-top:.45rem;" onclick="stopSQ();goTo('menu')">← Menú</button>
+      </div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-track"><div class="timer-fill" id="qTimerBar" style="width:100%"></div></div>
+      <div class="timer-num" id="qTimerNum">15s</div>
+    </div>
+    <div class="sq-qbox" id="qBox">
+      <span class="sq-badge" id="qBadge">1/8</span>
+      <div id="qText">Cargando...</div>
+    </div>
+    <div class="sq-opts" id="qOpts"></div>
+    <div class="sq-fb" id="qFb"></div>
+    <div class="sq-bonus" id="qBonus"></div>
+    <div style="text-align:right;margin-top:.9rem;">
+      <button class="btn btn-c" id="qNext" onclick="nextSQ()" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ── SCRAMBLE ── -->
+  <div class="screen" id="screen-scramble">
+    <div class="game-hdr">
+      <div>
+        <div class="gh-tag-s">🔤 MISIÓN 4 / DESCODIFICA</div>
+        <div class="gh-title">Descifra el Término</div>
+        <div class="gh-desc">Las letras están mezcladas. Escribe el término BI correcto antes de que el tiempo se agote.</div>
+      </div>
+      <div class="score-box">
+        <div class="score-num" id="scrScore">0</div>
+        <div class="score-lbl">puntos</div>
+        <button class="btn btn-c btn-sm" style="margin-top:.45rem;" onclick="stopSCR();goTo('menu')">← Menú</button>
+      </div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-track"><div class="timer-fill" id="scrTimerBar" style="width:100%"></div></div>
+      <div class="timer-num" id="scrTimerNum">20s</div>
+    </div>
+    <div class="scr-center">
+      <div class="scr-dots" id="scrDots"></div>
+      <div class="scr-letters" id="scrLetters"></div>
+      <div class="scr-hint" id="scrHint"></div>
+      <div class="scr-input-row">
+        <input class="scr-input" id="scrInput" placeholder="ESCRIBE AQUÍ" autocomplete="off"/>
+        <button class="btn btn-solid" onclick="checkSCR()">✓</button>
+      </div>
+      <button class="btn btn-p btn-sm" onclick="skipSCR()">Saltar →</button>
+    </div>
+  </div>
+
+  <!-- ── PIPELINE ── -->
+  <div class="screen" id="screen-pipeline">
+    <div class="game-hdr">
+      <div>
+        <div class="gh-tag-s">🔧 MISIÓN 5 / PIPELINE BUILDER</div>
+        <div class="gh-title">Construye el Pipeline de Power BI</div>
+        <div class="gh-desc">Haz clic en los pasos del flujo en el orden correcto (del 1 al 6).</div>
+      </div>
+      <div class="score-box">
+        <div class="score-num" id="plScore">0</div>
+        <div class="score-lbl">puntos</div>
+        <button class="btn btn-c btn-sm" style="margin-top:.45rem;" onclick="goTo('menu')">← Menú</button>
+      </div>
+    </div>
+    <div style="max-width:580px;margin:0 auto;">
+      <div class="pl-note" id="plNote">Haz clic en los pasos en orden: primero el <span class="highlight">Paso 1</span>, luego el 2… hasta el 6.</div>
+      <div class="pl-list" id="plList"></div>
+      <div class="pl-btns">
+        <button class="btn btn-c" id="plCheck" onclick="checkPL()" disabled style="flex:1;">🔍 Verificar Orden</button>
+        <button class="btn btn-p" onclick="resetPL()">↺ Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESULT ── -->
+  <div class="screen" id="screen-result">
+    <div class="result-center">
+      <div class="res-trophy" id="resTrophy">🏆</div>
+      <div class="res-title">¡MISIÓN COMPLETADA!</div>
+      <div class="res-xp" id="resXP">+0 XP</div>
+      <div class="res-xp-lbl">XP ganados en esta misión</div>
+      <div class="res-stats" id="resStats"></div>
+      <div class="res-msg" id="resMsg"></div>
+      <div class="res-btns">
+        <button class="btn btn-c" onclick="goTo('menu')">🏠 Menú</button>
+        <button class="btn btn-l" id="resNext">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HALL OF FAME ── -->
+  <div class="screen" id="screen-hof">
+    <div style="margin-bottom:1.6rem;">
+      <div class="menu-tag" style="color:var(--gold);">🏆 RANKING GLOBAL</div>
+      <div class="menu-title">Hall of Fame</div>
+      <div class="menu-sub">Top jugadores guardados en este dispositivo.</div>
+    </div>
+    <button class="btn btn-c btn-sm" onclick="goTo('menu')" style="margin-bottom:1.4rem;">← Volver al Menú</button>
+    <div id="hofContent"></div>
+  </div>
+
+</main>
+</div>
+
+<!-- Level Up Modal -->
+<div class="modal-bg" id="lvlModal">
+  <div class="modal-box">
+    <div class="modal-ico">⚡</div>
+    <div class="modal-ttl">¡SUBISTE DE NIVEL!</div>
+    <div class="modal-lvl" id="mLvl">Nivel 2</div>
+    <div class="modal-body" id="mBody">¡Sigue adelante!</div>
+    <button class="btn btn-solid" onclick="closeLvlModal()">¡Continuar! →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════ JAVASCRIPT ═══════════════════════ -->
+<script>
+/* ───────── DATA ───────── */
+const LEVELS = [
+  {min:0,   max:149,  title:'Aprendiz BI',      emoji:'🧑‍💻', badge:'Nv1'},
+  {min:150, max:349,  title:'Analista de Datos', emoji:'📊',  badge:'Nv2'},
+  {min:350, max:649,  title:'Experto en BI',     emoji:'🚀',  badge:'Nv3'},
+  {min:650, max:999,  title:'Maestro BI',        emoji:'🥇',  badge:'Nv4'},
+  {min:1000,max:9999, title:'Leyenda del Dato',  emoji:'💎',  badge:'Nv5'},
+];
+
+const ACHIEVEMENTS = [
+  {id:'first',    icon:'🎮', title:'Primera Misión',   desc:'Completaste tu primer juego.'},
+  {id:'memory',   icon:'🧩', title:'Memoria de Oro',   desc:'Terminaste Memory Match.'},
+  {id:'classify', icon:'🎯', title:'Clasificador Pro', desc:'Terminaste el Clasificador.'},
+  {id:'speed',    icon:'⚡', title:'Speed Demon',      desc:'Terminaste Speed Quiz.'},
+  {id:'cracker',  icon:'🔤', title:'Rompecódigos',     desc:'Terminaste Descodifica.'},
+  {id:'engineer', icon:'🔧', title:'Arquitecto BI',    desc:'Terminaste Pipeline Builder.'},
+  {id:'all',      icon:'🌟', title:'Completista',      desc:'Terminaste todos los juegos.'},
+  {id:'lvl2',     icon:'📊', title:'Analista',         desc:'Alcanzaste el nivel 2.'},
+  {id:'lvl3',     icon:'🚀', title:'Experto',          desc:'Alcanzaste el nivel 3.'},
+  {id:'lvl4',     icon:'🥇', title:'Maestro',          desc:'Alcanzaste el nivel 4.'},
+];
+
+const GAME_DEFS = [
+  {id:'memory',     icon:'🧩', name:'Memory Match',     desc:'Encuentra los 8 pares entre términos BI y sus definiciones.',       xp:'Hasta 200 XP', gc:'rgba(0,229,255,.08)'},
+  {id:'classifier', icon:'🎯', name:'Clasificador BI',  desc:'Clasifica características entre Power View, Power BI o ambas.',    xp:'Hasta 150 XP', gc:'rgba(255,62,138,.08)'},
+  {id:'speedquiz',  icon:'⚡', name:'Speed Quiz',       desc:'Responde 8 preguntas antes de que el contador llegue a cero.',     xp:'Hasta 250 XP', gc:'rgba(168,255,62,.08)'},
+  {id:'scramble',   icon:'🔤', name:'Descodifica',      desc:'Descifra términos de BI con las letras en desorden.',              xp:'Hasta 180 XP', gc:'rgba(255,214,0,.08)'},
+  {id:'pipeline',   icon:'🔧', name:'Pipeline Builder', desc:'Ordena los 6 pasos del flujo de Power BI en la secuencia correcta.', xp:'Hasta 120 XP', gc:'rgba(168,85,247,.08)'},
+];
+
+const MEMORY_PAIRS = [
+  {term:'DAX',         def:'Lenguaje de fórmulas de Power BI para medidas y columnas calculadas'},
+  {term:'ETL',         def:'Extracción, Transformación y Carga de datos — proceso de Power Query'},
+  {term:'RLS',         def:'Seguridad a nivel de fila: cada usuario ve solo sus datos permitidos'},
+  {term:'Power Query', def:'Motor ETL de Power BI para limpiar y combinar datos de múltiples fuentes'},
+  {term:'Gateway',     def:'Puente seguro entre datos locales on-premise y la nube de Power BI'},
+  {term:'Dashboard',   def:'Panel de control de una sola página con KPIs de múltiples informes'},
+  {term:'SSAS',        def:'SQL Server Analysis Services: motor de modelado tabular y OLAP de Microsoft'},
+  {term:'KPI',         def:'Indicador Clave de Rendimiento que mide el logro de objetivos estratégicos'},
+];
+
+const CLS_ITEMS = [
+  {icon:'📊', text:'Componente integrado dentro de Excel con Power Pivot',            ans:'pv',   exp:'Power View vive dentro de Excel (via Power Pivot), SharePoint y SSRS — no es app independiente.'},
+  {icon:'🖥️', text:'Herramienta de escritorio gratuita para crear informes (Desktop)',ans:'pbi',  exp:'Power BI Desktop es la app de escritorio exclusiva y gratuita de Power BI.'},
+  {icon:'🔄', text:'Visualizaciones interactivas con filtros y segmentaciones',       ans:'both', exp:'¡Las dos! Las visualizaciones interactivas y los slicers son características compartidas.'},
+  {icon:'📱', text:'Aplicación móvil dedicada para iOS, Android y Windows',           ans:'pbi',  exp:'Power BI Mobile es exclusivo de Power BI. Power View no tiene app móvil propia.'},
+  {icon:'🏢', text:'Integración directa con SharePoint Server via SSRS',              ans:'pv',   exp:'Power View se despliega en SharePoint a través de SQL Server Reporting Services (SSRS).'},
+  {icon:'🔒', text:'Seguridad avanzada a nivel de fila (Row-Level Security)',         ans:'pbi',  exp:'Power BI ofrece RLS configurable y robusta. En Power View es muy limitada.'},
+  {icon:'🌐', text:'Renderizado de informes usando tecnología HTML5',                 ans:'both', exp:'¡Las dos usan HTML5! Permite acceso multiplataforma sin plugins adicionales.'},
+  {icon:'🔌', text:'Gateway para sincronizar datos locales con la nube',              ans:'pbi',  exp:'El Power BI Gateway es exclusivo del ecosistema Power BI.'},
+  {icon:'🗄️', text:'Requiere modelo tabular pre-existente en SSAS o Power Pivot',    ans:'pv',   exp:'Power View solo visualiza modelos ya creados. Power BI puede crearlos desde cero.'},
+  {icon:'🧮', text:'Motor ETL propio para extraer y transformar datos (Power Query)', ans:'pbi',  exp:'Power Query es exclusivo de Power BI. Power View no transforma datos, solo los consume.'},
+  {icon:'☁️', text:'Plataforma SaaS en la nube para publicar y compartir informes',  ans:'pbi',  exp:'El Servicio Power BI (app.powerbi.com) es la plataforma SaaS exclusiva de Power BI.'},
+  {icon:'📋', text:'Gráficos de barras, líneas, columnas y circulares básicos',      ans:'both', exp:'Ambas herramientas incluyen estos tipos de gráficos básicos.'},
+];
+
+const SQ_QS = [
+  {q:'¿Cuál es el lenguaje de fórmulas nativo de Power BI para crear medidas?',opts:['SQL','Python','DAX','MDX'],ans:2,exp:'DAX (Data Analysis Expressions) es el lenguaje de Power BI para cálculos dinámicos.'},
+  {q:'¿Qué componente de Power BI actúa como motor ETL de datos?',opts:['Power Pivot','Power Query','Power View','Power Shell'],ans:1,exp:'Power Query extrae, transforma y carga datos de cientos de fuentes distintas.'},
+  {q:'El esquema de modelado recomendado en Power BI para optimizar consultas es:',opts:['Copo de nieve','Relacional 3FN','Estrella','Jerárquico'],ans:2,exp:'El esquema de estrella (tabla de hechos + dimensiones) maximiza el rendimiento de Power BI.'},
+  {q:'¿Qué significa RLS en el contexto de Power BI?',opts:['Remote Log System','Row-Level Security','Relational Link Service','Real-time Loading Sync'],ans:1,exp:'RLS = Row-Level Security. Garantiza que cada usuario solo vea los datos autorizados para su rol.'},
+  {q:'¿Cuál es la principal diferencia entre Power View y Power BI?',opts:['Power View tiene app móvil','Power View tiene ETL propio','Power View es componente integrado, no app independiente','Power View soporta más conectores'],ans:2,exp:'Power View es un componente dentro de Excel/SharePoint. Power BI es una plataforma completa.'},
+  {q:'En DAX, la diferencia clave entre Medida y Columna Calculada es:',opts:['No hay diferencia real','Las medidas se calculan dinámicamente según el contexto activo','Las columnas son más eficientes en memoria','Las medidas ocupan más espacio en disco'],ans:1,exp:'Las Medidas se evalúan según filtros activos. Las Columnas se calculan fila por fila al cargar datos.'},
+  {q:'¿Para qué sirve el Power BI Gateway?',opts:['Crear dashboards móviles','Conectar datos locales on-premise con la nube','Diseñar visualizaciones 3D','Administrar licencias Premium'],ans:1,exp:'El Gateway es el puente seguro entre servidores locales y el Servicio Power BI en la nube.'},
+  {q:'¿Qué tecnología usa Power View para renderizar sus informes?',opts:['Adobe Flash','HTML5','Java Applets','Microsoft Silverlight'],ans:1,exp:'Power View usa HTML5, permitiendo visualizar informes en cualquier navegador sin plugins.'},
+];
+
+const SCR_WORDS = [
+  {word:'GATEWAY',   hint:'🔌 Puente seguro entre datos locales y la nube de Power BI'},
+  {word:'DASHBOARD', hint:'📊 Panel de control con KPIs resumidos en una sola página'},
+  {word:'MEDIDA',    hint:'🧮 Cálculo DAX dinámico que se evalúa según el contexto activo'},
+  {word:'MODELO',    hint:'🔗 Estructura de tablas, relaciones y medidas en Power BI'},
+  {word:'SLICER',    hint:'✂️ Segmentación visual interactiva para filtrar datos (en inglés)'},
+  {word:'FILTRO',    hint:'🔍 Mecanismo que limita los datos mostrados en un visual o informe'},
+];
+
+const PL_STEPS = [
+  {icon:'🗄️', name:'Conectar Orígenes',    desc:'SQL, Excel, Azure, APIs — más de 100 fuentes',   correct:0},
+  {icon:'🔧', name:'Power Query (ETL)',     desc:'Limpiar, transformar y combinar los datos',       correct:1},
+  {icon:'🔗', name:'Modelado de Datos',     desc:'Relaciones, DAX, esquema estrella',               correct:2},
+  {icon:'📊', name:'Crear Visualizaciones', desc:'Gráficos, tarjetas, mapas, tablas interactivas',  correct:3},
+  {icon:'📤', name:'Publicar Informe',      desc:'Subir al Servicio Power BI en la nube',           correct:4},
+  {icon:'🤝', name:'Compartir & Colaborar',desc:'Permisos, dashboards y acceso para equipos',      correct:5},
+];
+
+/* ───────── STATE ───────── */
+let state = {name:'',xp:0,level:1,gamesPlayed:0,streak:0,bestStreak:0,unlockedAch:[],doneGames:{}};
+
+function save(){ localStorage.setItem('bihero3', JSON.stringify(state)); }
+function load(){
+  const r = localStorage.getItem('bihero3');
+  if(r) Object.assign(state, JSON.parse(r));
+}
+
+/* ───────── PARTICLES ───────── */
+(function(){
+  const cols=['#00E5FF','#A8FF3E','#FF3E8A','#FFD600'];
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div'); p.className='particle';
+    p.style.cssText=`left:${Math.random()*100}%;width:${1+Math.random()*3}px;height:${1+Math.random()*3}px;background:${cols[i%4]};animation-duration:${7+Math.random()*9}s;animation-delay:${Math.random()*10}s;opacity:.4;`;
+    document.body.appendChild(p);
+  }
+})();
+
+/* ───────── ROUTING ───────── */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.gnav-btn').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nav-'+id);
+  if(nb) nb.classList.add('active');
+  document.querySelector('.main').scrollTop=0;
+  if(id==='menu') renderMenu();
+  if(id==='hof')  renderHOF();
+}
+
+/* ───────── INIT ───────── */
+function beginGame(){
+  const n=document.getElementById('nameInput').value.trim();
+  load();
+  if(n) state.name=n;
+  if(!state.name) state.name='Héroe BI';
+  save(); updateUI(); goTo('menu');
+}
+
+document.getElementById('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') beginGame(); });
+
+load();
+if(state.name){ updateUI(); goTo('menu'); }
+
+/* ───────── XP / LEVELS ───────── */
+function getLvl(xp){
+  let idx=0;
+  for(let i=LEVELS.length-1;i>=0;i--){ if(xp>=LEVELS[i].min){idx=i;break;} }
+  return {...LEVELS[idx],idx};
+}
+
+function giveXP(amount){
+  const prev=getLvl(state.xp);
+  state.xp+=amount;
+  const cur=getLvl(state.xp);
+  state.level=cur.idx+1;
+  save(); updateUI();
+  if(cur.idx>prev.idx){ showLvlModal(cur); }
+  if(cur.idx>=1) unlock('lvl2');
+  if(cur.idx>=2) unlock('lvl3');
+  if(cur.idx>=3) unlock('lvl4');
+}
+
+function updateUI(){
+  const lvl=getLvl(state.xp);
+  const next=LEVELS[lvl.idx+1];
+  document.getElementById('sName').textContent    = state.name;
+  document.getElementById('sRank').textContent    = lvl.title;
+  document.getElementById('sAvatar').textContent  = lvl.emoji;
+  document.getElementById('sLvlBadge').textContent= lvl.badge;
+  document.getElementById('sTotalXP').textContent = state.xp;
+  document.getElementById('sLevel').textContent   = state.level;
+  document.getElementById('sGames').textContent   = state.gamesPlayed;
+  document.getElementById('sStreak').textContent  = state.bestStreak;
+  document.getElementById('sAchs').textContent    = state.unlockedAch.length;
+  if(next){
+    const pct=((state.xp-lvl.min)/(next.min-lvl.min))*100;
+    document.getElementById('sXpFill').style.width=Math.min(pct,100)+'%';
+    document.getElementById('sXpTxt').textContent=state.xp+' / '+next.min;
+  } else {
+    document.getElementById('sXpFill').style.width='100%';
+    document.getElementById('sXpTxt').textContent=state.xp+' (MAX)';
+  }
+  ['memory','classifier','speedquiz','scramble','pipeline'].forEach(g=>{
+    const btn=document.getElementById('nav-'+g);
+    if(btn) btn.classList.toggle('done',!!state.doneGames[g]);
+  });
+}
+
+/* ───────── ACHIEVEMENTS ───────── */
+function unlock(id){
+  if(state.unlockedAch.includes(id)) return;
+  state.unlockedAch.push(id); save(); updateUI();
+  const a=ACHIEVEMENTS.find(x=>x.id===id);
+  if(a) toast(a.icon+' Logro: '+a.title);
+}
+
+/* ───────── MENU ───────── */
+function renderMenu(){
+  const gc=document.getElementById('menuCards');
+  gc.innerHTML='';
+  GAME_DEFS.forEach(g=>{
+    const done=!!state.doneGames[g.id];
+    const card=document.createElement('div');
+    card.className='gc-card';
+    card.onclick=()=>launch(g.id);
+    card.style.borderColor=done?'rgba(168,255,62,.4)':'var(--border)';
+    card.innerHTML=`<div class="gc-glow" style="background:radial-gradient(circle,${g.gc},transparent)"></div>
+      <div class="gc-icon">${g.icon}</div>
+      <div class="gc-name" style="color:${done?'var(--lime)':'var(--text)'}">${g.name}</div>
+      <div class="gc-desc">${g.desc}</div>
+      <div class="gc-footer"><span class="gc-xp">📊 ${g.xp}</span><span class="gc-badge ${done?'done':'play'}">${done?'✓ COMPLETADO':'▶ JUGAR'}</span></div>`;
+    gc.appendChild(card);
+  });
+  const ar=document.getElementById('achRow');
+  ar.innerHTML='';
+  ACHIEVEMENTS.forEach(a=>{
+    const un=state.unlockedAch.includes(a.id);
+    ar.innerHTML+=`<div class="ach-chip ${un?'unlocked':'locked'}">
+      <span class="ae">${a.icon}</span>
+      <div><div class="at">${a.title}</div><div class="as">${a.desc}</div></div>
+    </div>`;
+  });
+}
+
+/* ───────── LAUNCH ───────── */
+function launch(g){
+  goTo(g);
+  if(g==='memory')     initMemory();
+  if(g==='classifier') initCLS();
+  if(g==='speedquiz')  initSQ();
+  if(g==='scramble')   initSCR();
+  if(g==='pipeline')   initPL();
+}
+
+/* ───────── GAME OVER HELPER ───────── */
+function gameOver(gId, xpAmt, trophy, stats, msg, nextId){
+  state.doneGames[gId]=true;
+  state.gamesPlayed++;
+  state.streak++;
+  if(state.streak>state.bestStreak) state.bestStreak=state.streak;
+  save(); giveXP(xpAmt);
+  unlock('first');
+  const achMap={memory:'memory',classifier:'classify',speedquiz:'speed',scramble:'cracker',pipeline:'engineer'};
+  if(achMap[gId]) unlock(achMap[gId]);
+  if(Object.keys(state.doneGames).length>=5) unlock('all');
+  document.getElementById('resTrophy').textContent=trophy;
+  document.getElementById('resXP').textContent='+'+xpAmt+' XP';
+  document.getElementById('resStats').innerHTML=stats.map(s=>`<div class="rst"><div class="rst-n">${s.v}</div><div class="rst-l">${s.l}</div></div>`).join('');
+  document.getElementById('resMsg').textContent=msg;
+  const nb=document.getElementById('resNext');
+  if(nextId){
+    const ng=GAME_DEFS.find(x=>x.id===nextId);
+    nb.textContent=(ng?.icon||'')+' '+(ng?.name||'Siguiente')+' →';
+    nb.onclick=()=>launch(nextId);
+  } else {
+    nb.textContent='🏆 Hall of Fame';
+    nb.onclick=()=>goTo('hof');
+  }
+  confetti(); goTo('result');
+}
+
+/* ───────── LEVEL UP MODAL ───────── */
+function showLvlModal(lvl){
+  document.getElementById('mLvl').textContent='Nivel '+(lvl.idx+1)+': '+lvl.title+' '+lvl.emoji;
+  document.getElementById('mBody').textContent='¡Dominio de Business Intelligence verificado! Sigue completando misiones.';
+  document.getElementById('lvlModal').classList.add('show');
+  confetti();
+}
+function closeLvlModal(){ document.getElementById('lvlModal').classList.remove('show'); }
+
+/* ───────── FX ───────── */
+function confetti(){
+  const cols=['#00E5FF','#A8FF3E','#FF3E8A','#FFD600','#FFF'];
+  for(let i=0;i<55;i++){
+    const el=document.createElement('div'); el.className='confetti-el';
+    el.style.cssText=`left:${Math.random()*100}vw;top:-20px;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;background:${cols[i%5]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.5}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),4000);
+  }
+}
+
+function floatScore(txt, x, y){
+  const el=document.createElement('div'); el.className='float-score';
+  el.textContent=txt;
+  el.style.left=(x||window.innerWidth/2)+'px';
+  el.style.top=(y||window.innerHeight/2.5)+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+
+function toast(msg){
+  const el=document.createElement('div'); el.className='toast'; el.textContent=msg;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(),400); },3000);
+}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+/* ═══════════════════════════════
+   GAME 1: MEMORY MATCH
+═══════════════════════════════ */
+let mCards=[],mFlipped=[],mMatched=0,mMoves=0,mSecs=0,mPts=0,mTimerID=null,mBusy=false;
+
+function clearMem(){ clearInterval(mTimerID); }
+
+function initMemory(){
+  clearMem(); mFlipped=[]; mMatched=0; mMoves=0; mSecs=0; mPts=0; mBusy=false;
+  document.getElementById('mScore').textContent='0';
+  document.getElementById('mMoves').textContent='0';
+  document.getElementById('mPairs').textContent='0';
+  document.getElementById('mTime').textContent='0s';
+  const deck=[];
+  MEMORY_PAIRS.forEach((p,i)=>{
+    deck.push({id:'t'+i,pair:i,type:'term',txt:p.term});
+    deck.push({id:'d'+i,pair:i,type:'def', txt:p.def});
+  });
+  shuffle(deck).forEach((c,i)=>deck[i]=c);
+  mCards=deck;
+  const grid=document.getElementById('memGrid');
+  grid.innerHTML='';
+  deck.forEach((card,idx)=>{
+    const el=document.createElement('div');
+    el.className='mc'; el.dataset.i=idx;
+    el.innerHTML=`<div class="mc-inner">
+      <div class="mc-front">🧩</div>
+      <div class="mc-back">${card.type==='term'
+        ?`<div class="mc-label">TÉRMINO</div><div class="mc-term">${card.txt}</div>`
+        :`<div class="mc-label">DEFINICIÓN</div><div class="mc-def">${card.txt}</div>`}
+      </div></div>`;
+    el.addEventListener('click',()=>flipMC(el,idx));
+    grid.appendChild(el);
+  });
+  mTimerID=setInterval(()=>{ mSecs++; document.getElementById('mTime').textContent=mSecs+'s'; },1000);
+}
+
+function flipMC(el,idx){
+  if(mBusy||mFlipped.length>=2||el.classList.contains('flipped')||el.classList.contains('matched')) return;
+  el.classList.add('flipped'); mFlipped.push({el,idx});
+  if(mFlipped.length===2){
+    mMoves++; document.getElementById('mMoves').textContent=mMoves;
+    mBusy=true;
+    const [a,b]=mFlipped;
+    if(mCards[a.idx].pair===mCards[b.idx].pair && mCards[a.idx].type!==mCards[b.idx].type){
+      setTimeout(()=>{
+        a.el.classList.add('matched'); b.el.classList.add('matched');
+        mMatched++;
+        const pts=Math.max(5,25-mMoves);
+        mPts+=pts;
+        document.getElementById('mPairs').textContent=mMatched;
+        document.getElementById('mScore').textContent=mPts;
+        floatScore('+'+pts, window.innerWidth*.6, window.innerHeight*.4);
+        mFlipped=[]; mBusy=false;
+        if(mMatched===8) memDone();
+      },500);
+    } else {
+      setTimeout(()=>{ a.el.classList.remove('flipped'); b.el.classList.remove('flipped'); mFlipped=[]; mBusy=false; },900);
+    }
+  }
+}
+
+function memDone(){
+  clearInterval(mTimerID);
+  const bonus=Math.max(0,180-mSecs-mMoves*2);
+  const xp=Math.min(200,mPts+bonus);
+  gameOver('memory',xp,'🧩',
+    [{v:mMoves,l:'movimientos'},{v:mSecs+'s',l:'tiempo'},{v:'8/8',l:'pares'},{v:xp,l:'XP ganados'}],
+    'Conectar términos BI con sus definiciones es el primer paso para dominar el vocabulario de Business Intelligence en entornos reales.',
+    'classifier');
+}
+
+/* ═══════════════════════════════
+   GAME 2: CLASSIFIER
+═══════════════════════════════ */
+let cItems=[],cIdx=0,cPts=0,cOk=0,cWait=false;
+
+function initCLS(){
+  cItems=shuffle([...CLS_ITEMS]); cIdx=0; cPts=0; cOk=0; cWait=false;
+  document.getElementById('cScore').textContent='0';
+  renderCLSItem();
+}
+
+function renderCLSItem(){
+  const item=cItems[cIdx];
+  document.getElementById('cProgress').textContent=`Item ${cIdx+1} de ${cItems.length}`;
+  document.getElementById('cIcon').textContent=item.icon;
+  document.getElementById('cText').textContent=item.text;
+  const fb=document.getElementById('cFb');
+  fb.className='cls-fb'; fb.textContent='';
+  document.getElementById('cNextBtn').style.display='none';
+  cWait=false;
+}
+
+function doClassify(ans){
+  if(cWait) return; cWait=true;
+  const item=cItems[cIdx];
+  const fb=document.getElementById('cFb');
+  if(ans===item.ans){
+    cPts+=10; cOk++;
+    document.getElementById('cScore').textContent=cPts;
+    fb.className='cls-fb ok'; fb.innerHTML='✅ ¡Correcto! '+item.exp;
+    floatScore('+10',window.innerWidth*.5,window.innerHeight*.4);
+  } else {
+    const labels={pv:'Power View',pbi:'Power BI',both:'Ambas'};
+    fb.className='cls-fb fail'; fb.innerHTML='❌ Era: <strong>'+labels[item.ans]+'</strong>. '+item.exp;
+  }
+  const nb=document.getElementById('cNextBtn'); nb.style.display='block';
+  if(cIdx>=cItems.length-1){ nb.textContent='Ver Resultados →'; nb.onclick=clsDone; }
+  else { nb.textContent='Siguiente →'; nb.onclick=nextCls; }
+}
+
+function nextCls(){ cIdx++; if(cIdx>=cItems.length){ clsDone(); return; } renderCLSItem(); }
+
+function clsDone(){
+  const xp=Math.round((cOk/cItems.length)*150);
+  gameOver('classifier',xp,'🎯',
+    [{v:cOk+'/'+cItems.length,l:'correctas'},{v:cPts,l:'puntos'},{v:xp,l:'XP ganados'}],
+    'Distinguir qué hace cada herramienta es fundamental. En entrevistas de trabajo en BI, esta pregunta aparece con frecuencia.',
+    'speedquiz');
+}
+
+/* ═══════════════════════════════
+   GAME 3: SPEED QUIZ
+═══════════════════════════════ */
+let sqQs=[],sqIdx=0,sqPts=0,sqTime=15,sqAnswered=false,sqTimer=null;
+
+function initSQ(){
+  sqQs=shuffle([...SQ_QS]); sqIdx=0; sqPts=0; sqAnswered=false;
+  document.getElementById('qScore').textContent='0';
+  renderSQQ();
+}
+
+function renderSQQ(){
+  sqAnswered=false; sqTime=15;
+  clearInterval(sqTimer);
+  const q=sqQs[sqIdx];
+  document.getElementById('qBadge').textContent=(sqIdx+1)+'/'+sqQs.length;
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('qFb').className='sq-fb'; document.getElementById('qFb').textContent='';
+  document.getElementById('qBonus').textContent='';
+  document.getElementById('qNext').disabled=true;
+  const opts=document.getElementById('qOpts'); opts.innerHTML='';
+  const letters=['A','B','C','D'];
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button'); btn.className='sq-opt';
+    btn.innerHTML=`<span class="sq-letter">${letters[i]}</span>${o}`;
+    btn.onclick=(e)=>pickSQ(i,btn,e);
+    opts.appendChild(btn);
+  });
+  updateSQTimer();
+  sqTimer=setInterval(()=>{
+    sqTime--;
+    updateSQTimer();
+    if(sqTime<=0){
+      clearInterval(sqTimer);
+      if(!sqAnswered){
+        sqAnswered=true;
+        document.querySelectorAll('.sq-opt').forEach(b=>b.disabled=true);
+        document.querySelectorAll('.sq-opt')[sqQs[sqIdx].ans].classList.add('ok');
+        const fb=document.getElementById('qFb');
+        fb.className='sq-fb fail show'; fb.textContent='⏰ ¡Tiempo! '+sqQs[sqIdx].exp;
+        document.getElementById('qNext').disabled=false;
+      }
+    }
+  },1000);
+}
+
+function updateSQTimer(){
+  const pct=(sqTime/15)*100;
+  document.getElementById('qTimerBar').style.width=pct+'%';
+  document.getElementById('qTimerNum').textContent=sqTime+'s';
+}
+
+function pickSQ(idx,btn,e){
+  if(sqAnswered) return;
+  sqAnswered=true; clearInterval(sqTimer);
+  const q=sqQs[sqIdx];
+  document.querySelectorAll('.sq-opt').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('qFb');
+  if(idx===q.ans){
+    btn.classList.add('ok');
+    const bonus=Math.round((sqTime/15)*20);
+    const pts=20+bonus; sqPts+=pts;
+    document.getElementById('qScore').textContent=sqPts;
+    fb.className='sq-fb ok show'; fb.textContent='✅ ¡Correcto! '+q.exp;
+    document.getElementById('qBonus').textContent='⚡ Bonus velocidad: +'+bonus+' pts';
+    floatScore('+'+pts, e?.clientX||window.innerWidth*.5, e?.clientY||300);
+  } else {
+    btn.classList.add('fail');
+    document.querySelectorAll('.sq-opt')[q.ans].classList.add('ok');
+    fb.className='sq-fb fail show'; fb.textContent='❌ '+q.exp;
+  }
+  document.getElementById('qNext').disabled=false;
+}
+
+function nextSQ(){ sqIdx++; if(sqIdx>=sqQs.length){ sqGameDone(); return; } renderSQQ(); }
+function stopSQ(){ clearInterval(sqTimer); }
+
+function sqGameDone(){
+  clearInterval(sqTimer);
+  const xp=Math.min(250,sqPts);
+  gameOver('speedquiz',xp,'⚡',
+    [{v:sqPts,l:'puntos'},{v:sqQs.length,l:'preguntas'},{v:xp,l:'XP ganados'}],
+    'Responder bajo presión de tiempo es una habilidad real de los analistas de BI en producción. ¡Has demostrado que puedes pensar rápido!',
+    'scramble');
+}
+
+/* ═══════════════════════════════
+   GAME 4: SCRAMBLE
+═══════════════════════════════ */
+let scrWords=[],scrIdx=0,scrPts=0,scrTime=20,scrTimer=null;
+
+function initSCR(){
+  scrWords=shuffle([...SCR_WORDS]); scrIdx=0; scrPts=0;
+  document.getElementById('scrScore').textContent='0';
+  renderSCR();
+}
+
+function renderSCR(){
+  scrTime=20; clearInterval(scrTimer);
+  const item=scrWords[scrIdx];
+  const scr=scrambleStr(item.word);
+  const lettersEl=document.getElementById('scrLetters');
+  lettersEl.innerHTML='';
+  scr.split('').forEach((ch,i)=>{
+    const el=document.createElement('div'); el.className='scr-l';
+    el.textContent=ch; el.style.animationDelay=(i*.07)+'s';
+    lettersEl.appendChild(el);
+  });
+  document.getElementById('scrHint').innerHTML='<strong>Pista:</strong> '+item.hint;
+  const inp=document.getElementById('scrInput');
+  inp.value=''; inp.className='scr-input'; inp.disabled=false; inp.focus();
+  const dots=document.getElementById('scrDots');
+  dots.innerHTML=scrWords.map((_,i)=>`<div class="scr-dot ${i<scrIdx?'done':i===scrIdx?'active':''}"></div>`).join('');
+  updateSCRTimer();
+  scrTimer=setInterval(()=>{ scrTime--; updateSCRTimer(); if(scrTime<=0){ clearInterval(scrTimer); skipSCR(); } },1000);
+}
+
+function updateSCRTimer(){
+  const pct=(scrTime/20)*100;
+  document.getElementById('scrTimerBar').style.width=pct+'%';
+  document.getElementById('scrTimerNum').textContent=scrTime+'s';
+}
+
+function scrambleStr(str){
+  let arr=str.split(''),tries=0;
+  do{ arr=shuffle(arr); tries++; } while(arr.join('')===str && tries<20);
+  return arr.join('');
+}
+
+function checkSCR(){
+  const item=scrWords[scrIdx];
+  const val=document.getElementById('scrInput').value.trim().toUpperCase();
+  if(val===item.word.toUpperCase()){
+    clearInterval(scrTimer);
+    const inp=document.getElementById('scrInput'); inp.className='scr-input ok';
+    const pts=Math.max(10,scrTime*2); scrPts+=pts;
+    document.getElementById('scrScore').textContent=scrPts;
+    floatScore('+'+pts,window.innerWidth*.5,window.innerHeight*.3);
+    setTimeout(()=>{ scrIdx++; if(scrIdx>=scrWords.length){ scrGameDone(); return; } renderSCR(); },850);
+  } else {
+    const inp=document.getElementById('scrInput'); inp.className='scr-input fail'; inp.value='';
+    setTimeout(()=>inp.className='scr-input',400);
+  }
+}
+
+function skipSCR(){ clearInterval(scrTimer); scrIdx++; if(scrIdx>=scrWords.length){ scrGameDone(); return; } renderSCR(); }
+function stopSCR(){ clearInterval(scrTimer); }
+
+document.getElementById('scrInput').addEventListener('keydown',e=>{ if(e.key==='Enter') checkSCR(); });
+
+function scrGameDone(){
+  clearInterval(scrTimer);
+  const xp=Math.min(180,scrPts);
+  gameOver('scramble',xp,'🔤',
+    [{v:scrPts,l:'puntos'},{v:scrWords.length+'/'+scrWords.length,l:'palabras'},{v:xp,l:'XP ganados'}],
+    'El vocabulario técnico en BI es tu herramienta de comunicación con clientes y equipos. Cada término que dominas te hace más valioso.',
+    'pipeline');
+}
+
+/* ═══════════════════════════════
+   GAME 5: PIPELINE BUILDER
+═══════════════════════════════ */
+let plShuffled=[],plOrder=[],plPts=0;
+
+function initPL(){
+  plOrder=[]; plPts=0;
+  plShuffled=shuffle(PL_STEPS.map((s,i)=>({...s,orig:i})));
+  document.getElementById('plScore').textContent='0';
+  document.getElementById('plCheck').disabled=true;
+  document.getElementById('plNote').innerHTML='Haz clic en los pasos en orden: primero el <span class="highlight">Paso 1</span>, luego el 2… hasta el 6.';
+  renderPL();
+}
+
+function renderPL(){
+  const list=document.getElementById('plList'); list.innerHTML='';
+  plShuffled.forEach((step,i)=>{
+    const pos=plOrder.indexOf(i)+1;
+    const el=document.createElement('div');
+    el.className='pl-item'+(pos>0?' sel':'');
+    el.innerHTML=`<div class="pl-num-box">${pos>0?pos:'?'}</div>
+      <div class="pl-icon-s">${step.icon}</div>
+      <div><div class="pl-txt-n">${step.name}</div><div class="pl-txt-d">${step.desc}</div></div>
+      ${pos>0?`<div class="pl-rank">#${pos}</div>`:''}`;
+    el.addEventListener('click',()=>plClick(i));
+    list.appendChild(el);
+  });
+}
+
+function plClick(idx){
+  if(plOrder.includes(idx)) plOrder=plOrder.filter(x=>x!==idx);
+  else plOrder.push(idx);
+  document.getElementById('plCheck').disabled=plOrder.length<6;
+  renderPL();
+}
+
+function checkPL(){
+  const items=document.getElementById('plList').querySelectorAll('.pl-item');
+  let ok=0;
+  plOrder.forEach((dispIdx,orderIdx)=>{
+    const step=plShuffled[dispIdx];
+    const el=items[dispIdx];
+    if(step.correct===orderIdx){ el.classList.add('pl-ok'); ok++; }
+    else { el.classList.add('pl-fail'); }
+  });
+  document.getElementById('plNote').innerHTML=`Resultado: <strong style="color:var(--lime)">${ok}/6</strong> correctos — Orden correcto: Orígenes → ETL → Modelado → Visualizar → Publicar → Compartir`;
+  plPts=ok*20; document.getElementById('plScore').textContent=plPts;
+  document.getElementById('plCheck').disabled=true;
+  setTimeout(()=>plDone(ok),2200);
+}
+
+function resetPL(){
+  plOrder=[];
+  document.getElementById('plCheck').disabled=true;
+  document.getElementById('plNote').innerHTML='Haz clic en los pasos en orden: primero el <span class="highlight">Paso 1</span>, luego el 2… hasta el 6.';
+  renderPL();
+}
+
+function plDone(ok){
+  const xp=Math.min(120,plPts+(ok===6?30:0));
+  gameOver('pipeline',xp,'🔧',
+    [{v:ok+'/6',l:'correctos'},{v:plPts,l:'puntos'},{v:xp,l:'XP ganados'}],
+    'El pipeline ETL → Modelado → Visualización → Publicación es el flujo real de trabajo en cualquier proyecto de Power BI empresarial.',
+    null);
+}
+
+/* ═══════════════════════════════
+   HALL OF FAME
+═══════════════════════════════ */
+function renderHOF(){
+  let scores=JSON.parse(localStorage.getItem('bihero-hof3')||'[]');
+  if(state.xp>0){
+    scores=scores.filter(s=>s.name!==state.name);
+    scores.push({name:state.name,xp:state.xp,rank:getLvl(state.xp).title,games:state.gamesPlayed});
+    scores.sort((a,b)=>b.xp-a.xp); scores=scores.slice(0,10);
+    localStorage.setItem('bihero-hof3',JSON.stringify(scores));
+  }
+  const container=document.getElementById('hofContent');
+  if(!scores.length){
+    container.innerHTML='<div style="color:var(--muted);padding:2rem;text-align:center;">Nadie ha jugado todavía. ¡Sé el primero!</div>';
+    return;
+  }
+  const medals=['🥇','🥈','🥉'];
+  container.innerHTML=`<table class="hof-table">
+    <thead><tr><th>#</th><th>Jugador</th><th>Rango</th><th>XP</th><th>Misiones</th></tr></thead>
+    <tbody>${scores.map((s,i)=>`<tr>
+      <td class="hof-rank">${medals[i]||'#'+(i+1)}</td>
+      <td style="font-weight:700">${s.name}</td>
+      <td style="color:var(--muted);font-size:.78rem">${s.rank}</td>
+      <td class="hof-xp">${s.xp}</td>
+      <td style="color:var(--muted)">${s.games}</td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+/* ───────── WELCOME TOAST ───────── */
+setTimeout(()=>{
+  if(state.name){
+    const visits=parseInt(localStorage.getItem('bihero-visits3')||'0')+1;
+    localStorage.setItem('bihero-visits3',visits);
+    if(visits===1) toast('👋 ¡Bienvenido '+state.name+'! Elige tu primera misión.');
+    else toast('🔥 ¡De vuelta, '+state.name+'! Tienes '+state.xp+' XP acumulados.');
+  }
+},800);
+</script>
+</body>
+</html>

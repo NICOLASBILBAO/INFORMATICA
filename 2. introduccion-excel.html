@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Introducción a Microsoft Excel — Curso Interactivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Sora:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --green-50:  #ecfdf5;
+      --green-100: #d1fae5;
+      --green-200: #a7f3d0;
+      --green-400: #34d399;
+      --green-500: #10b981;
+      --green-600: #059669;
+      --green-700: #047857;
+      --green-800: #065f46;
+
+      --teal-50:   #f0fdfa;
+      --teal-100:  #ccfbf1;
+      --teal-400:  #2dd4bf;
+      --teal-500:  #14b8a6;
+      --teal-600:  #0d9488;
+
+      --slate-50:  #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+
+      --amber-100: #fef3c7;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+
+      --rose-100: #ffe4e6;
+      --rose-500: #f43f5e;
+
+      --blue-100:  #dbeafe;
+      --blue-500:  #3b82f6;
+      --blue-600:  #2563eb;
+
+      --font-heading: 'Sora', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,.12);
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--slate-50);
+      color: var(--slate-800);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--slate-200);
+      padding: .75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--green-700);
+      text-decoration: none;
+    }
+    .navbar-brand .brand-icon {
+      width: 34px; height: 34px;
+      background: var(--green-600);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-size: 1rem;
+    }
+    .nav-links {
+      display: flex;
+      gap: .25rem;
+      list-style: none;
+    }
+    .nav-links a {
+      display: flex; align-items: center; gap: .35rem;
+      padding: .4rem .8rem;
+      border-radius: var(--radius-sm);
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--slate-600);
+      text-decoration: none;
+      transition: background .15s, color .15s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: var(--green-50);
+      color: var(--green-700);
+    }
+    .badge-points {
+      background: var(--green-100);
+      color: var(--green-700);
+      font-size: .75rem;
+      font-weight: 600;
+      padding: .2rem .55rem;
+      border-radius: 99px;
+    }
+    /* progress bar */
+    .progress-bar-wrap {
+      height: 3px;
+      background: var(--slate-200);
+    }
+    .progress-bar-fill {
+      height: 3px;
+      background: linear-gradient(90deg, var(--green-500), var(--teal-400));
+      transition: width .5s ease;
+      width: 0%;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: linear-gradient(135deg, var(--green-700) 0%, var(--green-500) 50%, var(--teal-500) 100%);
+      color: #fff;
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -.02em;
+      margin-bottom: .75rem;
+      position: relative;
+    }
+    .hero-subtitle {
+      font-size: 1.1rem;
+      opacity: .88;
+      max-width: 560px;
+      margin: 0 auto 2rem;
+      position: relative;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      position: relative;
+    }
+    .hero-stat {
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: var(--radius-md);
+      padding: .75rem 1.25rem;
+      text-align: center;
+      min-width: 110px;
+    }
+    .hero-stat .num { font-size: 1.6rem; font-weight: 700; font-family: var(--font-heading); }
+    .hero-stat .lbl { font-size: .8rem; opacity: .82; }
+
+    /* ===== SECTION WRAPPER ===== */
+    .section { padding: 4rem 1.5rem; max-width: 960px; margin: 0 auto; }
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--slate-800);
+      margin-bottom: .4rem;
+    }
+    .section-subtitle {
+      color: var(--slate-500);
+      font-size: .95rem;
+      margin-bottom: 2.5rem;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--green-100);
+      color: var(--green-700);
+      font-size: .75rem;
+      font-weight: 600;
+      padding: .2rem .65rem;
+      border-radius: 99px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: .75rem;
+    }
+
+    /* ===== MODULE CARDS ===== */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .module-card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: box-shadow .2s, transform .2s, border-color .2s;
+      position: relative;
+    }
+    .module-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-3px);
+      border-color: var(--green-300, #6ee7b7);
+    }
+    .module-card.active {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px var(--green-100);
+    }
+    .module-card.completed::after {
+      content: '✓';
+      position: absolute; top: 1rem; right: 1rem;
+      background: var(--green-500);
+      color: #fff;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem;
+    }
+    .module-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .module-num {
+      font-size: .8rem;
+      color: var(--slate-400);
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: .3rem;
+    }
+    .module-name {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 1.05rem;
+      color: var(--slate-800);
+      margin-bottom: .4rem;
+    }
+    .module-desc { font-size: .875rem; color: var(--slate-500); }
+
+    /* ===== CONTENT ACCORDION ===== */
+    #study-content { margin-top: 2rem; }
+    .accordion {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: .75rem;
+    }
+    .accordion-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--slate-700);
+      transition: background .15s;
+      gap: 1rem;
+    }
+    .accordion-head:hover { background: var(--slate-50); }
+    .accordion-head .acc-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .accordion-head .acc-arrow {
+      transition: transform .3s;
+      color: var(--slate-400);
+      flex-shrink: 0;
+    }
+    .accordion.open .acc-arrow { transform: rotate(180deg); }
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .4s cubic-bezier(.4,0,.2,1);
+    }
+    .accordion.open .accordion-body { max-height: 600px; }
+    .accordion-inner {
+      padding: 0 1.5rem 1.5rem;
+      border-top: 1px solid var(--slate-100);
+    }
+
+    /* ===== INFO CARDS INSIDE ACCORDION ===== */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: .75rem;
+      margin: 1rem 0;
+    }
+    .info-card {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: .85rem 1rem;
+    }
+    .info-card .ic-title {
+      font-weight: 600;
+      font-size: .9rem;
+      color: var(--slate-700);
+      margin-bottom: .3rem;
+    }
+    .info-card .ic-text { font-size: .85rem; color: var(--slate-500); }
+    .formula-badge {
+      display: inline-block;
+      background: var(--green-50);
+      border: 1px solid var(--green-200);
+      color: var(--green-800);
+      font-family: 'Courier New', monospace;
+      font-size: .85rem;
+      padding: .2rem .55rem;
+      border-radius: var(--radius-sm);
+      margin: .15rem;
+    }
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .5rem 0;
+      border-bottom: 1px solid var(--slate-100);
+      font-size: .875rem;
+    }
+    .shortcut-row:last-child { border-bottom: none; }
+    .kbd {
+      background: var(--slate-100);
+      border: 1px solid var(--slate-300);
+      border-bottom: 3px solid var(--slate-300);
+      border-radius: 5px;
+      padding: .15rem .45rem;
+      font-size: .8rem;
+      font-family: 'Courier New', monospace;
+      color: var(--slate-700);
+      white-space: nowrap;
+    }
+
+    /* ===== EXCEL SIMULATOR ===== */
+    .simulator-wrap {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .sim-ribbon {
+      background: var(--green-700);
+      padding: .5rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .sim-ribbon-title {
+      color: #fff;
+      font-weight: 700;
+      font-size: .95rem;
+      font-family: var(--font-heading);
+    }
+    .sim-tab {
+      background: rgba(255,255,255,.15);
+      color: rgba(255,255,255,.9);
+      border: none;
+      border-radius: 4px;
+      padding: .25rem .7rem;
+      font-size: .8rem;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: background .15s;
+    }
+    .sim-tab.active, .sim-tab:hover { background: rgba(255,255,255,.3); }
+    .sim-formula-bar {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .35rem .75rem;
+      border-bottom: 1px solid var(--slate-200);
+      background: #f9fafb;
+    }
+    .sim-cell-ref {
+      background: #fff;
+      border: 1px solid var(--slate-300);
+      border-radius: 3px;
+      padding: .2rem .5rem;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--slate-700);
+      width: 60px;
+      text-align: center;
+    }
+    .sim-fx { color: var(--slate-500); font-size: .9rem; }
+    .sim-formula-input {
+      flex: 1;
+      background: #fff;
+      border: 1px solid var(--slate-300);
+      border-radius: 3px;
+      padding: .2rem .5rem;
+      font-size: .85rem;
+      font-family: 'Courier New', monospace;
+      color: var(--slate-700);
+      outline: none;
+    }
+    .sim-formula-input:focus { border-color: var(--green-500); }
+
+    .sim-sheet {
+      overflow-x: auto;
+    }
+    .sim-table {
+      border-collapse: collapse;
+      font-size: .82rem;
+      width: 100%;
+    }
+    .sim-table th {
+      background: #f1f5f9;
+      border: 1px solid var(--slate-200);
+      padding: .3rem .6rem;
+      text-align: center;
+      color: var(--slate-500);
+      font-weight: 600;
+      min-width: 80px;
+      user-select: none;
+    }
+    .sim-table th.row-header {
+      min-width: 36px;
+      width: 36px;
+    }
+    .sim-table td {
+      border: 1px solid var(--slate-200);
+      padding: .3rem .5rem;
+      cursor: pointer;
+      min-width: 80px;
+      height: 28px;
+      position: relative;
+      transition: background .1s;
+      white-space: nowrap;
+    }
+    .sim-table td.row-num {
+      background: #f1f5f9;
+      color: var(--slate-500);
+      font-weight: 600;
+      text-align: center;
+      cursor: default;
+      min-width: 36px;
+    }
+    .sim-table td.selected {
+      background: var(--green-50);
+      outline: 2px solid var(--green-500);
+      outline-offset: -2px;
+    }
+    .sim-table td.has-formula { color: var(--blue-600); }
+    .sim-table td.header-cell {
+      background: var(--green-50);
+      font-weight: 600;
+      color: var(--green-800);
+    }
+    .sim-tabs {
+      display: flex;
+      gap: 2px;
+      padding: .3rem .75rem;
+      background: var(--slate-100);
+      border-top: 1px solid var(--slate-200);
+    }
+    .sim-sheet-tab {
+      background: #fff;
+      border: 1px solid var(--slate-300);
+      border-bottom: none;
+      border-radius: 4px 4px 0 0;
+      padding: .2rem .75rem;
+      font-size: .8rem;
+      color: var(--slate-600);
+      cursor: pointer;
+    }
+    .sim-sheet-tab.active {
+      background: var(--green-600);
+      border-color: var(--green-600);
+      color: #fff;
+    }
+    .sim-hint {
+      padding: .5rem 1rem;
+      background: var(--amber-100);
+      border-top: 1px solid #fde68a;
+      font-size: .8rem;
+      color: var(--amber-600);
+    }
+
+    /* ===== QUIZ ===== */
+    .quiz-wrap {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+    }
+    .quiz-progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .quiz-counter {
+      font-size: .875rem;
+      color: var(--slate-500);
+    }
+    .quiz-score-badge {
+      background: var(--green-100);
+      color: var(--green-700);
+      font-weight: 600;
+      font-size: .85rem;
+      padding: .25rem .65rem;
+      border-radius: 99px;
+    }
+    .question-text {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--slate-800);
+      margin-bottom: 1.25rem;
+      line-height: 1.45;
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+    }
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      padding: .85rem 1.1rem;
+      background: #fff;
+      border: 2px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: left;
+      font-size: .95rem;
+      font-family: var(--font-body);
+      color: var(--slate-700);
+      transition: border-color .15s, background .15s;
+      width: 100%;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--green-400);
+      background: var(--green-50);
+    }
+    .option-btn.correct {
+      border-color: var(--green-500);
+      background: var(--green-50);
+      color: var(--green-800);
+    }
+    .option-btn.wrong {
+      border-color: var(--rose-500);
+      background: var(--rose-100);
+      color: #9f1239;
+    }
+    .option-btn:disabled { cursor: default; }
+    .opt-letter {
+      background: var(--slate-100);
+      color: var(--slate-600);
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .option-btn.correct .opt-letter { background: var(--green-500); color: #fff; }
+    .option-btn.wrong .opt-letter { background: var(--rose-500); color: #fff; }
+    .feedback-box {
+      margin-top: 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-size: .9rem;
+      display: none;
+    }
+    .feedback-box.correct {
+      background: var(--green-50);
+      border: 1px solid var(--green-200);
+      color: var(--green-800);
+      display: block;
+    }
+    .feedback-box.wrong {
+      background: var(--rose-100);
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+      display: block;
+    }
+    .quiz-nav {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+    }
+    .btn-primary {
+      background: var(--green-600);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: .7rem 1.5rem;
+      font-weight: 600;
+      font-size: .95rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+    }
+    .btn-primary:hover { background: var(--green-700); }
+    .btn-primary:active { transform: scale(.97); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--slate-600);
+      border: 1.5px solid var(--slate-300);
+      border-radius: var(--radius-md);
+      padding: .7rem 1.5rem;
+      font-weight: 600;
+      font-size: .95rem;
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: background .15s;
+      margin-right: .5rem;
+    }
+    .btn-secondary:hover { background: var(--slate-100); }
+
+    /* quiz result */
+    .quiz-result {
+      text-align: center;
+      padding: 2rem;
+    }
+    .result-trophy { font-size: 4rem; margin-bottom: 1rem; }
+    .result-title {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+      color: var(--slate-800);
+    }
+    .result-score {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--green-600);
+      font-family: var(--font-heading);
+    }
+    .result-msg { color: var(--slate-500); margin-top: .5rem; margin-bottom: 1.5rem; }
+
+    /* ===== GAMIFICATION ===== */
+    .gami-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .stat-icon {
+      width: 50px; height: 50px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .stat-label { font-size: .8rem; color: var(--slate-500); margin-bottom: .15rem; }
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      font-family: var(--font-heading);
+      color: var(--slate-800);
+    }
+
+    /* badges */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+    .badge-item {
+      background: #fff;
+      border: 2px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem .75rem;
+      text-align: center;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .badge-item.earned {
+      border-color: var(--amber-400);
+      box-shadow: 0 0 0 3px var(--amber-100);
+    }
+    .badge-item.locked { opacity: .45; filter: grayscale(1); }
+    .badge-emoji { font-size: 2.2rem; margin-bottom: .5rem; display: block; }
+    .badge-name {
+      font-weight: 600;
+      font-size: .85rem;
+      color: var(--slate-700);
+      margin-bottom: .2rem;
+    }
+    .badge-desc { font-size: .75rem; color: var(--slate-500); }
+    .badge-item.earned .badge-name { color: var(--amber-600); }
+
+    /* streak */
+    .streak-row {
+      display: flex;
+      gap: .4rem;
+      flex-wrap: wrap;
+      margin-top: .75rem;
+    }
+    .streak-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--slate-200);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem;
+      color: var(--slate-400);
+      font-weight: 600;
+    }
+    .streak-dot.done { background: var(--green-500); color: #fff; }
+    .streak-dot.today { background: var(--amber-400); color: #fff; }
+
+    /* ===== 3D SIMULATOR (CSS 3D Excel cube) ===== */
+    .cube-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .scene {
+      width: 200px;
+      height: 200px;
+      perspective: 600px;
+      cursor: grab;
+    }
+    .cube {
+      width: 200px; height: 200px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-20deg) rotateY(30deg);
+      transition: transform 1s ease;
+      animation: spin3d 12s linear infinite;
+    }
+    @keyframes spin3d {
+      0%   { transform: rotateX(-20deg) rotateY(0deg); }
+      100% { transform: rotateX(-20deg) rotateY(360deg); }
+    }
+    .cube:hover { animation-play-state: paused; }
+    .face {
+      position: absolute;
+      width: 200px; height: 200px;
+      border: 2px solid rgba(255,255,255,.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .85rem;
+      font-weight: 600;
+      color: #fff;
+      backface-visibility: visible;
+      overflow: hidden;
+    }
+    .face-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      width: 100%; height: 100%;
+      gap: 1px;
+      background: rgba(255,255,255,.1);
+    }
+    .face-cell {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .6rem;
+      color: rgba(255,255,255,.8);
+      font-family: 'Courier New', monospace;
+      transition: background .2s;
+    }
+    .face-cell.header { background: rgba(255,255,255,.2); font-weight: 700; }
+    .face-cell.data { background: rgba(255,255,255,.08); }
+    .face-cell.formula { color: #93c5fd; }
+
+    .front  { background: rgba(5, 150, 105, .88);  transform: translateZ(100px); }
+    .back   { background: rgba(4, 120, 87,  .88);  transform: rotateY(180deg) translateZ(100px); }
+    .left   { background: rgba(13, 148, 136,.88);  transform: rotateY(-90deg)  translateZ(100px); }
+    .right  { background: rgba(14, 116, 144,.88);  transform: rotateY(90deg)   translateZ(100px); }
+    .top    { background: rgba(6, 95, 70,   .88);  transform: rotateX(90deg)   translateZ(100px); }
+    .bottom { background: rgba(5, 150, 105, .85);  transform: rotateX(-90deg)  translateZ(100px); }
+
+    .cube-labels {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .cube-label {
+      background: var(--green-50);
+      border: 1px solid var(--green-200);
+      color: var(--green-700);
+      border-radius: 99px;
+      padding: .25rem .75rem;
+      font-size: .8rem;
+      font-weight: 600;
+    }
+
+    /* ===== PROGRESS TRACKER ===== */
+    .course-progress {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .progress-title { font-weight: 600; color: var(--slate-700); }
+    .progress-pct {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--green-600);
+    }
+    .progress-track {
+      background: var(--slate-100);
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 10px;
+      background: linear-gradient(90deg, var(--green-500), var(--teal-400));
+      border-radius: 99px;
+      transition: width .6s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ===== TOAST ===== */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+    .toast {
+      background: var(--slate-800);
+      color: #fff;
+      padding: .75rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-size: .875rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      animation: slideIn .3s ease, fadeOut .4s ease 3s forwards;
+      max-width: 280px;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to   { opacity: 0; pointer-events: none; }
+    }
+
+    /* ===== CONFETTI ===== */
+    .confetti-piece {
+      position: fixed;
+      width: 8px; height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-40px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--slate-400);
+      font-size: .85rem;
+      border-top: 1px solid var(--slate-200);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero { padding: 3rem 1.25rem 2.5rem; }
+      .section { padding: 2.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- =========== NAVBAR =========== -->
+<nav class="navbar">
+  <a class="navbar-brand" href="#home">
+    <div class="brand-icon">✕</div>
+    Excel Pro
+  </a>
+  <ul class="nav-links">
+    <li><a href="#study">📚 Estudio</a></li>
+    <li><a href="#simulator">🖥️ Simulador</a></li>
+    <li><a href="#quiz">🎯 Evaluación</a></li>
+    <li><a href="#gamification">🏆 Logros</a></li>
+  </ul>
+  <span class="badge-points" id="nav-points">⭐ 0 pts</span>
+</nav>
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="top-progress"></div>
+</div>
+
+<!-- =========== HERO =========== -->
+<section class="hero" id="home">
+  <h1 class="hero-title">Introducción a Microsoft Excel</h1>
+  <p class="hero-subtitle">Domina la hoja de cálculo más usada del mundo con este curso interactivo, gamificado y diseñado para ti.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">8</div><div class="lbl">Módulos</div></div>
+    <div class="hero-stat"><div class="num">20</div><div class="lbl">Preguntas</div></div>
+    <div class="hero-stat"><div class="num">5</div><div class="lbl">Medallas</div></div>
+    <div class="hero-stat"><div class="num">★★★</div><div class="lbl">Nivel Básico</div></div>
+  </div>
+</section>
+
+<!-- =========== STUDY SECTION =========== -->
+<section class="section" id="study">
+  <span class="tag">Módulos</span>
+  <h2 class="section-title">Material de Estudio</h2>
+  <p class="section-subtitle">Explora cada módulo y haz clic en los temas para ver el contenido detallado.</p>
+
+  <!-- Module selector cards -->
+  <div class="modules-grid">
+    <div class="module-card" data-module="0" onclick="selectModule(0)">
+      <div class="module-icon" style="background:#dcfce7">📊</div>
+      <div class="module-num">Módulo 01</div>
+      <div class="module-name">¿Qué es Excel?</div>
+      <div class="module-desc">Historia, usos y por qué aprenderlo.</div>
+    </div>
+    <div class="module-card" data-module="1" onclick="selectModule(1)">
+      <div class="module-icon" style="background:#dbeafe">🪟</div>
+      <div class="module-num">Módulo 02</div>
+      <div class="module-name">Interfaz de Excel</div>
+      <div class="module-desc">Cinta de opciones, celdas y barras.</div>
+    </div>
+    <div class="module-card" data-module="2" onclick="selectModule(2)">
+      <div class="module-icon" style="background:#fef9c3">⌨️</div>
+      <div class="module-num">Módulo 03</div>
+      <div class="module-name">Ingreso de Datos</div>
+      <div class="module-desc">Texto, números, fechas y series.</div>
+    </div>
+    <div class="module-card" data-module="3" onclick="selectModule(3)">
+      <div class="module-icon" style="background:#fce7f3">📐</div>
+      <div class="module-num">Módulo 04</div>
+      <div class="module-name">Fórmulas Básicas</div>
+      <div class="module-desc">SUMA, PROMEDIO, MAX, MIN y más.</div>
+    </div>
+    <div class="module-card" data-module="4" onclick="selectModule(4)">
+      <div class="module-icon" style="background:#ede9fe">🎨</div>
+      <div class="module-num">Módulo 05</div>
+      <div class="module-name">Formato de Celdas</div>
+      <div class="module-desc">Fuentes, colores, bordes y alineación.</div>
+    </div>
+    <div class="module-card" data-module="5" onclick="selectModule(5)">
+      <div class="module-icon" style="background:#fef3c7">📈</div>
+      <div class="module-num">Módulo 06</div>
+      <div class="module-name">Gráficos</div>
+      <div class="module-desc">Crea gráficos de barras, líneas y pastel.</div>
+    </div>
+    <div class="module-card" data-module="6" onclick="selectModule(6)">
+      <div class="module-icon" style="background:#ecfdf5">⚡</div>
+      <div class="module-num">Módulo 07</div>
+      <div class="module-name">Atajos de Teclado</div>
+      <div class="module-desc">Trabaja el doble de rápido.</div>
+    </div>
+    <div class="module-card" data-module="7" onclick="selectModule(7)">
+      <div class="module-icon" style="background:#fce7f3">💾</div>
+      <div class="module-num">Módulo 08</div>
+      <div class="module-name">Guardar e Imprimir</div>
+      <div class="module-desc">Formatos de archivo y configuración.</div>
+    </div>
+  </div>
+
+  <!-- Accordion content -->
+  <div id="study-content"></div>
+</section>
+
+<!-- =========== SIMULATOR =========== -->
+<section class="section" id="simulator" style="background:var(--slate-50)">
+  <div style="max-width:960px;margin:0 auto">
+    <span class="tag">Práctica</span>
+    <h2 class="section-title">Simulador de Hoja de Cálculo</h2>
+    <p class="section-subtitle">Haz clic en las celdas, escribe datos y practica las fórmulas básicas. ¡Los cambios en celdas B6:B9 se calculan automáticamente!</p>
+
+    <div class="simulator-wrap">
+      <div class="sim-ribbon">
+        <span class="sim-ribbon-title">📊 Microsoft Excel — Libro1</span>
+        <button class="sim-tab active">Inicio</button>
+        <button class="sim-tab">Insertar</button>
+        <button class="sim-tab">Fórmulas</button>
+        <button class="sim-tab">Datos</button>
+      </div>
+
+      <div class="sim-formula-bar">
+        <div class="sim-cell-ref" id="sim-ref">A1</div>
+        <span class="sim-fx"><i>ƒx</i></span>
+        <input class="sim-formula-input" id="sim-formula" value="" placeholder="Escribe aquí o haz clic en una celda" />
+      </div>
+
+      <div class="sim-sheet">
+        <table class="sim-table" id="sim-table"></table>
+      </div>
+
+      <div class="sim-tabs">
+        <div class="sim-sheet-tab active">Ventas</div>
+        <div class="sim-sheet-tab">Gastos</div>
+        <div class="sim-sheet-tab">+</div>
+      </div>
+
+      <div class="sim-hint">
+        💡 Practica: selecciona la celda <strong>B6</strong> y escribe <code>=SUMA(B2:B5)</code> — ¡verás el total automáticamente!
+      </div>
+    </div>
+
+    <!-- 3D cube -->
+    <div style="margin-top:3rem">
+      <span class="tag">Visualización 3D</span>
+      <h2 class="section-title" style="margin-bottom:.4rem">Cubo de Datos Excel</h2>
+      <p class="section-subtitle">Cada cara del cubo representa un componente clave de Excel. Pasa el mouse para detener la rotación.</p>
+      <div class="cube-section">
+        <div class="scene">
+          <div class="cube">
+            <div class="face front"><div class="face-grid" id="face-front"></div></div>
+            <div class="face back" style="text-align:center;flex-direction:column;gap:.5rem">
+              <div style="font-size:2rem">📊</div>
+              <div>Gráficos</div>
+            </div>
+            <div class="face left" style="text-align:center;flex-direction:column;gap:.5rem">
+              <div style="font-size:2rem">📐</div>
+              <div>Fórmulas</div>
+            </div>
+            <div class="face right" style="text-align:center;flex-direction:column;gap:.5rem">
+              <div style="font-size:2rem">🎨</div>
+              <div>Formato</div>
+            </div>
+            <div class="face top" style="text-align:center;flex-direction:column;gap:.5rem">
+              <div style="font-size:2rem">💾</div>
+              <div>Guardar</div>
+            </div>
+            <div class="face bottom" style="text-align:center;flex-direction:column;gap:.5rem">
+              <div style="font-size:2rem">🖱️</div>
+              <div>Navegar</div>
+            </div>
+          </div>
+        </div>
+        <div class="cube-labels">
+          <span class="cube-label">📊 Gráficos</span>
+          <span class="cube-label">📐 Fórmulas</span>
+          <span class="cube-label">🎨 Formato</span>
+          <span class="cube-label">💾 Guardar</span>
+          <span class="cube-label">🖱️ Navegar</span>
+          <span class="cube-label">⌨️ Datos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========== QUIZ =========== -->
+<section class="section" id="quiz">
+  <span class="tag">Evaluación</span>
+  <h2 class="section-title">Cuestionario Interactivo</h2>
+  <p class="section-subtitle">Pon a prueba lo que aprendiste. Cada respuesta correcta suma puntos y desbloquea medallas.</p>
+
+  <div class="quiz-wrap">
+    <div id="quiz-area"></div>
+  </div>
+</section>
+
+<!-- =========== GAMIFICATION =========== -->
+<section class="section" id="gamification" style="background:var(--slate-50)">
+  <div style="max-width:960px;margin:0 auto">
+    <span class="tag">Logros</span>
+    <h2 class="section-title">Tu Panel de Progreso</h2>
+    <p class="section-subtitle">Completa módulos y el cuestionario para ganar puntos y desbloquear medallas. ¡El progreso se guarda automáticamente!</p>
+
+    <!-- Course progress -->
+    <div class="course-progress">
+      <div class="progress-header">
+        <span class="progress-title">Progreso del Curso</span>
+        <span class="progress-pct" id="gami-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="gami-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="gami-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#dcfce7">⭐</div>
+        <div>
+          <div class="stat-label">Puntos Totales</div>
+          <div class="stat-value" id="gami-points">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#dbeafe">📚</div>
+        <div>
+          <div class="stat-label">Módulos Vistos</div>
+          <div class="stat-value" id="gami-modules">0/8</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fef9c3">🎯</div>
+        <div>
+          <div class="stat-label">Aciertos Quiz</div>
+          <div class="stat-value" id="gami-correct">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fce7f3">🔥</div>
+        <div>
+          <div class="stat-label">Racha de días</div>
+          <div class="stat-value" id="gami-streak">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- streak dots -->
+    <div style="background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem">
+      <div style="font-weight:600;color:var(--slate-700);margin-bottom:.75rem;font-size:.95rem">🔥 Racha de práctica (últimos 7 días)</div>
+      <div class="streak-row" id="streak-dots"></div>
+    </div>
+
+    <!-- Badges -->
+    <h3 style="font-family:var(--font-heading);font-size:1.2rem;font-weight:600;color:var(--slate-800);margin-bottom:1rem">🏅 Medallas</h3>
+    <div class="badges-grid" id="badges-grid"></div>
+
+    <!-- reset -->
+    <div style="text-align:center;margin-top:2.5rem">
+      <button class="btn-secondary" onclick="resetProgress()">🔄 Reiniciar Progreso</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Curso Interactivo de Excel · Diseñado para estudiantes · Progreso guardado en tu navegador 🟢</p>
+</footer>
+
+<!-- =========== TOAST CONTAINER =========== -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+<script>
+/* ===== DATA ===== */
+const MODULES_DATA = [
+  {
+    title: '¿Qué es Microsoft Excel?',
+    icon: '📊',
+    content: `
+      <p style="margin:.75rem 0;color:var(--slate-600);font-size:.95rem">
+        Microsoft Excel es una <strong>hoja de cálculo electrónica</strong> creada por Microsoft Corporation. 
+        Permite organizar, analizar y presentar datos numéricos y de texto en una cuadrícula de filas y columnas.
+      </p>
+      <div class="info-grid">
+        <div class="info-card"><div class="ic-title">📅 Lanzamiento</div><div class="ic-text">Primera versión en 1985 para Macintosh. Windows en 1987.</div></div>
+        <div class="info-card"><div class="ic-title">🌐 Usos comunes</div><div class="ic-text">Finanzas, estadísticas, nóminas, inventarios, calendarios.</div></div>
+        <div class="info-card"><div class="ic-title">📁 Extensión</div><div class="ic-text">.xlsx (Excel 2007+) y .xls (versiones anteriores).</div></div>
+        <div class="info-card"><div class="ic-title">💼 Mercado</div><div class="ic-text">+750 millones de usuarios en todo el mundo.</div></div>
+      </div>
+    `
+  },
+  {
+    title: 'Interfaz de Excel',
+    icon: '🪟',
+    content: `
+      <p style="margin:.75rem 0;color:var(--slate-600);font-size:.95rem">Conoce las partes fundamentales de la ventana de Excel:</p>
+      <div class="info-grid">
+        <div class="info-card"><div class="ic-title">🎀 Cinta de opciones</div><div class="ic-text">Barra superior con todas las herramientas organizadas en pestañas (Inicio, Insertar, Fórmulas, Datos…)</div></div>
+        <div class="info-card"><div class="ic-title">🔤 Barra de fórmulas</div><div class="ic-text">Muestra el contenido de la celda activa. Aquí puedes escribir fórmulas.</div></div>
+        <div class="info-card"><div class="ic-title">📦 Celda</div><div class="ic-text">Intersección entre una columna (A, B, C…) y una fila (1, 2, 3…). Referencia: A1, B3, etc.</div></div>
+        <div class="info-card"><div class="ic-title">📋 Hoja de trabajo</div><div class="ic-text">El área de cuadrícula donde ingresas datos. Un libro puede tener múltiples hojas.</div></div>
+        <div class="info-card"><div class="ic-title">📘 Libro de trabajo</div><div class="ic-text">El archivo completo (.xlsx) que contiene una o más hojas.</div></div>
+        <div class="info-card"><div class="ic-title">🔲 Cuadro de nombres</div><div class="ic-text">Muestra la referencia de la celda activa (ej. A1). Útil para navegar rápido.</div></div>
+      </div>
+    `
+  },
+  {
+    title: 'Ingreso de Datos',
+    icon: '⌨️',
+    content: `
+      <p style="margin:.75rem 0;color:var(--slate-600);font-size:.95rem">Excel reconoce automáticamente el tipo de dato que ingresas:</p>
+      <div class="info-grid">
+        <div class="info-card"><div class="ic-title">🔡 Texto</div><div class="ic-text">Letras o caracteres especiales. Se alinea a la izquierda automáticamente. Ej: "Nombre", "Producto".</div></div>
+        <div class="info-card"><div class="ic-title">🔢 Números</div><div class="ic-text">Valores numéricos. Se alinean a la derecha. Incluyen decimales y negativos. Ej: 1500, -25, 3.14</div></div>
+        <div class="info-card"><div class="ic-title">📅 Fechas</div><div class="ic-text">Ingresa en formato dd/mm/aaaa o mm/dd/aaaa. Excel las almacena como números enteros internamente.</div></div>
+        <div class="info-card"><div class="ic-title">⚡ Series automáticas</div><div class="ic-text">Escribe Enero, arrastra el ángulo inferior derecho y Excel completa: Febrero, Marzo… automáticamente.</div></div>
+      </div>
+      <p style="margin-top:1rem;font-weight:600;font-size:.9rem;color:var(--slate-700)">⌨️ Teclas de ingreso de datos:</p>
+      <div class="shortcut-row"><kbd class="kbd">Enter</kbd><span style="color:var(--slate-600)">Confirma el dato y baja a la siguiente fila.</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Tab</kbd><span style="color:var(--slate-600)">Confirma y mueve a la siguiente columna.</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Esc</kbd><span style="color:var(--slate-600)">Cancela la entrada actual.</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Delete</kbd><span style="color:var(--slate-600)">Borra el contenido de la celda seleccionada.</span></div>
+    `
+  },
+  {
+    title: 'Fórmulas y Funciones Básicas',
+    icon: '📐',
+    content: `
+      <p style="margin:.75rem 0;color:var(--slate-600);font-size:.95rem">
+        Toda fórmula comienza con el signo <strong>=</strong>. Las funciones son fórmulas predefinidas que facilitan cálculos complejos.
+      </p>
+      <div style="margin:.75rem 0">
+        <p style="font-weight:600;font-size:.9rem;color:var(--slate-700);margin-bottom:.5rem">Funciones esenciales:</p>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="ic-title">SUMA</div>
+            <span class="formula-badge">=SUMA(A1:A10)</span>
+            <div class="ic-text" style="margin-top:.4rem">Suma todos los valores de un rango.</div>
+          </div>
+          <div class="info-card">
+            <div class="ic-title">PROMEDIO</div>
+            <span class="formula-badge">=PROMEDIO(B1:B5)</span>
+            <div class="ic-text" style="margin-top:.4rem">Calcula el promedio aritmético.</div>
+          </div>
+          <div class="info-card">
+            <div class="ic-title">MAX / MIN</div>
+            <span class="formula-badge">=MAX(C1:C8)</span>
+            <div class="ic-text" style="margin-top:.4rem">Valor más alto o más bajo del rango.</div>
+          </div>
+          <div class="info-card">
+            <div class="ic-title">CONTAR</div>
+            <span class="formula-badge">=CONTAR(A1:A10)</span>
+            <div class="ic-text" style="margin-top:.4rem">Cuenta celdas con números.</div>
+          </div>
+          <div class="info-card">
+            <div class="ic-title">SI (condicional)</div>
+            <span class="formula-badge">=SI(A1>100,"Alto","Bajo")</span>
+            <div class="ic-text" style="margin-top:.4rem">Evalúa una condición lógica.</div>
+          </div>
+          <div class="info-card">
+            <div class="ic-title">CONCATENAR</div>
+            <span class="formula-badge">=CONCATENAR(A1," ",B1)</span>
+            <div class="ic-text" style="margin-top:.4rem">Une texto de varias celdas.</div>
+          </div>
+        </div>
+      </div>
+      <p style="margin:.75rem 0;font-size:.875rem;color:var(--slate-500)">
+        💡 <strong>Consejo:</strong> Usa <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">Shift</kbd> + <kbd class="kbd">Enter</kbd> para ingresar fórmulas de matriz.
+      </p>
+    `
+  },
+  {
+    title: 'Formato de Celdas',
+    icon: '🎨',
+    content: `
+      <p style="margin:.75rem 0;color:var(--slate-600);font-size:.95rem">El formato no cambia el valor, solo su apariencia. Accede con <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">1</kbd>.</p>
+      <div class="info-grid">
+        <div class="info-card"><div class="ic-title">🔤 Fuente</div><div class="ic-text">Tipo de letra, tamaño, negrita, cursiva, subrayado y color del texto.</div></div>
+        <div class="info-card"><div class="ic-title">📐 Alineación</div><div class="ic-text">Horizontal (izq/centro/der) y vertical (arriba/medio/abajo). Combinar celdas.</div></div>
+        <div class="info-card"><div class="ic-title">🔢 Número</div><div class="ic-text">Formatos: General, Número, Moneda, Porcentaje, Fecha, Texto, Científico.</div></div>
+        <div class="info-card"><div class="ic-title">🎨 Relleno</div><div class="ic-text">Color de fondo de la celda. Útil para resaltar encabezados y datos importantes.</div></div>
+        <div class="info-card"><div class="ic-title">⬜ Bordes</div><div class="ic-text">Agrega bordes a las celdas para mejorar la presentación de tablas.</div></div>
+        <div class="info-card"><div class="ic-title">🎯 Formato condicional</div><div class="ic-text">Aplica formato automáticamente según el valor (ej: verde si > 100).</div></div>
+      </div>
+    `
+  },
+  {
+    title: 'Creación de Gráficos',
+    icon: '📈',
+    content: `
+      <p style="margin:.75rem 0;color:var(--slate-600);font-size:.95rem">Los gráficos convierten datos numéricos en representaciones visuales para facilitar la interpretación.</p>
+      <p style="font-weight:600;font-size:.9rem;color:var(--slate-700);margin:.75rem 0 .5rem">Pasos para crear un gráfico:</p>
+      <div class="shortcut-row"><span style="background:var(--green-100);color:var(--green-700);font-weight:700;padding:.1rem .4rem;border-radius:4px;font-size:.85rem">1</span><span style="color:var(--slate-600)">Selecciona el rango de datos (incluyendo encabezados).</span></div>
+      <div class="shortcut-row"><span style="background:var(--green-100);color:var(--green-700);font-weight:700;padding:.1rem .4rem;border-radius:4px;font-size:.85rem">2</span><span style="color:var(--slate-600)">Ve a la pestaña <strong>Insertar</strong> en la Cinta de opciones.</span></div>
+      <div class="shortcut-row"><span style="background:var(--green-100);color:var(--green-700);font-weight:700;padding:.1rem .4rem;border-radius:4px;font-size:.85rem">3</span><span style="color:var(--slate-600)">Haz clic en el tipo de gráfico deseado en el grupo "Gráficos".</span></div>
+      <div class="shortcut-row"><span style="background:var(--green-100);color:var(--green-700);font-weight:700;padding:.1rem .4rem;border-radius:4px;font-size:.85rem">4</span><span style="color:var(--slate-600)">Personaliza con título, colores y etiquetas desde "Herramientas de gráfico".</span></div>
+      <div class="info-grid" style="margin-top:.75rem">
+        <div class="info-card"><div class="ic-title">📊 Columnas/Barras</div><div class="ic-text">Comparar valores entre categorías.</div></div>
+        <div class="info-card"><div class="ic-title">📈 Líneas</div><div class="ic-text">Mostrar tendencias a lo largo del tiempo.</div></div>
+        <div class="info-card"><div class="ic-title">🥧 Circular (pastel)</div><div class="ic-text">Mostrar proporciones de un total (% de partes).</div></div>
+        <div class="info-card"><div class="ic-title">⬛ Dispersión</div><div class="ic-text">Relación entre dos variables numéricas.</div></div>
+      </div>
+    `
+  },
+  {
+    title: 'Atajos de Teclado Esenciales',
+    icon: '⚡',
+    content: `
+      <p style="margin:.75rem 0;color:var(--slate-600);font-size:.95rem">Los atajos de teclado te hacen mucho más productivo. ¡Domínalos para trabajar como un profesional!</p>
+      <p style="font-weight:600;font-size:.9rem;color:var(--slate-700);margin-bottom:.5rem">Atajos generales:</p>
+      <div class="shortcut-row"><kbd class="kbd">Ctrl + N</kbd><span style="color:var(--slate-600)">Nuevo libro de trabajo</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Ctrl + A</kbd><span style="color:var(--slate-600)">Abrir un libro existente</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Ctrl + G</kbd><span style="color:var(--slate-600)">Guardar el libro</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Ctrl + Z</kbd><span style="color:var(--slate-600)">Deshacer última acción</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Ctrl + C</kbd><span style="color:var(--slate-600)">Copiar</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Ctrl + X</kbd><span style="color:var(--slate-600)">Cortar</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Ctrl + V</kbd><span style="color:var(--slate-600)">Pegar</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Ctrl + B</kbd><span style="color:var(--slate-600)">Negrita</span></div>
+      <div class="shortcut-row"><kbd class="kbd">Ctrl + E</kbd><span style="color:var(--slate-600)">Seleccionar todo</span></div>
+      <div class="shortcut-row"><kbd class="kbd">F2</kbd><span style="color:var(--slate-600)">Editar la celda activa</span></div>
+    `
+  },
+  {
+    title: 'Guardar e Imprimir',
+    icon: '💾',
+    content: `
+      <p style="margin:.75rem 0;color:var(--slate-600);font-size:.95rem">Aprende a conservar tu trabajo y a configurar la impresión correctamente.</p>
+      <div class="info-grid">
+        <div class="info-card"><div class="ic-title">💾 .xlsx</div><div class="ic-text">Formato moderno de Excel (2007+). Compatible con la mayoría de programas.</div></div>
+        <div class="info-card"><div class="ic-title">📄 .pdf</div><div class="ic-text">Exporta como PDF para compartir sin que se modifique el diseño.</div></div>
+        <div class="info-card"><div class="ic-title">📊 .csv</div><div class="ic-text">Valores separados por comas. Ideal para intercambiar datos con otros programas.</div></div>
+        <div class="info-card"><div class="ic-title">☁️ OneDrive</div><div class="ic-text">Guarda en la nube para acceder desde cualquier dispositivo.</div></div>
+      </div>
+      <p style="font-weight:600;font-size:.9rem;color:var(--slate-700);margin:1rem 0 .5rem">Configuración de impresión:</p>
+      <div class="shortcut-row"><kbd class="kbd">Ctrl + P</kbd><span style="color:var(--slate-600)">Abre el panel de impresión</span></div>
+      <div class="shortcut-row"><span style="font-weight:600;color:var(--slate-600)">Área de impresión</span><span style="color:var(--slate-500)">Selecciona el rango y ve a Diseño de página → Área de impresión.</span></div>
+      <div class="shortcut-row"><span style="font-weight:600;color:var(--slate-600)">Orientación</span><span style="color:var(--slate-500)">Cambia entre Vertical (Portrait) y Horizontal (Landscape).</span></div>
+    `
+  }
+];
+
+const QUIZ_DATA = [
+  {
+    q: '¿Cuál es la extensión del archivo moderno de Microsoft Excel?',
+    opts: ['.doc', '.xlsx', '.ppt', '.csv'],
+    ans: 1,
+    exp: '.xlsx es la extensión de Excel desde la versión 2007. Antes se usaba .xls.'
+  },
+  {
+    q: '¿Qué símbolo debe comenzar toda fórmula en Excel?',
+    opts: ['#', '@', '=', '+'],
+    ans: 2,
+    exp: 'Toda fórmula en Excel debe comenzar con el signo igual (=) para que el programa la reconozca como cálculo.'
+  },
+  {
+    q: '¿Cómo se llama la intersección entre una columna y una fila en Excel?',
+    opts: ['Tabla', 'Campo', 'Celda', 'Hoja'],
+    ans: 2,
+    exp: 'La celda es la unidad básica de una hoja de cálculo. Se identifica con la letra de la columna y el número de la fila (ej: B3).'
+  },
+  {
+    q: '¿Qué función de Excel calcula la suma de un rango de celdas?',
+    opts: ['=TOTAL()', '=SUMA()', '=SUMAR()', '=CALCULAR()'],
+    ans: 1,
+    exp: '=SUMA() es la función para sumar. Ejemplo: =SUMA(A1:A10) suma todos los valores de A1 a A10.'
+  },
+  {
+    q: '¿Cuál es el atajo de teclado para guardar en Excel?',
+    opts: ['Ctrl + A', 'Ctrl + S', 'Ctrl + G', 'F5'],
+    ans: 2,
+    exp: 'En Excel en español, Ctrl + G activa "Guardar". En inglés sería Ctrl + S. Ambas funcionan en muchas versiones.'
+  },
+  {
+    q: 'Si quieres mostrar la tendencia de ventas a lo largo de 12 meses, ¿qué tipo de gráfico es más adecuado?',
+    opts: ['Circular (pastel)', 'Barras agrupadas', 'Gráfico de líneas', 'Gráfico de dispersión'],
+    ans: 2,
+    exp: 'El gráfico de líneas es ideal para mostrar cambios y tendencias a lo largo del tiempo, como ventas mensuales.'
+  },
+  {
+    q: '¿Qué hace la función =PROMEDIO(B1:B5)?',
+    opts: [
+      'Suma los valores de B1 a B5',
+      'Calcula el valor más alto',
+      'Calcula la media aritmética de B1 a B5',
+      'Cuenta cuántas celdas tienen datos'
+    ],
+    ans: 2,
+    exp: '=PROMEDIO() calcula el promedio (media aritmética). Suma todos los valores y los divide entre la cantidad de celdas con número.'
+  },
+  {
+    q: '¿Qué formato de número debes aplicar a una celda para mostrar 0.85 como "85%"?',
+    opts: ['Número', 'General', 'Porcentaje', 'Texto'],
+    ans: 2,
+    exp: 'El formato "Porcentaje" multiplica el valor por 100 y agrega el símbolo %. El valor 0.85 se mostrará como 85%.'
+  },
+  {
+    q: '¿Cuál es la forma correcta de hacer referencia a la celda en la columna C, fila 7?',
+    opts: ['7C', 'C-7', 'C7', '7:C'],
+    ans: 2,
+    exp: 'En Excel, la referencia de celda siempre es: primero la letra de la columna, luego el número de fila. Ej: C7.'
+  },
+  {
+    q: '¿Qué tecla permite editar el contenido de la celda activa directamente?',
+    opts: ['F1', 'F2', 'F4', 'F9'],
+    ans: 1,
+    exp: 'La tecla F2 pone la celda activa en modo edición, colocando el cursor al final del contenido.'
+  }
+];
+
+const BADGES_DATA = [
+  { id: 'first_module',  emoji: '🌱', name: 'Primer Paso',     desc: 'Abriste tu primer módulo',         cond: s => s.modulesViewed >= 1 },
+  { id: 'half_modules',  emoji: '📚', name: 'Estudioso',       desc: 'Completaste 4 módulos',             cond: s => s.modulesViewed >= 4 },
+  { id: 'all_modules',   emoji: '🎓', name: 'Graduado',        desc: 'Completaste todos los módulos',     cond: s => s.modulesViewed >= 8 },
+  { id: 'first_correct', emoji: '🎯', name: 'Primer Acierto',  desc: 'Respondiste bien una pregunta',     cond: s => s.correctAnswers >= 1 },
+  { id: 'perfect_quiz',  emoji: '🏆', name: 'Perfección',      desc: 'Obtuviste 10/10 en el cuestionario',cond: s => s.correctAnswers >= 10 },
+  { id: 'points_100',    emoji: '⭐', name: 'Acumulador',      desc: 'Ganaste 100 puntos',                cond: s => s.points >= 100 },
+  { id: 'streak_3',      emoji: '🔥', name: 'En Racha',        desc: 'Practicaste 3 días seguidos',       cond: s => s.streak >= 3 },
+];
+
+/* ===== STATE & STORAGE ===== */
+const STORAGE_KEY = 'excel_spa_v3';
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(_) {}
+  return {
+    points: 0,
+    modulesViewed: 0,
+    modulesSet: [],
+    correctAnswers: 0,
+    streak: 0,
+    lastVisit: null,
+    earnedBadges: [],
+    quizDone: false,
+    quizScore: 0
+  };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(_) {}
+}
+
+function addPoints(n, reason) {
+  state.points += n;
+  saveState();
+  showToast(`+${n} pts — ${reason}`);
+  updateUI();
+  checkBadges();
+}
+
+/* ===== STREAK ===== */
+(function initStreak() {
+  const today = new Date().toDateString();
+  if (state.lastVisit !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    if (state.lastVisit === yesterday) {
+      state.streak++;
+    } else if (state.lastVisit && state.lastVisit !== today) {
+      state.streak = 1;
+    } else if (!state.lastVisit) {
+      state.streak = 1;
+    }
+    state.lastVisit = today;
+    saveState();
+  }
+})();
+
+/* ===== UI UPDATE ===== */
+function updateUI() {
+  // nav points
+  document.getElementById('nav-points').textContent = `⭐ ${state.points} pts`;
+
+  // top progress
+  const pct = Math.round((state.modulesViewed / 8) * 100);
+  document.getElementById('top-progress').style.width = pct + '%';
+
+  // gamification
+  document.getElementById('gami-points').textContent = state.points;
+  document.getElementById('gami-modules').textContent = `${state.modulesViewed}/8`;
+  document.getElementById('gami-correct').textContent = state.correctAnswers;
+  document.getElementById('gami-streak').textContent = state.streak;
+  document.getElementById('gami-pct').textContent = pct + '%';
+  document.getElementById('gami-fill').style.width = pct + '%';
+
+  // streak dots
+  const dotsEl = document.getElementById('streak-dots');
+  dotsEl.innerHTML = '';
+  const days = ['L','M','M','J','V','S','D'];
+  const today = new Date().getDay();
+  for (let i = 0; i < 7; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot';
+    if (i < state.streak && i < 7) dot.className += ' done';
+    if (i === (today === 0 ? 6 : today - 1)) dot.className += ' today';
+    dot.textContent = days[i];
+    dotsEl.appendChild(dot);
+  }
+
+  // modules cards
+  document.querySelectorAll('.module-card').forEach((card, i) => {
+    if (state.modulesSet.includes(i)) card.classList.add('completed');
+  });
+
+  // badges
+  renderBadges();
+}
+
+/* ===== BADGES ===== */
+function checkBadges() {
+  BADGES_DATA.forEach(b => {
+    if (!state.earnedBadges.includes(b.id) && b.cond(state)) {
+      state.earnedBadges.push(b.id);
+      saveState();
+      setTimeout(() => {
+        showToast(`🏅 ¡Medalla desbloqueada: ${b.name}!`);
+        launchConfetti();
+      }, 400);
+    }
+  });
+  renderBadges();
+}
+
+function renderBadges() {
+  const grid = document.getElementById('badges-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  BADGES_DATA.forEach(b => {
+    const earned = state.earnedBadges.includes(b.id);
+    const div = document.createElement('div');
+    div.className = 'badge-item ' + (earned ? 'earned' : 'locked');
+    div.innerHTML = `
+      <span class="badge-emoji">${b.emoji}</span>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+/* ===== MODULES ===== */
+function selectModule(idx) {
+  // highlight card
+  document.querySelectorAll('.module-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.module-card')[idx].classList.add('active');
+
+  // build accordion content
+  const container = document.getElementById('study-content');
+  container.innerHTML = '';
+  const m = MODULES_DATA[idx];
+  const acc = document.createElement('div');
+  acc.className = 'accordion open';
+  acc.innerHTML = `
+    <div class="accordion-head" onclick="toggleAccordion(this)">
+      <span class="acc-icon">${m.icon}</span>
+      <span style="flex:1">${m.title}</span>
+      <span class="acc-arrow">▼</span>
+    </div>
+    <div class="accordion-body">
+      <div class="accordion-inner">${m.content}</div>
+    </div>
+  `;
+  container.appendChild(acc);
+
+  // track
+  if (!state.modulesSet.includes(idx)) {
+    state.modulesSet.push(idx);
+    state.modulesViewed = state.modulesSet.length;
+    saveState();
+    addPoints(10, `Módulo ${idx + 1} completado`);
+  }
+  updateUI();
+  // scroll to study
+  document.getElementById('study-content').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function toggleAccordion(head) {
+  head.closest('.accordion').classList.toggle('open');
+}
+
+/* ===== SIMULATOR ===== */
+const simData = [
+  ['', 'A', 'B', 'C', 'D', 'E'],
+  ['1', 'Producto', 'Ventas Q1', 'Ventas Q2', 'Total', '% Crecimiento'],
+  ['2', 'Laptops', 1250, 1480, '=SUMA(B2:C2)', '=((C2-B2)/B2)*100'],
+  ['3', 'Tablets', 890, 1020, '=SUMA(B3:C3)', '=((C3-B3)/B3)*100'],
+  ['4', 'Celulares', 2100, 2450, '=SUMA(B4:C4)', '=((C4-B4)/B4)*100'],
+  ['5', 'Accesorios', 450, 610, '=SUMA(B5:C5)', '=((C5-B5)/B5)*100'],
+  ['6', 'TOTAL', '=SUMA(B2:B5)', '=SUMA(C2:C5)', '=SUMA(D2:D5)', '=PROMEDIO(E2:E5)'],
+];
+
+const simValues = {
+  'B2': 1250, 'C2': 1480, 'B3': 890, 'C3': 1020,
+  'B4': 2100, 'C4': 2450, 'B5': 450, 'C5': 610,
+  'D2': '=SUMA(B2:C2)', 'D3': '=SUMA(B3:C3)', 'D4': '=SUMA(B4:C4)', 'D5': '=SUMA(B5:C5)',
+  'E2': '=((C2-B2)/B2)*100', 'E3': '=((C3-B3)/B3)*100', 'E4': '=((C4-B4)/B4)*100', 'E5': '=((C5-B5)/B5)*100',
+  'B6': '=SUMA(B2:B5)', 'C6': '=SUMA(C2:C5)', 'D6': '=SUMA(D2:D5)', 'E6': '=PROMEDIO(E2:E5)',
+  'A1': 'Producto', 'B1': 'Ventas Q1', 'C1': 'Ventas Q2', 'D1': 'Total', 'E1': '% Crecimiento',
+  'A2': 'Laptops', 'A3': 'Tablets', 'A4': 'Celulares', 'A5': 'Accesorios', 'A6': 'TOTAL',
+};
+
+function evalFormula(ref) {
+  const v = simValues[ref];
+  if (typeof v === 'number') return v;
+  if (typeof v !== 'string' || !v.startsWith('=')) return v || '';
+  // simple eval of our known formulas
+  if (v.startsWith('=SUMA(')) {
+    const rng = v.slice(6, -1);
+    return sumRange(rng);
+  }
+  if (v.startsWith('=PROMEDIO(')) {
+    const rng = v.slice(10, -1);
+    const cells = expandRange(rng);
+    const nums = cells.map(c => +evalFormula(c)).filter(x => !isNaN(x));
+    return nums.length ? +(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(1) : 0;
+  }
+  if (v.startsWith('=((')) {
+    // growth formula: =((C2-B2)/B2)*100
+    const m = v.match(/=\(\(([A-Z]\d)-([A-Z]\d)\)\/([A-Z]\d)\)\*100/);
+    if (m) {
+      const a = +evalFormula(m[1]), b = +evalFormula(m[2]), c = +evalFormula(m[3]);
+      return +((a - b) / c * 100).toFixed(1);
+    }
+  }
+  return v;
+}
+
+function expandRange(rng) {
+  const [a, b] = rng.split(':');
+  const colA = a[0], rowA = +a.slice(1);
+  const colB = b[0], rowB = +b.slice(1);
+  const cells = [];
+  if (colA === colB) {
+    for (let r = rowA; r <= rowB; r++) cells.push(colA + r);
+  } else {
+    const cols = 'ABCDE';
+    const ci = cols.indexOf(colA), cj = cols.indexOf(colB);
+    for (let c = ci; c <= cj; c++) cells.push(cols[c] + rowA);
+  }
+  return cells;
+}
+
+function sumRange(rng) {
+  return expandRange(rng).reduce((acc, c) => acc + (+evalFormula(c) || 0), 0);
+}
+
+let selectedCell = null;
+function buildSimulator() {
+  const table = document.getElementById('sim-table');
+  const cols = ['', 'A', 'B', 'C', 'D', 'E'];
+  const rows = 7;
+
+  // header row
+  const headTr = document.createElement('tr');
+  cols.forEach(c => {
+    const th = document.createElement('th');
+    th.textContent = c;
+    th.className = c === '' ? 'row-header' : '';
+    headTr.appendChild(th);
+  });
+  table.appendChild(headTr);
+
+  for (let r = 1; r <= rows; r++) {
+    const tr = document.createElement('tr');
+    cols.forEach((c, ci) => {
+      const td = document.createElement('td');
+      if (ci === 0) {
+        td.className = 'row-num';
+        td.textContent = r;
+      } else {
+        const ref = c + r;
+        const val = evalFormula(ref);
+        td.dataset.ref = ref;
+        td.textContent = val !== undefined && val !== '' ? (typeof val === 'number' ? (Number.isInteger(val) ? val : val) : val) : '';
+        if (r === 1) td.classList.add('header-cell');
+        if (r === rows) td.classList.add('header-cell');
+        const raw = simValues[ref];
+        if (typeof raw === 'string' && raw.startsWith('=')) td.classList.add('has-formula');
+        td.addEventListener('click', () => selectCell(td, ref));
+      }
+      tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  }
+}
+
+function selectCell(td, ref) {
+  if (selectedCell) selectedCell.classList.remove('selected');
+  td.classList.add('selected');
+  selectedCell = td;
+  document.getElementById('sim-ref').textContent = ref;
+  const raw = simValues[ref];
+  document.getElementById('sim-formula').value = raw !== undefined ? raw : '';
+}
+
+document.getElementById('sim-formula').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && selectedCell) {
+    const ref = selectedCell.dataset.ref;
+    const val = e.target.value;
+    simValues[ref] = isNaN(val) || val === '' ? val : +val;
+    // re-render the table
+    document.getElementById('sim-table').innerHTML = '';
+    buildSimulator();
+    addPoints(5, 'Fórmula ingresada en el simulador');
+  }
+});
+
+/* ===== FACE FRONT GRID ===== */
+function buildFaceFront() {
+  const face = document.getElementById('face-front');
+  const items = [
+    ['','A','B','C'],
+    ['1','Prod','Vtas','Total'],
+    ['2','A','150','=SUMA'],
+    ['3','B','220','370'],
+    ['4','C','180','180'],
+  ];
+  items.forEach((row, ri) => {
+    row.forEach((cell, ci) => {
+      const div = document.createElement('div');
+      div.className = 'face-cell' + (ri===0||ci===0?' header':' data') + (cell.startsWith('=')?' formula':'');
+      div.textContent = cell;
+      face.appendChild(div);
+    });
+  });
+}
+
+/* ===== QUIZ ===== */
+let quizIdx = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+function renderQuiz() {
+  const area = document.getElementById('quiz-area');
+  if (quizIdx >= QUIZ_DATA.length) {
+    showResult();
+    return;
+  }
+  const q = QUIZ_DATA[quizIdx];
+  const letters = ['A','B','C','D'];
+  area.innerHTML = `
+    <div class="quiz-progress-top">
+      <span class="quiz-counter">Pregunta ${quizIdx + 1} de ${QUIZ_DATA.length}</span>
+      <span class="quiz-score-badge">⭐ ${quizScore * 10} pts</span>
+    </div>
+    <div style="background:var(--slate-100);border-radius:99px;height:6px;margin-bottom:1.5rem;overflow:hidden">
+      <div style="height:6px;background:linear-gradient(90deg,var(--green-500),var(--teal-400));border-radius:99px;width:${(quizIdx/QUIZ_DATA.length)*100}%;transition:width .4s"></div>
+    </div>
+    <div class="question-text">${q.q}</div>
+    <div class="options-list">
+      ${q.opts.map((opt, i) => `
+        <button class="option-btn" onclick="answerQuiz(${i})" id="opt-${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="feedback-box" id="feedback"></div>
+    <div class="quiz-nav">
+      <button class="btn-primary" id="next-btn" onclick="nextQuestion()" style="display:none">
+        ${quizIdx < QUIZ_DATA.length - 1 ? 'Siguiente →' : 'Ver Resultados 🎉'}
+      </button>
+    </div>
+  `;
+  quizAnswered = false;
+}
+
+function answerQuiz(chosen) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = QUIZ_DATA[quizIdx];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedback');
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.style.display = 'block';
+
+  if (chosen === q.ans) {
+    quizScore++;
+    state.correctAnswers++;
+    allBtns[chosen].classList.add('correct');
+    fb.className = 'feedback-box correct';
+    fb.innerHTML = `✅ <strong>¡Correcto!</strong> ${q.exp}`;
+    addPoints(10, 'Respuesta correcta');
+  } else {
+    allBtns[chosen].classList.add('wrong');
+    allBtns[q.ans].classList.add('correct');
+    fb.className = 'feedback-box wrong';
+    fb.innerHTML = `❌ <strong>Incorrecto.</strong> ${q.exp}`;
+  }
+  saveState();
+  checkBadges();
+}
+
+function nextQuestion() {
+  quizIdx++;
+  renderQuiz();
+}
+
+function showResult() {
+  state.quizDone = true;
+  state.quizScore = quizScore;
+  saveState();
+  const pct = Math.round((quizScore / QUIZ_DATA.length) * 100);
+  let medal = '😊', msg = '¡Sigue practicando!';
+  if (pct >= 90) { medal = '🏆'; msg = '¡Excelente! Eres un experto en Excel.'; }
+  else if (pct >= 70) { medal = '🎉'; msg = '¡Muy bien! Estás en buen camino.'; }
+  else if (pct >= 50) { medal = '👍'; msg = 'Aprobado. Repasa los módulos para mejorar.'; }
+
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="quiz-result">
+      <div class="result-trophy">${medal}</div>
+      <div class="result-title">¡Cuestionario completado!</div>
+      <div class="result-score">${quizScore}/${QUIZ_DATA.length}</div>
+      <div style="font-size:1rem;color:var(--slate-400);margin:.25rem 0">${pct}% de aciertos</div>
+      <div class="result-msg">${msg}</div>
+      <button class="btn-primary" onclick="restartQuiz()">🔄 Intentar de nuevo</button>
+      <button class="btn-secondary" style="margin-left:.5rem" onclick="window.location='#study'">📚 Repasar módulos</button>
+    </div>
+  `;
+  checkBadges();
+  launchConfetti();
+}
+
+function restartQuiz() {
+  quizIdx = 0;
+  quizScore = 0;
+  renderQuiz();
+}
+
+/* ===== TOAST ===== */
+function showToast(msg) {
+  const container = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  container.appendChild(t);
+  setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 3600);
+}
+
+/* ===== CONFETTI ===== */
+function launchConfetti() {
+  const colors = ['#10b981','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left: ${Math.random()*100}vw;
+      top: -10px;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration: ${1.5 + Math.random()*2}s;
+      animation-delay: ${Math.random()*.5}s;
+      width: ${6+Math.random()*8}px;
+      height: ${6+Math.random()*8}px;
+      border-radius: ${Math.random()>.5?'50%':'2px'};
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+/* ===== RESET ===== */
+function resetProgress() {
+  if (!confirm('¿Seguro que deseas reiniciar todo el progreso? Esta acción no se puede deshacer.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = loadState();
+  state.streak = 1;
+  state.lastVisit = new Date().toDateString();
+  saveState();
+  document.querySelectorAll('.module-card').forEach(c => c.classList.remove('completed','active'));
+  document.getElementById('study-content').innerHTML = '';
+  quizIdx = 0; quizScore = 0;
+  renderQuiz();
+  updateUI();
+  showToast('🔄 Progreso reiniciado');
+}
+
+/* ===== INIT ===== */
+buildSimulator();
+buildFaceFront();
+renderQuiz();
+updateUI();
+checkBadges();
+
+// show welcome toast
+setTimeout(() => showToast('👋 ¡Bienvenido al curso de Excel!'), 600);
+</script>
+</body>
+</html>

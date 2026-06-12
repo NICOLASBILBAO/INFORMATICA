@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>IA Empresarial · Hub Educativo Interactivo</title>
+  <!-- Fuentes modernas -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Three.js CDN para elemento 3D -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f9f7f3;
+      color: #1e2a2e;
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Modo alto contraste (accesibilidad) */
+    body.high-contrast {
+      background: #000;
+      color: #ffea9e;
+    }
+    body.high-contrast .card, body.high-contrast .acordeon-header, body.high-contrast .quiz-option {
+      background: #222;
+      color: #ffea9e;
+      border-color: #ffea9e;
+    }
+    body.high-contrast button {
+      background: #ffea9e;
+      color: #000;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Header accesible */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #e2dcd0;
+      padding-bottom: 1rem;
+    }
+    h1 {
+      font-weight: 700;
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #3a6b4b, #2c4d3a);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .badge-container {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .points-badge, .medal-badge {
+      background: #e9e2d4;
+      padding: 0.4rem 0.9rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .medal-badge span {
+      font-size: 1.2rem;
+      margin-right: 5px;
+    }
+    button {
+      background: #3a6b4b;
+      border: none;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+    button:hover {
+      background: #2c4d3a;
+      transform: scale(0.97);
+    }
+
+    /* Secciones */
+    section {
+      margin-bottom: 3rem;
+    }
+    h2 {
+      font-size: 1.6rem;
+      margin-bottom: 1.2rem;
+      font-weight: 600;
+      border-left: 6px solid #3a6b4b;
+      padding-left: 1rem;
+    }
+
+    /* Tarjetas expansibles */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: white;
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+      transition: all 0.2s;
+      border: 1px solid #f0e5d5;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1.2rem 1.2rem 0.5rem 1.2rem;
+      font-weight: 700;
+      font-size: 1.25rem;
+      cursor: pointer;
+      background: #fefaf5;
+      display: flex;
+      justify-content: space-between;
+    }
+    .card-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+      padding: 0 1.2rem;
+    }
+    .card-content.show {
+      max-height: 400px;
+      padding: 0 1.2rem 1.2rem 1.2rem;
+    }
+
+    /* comparativa Hype vs Realidad */
+    .compare-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin: 1.5rem 0;
+    }
+    .compare-col {
+      flex: 1;
+      background: #f2ede4;
+      border-radius: 1rem;
+      padding: 1.2rem;
+    }
+    .compare-col h3 {
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+
+    /* Cuestionario */
+    .quiz-question {
+      background: #fff6ed;
+      border-radius: 1rem;
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+    .quiz-option {
+      display: block;
+      margin: 0.5rem 0;
+      padding: 0.6rem 1rem;
+      background: #fef9f0;
+      border-radius: 2rem;
+      cursor: pointer;
+      border: 1px solid #e2d5c0;
+    }
+    .quiz-option.correct-feedback {
+      background: #c8e6d9;
+      border-color: #2e7d5e;
+    }
+    .quiz-option.wrong-feedback {
+      background: #ffe0db;
+      border-color: #c75c3e;
+    }
+    .feedback-text {
+      margin-top: 0.4rem;
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+
+    /* 3D canvas */
+    .canvas-3d {
+      width: 100%;
+      height: 200px;
+      border-radius: 1rem;
+      background: #e7e2d8;
+      margin: 1rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #ddd6cc;
+      border-radius: 4px;
+      margin: 1rem 0;
+    }
+    .progress-fill {
+      height: 6px;
+      background: #3a6b4b;
+      width: 0%;
+      border-radius: 4px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e2dcd0;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 700px) {
+      .container { padding: 1rem; }
+      h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar">
+    <h1>🧠 IA Empresarial · Revolución operativa</h1>
+    <div class="badge-container">
+      <div class="points-badge" id="pointsDisplay">⭐ Puntos: 0</div>
+      <div class="medal-badge" id="medalDisplay">🏅 Sin medallas</div>
+      <button id="contrastBtn" aria-label="Alto contraste">🌓 Contraste</button>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="studyProgress"></div></div>
+
+  <!-- SECCIÓN ESTUDIO: estructura tipo tarjetas + acordeón + línea de tiempo simplificada -->
+  <section>
+    <h2>📚 Conceptos fundamentales</h2>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-header">🧠 Machine Learning <span>▼</span></div>
+        <div class="card-content">Identifica patrones ocultos, proyecciones precisas, clasifica información autónoma. Evoluciona con más datos.</div>
+      </div>
+      <div class="card">
+        <div class="card-header">⚙️ Deep Learning & NLP <span>▼</span></div>
+        <div class="card-content"><strong>Deep Learning:</strong> automatización compleja (reconocimiento facial, antifraude).<br><strong>PLN:</strong> comprensión y generación de texto, base de chatbots.</div>
+      </div>
+      <div class="card">
+        <div class="card-header">👁️ Visión Artificial <span>▼</span></div>
+        <div class="card-content">Extrae info de imágenes/video. Inspección visual en tiempo real. Detección micrométrica de defectos.</div>
+      </div>
+      <div class="card">
+        <div class="card-header">🛡️ AI Moat & Flywheel <span>▼</span></div>
+        <div class="card-content"><strong>Moat:</strong> barrera con datos históricos únicos.<br><strong>Flywheel:</strong> más datos → mejor algoritmo → más usuarios → más datos (crecimiento exponencial).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hype vs Realidad interactivo -->
+  <section>
+    <h2>⚠️ Expectativas vs Realidad operativa</h2>
+    <div class="compare-row">
+      <div class="compare-col"><h3>🔥 Hype (creencia común)</h3>“Magia o solución instantánea” · Enfoque aislado en la herramienta · ROI automático sin esfuerzo.</div>
+      <div class="compare-col"><h3>🏭 Realidad empresarial</h3>Rediseño profundo de operaciones · Cambia interacción con cliente · Demanda adaptación cultural y medición real.</div>
+    </div>
+  </section>
+
+  <!-- Cuestionario interactivo con feedback inmediato + puntos y localstorage -->
+  <section>
+    <h2>📝 Evaluación · Pon a prueba tu conocimiento</h2>
+    <div id="quizContainer"></div>
+    <div id="quizMessage" style="margin-top: 1rem; font-weight: 500;"></div>
+  </section>
+
+  <!-- Elemento 3D inmersivo (Three.js) -->
+  <section>
+    <h2>🌀 Simulación 3D: El motor de IA</h2>
+    <div id="threeCanvas" class="canvas-3d"></div>
+    <p style="font-size:0.85rem;">Cubo giratorio que representa el aprendizaje continuo (Deep Learning). Interacción vía mouse.</p>
+  </section>
+
+  <!-- Aplicaciones prácticas en cards rápidas -->
+  <section>
+    <h2>🏢 Aplicaciones prácticas</h2>
+    <div class="card-grid">
+      <div class="card"><div class="card-header">📈 Marketing <span>▼</span></div><div class="card-content">Personalización masiva (Netflix/Amazon), segmentación predictiva, mejora conversión.</div></div>
+      <div class="card"><div class="card-header">📦 Supply Chain <span>▼</span></div><div class="card-content">Optimización inventarios, previsión demanda, rutas en tiempo real.</div></div>
+      <div class="card"><div class="card-header">💬 Atención al cliente <span>▼</span></div><div class="card-content">Chatbots 24/7 + agentes humanos enfocados en tareas complejas.</div></div>
+      <div class="card"><div class="card-header">🔐 Ciberseguridad <span>▼</span></div><div class="card-content">Detección proactiva de anomalías, prevención de ransomware.</div></div>
+    </div>
+  </section>
+
+  <!-- Retos + próximos pasos -->
+  <footer>
+    <p>✨ <strong>Próximo paso:</strong> ¿Identificas un "foso defensivo" en alguna empresa tecnológica? Reflexiona y comparte.<br>
+    📌 La IA no es el destino, es el camino. Liderazgo aumentado: intuición + rigor analítico.</p>
+  </footer>
+</div>
+
+<script type="module">
+  import * as THREE from 'three';
+
+  // ---------- PUNTOS Y MEDALLAS LOCALSTORAGE ----------
+  let puntos = parseInt(localStorage.getItem('iaPoints')) || 0;
+  let medallas = [];
+  const puntosDisplay = document.getElementById('pointsDisplay');
+  const medalDisplay = document.getElementById('medalDisplay');
+
+  function actualizarUIpuntos() {
+    puntosDisplay.innerText = `⭐ Puntos: ${puntos}`;
+    let medallaTexto = '';
+    if (puntos >= 30) medallaTexto = '🏆 Medalla Platino (IA Master)';
+    else if (puntos >= 20) medallaTexto = '🥈 Medalla Plata (Experto)';
+    else if (puntos >= 10) medallaTexto = '🥉 Medalla Bronce (Aprendiz)';
+    else medallaTexto = '🏅 Sin medallas aún → Sigue aprendiendo';
+    medalDisplay.innerHTML = medallaTexto;
+    localStorage.setItem('iaPoints', puntos);
+  }
+
+  function sumarPuntos(cantidad) {
+    puntos += cantidad;
+    actualizarUIpuntos();
+  }
+
+  // cuestionario preguntas (basado en contenido)
+  const preguntas = [
+    { text: "¿Cuál es el principal obstáculo para la adopción de IA según el documento?", opciones: ["Falta de poder computacional", "Transformación cultural y resistencia al cambio", "Pocos datos disponibles"], correcta: 1, feedback: "Correcto! El 70% de fracasos se deben a falta de estrategia y adaptación cultural (pág.17)." },
+    { text: "¿Qué describe el modelo 'AI Flywheel'?", opciones: ["Un modelo de ciberseguridad", "Un ciclo virtuoso: más datos → mejor algoritmo → más usuarios", "Un tipo de red neuronal"], correcta: 1, feedback: "Así es! Flywheel genera crecimiento exponencial sostenido." },
+    { text: "¿Qué tecnología permite la detección micrométrica de defectos en producción?", opciones: ["Procesamiento de lenguaje natural", "Visión artificial", "Blockchain"], correcta: 1, feedback: "Visión artificial + inspección en tiempo real (pág.8)." }
+  ];
+
+  let preguntasRespondidas = JSON.parse(sessionStorage.getItem('answeredQuiz')) || [];
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+    preguntas.forEach((p, idx) => {
+      const qDiv = document.createElement('div');
+      qDiv.classList.add('quiz-question');
+      qDiv.innerHTML = `<strong>${idx+1}. ${p.text}</strong><br>`;
+      p.opciones.forEach((opt, optIdx) => {
+        const optBtn = document.createElement('div');
+        optBtn.classList.add('quiz-option');
+        optBtn.innerText = opt;
+        optBtn.addEventListener('click', () => {
+          if (preguntasRespondidas.includes(idx)) {
+            document.getElementById('quizMessage').innerText = "Ya respondiste esta pregunta. Recarga página para reintentar (puntos no se pierden).";
+            return;
+          }
+          const esCorrecta = (optIdx === p.correcta);
+          const feedbackDiv = document.createElement('div');
+          feedbackDiv.classList.add('feedback-text');
+          if (esCorrecta) {
+            optBtn.classList.add('correct-feedback');
+            feedbackDiv.innerText = `✅ ¡Correcto! ${p.feedback}`;
+            sumarPuntos(5);
+          } else {
+            optBtn.classList.add('wrong-feedback');
+            feedbackDiv.innerText = `❌ Incorrecto. ${p.feedback}`;
+          }
+          // eliminar listeners para evitar múltiples clicks
+          qDiv.querySelectorAll('.quiz-option').forEach(el => el.style.pointerEvents = 'none');
+          if (!preguntasRespondidas.includes(idx)) {
+            preguntasRespondidas.push(idx);
+            sessionStorage.setItem('answeredQuiz', JSON.stringify(preguntasRespondidas));
+          }
+          qDiv.appendChild(feedbackDiv);
+          document.getElementById('quizMessage').innerHTML = `🎯 +${esCorrecta ? 5 : 0} puntos. Sigue así.`;
+        });
+        qDiv.appendChild(optBtn);
+      });
+      container.appendChild(qDiv);
+    });
+  }
+
+  // progreso de estudio: secciones visitadas (sessionStorage)
+  let visitedSections = JSON.parse(sessionStorage.getItem('visitedSections')) || [];
+  function trackSection(sectionName) {
+    if(!visitedSections.includes(sectionName)){
+      visitedSections.push(sectionName);
+      sessionStorage.setItem('visitedSections', JSON.stringify(visitedSections));
+    }
+    const totalSections = 6; // conceptos, hype, quiz, 3d, aplicaciones, footer
+    const progress = (visitedSections.length / totalSections) * 100;
+    document.getElementById('studyProgress').style.width = `${Math.min(100,progress)}%`;
+  }
+
+  // acordeones manuales
+  document.querySelectorAll('.card-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const content = header.nextElementSibling;
+      content.classList.toggle('show');
+      trackSection('conceptos');
+    });
+  });
+
+  // Simulación 3D con Three.js
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xe7e2d8);
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  const canvasDiv = document.getElementById('threeCanvas');
+  renderer.setSize(canvasDiv.clientWidth, canvasDiv.clientHeight);
+  canvasDiv.appendChild(renderer.domElement);
+  
+  const geometry = new THREE.IcosahedronGeometry(0.8, 0);
+  const material = new THREE.MeshStandardMaterial({ color: 0x6c9e7a, roughness: 0.3, metalness: 0.7, emissive: 0x2a5a3a, emissiveIntensity: 0.2 });
+  const cube = new THREE.Mesh(geometry, material);
+  scene.add(cube);
+  // añadir partículas o líneas
+  const wireframeGeo = new THREE.IcosahedronGeometry(0.85, 0);
+  const wireframeMat = new THREE.MeshBasicMaterial({ color: 0xc8b28b, wireframe: true, transparent: true, opacity: 0.3 });
+  const wireframeObj = new THREE.Mesh(wireframeGeo, wireframeMat);
+  scene.add(wireframeObj);
+  
+  const light = new THREE.DirectionalLight(0xffffff, 1);
+  light.position.set(1,2,1);
+  scene.add(light);
+  const ambient = new THREE.AmbientLight(0x404060);
+  scene.add(ambient);
+  camera.position.z = 2.2;
+  
+  let mouseX = 0, mouseY = 0;
+  canvasDiv.addEventListener('mousemove', (event) => {
+    const rect = canvasDiv.getBoundingClientRect();
+    mouseX = (event.clientX - rect.left) / rect.width - 0.5;
+    mouseY = (event.clientY - rect.top) / rect.height - 0.5;
+  });
+  
+  function animate3D() {
+    requestAnimationFrame(animate3D);
+    cube.rotation.y += 0.008;
+    cube.rotation.x += 0.005;
+    wireframeObj.rotation.y = cube.rotation.y;
+    wireframeObj.rotation.x = cube.rotation.x;
+    cube.rotation.x += mouseY * 0.02;
+    cube.rotation.y += mouseX * 0.02;
+    renderer.render(scene, camera);
+  }
+  animate3D();
+  window.addEventListener('resize', () => {
+    const width = canvasDiv.clientWidth;
+    const height = canvasDiv.clientHeight;
+    renderer.setSize(width, height);
+    camera.aspect = width/height;
+    camera.updateProjectionMatrix();
+  });
+  
+  // contraste
+  document.getElementById('contrastBtn').addEventListener('click', () => {
+    document.body.classList.toggle('high-contrast');
+  });
+  
+  // track adicional: ver quiz y secciones
+  trackSection('hype');
+  renderQuiz();
+  trackSection('quiz');
+  trackSection('3d');
+  trackSection('aplicaciones');
+  trackSection('footer');
+  actualizarUIpuntos();
+</script>
+</body>
+</html>

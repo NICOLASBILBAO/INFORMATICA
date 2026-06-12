@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>VR Ecosystem 2025 | Análisis Inmersivo</title>
+    <!-- Fuente moderna -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- A-Frame para elemento 3D ligero -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f9f7f3;
+            color: #1e2a2e;
+            line-height: 1.5;
+            scroll-behavior: smooth;
+        }
+
+        /* Paleta pastel con contraste */
+        :root {
+            --bg: #fefaf5;
+            --card: #ffffff;
+            --primary: #6c9ebf;
+            --primary-dark: #4a7c9c;
+            --accent: #e9b35f;
+            --accent-dark: #c98f3a;
+            --text: #2c3e2f;
+            --text-light: #4a5b4e;
+            --border: #e2dcd3;
+            --shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* Header navegación */
+        .navbar {
+            background: white;
+            backdrop-filter: blur(4px);
+            padding: 1rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, var(--primary), #a3c4d9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            transition: all 0.2s;
+            color: var(--text-light);
+        }
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        .scoreboard {
+            background: var(--accent);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-weight: 700;
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Main container */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .section.active-section {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Tarjetas y acordeones */
+        .card {
+            background: var(--card);
+            border-radius: 28px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .accordion-item {
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 0.5rem;
+        }
+        .accordion-title {
+            background: #f8f4ee;
+            padding: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 20px;
+            transition: 0.1s;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.25s ease-out;
+            padding: 0 1rem;
+        }
+        .accordion-content.show {
+            max-height: 500px;
+            padding: 1rem;
+        }
+        .badge {
+            background: var(--primary-dark);
+            color: white;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            display: inline-block;
+        }
+
+        /* cuestionario */
+        .quiz-question {
+            background: #fef8ed;
+            padding: 1rem;
+            border-radius: 24px;
+            margin-bottom: 1.5rem;
+        }
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin: 1rem 0;
+        }
+        .quiz-option {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 60px;
+            padding: 0.6rem 1rem;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        .quiz-option:hover {
+            background: #eef3f9;
+        }
+        .correct-feedback {
+            color: #2c6e2c;
+            font-weight: 600;
+        }
+        .wrong-feedback {
+            color: #b1624b;
+        }
+
+        /* Medallas */
+        .medals-container {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .medal {
+            background: #f2e8d5;
+            border-radius: 60px;
+            padding: 0.4rem 1rem;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 3D interactivo */
+        .scene-3d {
+            background: #e6e2d9;
+            border-radius: 32px;
+            overflow: hidden;
+            margin-top: 1rem;
+            height: 300px;
+        }
+
+        button {
+            background: var(--primary);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: var(--primary-dark);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            color: var(--text-light);
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 700px) {
+            .navbar { flex-direction: column; align-items: stretch; text-align: center; }
+            .nav-links { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="logo">🌐 VR Ecosistema 2025</div>
+    <div class="nav-links">
+        <button class="nav-btn" data-section="study">📘 Estudio</button>
+        <button class="nav-btn" data-section="quiz">📝 Evaluación</button>
+        <button class="nav-btn" data-section="gamification">🏆 Gamificación</button>
+        <button class="nav-btn" data-section="vrplay">🌀 Inmersión 3D</button>
+    </div>
+    <div class="scoreboard">
+        <span>⭐ Puntos: <span id="pointsDisplay">0</span></span>
+        <span>🏅 Medallas: <span id="medalsCount">0</span></span>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Sección Estudio (acordeones + info estructurada) -->
+    <div id="studySection" class="section active-section">
+        <div class="card">
+            <h2>📌 Taxonomía del Ecosistema VR 2025</h2>
+            <p>Madurez de la inmersión digital: hardware, háptica y mitigación del <strong>cybersickness</strong>.</p>
+        </div>
+
+        <div class="card">
+            <div class="accordion-item">
+                <div class="accordion-title">⚠️ Cybersickness – El gran obstáculo</div>
+                <div class="accordion-content">
+                    <p>Conflicto sensorial entre vista y sistema vestibular. Síntomas: náuseas, fatiga. Umbrales críticos: Frame Rate >60Hz, Latencia M-to-P baja, FoV optimizado.</p>
+                    <span class="badge">Mitigación: CBT + Ajuste Dinámico FoV reduce SSQ Score en 49.9%</span>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-title">🖐️ Háptica Avanzada</div>
+                <div class="accordion-content">
+                    <p>Tacto discriminativo, simulación térmica, identificación de rugosidad/pegajosidad. Dispositivos: anclados (bolígrafos), wearables (guantes neumáticos), innovación con texturas electromagnéticas en el aire.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-title">🧠 Propiocepción y Equilibrio</div>
+                <div class="accordion-content">
+                    <p>Sentido vestibular + kinestesia. Sincronización crítica para la suspensión de incredulidad. Arquitectura estándar: Thumbsticks, Triggers, Grips.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-title">🦷 Simulación Clínica – Bone Drilling</div>
+                <div class="accordion-content">
+                    <p>Entrenamiento quirúrgico: sentir resistencia para evitar daños neurovasculares. Transferencia directa de habilidades al mundo real.</p>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-title">📊 Análisis demográfico y futuro ML</div>
+                <div class="accordion-content">
+                    <p>No diferencias de género significativas (p=0.18). Futuro: Machine Learning predictivo + biomarcadores eye-tracking/EEG.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📈 Resumen puntos clave</h3>
+            <ul style="margin-left: 1.5rem;">
+                <li>Mitigación efectiva: CBT + FoV dinámico</li>
+                <li>Fidelidad háptica motor de inmersión clínica</li>
+                <li>Estandarización mínima >60 Hz</li>
+                <li>Desafíos: ergonomía, APIs, consumo energético</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Sección Evaluación (Cuestionario interactivo) -->
+    <div id="quizSection" class="section">
+        <div class="card">
+            <h2>🧪 Evaluación: Ecosistema VR 2025</h2>
+            <p>Responde cada pregunta. Gana puntos por acierto (10 pts c/u).</p>
+            <div id="quizContainer"></div>
+            <button id="resetQuizBtn" style="margin-top: 1rem;">⟳ Reiniciar cuestionario</button>
+        </div>
+    </div>
+
+    <!-- Sección Gamificación + medallas y localstorage -->
+    <div id="gamificationSection" class="section">
+        <div class="card">
+            <h2>🏅 Tus Logros y Puntos</h2>
+            <p><strong>Puntuación total:</strong> <span id="totalPointsSpan">0</span> pts</p>
+            <div class="medals-container" id="medalsList"></div>
+            <button id="resetProgressBtn">🔄 Restablecer progreso</button>
+        </div>
+        <div class="card">
+            <h3>⭐ Desafíos especiales</h3>
+            <p>🔹 Completa el cuestionario con 100% → Medalla "Maestro VR" <br>
+            🔹 Obtén 40 puntos → Medalla "Explorador Háptico"</p>
+        </div>
+    </div>
+
+    <!-- Sección Inmersión 3D con A-Frame -->
+    <div id="vrplaySection" class="section">
+        <div class="card">
+            <h2>🌀 Visualización 3D: realidad virtual simbólica</h2>
+            <p>Escena interactiva con cubo flotante y entorno espacial (representación de inmersión).</p>
+            <div class="scene-3d">
+                <a-scene embedded style="height: 300px; width: 100%;">
+                    <a-box position="0 1 -3" rotation="0 45 0" color="#6c9ebf" shadow></a-box>
+                    <a-sphere position="-1 0.5 -3" radius="0.5" color="#e9b35f"></a-sphere>
+                    <a-cylinder position="1 0.75 -3" radius="0.5" height="1.5" color="#a3c4d9"></a-cylinder>
+                    <a-plane position="0 0 -4" rotation="-90 0 0" width="6" height="6" color="#e2dcd3" shadow></a-plane>
+                    <a-sky color="#f0f0ec"></a-sky>
+                    <a-text value="VR 2025" position="0 2 -3" color="#2c3e2f" scale="0.8 0.8 0.8"></a-text>
+                </a-scene>
+            </div>
+            <p><small>✅ Interactivo: Arrastra la vista (click + mouse) para cambiar ángulo.</small></p>
+        </div>
+    </div>
+    <footer>© Análisis Pro VR 2025 – Experiencia educativa inmersiva</footer>
+</div>
+
+<script>
+    // ---------- GESTIÓN DE PUNTOS Y MEDALLAS (LocalStorage) ----------
+    let totalPoints = 0;
+    let medals = []; // array de strings
+
+    function loadProgress() {
+        const savedPoints = localStorage.getItem('vrPoints');
+        const savedMedals = localStorage.getItem('vrMedals');
+        if(savedPoints) totalPoints = parseInt(savedPoints);
+        if(savedMedals) medals = JSON.parse(savedMedals);
+        updateUIProgress();
+    }
+
+    function saveProgress() {
+        localStorage.setItem('vrPoints', totalPoints);
+        localStorage.setItem('vrMedals', JSON.stringify(medals));
+        updateUIProgress();
+    }
+
+    function updateUIProgress() {
+        document.getElementById('pointsDisplay').innerText = totalPoints;
+        document.getElementById('totalPointsSpan') && (document.getElementById('totalPointsSpan').innerText = totalPoints);
+        document.getElementById('medalsCount').innerText = medals.length;
+        const medalsContainer = document.getElementById('medalsList');
+        if(medalsContainer) {
+            medalsContainer.innerHTML = medals.map(m => `<div class="medal">🏅 ${m}</div>`).join('');
+            if(medals.length ===0) medalsContainer.innerHTML = '<div class="medal">✨ Sin medallas aún. Completa el quiz.</div>';
+        }
+        checkSpecialMedals(); // por si se cumplen condiciones
+    }
+
+    function addPoints(amount) {
+        totalPoints += amount;
+        saveProgress();
+    }
+
+    function addMedal(medalName) {
+        if(!medals.includes(medalName)) {
+            medals.push(medalName);
+            saveProgress();
+        }
+    }
+
+    function checkSpecialMedals() {
+        // Medalla por 100% en quiz (controlado desde quiz)
+        if(typeof quizScorePercent !== 'undefined' && quizScorePercent === 100 && !medals.includes("Maestro VR")) {
+            addMedal("Maestro VR");
+        }
+        if(totalPoints >= 40 && !medals.includes("Explorador Háptico")) {
+            addMedal("Explorador Háptico");
+        }
+    }
+
+    // ---------- CUESTIONARIO ----------
+    let userAnswers = {};
+    let quizScorePercent = 0;
+
+    const questions = [
+        { text: "¿Cuál es el frame rate mínimo recomendado para evitar cybersickness severo?", options: ["30 Hz", "50 Hz", ">60 Hz", "120 Hz"], correct: ">60 Hz" },
+        { text: "¿Qué técnica combinada demostró mayor reducción en el SSQ Score?", options: ["Solo FoV", "CBT + Ajuste dinámico de FoV", "Motion Smoothing", "Corrección de Latencia"], correct: "CBT + Ajuste dinámico de FoV" },
+        { text: "¿Qué tipo de dispositivo háptico genera texturas 'en el aire' mediante pulsos electromagnéticos?", options: ["Guantes neumáticos", "Bolígrafos hápticos", "Innovación electromagnética", "Trajes ultrasónicos"], correct: "Innovación electromagnética" },
+        { text: "¿Cuál es una barrera para la implementación a escala de la RV de alta fidelidad?", options: ["Baja latencia", "APIs incompatibles y ergonomía", "Alto frame rate", "Bajo costo"], correct: "APIs incompatibles y ergonomía" }
+    ];
+
+    function buildQuiz() {
+        const container = document.getElementById('quizContainer');
+        if(!container) return;
+        container.innerHTML = '';
+        questions.forEach((q, idx) => {
+            const qDiv = document.createElement('div');
+            qDiv.className = 'quiz-question';
+            qDiv.innerHTML = `<strong>${idx+1}. ${q.text}</strong><div class="quiz-options" data-qidx="${idx}"></div><div class="quiz-feedback" id="fb-${idx}"></div>`;
+            const optsDiv = qDiv.querySelector('.quiz-options');
+            q.options.forEach(opt => {
+                const optEl = document.createElement('div');
+                optEl.className = 'quiz-option';
+                optEl.innerText = opt;
+                optEl.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isCorrect = (opt === q.correct);
+                    const feedbackDiv = document.getElementById(`fb-${idx}`);
+                    if(userAnswers[idx] !== undefined) {
+                        // ya respondida, no permite cambiar para mantener integridad de puntos
+                        feedbackDiv.innerHTML = '<span>❌ Ya respondiste esta pregunta.</span>';
+                        return;
+                    }
+                    userAnswers[idx] = opt;
+                    if(isCorrect) {
+                        feedbackDiv.innerHTML = '<span class="correct-feedback">✅ ¡Correcto! +10 puntos</span>';
+                        addPoints(10);
+                    } else {
+                        feedbackDiv.innerHTML = `<span class="wrong-feedback">❌ Incorrecto. La respuesta correcta era: ${q.correct}</span>`;
+                    }
+                    // Deshabilitar opciones
+                    const allOpts = optsDiv.querySelectorAll('.quiz-option');
+                    allOpts.forEach(o => o.style.opacity = '0.6');
+                    // recalcular porcentaje
+                    computePercent();
+                });
+                optsDiv.appendChild(optEl);
+            });
+            container.appendChild(qDiv);
+        });
+        const resetBtn = document.getElementById('resetQuizBtn');
+        if(resetBtn) resetBtn.onclick = () => resetQuiz();
+    }
+
+    function computePercent() {
+        let answeredCount = Object.keys(userAnswers).length;
+        if(answeredCount === questions.length) {
+            let correct = 0;
+            for(let i=0; i<questions.length; i++) {
+                if(userAnswers[i] === questions[i].correct) correct++;
+            }
+            quizScorePercent = (correct/questions.length)*100;
+            if(quizScorePercent === 100 && !medals.includes("Maestro VR")) {
+                addMedal("Maestro VR");
+            }
+            updateUIProgress();
+        } else {
+            quizScorePercent = 0;
+        }
+    }
+
+    function resetQuiz() {
+        userAnswers = {};
+        quizScorePercent = 0;
+        buildQuiz(); // reconstruir limpio
+        updateUIProgress();
+    }
+
+    // Navegación
+    const sections = {
+        study: document.getElementById('studySection'),
+        quiz: document.getElementById('quizSection'),
+        gamification: document.getElementById('gamificationSection'),
+        vrplay: document.getElementById('vrplaySection')
+    };
+    function showSection(sectionId) {
+        Object.keys(sections).forEach(id => {
+            sections[id].classList.remove('active-section');
+        });
+        sections[sectionId].classList.add('active-section');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            if(btn.getAttribute('data-section') === sectionId) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        if(sectionId === 'gamification') updateUIProgress();
+        if(sectionId === 'quiz') buildQuiz();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const section = btn.getAttribute('data-section');
+            if(section === 'study') showSection('study');
+            if(section === 'quiz') showSection('quiz');
+            if(section === 'gamification') showSection('gamification');
+            if(section === 'vrplay') showSection('vrplay');
+        });
+    });
+
+    // reset progression
+    document.getElementById('resetProgressBtn')?.addEventListener('click', () => {
+        totalPoints = 0;
+        medals = [];
+        saveProgress();
+        resetQuiz();
+        updateUIProgress();
+        if(sections.quiz) buildQuiz();
+    });
+
+    // Inicialización de acordeones
+    function initAccordions() {
+        const titles = document.querySelectorAll('.accordion-title');
+        titles.forEach(title => {
+            title.addEventListener('click', () => {
+                const content = title.nextElementSibling;
+                content.classList.toggle('show');
+            });
+        });
+    }
+
+    loadProgress();
+    initAccordions();
+    showSection('study');
+    buildQuiz(); // precarga
+    updateUIProgress();
+</script>
+</body>
+</html>

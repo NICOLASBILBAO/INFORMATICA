@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Data Science Academy | Ciencia de Datos Interactiva</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Three.js CDN -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+            color: #1e293b;
+            transition: background-color 0.3s ease, color 0.2s ease;
+            scroll-behavior: smooth;
+        }
+
+        /* Modo oscuro */
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .card, 
+        body.dark-mode .accordion-item,
+        body.dark-mode .timeline-card,
+        body.dark-mode .quiz-option,
+        body.dark-mode .hero,
+        body.dark-mode .stats-medal {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+
+        body.dark-mode .navbar {
+            background-color: #0f172a;
+            border-bottom-color: #334155;
+        }
+
+        body.dark-mode .btn-outline {
+            border-color: #64748b;
+            color: #cbd5e1;
+        }
+
+        body.dark-mode .progress-bar-container {
+            background-color: #334155;
+        }
+
+        /* Estilos globales */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background-color: #ffffffdd;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 0;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+        body.dark-mode .navbar {
+            background-color: #0f172add;
+        }
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #3b82f6, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: inherit;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover {
+            color: #3b82f6;
+        }
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: inherit;
+            margin-left: 8px;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #e0f2fe, #fae8ff);
+            border-radius: 2rem;
+            margin: 2rem 0;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        body.dark-mode .hero {
+            background: linear-gradient(135deg, #1e293b, #2d3a5e);
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Tarjetas grid */
+        .section-title {
+            font-size: 1.8rem;
+            margin: 2rem 0 1rem;
+            border-left: 5px solid #3b82f6;
+            padding-left: 1rem;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin: 1.5rem 0;
+        }
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid #eef2ff;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.1);
+        }
+        .card i {
+            font-size: 2rem;
+            color: #3b82f6;
+            margin-bottom: 1rem;
+        }
+        .card h3 {
+            margin-bottom: 0.75rem;
+        }
+
+        /* Línea de tiempo */
+        .timeline {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin: 2rem 0;
+            gap: 1rem;
+        }
+        .timeline-card {
+            background: white;
+            flex: 1;
+            min-width: 150px;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+        .timeline-card .year {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #3b82f6;
+        }
+
+        /* Acordeón */
+        .accordion {
+            margin: 1.5rem 0;
+        }
+        .accordion-item {
+            background: white;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #eef2ff;
+            overflow: hidden;
+        }
+        .accordion-header {
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            background: #f8fafc;
+            transition: background 0.2s;
+        }
+        body.dark-mode .accordion-header {
+            background: #0f172a;
+        }
+        .accordion-header:hover {
+            background: #eef2ff;
+        }
+        .accordion-content {
+            max-height: 0;
+            padding: 0 1.5rem;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.2s;
+        }
+        .accordion-content.active {
+            max-height: 300px;
+            padding: 1rem 1.5rem;
+        }
+
+        /* Quiz */
+        .quiz-area {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+        body.dark-mode .quiz-area {
+            background: #1e293b;
+        }
+        .quiz-question {
+            margin-bottom: 1.5rem;
+        }
+        .quiz-option {
+            background: #f1f5f9;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            margin: 0.6rem 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quiz-option:hover {
+            background: #e0e7ff;
+            transform: scale(0.99);
+        }
+        .correct-feedback {
+            color: #16a34a;
+            font-weight: 500;
+        }
+        .wrong-feedback {
+            color: #dc2626;
+        }
+        .quiz-btn {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .progress-bar-container {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 12px;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #3b82f6, #a855f7);
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+        .medal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fef3c7;
+            padding: 6px 12px;
+            border-radius: 40px;
+            margin: 5px;
+        }
+        .stats-medal {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        /* elemento 3D canvas */
+        #canvas-container {
+            width: 100%;
+            height: 250px;
+            border-radius: 24px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.2);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.85rem;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 3rem;
+        }
+
+        button, .quiz-option {
+            cursor: pointer;
+        }
+        @media (max-width: 700px) {
+            .hero h1 { font-size: 1.8rem; }
+            .nav-links { gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <div class="logo"><i class="fas fa-chart-line"></i> DataScience<span style="color:#a855f7;">Academy</span></div>
+            <div class="nav-links">
+                <a href="#inicio">Inicio</a>
+                <a href="#fundamentos">Fundamentos</a>
+                <a href="#proceso">Proceso</a>
+                <a href="#herramientas">Herramientas</a>
+                <a href="#quiz">Evaluación</a>
+                <button class="theme-toggle" id="darkModeToggle"><i class="fas fa-moon"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container" id="inicio">
+        <!-- Hero -->
+        <div class="hero">
+            <h1>Ciencia de los Datos: <br>Perspectivas, Herramientas y Aplicaciones</h1>
+            <p>Aprende fundamentos, modelos predictivos, ecosistema tecnológico y conviértete en un científico de datos. ¡Gana puntos y medallas!</p>
+        </div>
+
+        <!-- Barra de progreso y puntuación gamificada -->
+        <div class="stats-medal">
+            <div><i class="fas fa-star"></i> Puntos: <strong id="puntosUsuario">0</strong></div>
+            <div><i class="fas fa-medal"></i> Medallas: <span id="medallasLista">🔰 Novato</span></div>
+            <div><i class="fas fa-chart-simple"></i> Progreso Quiz: <span id="progresoPorcentaje">0%</span></div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-fill" id="globalProgress"></div>
+        </div>
+
+        <!-- Sección tarjetas de fundamentos -->
+        <h2 class="section-title" id="fundamentos"><i class="fas fa-database"></i> Fundamentos de Data Science</h2>
+        <div class="cards-grid">
+            <div class="card"><i class="fas fa-chart-pie"></i><h3>Multidisciplinaria</h3><p>Matemáticas, estadística, IA e ingeniería para extraer conocimiento de datos masivos.</p></div>
+            <div class="card"><i class="fas fa-user-graduate"></i><h3>Científico de Datos</h3><p>Perfil híbrido: programador, analista y comunicador. El trabajo más sexy del siglo XXI.</p></div>
+            <div class="card"><i class="fas fa-brain"></i><h3>Objetivo Central</h3><p>Descubrir patrones ocultos y generar insights accionables para decisiones estratégicas.</p></div>
+        </div>
+
+        <!-- Tipologías de análisis: línea de tiempo interactiva -->
+        <h2 class="section-title">📊 Tipologías de Análisis</h2>
+        <div class="timeline">
+            <div class="timeline-card"><div class="year">Descriptivo</div><p>¿Qué pasó? Dashboards, KPIs.</p></div>
+            <div class="timeline-card"><div class="year">Diagnóstico</div><p>¿Por qué pasó? Análisis de causa.</p></div>
+            <div class="timeline-card"><div class="year">Predictivo</div><p>¿Qué pasará? Machine Learning.</p></div>
+            <div class="timeline-card"><div class="year">Prescriptivo</div><p>¿Qué hacer? Recomendaciones óptimas.</p></div>
+        </div>
+
+        <!-- Acordeones: Proceso OSEMN -->
+        <h2 class="section-title" id="proceso">🔄 Ciclo de Vida OSEMN</h2>
+        <div class="accordion">
+            <div class="accordion-item"><div class="accordion-header">1. Obtener (Obtain) <i class="fas fa-chevron-down"></i></div><div class="accordion-content">Recopilación de datos: CRM, IoT, redes sociales, web scraping.</div></div>
+            <div class="accordion-item"><div class="accordion-header">2. Depurar (Scrub) <i class="fas fa-chevron-down"></i></div><div class="accordion-content">Limpieza: valores nulos, outliers, formatos consistentes.</div></div>
+            <div class="accordion-item"><div class="accordion-header">3. Explorar (Explore) <i class="fas fa-chevron-down"></i></div><div class="accordion-content">Estadística descriptiva, visualizaciones, detección de patrones.</div></div>
+            <div class="accordion-item"><div class="accordion-header">4. Modelar (Model) <i class="fas fa-chevron-down"></i></div><div class="accordion-content">Algoritmos ML: clasificación, regresión, clustering.</div></div>
+            <div class="accordion-item"><div class="accordion-header">5. Interpretar (Interpret) <i class="fas fa-chevron-down"></i></div><div class="accordion-content">Traducción a gráficos y storytelling para stakeholders.</div></div>
+        </div>
+
+        <!-- Herramientas tecnológicas (tarjetas) -->
+        <h2 class="section-title" id="herramientas">🛠️ Ecosistema Tecnológico</h2>
+        <div class="cards-grid">
+            <div class="card"><i class="fab fa-python"></i><h3>Python</h3><p>NumPy, Pandas, TensorFlow, PyTorch. Flexible y potente.</p></div>
+            <div class="card"><i class="fab fa-r-project"></i><h3>R</h3><p>Especializado en estadística y gráficos avanzados.</p></div>
+            <div class="card"><i class="fas fa-database"></i><h3>SQL & NoSQL</h3><p>MongoDB, SQL Server para datos estructurados y no estructurados.</p></div>
+            <div class="card"><i class="fas fa-cloud"></i><h3>Big Data</h3><p>Hadoop, Spark, Kafka para procesamiento masivo.</p></div>
+            <div class="card"><i class="fas fa-chart-simple"></i><h3>Visualización</h3><p>Tableau, Power BI, D3.js. Tableau: big data; Power BI: integración Microsoft.</p></div>
+        </div>
+
+        <!-- Casos prácticos -->
+        <h2 class="section-title">💡 Aplicaciones Prácticas</h2>
+        <div class="cards-grid">
+            <div class="card"><i class="fas fa-heartbeat"></i><h3>Salud</h3><p>Detección temprana cáncer de mama, expedientes clínicos unificados.</p></div>
+            <div class="card"><i class="fas fa-chart-line"></i><h3>Finanzas</h3><p>Credit scoring, prevención de fraudes, banca móvil en tiempo real.</p></div>
+            <div class="card"><i class="fas fa-chart-line"></i><h3>Marketing</h3><p>Recomendaciones Amazon/Netflix, campañas políticas como Obama 2012.</p></div>
+            <div class="card"><i class="fas fa-tree"></i><h3>Protección Civil</h3><p>GIS con R y Python para monitoreo de inundaciones en Durango.</p></div>
+        </div>
+
+        <!-- Elemento 3D con Three.js -->
+        <h2 class="section-title">✨ Experiencia Inmersiva 3D</h2>
+        <div id="canvas-container"></div>
+
+        <!-- Evaluación: Quiz interactivo -->
+        <h2 class="section-title" id="quiz">📝 Evaluación: Quiz Data Science</h2>
+        <div class="quiz-area" id="quizContainer">
+            <!-- las preguntas se cargan con JS dinámico -->
+            <div id="quizDynamic"></div>
+            <button class="quiz-btn" id="submitQuiz">✅ Verificar respuestas</button>
+            <div id="quizFeedback" style="margin-top: 20px;"></div>
+        </div>
+        <footer>
+            <p>© 2025 DataScience Academy - Aprendizaje interactivo basado en informe original. Modo oscuro, puntos, medallas y contenido 3D.</p>
+        </footer>
+    </main>
+
+    <script type="module">
+        // ----- Three.js 3D Cube con términos -----
+        import * as THREE from 'three';
+
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0f172a);
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.set(0, 1, 3);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.appendChild(renderer.domElement);
+
+        // Texturas con canvas
+        function makeTextTexture(text, color = '#3b82f6', bg = '#ffffff') {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = color;
+            ctx.font = 'Bold 70px "Inter"';
+            ctx.textAlign = 'center';
+            ctx.fillText(text, canvas.width/2, canvas.height/2);
+            return new THREE.CanvasTexture(canvas);
+        }
+        const materials = [
+            new THREE.MeshStandardMaterial({ map: makeTextTexture('DATA', '#2563eb') }),
+            new THREE.MeshStandardMaterial({ map: makeTextTexture('ML', '#7c3aed') }),
+            new THREE.MeshStandardMaterial({ map: makeTextTexture('AI', '#db2777') }),
+            new THREE.MeshStandardMaterial({ map: makeTextTexture('BIG', '#ea580c') }),
+            new THREE.MeshStandardMaterial({ map: makeTextTexture('SQL', '#16a34a') }),
+            new THREE.MeshStandardMaterial({ map: makeTextTexture('PY', '#9333ea') })
+        ];
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), materials);
+        scene.add(cube);
+        const light = new THREE.DirectionalLight(0xffffff, 1);
+        light.position.set(1, 2, 3);
+        scene.add(light);
+        scene.add(new THREE.AmbientLight(0x404060));
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            cube.rotation.y += 0.008;
+            cube.rotation.x += 0.005;
+            renderer.render(scene, camera);
+        }
+        animate();
+        window.addEventListener('resize', () => {
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            renderer.setSize(width, height);
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+        });
+
+        // ----- Lógica de acordeón -----
+        const headers = document.querySelectorAll('.accordion-header');
+        headers.forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling;
+                content.classList.toggle('active');
+                const icon = header.querySelector('i');
+                if(icon) icon.classList.toggle('fa-chevron-down');
+                if(icon) icon.classList.toggle('fa-chevron-up');
+            });
+        });
+
+        // ----- Quiz con preguntas (basado en el contenido del PDF) -----
+        const questions = [
+            { text: "¿Qué significa OSEMN en el proceso de Data Science?", options: ["Obtener, Seguir, Evaluar, Mapear, Normalizar", "Obtener, Depurar, Explorar, Modelar, Interpretar", "Ordenar, Separar, Extraer, Mover, Navegar"], correct: 1 },
+            { text: "¿Qué tipo de análisis recomienda la respuesta óptima ante un resultado probable?", options: ["Descriptivo", "Predictivo", "Prescriptivo"], correct: 2 },
+            { text: "¿Cuál lenguaje es especializado en computación estadística y gráficos?", options: ["Python", "R", "JavaScript"], correct: 1 },
+            { text: "¿Qué herramienta de visualización tiene integración fluida con el ecosistema Microsoft?", options: ["Tableau", "Power BI", "D3.js"], correct: 1 },
+            { text: "¿Qué sector utiliza GIS con R y Python para monitoreo ambiental?", options: ["Finanzas", "Protección Civil", "Marketing"], correct: 1 },
+            { text: "Advertencia fundamental en ciencia de datos: 'La correlación no implica ______'", options: ["causalidad", "tendencia", "regresión"], correct: 0 },
+            { text: "Framework para procesamiento de datos masivos en clústeres", options: ["TensorFlow", "Hadoop y Spark", "Pandas"], correct: 1 },
+            { text: "Modelo que combina varios algoritmos para mejorar precisión:", options: ["Modelo de Decisión", "Modelo de Elevación", "Modelo de Conjuntos (Ensemble)"], correct: 2 },
+            { text: "¿Cuál es un ejemplo de modelo predictivo mencionado?", options: ["Credit Scoring", "Detección de fraude", "Ambas son correctas"], correct: 2 },
+            { text: "El modelo de Elevación (Uplift) mide:", options: ["El impacto incremental de una acción", "La precisión del clúster", "La calidad de los datos"], correct: 0 }
+        ];
+        
+        let userAnswers = new Array(questions.length).fill(null);
+        let quizSubmitted = false;
+        let puntos = 0;
+        let medals = [];
+
+        function loadQuiz() {
+            const containerDiv = document.getElementById('quizDynamic');
+            if(!containerDiv) return;
+            let html = '';
+            questions.forEach((q, idx) => {
+                html += `<div class="quiz-question"><strong>${idx+1}. ${q.text}</strong><div class="quiz-options" data-qidx="${idx}">`;
+                q.options.forEach((opt, optIdx) => {
+                    const checkedAttr = (userAnswers[idx] === optIdx) ? 'checked' : '';
+                    html += `<label class="quiz-option" style="display:flex; gap:10px; align-items:center;"><input type="radio" name="q${idx}" value="${optIdx}" ${checkedAttr}> ${opt}</label>`;
+                });
+                html += `</div><div class="feedback-${idx}" style="font-size:0.85rem; margin:5px 0;"></div></div>`;
+            });
+            containerDiv.innerHTML = html;
+
+            // bind events
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const name = e.target.name;
+                    const qIndex = parseInt(name.substring(1));
+                    const selectedVal = parseInt(e.target.value);
+                    userAnswers[qIndex] = selectedVal;
+                    if(quizSubmitted) updateQuizFeedbackPreview(); 
+                });
+            });
+        }
+
+        function updateQuizFeedbackPreview() {
+            for(let i=0; i<questions.length; i++) {
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv && userAnswers[i] !== null) {
+                    const isCorrect = (userAnswers[i] === questions[i].correct);
+                    fbDiv.innerHTML = isCorrect ? '<span class="correct-feedback">✓ Correcto</span>' : '<span class="wrong-feedback">✗ Incorrecto</span>';
+                } else if(fbDiv && userAnswers[i] === null){
+                    fbDiv.innerHTML = '<span>⚪ Sin responder</span>';
+                }
+            }
+        }
+
+        function calculateScoreAndMedals() {
+            let correctCount = 0;
+            for(let i=0; i<questions.length; i++) {
+                if(userAnswers[i] !== null && userAnswers[i] === questions[i].correct) correctCount++;
+            }
+            puntos = correctCount * 10; // 10 pts por correcta
+            if(correctCount >= 8) medals = ["🏅 Científico de Datos", "📊 Analista Elite"];
+            else if(correctCount >= 5) medals = ["📈 Analista Senior"];
+            else medals = ["🔰 Explorador"];
+            if(correctCount === questions.length) medals.push("🌟 Maestro Data");
+            return { correctCount, puntos };
+        }
+
+        function actualizarUIProgresoYMedallas() {
+            const total = questions.length;
+            let answered = userAnswers.filter(a => a !== null).length;
+            let correctCount = 0;
+            for(let i=0;i<questions.length;i++) if(userAnswers[i] !== null && userAnswers[i] === questions[i].correct) correctCount++;
+            const porcentaje = Math.round((correctCount/total)*100);
+            document.getElementById('progresoPorcentaje').innerText = `${porcentaje}%`;
+            document.getElementById('globalProgress').style.width = `${porcentaje}%`;
+            document.getElementById('puntosUsuario').innerText = puntos;
+            let medalsHtml = medals.map(m => `<span class="medal-badge">${m}</span>`).join(' ');
+            document.getElementById('medallasLista').innerHTML = medalsHtml || "🔰 Novato";
+        }
+
+        document.getElementById('submitQuiz').addEventListener('click', () => {
+            quizSubmitted = true;
+            for(let i=0; i<questions.length; i++) {
+                const radios = document.querySelectorAll(`input[name="q${i}"]`);
+                let selected = null;
+                radios.forEach(r => { if(r.checked) selected = parseInt(r.value); });
+                if(selected !== null) userAnswers[i] = selected;
+            }
+            const { correctCount, puntos: newPuntos } = calculateScoreAndMedals();
+            puntos = newPuntos;
+            // Mostrar feedback detallado
+            let feedbackHtml = `<strong>Resultado: ${correctCount}/${questions.length} aciertos (${puntos} pts)</strong><br>`;
+            for(let i=0;i<questions.length;i++) {
+                const isCorrect = (userAnswers[i] !== null && userAnswers[i] === questions[i].correct);
+                feedbackHtml += `<div>${i+1}. ${isCorrect ? '✅' : '❌'} ${questions[i].text} ${isCorrect ? 'Correcto' : `Respuesta: ${questions[i].options[questions[i].correct]}`}</div>`;
+            }
+            document.getElementById('quizFeedback').innerHTML = feedbackHtml;
+            updateQuizFeedbackPreview();
+            actualizarUIProgresoYMedallas();
+            // Guardar en LocalStorage puntos y medallas
+            localStorage.setItem('dataSciencePoints', puntos);
+            localStorage.setItem('dataScienceMedals', JSON.stringify(medals));
+            localStorage.setItem('dataScienceAnswers', JSON.stringify(userAnswers));
+        });
+
+        function loadFromLocalStorage() {
+            const savedPoints = localStorage.getItem('dataSciencePoints');
+            const savedMedals = localStorage.getItem('dataScienceMedals');
+            const savedAnswers = localStorage.getItem('dataScienceAnswers');
+            if(savedPoints) puntos = parseInt(savedPoints);
+            if(savedMedals) medals = JSON.parse(savedMedals);
+            if(savedAnswers) {
+                const arr = JSON.parse(savedAnswers);
+                if(arr.length === questions.length) userAnswers = arr;
+            }
+            actualizarUIProgresoYMedallas();
+            loadQuiz();
+            if(savedAnswers) updateQuizFeedbackPreview();
+        }
+
+        // Modo oscuro
+        const toggleBtn = document.getElementById('darkModeToggle');
+        toggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+        });
+        if(localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+
+        loadFromLocalStorage();
+        
+        // smooth nav links manual
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const targetId = link.getAttribute('href').substring(1);
+                if(targetId && document.getElementById(targetId)) {
+                    e.preventDefault();
+                    document.getElementById(targetId).scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

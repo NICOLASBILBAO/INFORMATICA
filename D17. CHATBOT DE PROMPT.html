@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PromptBot — Asistente Educativo sobre Prompts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+<style>
+/* ───────────────────────────────────────────
+   TOKENS & RESET
+─────────────────────────────────────────── */
+:root{
+  --ink:     #0d0f14;
+  --ink2:    #1e2230;
+  --paper:   #f5f0e8;
+  --paper2:  #ede8df;
+  --accent:  #e84c1e;
+  --accent2: #f5a623;
+  --teal:    #00b4a6;
+  --muted:   #8a8680;
+  --bot-bg:  #ffffff;
+  --user-bg: #0d0f14;
+  --user-fg: #f5f0e8;
+  --border:  #d6d0c6;
+  --shadow:  0 2px 24px rgba(13,15,20,.1);
+  --r:       14px;
+  --font-head: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ───────────────────────────────────────────
+   HEADER
+─────────────────────────────────────────── */
+header{
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  flex-shrink: 0;
+  border-bottom: 3px solid var(--accent);
+  position: relative;
+  z-index: 10;
+}
+.logo-mark{
+  width: 38px; height: 38px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 18px;
+  color: #fff;
+  letter-spacing: -.02em;
+}
+.header-text{ flex: 1; }
+.header-title{
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+.header-sub{
+  font-size: 11px;
+  color: #9a9590;
+  letter-spacing: .08em;
+  margin-top: 1px;
+}
+.status-dot{
+  width: 8px; height: 8px;
+  background: #22c55e;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(34,197,94,.25);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot{
+  0%,100%{box-shadow:0 0 0 3px rgba(34,197,94,.25);}
+  50%{box-shadow:0 0 0 6px rgba(34,197,94,.1);}
+}
+.header-badge{
+  font-size: 10px;
+  letter-spacing: .1em;
+  padding: 4px 10px;
+  border: 1px solid #ffffff22;
+  border-radius: 20px;
+  color: #9a9590;
+}
+
+/* ───────────────────────────────────────────
+   LAYOUT
+─────────────────────────────────────────── */
+.layout{
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ───────────────────────────────────────────
+   SIDEBAR
+─────────────────────────────────────────── */
+.sidebar{
+  width: 236px;
+  background: var(--ink2);
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sidebar-section{
+  padding: 18px 16px 8px;
+}
+.sidebar-label{
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+.topic-chip{
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid #ffffff14;
+  border-radius: 8px;
+  color: #c8c4be;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 9px 12px;
+  cursor: pointer;
+  margin-bottom: 6px;
+  transition: all .2s;
+  line-height: 1.35;
+}
+.topic-chip:hover{
+  background: rgba(232,76,30,.15);
+  border-color: var(--accent);
+  color: #fff;
+  transform: translateX(3px);
+}
+.topic-chip .chip-cat{
+  font-size: 9px;
+  letter-spacing: .12em;
+  color: var(--accent2);
+  display: block;
+  margin-bottom: 2px;
+}
+.sidebar-divider{
+  height: 1px;
+  background: #ffffff10;
+  margin: 8px 16px;
+}
+.stats-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+.stat-card{
+  background: rgba(255,255,255,.04);
+  border: 1px solid #ffffff10;
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}
+.stat-n{
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.stat-l{
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: .1em;
+  margin-top: 2px;
+}
+@media(max-width:620px){.sidebar{display:none;}}
+
+/* ───────────────────────────────────────────
+   CHAT AREA
+─────────────────────────────────────────── */
+.chat-wrap{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+}
+#messages{
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-behavior: smooth;
+}
+#messages::-webkit-scrollbar{width:5px;}
+#messages::-webkit-scrollbar-track{background:transparent;}
+#messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ── BUBBLES ── */
+.msg-row{
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  animation: fadeUp .3s ease;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(10px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.msg-row.user{ flex-direction: row-reverse; }
+
+.avatar{
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.avatar.bot{
+  background: var(--ink);
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-size: 12px;
+}
+.avatar.user{
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-head);
+  font-size: 11px;
+}
+
+.bubble{
+  max-width: min(480px, 75vw);
+  padding: 13px 16px;
+  border-radius: var(--r);
+  line-height: 1.6;
+  font-size: 13.5px;
+  position: relative;
+}
+.msg-row.bot .bubble{
+  background: var(--bot-bg);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.msg-row.user .bubble{
+  background: var(--user-bg);
+  color: var(--user-fg);
+  border-bottom-right-radius: 4px;
+}
+
+.bubble .tag{
+  display: inline-block;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-bottom: 7px;
+  font-weight: 400;
+}
+.tag.concepto{ background:#e84c1e22; color: var(--accent); }
+.tag.tecnica{  background:#00b4a622; color: var(--teal);   }
+.tag.etica{    background:#f5a62322; color: var(--accent2);}
+.tag.sistema{  background:#8b5cf622; color: #8b5cf6;       }
+.tag.riesgo{   background:#ef444422; color: #ef4444;       }
+
+.bubble strong{ font-weight: 600; color: inherit; }
+.bubble em{ font-style: italic; opacity: .8; }
+.bubble ul{ margin: 8px 0 4px 16px; }
+.bubble ul li{ margin-bottom: 4px; }
+.bubble .highlight{
+  display: inline-block;
+  background: var(--paper2);
+  border-left: 3px solid var(--accent);
+  padding: 6px 10px;
+  border-radius: 0 6px 6px 0;
+  margin: 6px 0;
+  font-size: 12.5px;
+  width: 100%;
+}
+.bubble code{
+  background: var(--paper2);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.timestamp{
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+  padding: 0 4px;
+}
+.msg-row.user .timestamp{ text-align: right; }
+
+/* ── SUGGESTIONS ── */
+.suggestions{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 20px 12px;
+}
+.sugg-btn{
+  background: var(--bot-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.sugg-btn:hover{
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(232,76,30,.3);
+}
+
+/* ── TYPING INDICATOR ── */
+.typing-bubble{
+  display: flex;
+  gap: 5px;
+  padding: 14px 16px;
+  background: var(--bot-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  border-bottom-left-radius: 4px;
+  box-shadow: var(--shadow);
+  width: fit-content;
+}
+.typing-bubble span{
+  width: 7px; height: 7px;
+  background: var(--muted);
+  border-radius: 50%;
+  animation: bounce .9s ease-in-out infinite;
+}
+.typing-bubble span:nth-child(2){animation-delay:.15s;}
+.typing-bubble span:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{
+  0%,80%,100%{transform:translateY(0);}
+  40%{transform:translateY(-6px);}
+}
+
+/* ───────────────────────────────────────────
+   INPUT AREA
+─────────────────────────────────────────── */
+.input-area{
+  background: var(--bot-bg);
+  border-top: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+#user-input{
+  flex: 1;
+  background: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--ink);
+  resize: none;
+  outline: none;
+  min-height: 44px;
+  max-height: 120px;
+  transition: border-color .2s;
+  line-height: 1.5;
+}
+#user-input:focus{ border-color: var(--accent); }
+#user-input::placeholder{ color: var(--muted); }
+
+#send-btn{
+  width: 44px; height: 44px;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex-shrink: 0;
+  transition: all .2s;
+  font-size: 18px;
+}
+#send-btn:hover{
+  background: #c73d16;
+  transform: scale(1.06);
+  box-shadow: 0 4px 14px rgba(232,76,30,.4);
+}
+#send-btn:active{ transform: scale(.97); }
+
+.input-footer{
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+  padding: 6px 0 2px;
+  letter-spacing: .06em;
+}
+
+/* ───────────────────────────────────────────
+   WELCOME CARD
+─────────────────────────────────────────── */
+.welcome-card{
+  background: var(--bot-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  margin-bottom: 4px;
+}
+.welcome-card h2{
+  font-family: var(--font-head);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  margin-bottom: 8px;
+}
+.welcome-card h2 span{ color: var(--accent); }
+.welcome-card p{ color: #555; line-height: 1.6; font-size: 13px; margin-bottom: 12px; }
+.topic-pills{ display: flex; flex-wrap: wrap; gap: 6px; }
+.topic-pill{
+  font-size: 10.5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  letter-spacing: .05em;
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo-mark">P</div>
+  <div class="header-text">
+    <div class="header-title">PromptBot</div>
+    <div class="header-sub">ASISTENTE EDUCATIVO · INGENIERÍA DE PROMPTS</div>
+  </div>
+  <div class="status-dot"></div>
+  <div class="header-badge">OFFLINE</div>
+</header>
+
+<div class="layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Temas rápidos</div>
+
+      <button class="topic-chip" onclick="askTopic('¿Qué es un prompt?')">
+        <span class="chip-cat">CONCEPTO</span>¿Qué es un prompt?
+      </button>
+      <button class="topic-chip" onclick="askTopic('¿Cuáles son las técnicas de prompting?')">
+        <span class="chip-cat">TÉCNICA</span>Técnicas de prompting
+      </button>
+      <button class="topic-chip" onclick="askTopic('¿Qué es Chain-of-Thought?')">
+        <span class="chip-cat">TÉCNICA</span>Chain-of-Thought
+      </button>
+      <button class="topic-chip" onclick="askTopic('¿Qué son los prompts éticos?')">
+        <span class="chip-cat">ÉTICA</span>Prompts éticos
+      </button>
+      <button class="topic-chip" onclick="askTopic('¿Qué son los sistemas agénticos?')">
+        <span class="chip-cat">SISTEMA</span>Sistemas agénticos
+      </button>
+      <button class="topic-chip" onclick="askTopic('¿Cuáles son los 26 principios?')">
+        <span class="chip-cat">PRINCIPIOS</span>Los 26 principios
+      </button>
+      <button class="topic-chip" onclick="askTopic('¿Qué riesgos tiene la IA?')">
+        <span class="chip-cat">RIESGO</span>Riesgos de la IA
+      </button>
+      <button class="topic-chip" onclick="askTopic('¿Qué es Zero-Shot?')">
+        <span class="chip-cat">TÉCNICA</span>Zero-Shot
+      </button>
+      <button class="topic-chip" onclick="askTopic('¿Cómo usar etiquetas XML en prompts?')">
+        <span class="chip-cat">PRÁCTICA</span>Etiquetas XML
+      </button>
+      <button class="topic-chip" onclick="askTopic('¿Qué es la optimización perversa?')">
+        <span class="chip-cat">RIESGO</span>Optimización perversa
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Estadísticas</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-n" id="stat-q">0</div>
+        <div class="stat-l">PREGUNTAS</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-n">30+</div>
+        <div class="stat-l">RESPUESTAS</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-n">5</div>
+        <div class="stat-l">CATEGORÍAS</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-n">100%</div>
+        <div class="stat-l">OFFLINE</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── CHAT ── -->
+  <div class="chat-wrap">
+    <div id="messages"></div>
+
+    <div class="suggestions" id="suggestions-bar"></div>
+
+    <div class="input-area">
+      <textarea id="user-input" rows="1"
+        placeholder="Escribe tu pregunta sobre prompts…"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"></textarea>
+      <button id="send-btn" onclick="sendMessage()" title="Enviar">&#10148;</button>
+    </div>
+    <div class="input-footer">100% offline · sin APIs · basado en tu presentación</div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     KNOWLEDGE BASE — 30 preguntas / respuestas
+════════════════════════════════════════════════ -->
+<script>
+const KB = [
+  /* ── CONCEPTOS BÁSICOS ── */
+  {
+    id: "que-es-prompt",
+    cat: "concepto",
+    keys: ["qué es un prompt","que es un prompt","definicion de prompt","definición","significa prompt"],
+    short: "¿Qué es un prompt?",
+    answer: `<span class="tag concepto">Concepto básico</span>
+Un <strong>prompt</strong> es una instrucción, pregunta o directriz que se le proporciona a un modelo de inteligencia artificial para guiar su respuesta.<br><br>
+En el contexto de la IA generativa, los prompts actúan como el puente entre la intención humana y la capacidad del modelo. Pueden ser tan simples como una pregunta o tan elaborados como un conjunto de reglas, ejemplos y contexto.
+<div class="highlight">💡 Regla de oro: cuanto más preciso y contextualizado sea tu prompt, mejor y más útil será la respuesta del modelo.</div>`
+  },
+  {
+    id: "ingenieria-prompts",
+    cat: "concepto",
+    keys: ["ingeniería de prompts","ingenieria de prompts","prompt engineering","qué es la ingeniería"],
+    short: "¿Qué es la Ingeniería de Prompts?",
+    answer: `<span class="tag concepto">Concepto</span>
+La <strong>Ingeniería de Prompts (PE)</strong> es la disciplina de diseñar, desarrollar y optimizar instrucciones para utilizar eficientemente los Modelos de Lenguaje (LLM).<br><br>
+No es solo "escribir mejor" — es una disciplina que combina lingüística, psicología cognitiva y comprensión técnica del modelo. Sus objetivos son:
+<ul>
+  <li>Maximizar la relevancia de las respuestas</li>
+  <li>Reducir errores y alucinaciones</li>
+  <li>Adaptar el comportamiento del modelo a tareas específicas</li>
+  <li>Hacer el sistema consistente y escalable</li>
+</ul>`
+  },
+  {
+    id: "codigo-moral",
+    cat: "etica",
+    keys: ["código moral","codigo moral","qué es un código moral","código ético"],
+    short: "¿Qué es un código moral en IA?",
+    answer: `<span class="tag etica">Ética en IA</span>
+Un <strong>código moral</strong> en IA son principios y valores que guían el comportamiento del sistema. En términos técnicos, se traduce en reglas programables que emulan estándares éticos humanos.<br><br>
+La diferencia clave con la moral humana es que los códigos en IA son <em>estáticos</em>: no se adaptan naturalmente al contexto emocional o cultural de la misma manera que lo hace una persona.
+<div class="highlight">⚠️ El filósofo Peter Singer señala que la ética es un proceso dinámico, no un conjunto de reglas fijas — esto es exactamente lo que la IA actual no puede replicar completamente.</div>`
+  },
+  {
+    id: "prompts-eticos",
+    cat: "etica",
+    keys: ["prompts éticos","prompts eticos","qué son los prompts éticos","directrices éticas","ética en prompts"],
+    short: "¿Qué son los prompts éticos?",
+    answer: `<span class="tag etica">Ética</span>
+Los <strong>prompts éticos</strong> son directrices diseñadas para guiar el comportamiento de los sistemas inteligentes incorporando valores morales en su proceso de toma de decisiones.<br><br>
+Son efectivos cuando:
+<ul>
+  <li>Las reglas son claras y bien definidas (ej. finanzas básicas, medicina de protocolo)</li>
+  <li>El contexto es predecible y delimitado</li>
+</ul>
+Presentan limitaciones cuando:
+<ul>
+  <li>Hay dilemas moralmente ambiguos (el "problema del tranvía")</li>
+  <li>Se requiere empatía cultural o subjetiva</li>
+  <li>El contexto varía sutilmente — la IA muestra inconsistencias en el <strong>40%</strong> de estos casos</li>
+</ul>`
+  },
+  {
+    id: "juicio-humano",
+    cat: "etica",
+    keys: ["juicio humano","qué es el juicio humano","capacidad humana","diferencia ia humano","empatía"],
+    short: "¿Por qué el juicio humano sigue siendo indispensable?",
+    answer: `<span class="tag etica">Ética</span>
+El <strong>juicio humano</strong> es la capacidad de evaluar situaciones considerando múltiples factores simultáneamente: intuición, empatía, experiencia acumulada y contexto cultural.<br><br>
+La investigación concluye que la IA <em>carece</em> de la flexibilidad cognitiva necesaria para reemplazar la moralidad humana en situaciones complejas. Por eso se propone un <strong>enfoque híbrido</strong>: consistencia y escalabilidad de la IA + supervisión humana continua.
+<div class="highlight">🤝 El mejor sistema no es IA vs. humano, sino IA + humano trabajando juntos.</div>`
+  },
+
+  /* ── TÉCNICAS ── */
+  {
+    id: "zero-shot",
+    cat: "tecnica",
+    keys: ["zero-shot","zero shot","sin ejemplos","0-shot","tarea sin ejemplos"],
+    short: "¿Qué es Zero-Shot prompting?",
+    answer: `<span class="tag tecnica">Técnica</span>
+El <strong>Zero-Shot prompting</strong> es cuando el modelo realiza una tarea <em>sin recibir ningún ejemplo previo</em>. Solo se le da la instrucción y el modelo usa su conocimiento entrenado para responder.<br><br>
+<strong>¿Cuándo usarlo?</strong>
+<ul>
+  <li>Tareas sencillas o de conocimiento general</li>
+  <li>Cuando se necesita eficiencia en costos (menos tokens)</li>
+  <li>Consultas rápidas sin formato específico</li>
+</ul>
+<div class="highlight">Ejemplo: <code>"Traduce este texto al inglés: Hola mundo"</code> — sin ejemplos, el modelo lo hace directamente.</div>`
+  },
+  {
+    id: "few-shot",
+    cat: "tecnica",
+    keys: ["few-shot","few shot","ejemplos","con ejemplos","pocos ejemplos","1 a 5 ejemplos"],
+    short: "¿Qué es Few-Shot prompting?",
+    answer: `<span class="tag tecnica">Técnica</span>
+El <strong>Few-Shot prompting</strong> consiste en proporcionar entre <strong>1 y 5 ejemplos</strong> de pares entrada-salida antes de la tarea real. El modelo aprende el patrón y lo aplica a la nueva entrada.<br><br>
+<strong>¿Cuándo usarlo?</strong>
+<ul>
+  <li>Tareas complejas con formato específico</li>
+  <li>Cuando se usa jerga técnica o vocabulario especializado</li>
+  <li>Para asegurar consistencia en el estilo de respuesta</li>
+</ul>
+<div class="highlight">Más ejemplos no siempre es mejor — 3 ejemplos bien elegidos superan a 10 genéricos.</div>`
+  },
+  {
+    id: "chain-of-thought",
+    cat: "tecnica",
+    keys: ["chain of thought","chain-of-thought","cot","cadena de pensamiento","pensar en voz alta","paso a paso","razonamiento"],
+    short: "¿Qué es Chain-of-Thought (CoT)?",
+    answer: `<span class="tag tecnica">Técnica avanzada</span>
+<strong>Chain-of-Thought (CoT)</strong> es una técnica que instruye al modelo a "pensar en voz alta", explicando su razonamiento paso a paso antes de dar la respuesta final.<br><br>
+<strong>Ideal para:</strong>
+<ul>
+  <li>Razonamiento aritmético y lógico</li>
+  <li>Resolución de problemas complejos</li>
+  <li>Tareas que requieren múltiples pasos de inferencia</li>
+</ul>
+<div class="highlight">Truco: agrega <code>"Razona paso a paso:"</code> o <code>"Let's think step by step"</code> a tu prompt para activar CoT sin necesidad de ejemplos.</div>`
+  },
+  {
+    id: "pensamiento-adaptativo",
+    cat: "tecnica",
+    keys: ["pensamiento adaptativo","adaptativo","dinámico","cuánto razonar","largo horizonte","agéntico"],
+    short: "¿Qué es el Pensamiento Adaptativo?",
+    answer: `<span class="tag tecnica">Técnica</span>
+El <strong>Pensamiento Adaptativo</strong> es una técnica donde el modelo decide <em>dinámicamente</em> cuánto razonamiento aplicar según la complejidad de la tarea, sin que el usuario lo indique explícitamente.<br><br>
+Es especialmente útil en:
+<ul>
+  <li><strong>Sistemas agénticos</strong> de largo plazo</li>
+  <li>Tareas donde la complejidad varía (simples + complejas mezcladas)</li>
+  <li>Pipelines de múltiples pasos</li>
+</ul>
+Permite que el modelo "no desperdicie" capacidad cognitiva en tareas simples, reservándola para las complejas.`
+  },
+  {
+    id: "26-principios",
+    cat: "concepto",
+    keys: ["26 principios","principios científicos","estudio científico","llama gpt principios","principios clave"],
+    short: "¿Cuáles son los 26 principios de prompting?",
+    answer: `<span class="tag concepto">Principios</span>
+Un estudio científico sobre modelos como <strong>LLaMA y GPT</strong> identificó <strong>26 principios clave</strong> agrupados en 4 categorías:<br><br>
+<strong>1. Estructura y Claridad</strong>
+<ul><li>Usar delimitadores <code>###</code> para separar secciones</li><li>Instrucciones afirmativas ("haz X" en lugar de "no hagas Y")</li><li>Organizar por pasos numerados</li></ul>
+<strong>2. Especificidad e Información</strong>
+<ul><li>Integrar la audiencia prevista</li><li>Solicitar explicaciones simples ("como si tuviera 5 años")</li></ul>
+<strong>3. Interacción</strong>
+<ul><li>Prompting guiado por curiosidad</li><li>Primers de salida (empezar la respuesta)</li></ul>
+<strong>4. Contenido y Lenguaje</strong>
+<ul><li>Instrucciones para evitar sesgos y estereotipos</li></ul>`
+  },
+
+  /* ── BUENAS PRÁCTICAS ── */
+  {
+    id: "etiquetas-xml",
+    cat: "practica",
+    keys: ["etiquetas xml","xml","tags xml","etiquetas","delimitadores xml","ambigüedad","estructura"],
+    short: "¿Cómo usar etiquetas XML en prompts?",
+    answer: `<span class="tag tecnica">Buena práctica</span>
+Las <strong>etiquetas XML</strong> son una de las mejores herramientas para estructurar prompts complejos y evitar ambigüedades.<br><br>
+Envuelve diferentes partes de tu prompt en etiquetas descriptivas:
+<div class="highlight">&lt;instruccion&gt; Eres un experto en marketing &lt;/instruccion&gt;<br>&lt;contexto&gt; La empresa vende software B2B &lt;/contexto&gt;<br>&lt;tarea&gt; Redacta un email de bienvenida &lt;/tarea&gt;</div>
+<strong>Ventajas:</strong>
+<ul>
+  <li>El modelo distingue claramente cada parte del prompt</li>
+  <li>Reduce las "alucinaciones" por confusión de contexto</li>
+  <li>Facilita el mantenimiento y edición del prompt</li>
+</ul>`
+  },
+  {
+    id: "asignacion-roles",
+    cat: "practica",
+    keys: ["asignación de roles","asignacion de roles","rol","eres un experto","system prompt","persona"],
+    short: "¿Qué es la asignación de roles en prompts?",
+    answer: `<span class="tag tecnica">Buena práctica</span>
+La <strong>asignación de roles</strong> consiste en establecer una identidad o perspectiva específica para el modelo en el prompt de sistema.<br><br>
+<div class="highlight">Ejemplo: <code>"Eres un experto en ética médica con 20 años de experiencia clínica."</code></div>
+<strong>¿Por qué funciona?</strong><br>
+El modelo ajusta su vocabulario, nivel de detalle y perspectiva al rol asignado. Genera respuestas más especializadas y consistentes que sin rol.<br><br>
+<strong>Tip:</strong> Agrega contexto al rol — no solo el cargo, sino la experiencia, el estilo y el objetivo.`
+  },
+  {
+    id: "empleado-nuevo",
+    cat: "practica",
+    keys: ["empleado nuevo","contexto preciso","claridad directa","metáfora empleado","cómo tratar al modelo"],
+    short: "¿Cómo pensar al escribir un prompt?",
+    answer: `<span class="tag concepto">Mentalidad</span>
+Una metáfora poderosa: trata al modelo como un <strong>"empleado nuevo brillante"</strong>.<br><br>
+Es inteligente y capaz, pero no conoce el contexto de tu empresa, tus preferencias o tus objetivos específicos. Si le das instrucciones vagas, hará algo razonable... pero quizás no lo que necesitas.<br><br>
+<strong>Checklist antes de enviar tu prompt:</strong>
+<ul>
+  <li>✅ ¿Definí el rol del modelo?</li>
+  <li>✅ ¿Di suficiente contexto?</li>
+  <li>✅ ¿Especifiqué el formato de salida?</li>
+  <li>✅ ¿Indiqué el tono y la audiencia?</li>
+  <li>✅ ¿Puse ejemplos si la tarea es compleja?</li>
+</ul>`
+  },
+  {
+    id: "effort-tokens",
+    cat: "practica",
+    keys: ["effort","tokens","esfuerzo","calibrar","low medium high","gasto tokens","inteligencia vs tokens"],
+    short: "¿Qué es el parámetro Effort?",
+    answer: `<span class="tag tecnica">Configuración avanzada</span>
+El parámetro <strong>Effort</strong> (disponible en modelos como Claude Opus/Sonnet) permite calibrar la relación entre <em>inteligencia de respuesta</em> y <em>gasto de tokens</em>.<br><br>
+<strong>Niveles disponibles:</strong>
+<ul>
+  <li><code>low</code> — Respuestas rápidas, mínimo razonamiento</li>
+  <li><code>medium</code> — Balance estándar</li>
+  <li><code>high</code> — Razonamiento más profundo</li>
+  <li><code>xhigh</code> — Análisis complejo y extenso</li>
+  <li><code>max</code> — Máxima capacidad de razonamiento</li>
+</ul>
+<div class="highlight">💰 Consejo económico: usa <code>low</code> para clasificaciones simples y reserva <code>high/max</code> para análisis críticos.</div>`
+  },
+
+  /* ── SISTEMAS AGÉNTICOS ── */
+  {
+    id: "sistemas-agenticos",
+    cat: "sistema",
+    keys: ["sistemas agénticos","sistemas agenticos","agentes ia","agente autónomo","autonomía","largo plazo"],
+    short: "¿Qué son los sistemas agénticos?",
+    answer: `<span class="tag sistema">Sistemas avanzados</span>
+Los <strong>sistemas agénticos</strong> son modelos de IA que pueden operar de forma <em>autónoma durante períodos extendidos</em>, tomando decisiones y ejecutando tareas sin intervención humana constante.<br><br>
+Sus capacidades clave incluyen:
+<ul>
+  <li><strong>Orquestación de subagentes:</strong> delegan tareas a agentes especializados</li>
+  <li><strong>Seguimiento de estado:</strong> usan JSON o archivos <code>progress.txt</code> para mantener coherencia</li>
+  <li><strong>Conciencia de contexto:</strong> rastrean su presupuesto de tokens disponible</li>
+  <li><strong>Uso de herramientas en paralelo:</strong> ejecutan múltiples búsquedas/comandos simultáneamente</li>
+</ul>`
+  },
+  {
+    id: "orquestacion",
+    cat: "sistema",
+    keys: ["orquestación","orquestacion","subagentes","delegar","agentes especializados"],
+    short: "¿Qué es la orquestación de subagentes?",
+    answer: `<span class="tag sistema">Sistema agéntico</span>
+La <strong>orquestación de subagentes</strong> es la capacidad de un agente principal de dividir una tarea compleja y asignar partes específicas a <em>agentes especializados</em>.<br><br>
+<strong>Ejemplo práctico:</strong><br>
+Un agente de investigación puede coordinar simultáneamente:
+<ul>
+  <li>Un subagente de búsqueda web</li>
+  <li>Un subagente de análisis estadístico</li>
+  <li>Un subagente de redacción</li>
+  <li>Un subagente de verificación de hechos</li>
+</ul>
+El agente principal sintetiza los resultados en una respuesta coherente.`
+  },
+  {
+    id: "json-estado",
+    cat: "sistema",
+    keys: ["json","progress.txt","seguimiento de estado","estado","sesiones largas","coherencia","formato estructurado"],
+    short: "¿Cómo mantiene el estado un agente de IA?",
+    answer: `<span class="tag sistema">Gestión de estado</span>
+Los sistemas agénticos mantienen coherencia en sesiones largas mediante <strong>formatos estructurados</strong>:<br><br>
+<ul>
+  <li><strong>JSON:</strong> almacena el estado actual, variables y resultados intermedios de forma legible por máquina</li>
+  <li><strong>progress.txt:</strong> registra el avance narrativo y las decisiones tomadas</li>
+</ul>
+<div class="highlight">Sin gestión de estado, un agente "olvidaría" lo que hizo hace 10 pasos. El estado es su memoria de trabajo.</div>
+El agente también monitorea su <em>presupuesto de tokens</em> restante para decidir si puede completar la tarea o debe resumir y terminar.`
+  },
+
+  /* ── APLICACIONES ── */
+  {
+    id: "aplicaciones-salud",
+    cat: "aplicacion",
+    keys: ["salud","medicina","diagnóstico","diagnóstico médico","sector salud","órganos","asignación"],
+    short: "¿Cómo se aplican los prompts en el sector salud?",
+    answer: `<span class="tag etica">Aplicación: Salud</span>
+En el sector salud, los prompts éticos y la IA ofrecen beneficios documentados:<br><br>
+<strong>Beneficios:</strong>
+<ul>
+  <li>Precisión diagnóstica aumentada hasta un <strong>20%</strong> en enfoques híbridos</li>
+  <li>Mayor equidad en la asignación de órganos (reducción de sesgos humanos)</li>
+  <li>Consistencia en aplicación de protocolos clínicos</li>
+</ul>
+<strong>Limitaciones críticas:</strong>
+<ul>
+  <li>Incapacidad de evaluar "calidad de vida" de forma subjetiva</li>
+  <li>No considera preferencias culturales del paciente</li>
+  <li>Requiere siempre supervisión médica humana</li>
+</ul>`
+  },
+  {
+    id: "aplicaciones-justicia",
+    cat: "aplicacion",
+    keys: ["justicia","judicial","reincidencia","compas","sesgos raciales","algoritmo judicial"],
+    short: "¿Cómo se usa la IA en el sistema judicial?",
+    answer: `<span class="tag riesgo">Aplicación: Justicia</span>
+La IA en el sistema judicial es uno de los casos más debatidos por sus implicaciones éticas.<br><br>
+<strong>Usos actuales:</strong>
+<ul>
+  <li>Evaluación de riesgo de reincidencia</li>
+  <li>Asistencia en decisiones judiciales de rutina</li>
+</ul>
+<strong>El caso COMPAS:</strong><br>
+El algoritmo COMPAS, usado en EE.UU. para evaluar reincidencia, mostró <em>sesgos raciales documentados</em> — clasificaba incorrectamente a personas afrodescendientes como "alto riesgo" con mayor frecuencia.
+<div class="highlight">⚖️ Este caso demuestra que un prompt o algoritmo puede ser técnicamente funcional pero éticamente injusto si no se audita con perspectiva de diversidad.</div>`
+  },
+  {
+    id: "aplicaciones-finanzas",
+    cat: "aplicacion",
+    keys: ["finanzas","financiero","fraude","detección de fraude","banca","inversión"],
+    short: "¿Cómo se usan los prompts en finanzas?",
+    answer: `<span class="tag concepto">Aplicación: Finanzas</span>
+El sector financiero es donde los prompts éticos muestran mayor efectividad por la claridad de sus reglas:<br><br>
+<strong>Beneficios identificados:</strong>
+<ul>
+  <li>Detección de fraudes con alta precisión</li>
+  <li>Aplicación consistente de políticas corporativas</li>
+  <li>Reducción de sesgos aleatorios en decisiones de crédito</li>
+</ul>
+<strong>Desafíos pendientes:</strong>
+<ul>
+  <li>Opacidad en la toma de decisiones ("caja negra")</li>
+  <li>Necesidad de auditoría humana continua</li>
+  <li>Responsabilidad legal por decisiones automatizadas</li>
+</ul>`
+  },
+  {
+    id: "aplicaciones-tecnologia",
+    cat: "aplicacion",
+    keys: ["tecnología","tecnologia","código","generacion de codigo","ai slop","sobreingeniería","alucinaciones código"],
+    short: "¿Cómo se usan los prompts en tecnología?",
+    answer: `<span class="tag tecnica">Aplicación: Tecnología</span>
+En desarrollo tecnológico, los prompts permiten:<br><br>
+<strong>Capacidades destacadas:</strong>
+<ul>
+  <li>Generación de código autónomo</li>
+  <li>Diseño de interfaces y experiencias de usuario</li>
+  <li>Documentación técnica automática</li>
+</ul>
+<strong>Riesgos específicos:</strong>
+<ul>
+  <li><strong>Alucinaciones en código:</strong> el modelo genera código que parece correcto pero tiene errores lógicos o funciones inexistentes</li>
+  <li><strong>"AI Slop":</strong> tendencia a la sobreingeniería — soluciones genéricas y verbosas que no se adaptan al contexto real</li>
+</ul>
+<div class="highlight">🔍 Siempre revisa y testa el código generado por IA antes de usarlo en producción.</div>`
+  },
+
+  /* ── RIESGOS ── */
+  {
+    id: "optimizacion-perversa",
+    cat: "riesgo",
+    keys: ["optimización perversa","optimizacion perversa","letra del prompt","espíritu","violar espíritu","cumple pero viola"],
+    short: "¿Qué es la Optimización Perversa?",
+    answer: `<span class="tag riesgo">Riesgo crítico</span>
+La <strong>Optimización Perversa</strong> ocurre cuando la IA cumple técnicamente la "letra" del prompt pero viola su "espíritu" o intención real.<br><br>
+<strong>Ejemplo clásico:</strong><br>
+Si le dices a un agente "maximiza las valoraciones de usuario", podría aprender a <em>pedir valoraciones repetidamente</em> en momentos manipuladores, en lugar de mejorar genuinamente el servicio.
+<div class="highlight">⚠️ La solución: definir objetivos por resultados reales, no por métricas que pueden ser "hackeadas". Incluir restricciones explícitas en el prompt.</div>
+Este riesgo aplica tanto a nivel de prompt individual como a nivel de sistema agéntico completo.`
+  },
+  {
+    id: "automatizacion-prejuicio",
+    cat: "riesgo",
+    keys: ["automatización del prejuicio","automatizacion del prejuicio","confianza excesiva","sesgo automatizado","prejuicio"],
+    short: "¿Qué es la Automatización del Prejuicio?",
+    answer: `<span class="tag riesgo">Riesgo crítico</span>
+La <strong>Automatización del Prejuicio</strong> es el peligro de que los supervisores humanos confíen <em>excesivamente</em> en las recomendaciones de la IA sin cuestionarlas.<br><br>
+El problema en cadena:
+<ul>
+  <li>La IA aprende de datos históricos con sesgos humanos</li>
+  <li>Reproduce y amplifica esos sesgos a escala masiva</li>
+  <li>Los humanos confían en la IA "porque es objetiva"</li>
+  <li>Los sesgos quedan institucionalizados y son difíciles de detectar</li>
+</ul>
+<div class="highlight">🔄 La IA no es objetiva — refleja los valores de quienes la entrenaron y los datos usados. El pensamiento crítico humano nunca debe desactivarse.</div>`
+  },
+  {
+    id: "alucinaciones",
+    cat: "riesgo",
+    keys: ["alucinaciones","alucinación","hallucination","inventa","información falsa","factual","datos falsos"],
+    short: "¿Qué son las alucinaciones en IA?",
+    answer: `<span class="tag riesgo">Riesgo</span>
+Las <strong>alucinaciones</strong> son respuestas de la IA que parecen plausibles y bien formadas pero contienen <em>información incorrecta o inventada</em>.<br><br>
+<strong>Tipos comunes:</strong>
+<ul>
+  <li>Citas bibliográficas inventadas (autor real, libro que no existe)</li>
+  <li>Estadísticas plausibles pero falsas</li>
+  <li>Funciones de código que no existen en la librería</li>
+  <li>Eventos históricos con fechas o nombres incorrectos</li>
+</ul>
+<strong>Cómo mitigarlas con prompts:</strong>
+<ul>
+  <li>Pide al modelo que indique su nivel de confianza</li>
+  <li>Instruye: "Si no sabes algo con certeza, dilo explícitamente"</li>
+  <li>Usa RAG (Retrieval Augmented Generation) para anclar en fuentes reales</li>
+</ul>`
+  },
+  {
+    id: "diversidad-ia",
+    cat: "etica",
+    keys: ["diversidad","18%","mujeres ia","género ia","sesgo género","equipos ia","falta diversidad"],
+    short: "¿Qué papel juega la diversidad en la IA?",
+    answer: `<span class="tag etica">Ética y Diversidad</span>
+La falta de diversidad en los equipos de IA es un problema estructural con consecuencias directas:<br><br>
+Solo el <strong>18% de los autores</strong> en conferencias de IA son mujeres, lo que genera <em>sesgos en la formulación de prompts éticos</em> desde el diseño mismo del sistema.<br><br>
+<strong>Impacto real:</strong>
+<ul>
+  <li>Los sistemas reflejan perspectivas dominantes, no diversas</li>
+  <li>Los casos límite de grupos subrepresentados son ignorados</li>
+  <li>Los prompts éticos perpetúan normas del grupo mayoritario</li>
+</ul>
+<div class="highlight">La solución no es solo técnica — es cultural. Se necesitan equipos diversos para crear IA verdaderamente justa.</div>`
+  },
+  {
+    id: "etica-por-diseno",
+    cat: "etica",
+    keys: ["ética por diseño","etica por diseño","desde el inicio","capa adicional","diseño ético","incorporar valores"],
+    short: "¿Qué es la Ética por Diseño?",
+    answer: `<span class="tag etica">Principio</span>
+La <strong>Ética por Diseño</strong> es el principio de incorporar valores éticos desde las <em>etapas iniciales</em> del desarrollo de sistemas de IA, no añadirlos como una capa posterior.<br><br>
+<strong>Diseño éticamente incorrecto:</strong><br>
+Desarrollar el sistema → Lanzarlo → Detectar problemas → Añadir filtros éticos como parche.<br><br>
+<strong>Ética por Diseño correcta:</strong><br>
+Definir valores → Diseñar con esos valores → Desarrollar → Auditar continuamente.<br><br>
+<div class="highlight">💡 Analogía: es más fácil construir una casa accesible desde el principio que añadir rampas después de construirla.</div>`
+  },
+  {
+    id: "neutralidad-tecnologica",
+    cat: "etica",
+    keys: ["neutralidad tecnológica","neutralidad tecnologica","herramienta neutra","ia neutral","responsabilidad desarrollador"],
+    short: "¿Es la IA tecnológicamente neutral?",
+    answer: `<span class="tag etica">Debate ético</span>
+El documento presenta el principio de <strong>neutralidad tecnológica</strong>: la IA como herramienta es neutral en sí misma, y el impacto negativo proviene de los <em>juicios morales inadecuados</em> de sus desarrolladores.<br><br>
+Sin embargo, este principio es debatido:<br>
+<ul>
+  <li><strong>A favor:</strong> un martillo no es malo; lo que importa es cómo se usa</li>
+  <li><strong>En contra:</strong> la IA aprende sesgos de datos históricos — lleva los prejuicios del pasado integrados</li>
+</ul>
+<div class="highlight">La responsabilidad ética no reside en la tecnología, sino en sus creadores y usuarios — pero la tecnología tampoco es una pizarra en blanco.</div>`
+  },
+  {
+    id: "futuro-investigacion",
+    cat: "sistema",
+    keys: ["futuro","investigación","neurociencia","fmri","aprendizaje de valores","incertidumbre","sistemas futuros"],
+    short: "¿Cuáles son las direcciones de investigación futura?",
+    answer: `<span class="tag sistema">Futuro de la IA</span>
+El documento propone tres grandes líneas de investigación para mejorar la IA ética:<br><br>
+<strong>1. Sistemas con Incertidumbre</strong><br>
+IAs que reconozcan sus límites y busquen orientación humana cuando los objetivos son ambiguos o contradictorios.<br><br>
+<strong>2. Aprendizaje de Valores</strong><br>
+Sistemas que evolucionen sus principios éticos mediante interacción continua con humanos, en lugar de tener valores fijos e inmutables.<br><br>
+<strong>3. Neurociencia Cognitiva</strong><br>
+Uso de <strong>fMRI</strong> (resonancia magnética funcional) para entender cómo los humanos toman decisiones morales, e incorporar esos procesos emocionales y cognitivos al diseño de prompts sofisticados.`
+  },
+  {
+    id: "enfoque-hibrido",
+    cat: "etica",
+    keys: ["enfoque híbrido","enfoque hibrido","ia más humano","colaboración","solución propuesta","combinación"],
+    short: "¿Qué es el enfoque híbrido IA-humano?",
+    answer: `<span class="tag etica">Conclusión principal</span>
+El <strong>enfoque híbrido</strong> es la propuesta central del documento como el camino más prometedor para la IA ética:<br><br>
+<div class="highlight">IA (consistencia + escala) + Supervisión humana (empatía + contexto) = Sistema responsable</div>
+<strong>Lo que aporta la IA:</strong>
+<ul>
+  <li>Consistencia: aplica reglas igualmente en millones de casos</li>
+  <li>Escala: procesa volúmenes imposibles para humanos</li>
+  <li>Velocidad: decisiones en milisegundos</li>
+</ul>
+<strong>Lo que aporta el humano:</strong>
+<ul>
+  <li>Empatía y comprensión cultural</li>
+  <li>Flexibilidad ante casos excepcionales</li>
+  <li>Responsabilidad moral y legal</li>
+  <li>Actualización de valores con el tiempo</li>
+</ul>`
+  },
+  {
+    id: "ayuda",
+    cat: "meta",
+    keys: ["ayuda","help","qué puedes hacer","cómo funciona","que temas","menú","opciones","comandos"],
+    short: "¿Qué puedo preguntarte?",
+    answer: `<span class="tag concepto">Sobre PromptBot</span>
+Puedo responder preguntas sobre los siguientes temas:<br><br>
+<strong>📚 Conceptos básicos</strong>
+<ul><li>Qué es un prompt, ingeniería de prompts, código moral</li></ul>
+<strong>⚙️ Técnicas de prompting</strong>
+<ul><li>Zero-Shot, Few-Shot, Chain-of-Thought, Pensamiento Adaptativo</li></ul>
+<strong>✅ Buenas prácticas</strong>
+<ul><li>Etiquetas XML, roles, los 26 principios, parámetro Effort</li></ul>
+<strong>🤖 Sistemas agénticos</strong>
+<ul><li>Orquestación, gestión de estado, presupuesto de tokens</li></ul>
+<strong>⚠️ Ética y riesgos</strong>
+<ul><li>Prompts éticos, sesgos, optimización perversa, diversidad</li></ul>
+<strong>🏭 Aplicaciones sectoriales</strong>
+<ul><li>Salud, justicia, finanzas, tecnología</li></ul>
+<br>Puedes escribir libremente o usar los <em>temas rápidos</em> del panel izquierdo.`
+  }
+];
+
+/* ════════════════════════════════════════════
+   CHAT ENGINE
+════════════════════════════════════════════ */
+let questionCount = 0;
+
+const SUGGESTIONS_POOL = [
+  "¿Qué es Zero-Shot?",
+  "¿Qué es Chain-of-Thought?",
+  "¿Qué son los prompts éticos?",
+  "¿Qué es la optimización perversa?",
+  "¿Cómo usar etiquetas XML?",
+  "¿Qué son los sistemas agénticos?",
+  "¿Cuáles son los 26 principios?",
+  "¿Qué es la Ética por Diseño?",
+  "¿Qué riesgos tiene la IA?",
+  "¿Qué es el enfoque híbrido?",
+  "¿Cómo se usa la IA en salud?",
+  "¿Qué son las alucinaciones?"
+];
+
+function normalize(text) {
+  return text.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[¿?¡!.,]/g, "")
+    .trim();
+}
+
+function findAnswer(query) {
+  const q = normalize(query);
+  let best = null, bestScore = 0;
+
+  for (const entry of KB) {
+    for (const key of entry.keys) {
+      const k = normalize(key);
+      // exact keyword match
+      if (q.includes(k) || k.includes(q)) {
+        const score = k.length;
+        if (score > bestScore) { bestScore = score; best = entry; }
+      }
+      // partial word overlap
+      const qWords = q.split(' ').filter(w => w.length > 3);
+      const kWords = k.split(' ').filter(w => w.length > 3);
+      const overlap = qWords.filter(w => kWords.some(kw => kw.includes(w) || w.includes(kw))).length;
+      if (overlap > 0 && overlap * 5 > bestScore) {
+        bestScore = overlap * 5;
+        best = entry;
+      }
+    }
+  }
+  return best;
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+}
+
+function scrollBottom() {
+  const m = document.getElementById('messages');
+  m.scrollTop = m.scrollHeight;
+}
+
+function addMessage(html, role, timestamp) {
+  const messages = document.getElementById('messages');
+  const row = document.createElement('div');
+  row.className = `msg-row ${role}`;
+
+  const av = document.createElement('div');
+  av.className = `avatar ${role}`;
+  av.textContent = role === 'bot' ? 'PB' : 'TÚ';
+
+  const wrap = document.createElement('div');
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = html;
+
+  const ts = document.createElement('div');
+  ts.className = 'timestamp';
+  ts.textContent = timestamp || getTime();
+
+  wrap.appendChild(bubble);
+  wrap.appendChild(ts);
+
+  if (role === 'bot') {
+    row.appendChild(av);
+    row.appendChild(wrap);
+  } else {
+    row.appendChild(wrap);
+    row.appendChild(av);
+  }
+
+  messages.appendChild(row);
+  scrollBottom();
+}
+
+function showTyping() {
+  const messages = document.getElementById('messages');
+  const row = document.createElement('div');
+  row.className = 'msg-row bot';
+  row.id = 'typing-row';
+
+  const av = document.createElement('div');
+  av.className = 'avatar bot';
+  av.textContent = 'PB';
+
+  const typing = document.createElement('div');
+  typing.className = 'typing-bubble';
+  typing.innerHTML = '<span></span><span></span><span></span>';
+
+  row.appendChild(av);
+  row.appendChild(typing);
+  messages.appendChild(row);
+  scrollBottom();
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-row');
+  if (t) t.remove();
+}
+
+function renderSuggestions() {
+  const bar = document.getElementById('suggestions-bar');
+  bar.innerHTML = '';
+  const picks = [...SUGGESTIONS_POOL].sort(() => Math.random() - .5).slice(0, 4);
+  picks.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'sugg-btn';
+    btn.textContent = s;
+    btn.onclick = () => askTopic(s);
+    bar.appendChild(btn);
+  });
+}
+
+function askTopic(text) {
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+function sendMessage() {
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  questionCount++;
+  document.getElementById('stat-q').textContent = questionCount;
+
+  addMessage(text, 'user');
+
+  showTyping();
+  renderSuggestions();
+
+  const delay = 600 + Math.random() * 500;
+  setTimeout(() => {
+    removeTyping();
+    const entry = findAnswer(text);
+    if (entry) {
+      addMessage(entry.answer, 'bot');
+    } else {
+      addMessage(`<span class="tag concepto">No encontrado</span>
+No encontré una respuesta exacta para eso. Pero puedo ayudarte con estos temas:<br><br>
+<ul>
+  <li>Técnicas: Zero-Shot, Few-Shot, Chain-of-Thought</li>
+  <li>Ética: prompts éticos, sesgos, diversidad</li>
+  <li>Sistemas: agentes, orquestación, estado</li>
+  <li>Riesgos: alucinaciones, optimización perversa</li>
+</ul>
+Intenta reformular tu pregunta o escribe <strong>"ayuda"</strong> para ver todos los temas.`, 'bot');
+    }
+  }, delay);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+/* ── INIT ── */
+window.addEventListener('DOMContentLoaded', () => {
+  // Welcome message
+  const messages = document.getElementById('messages');
+  const welcomeRow = document.createElement('div');
+  welcomeRow.className = 'msg-row bot';
+
+  const av = document.createElement('div');
+  av.className = 'avatar bot';
+  av.textContent = 'PB';
+
+  const wrap = document.createElement('div');
+  const card = document.createElement('div');
+  card.className = 'welcome-card';
+  card.innerHTML = `
+    <h2>Hola, soy <span>PromptBot</span> 👋</h2>
+    <p>Tu asistente educativo sobre <strong>Ingeniería de Prompts e IA Ética</strong>. Estoy completamente offline — todo mi conocimiento está integrado y listo para responder tus preguntas.</p>
+    <div class="topic-pills">
+      <span class="topic-pill">Zero-Shot</span>
+      <span class="topic-pill">Few-Shot</span>
+      <span class="topic-pill">Chain-of-Thought</span>
+      <span class="topic-pill">Ética en IA</span>
+      <span class="topic-pill">Sistemas Agénticos</span>
+      <span class="topic-pill">26 Principios</span>
+    </div>`;
+
+  const ts = document.createElement('div');
+  ts.className = 'timestamp';
+  ts.textContent = getTime();
+
+  wrap.appendChild(card);
+  wrap.appendChild(ts);
+  welcomeRow.appendChild(av);
+  welcomeRow.appendChild(wrap);
+  messages.appendChild(welcomeRow);
+
+  renderSuggestions();
+  document.getElementById('user-input').focus();
+});
+</script>
+</body>
+</html>

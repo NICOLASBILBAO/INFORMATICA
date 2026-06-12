@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ DataBot Ahorcado — Power Query & Power Pivot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   VARIABLES Y RESET
+   ============================================================ */
+:root {
+  --bg:        #0A0E1A;
+  --bg2:       #111827;
+  --surface:   #1A2235;
+  --surface2:  #212D42;
+  --border:    #2A3A55;
+
+  --neon:      #00F5FF;
+  --neon2:     #7B2FFF;
+  --green:     #00E676;
+  --red:       #FF1744;
+  --amber:     #FFD600;
+  --pink:      #FF4081;
+  --orange:    #FF6D00;
+
+  --text:      #E8F0FF;
+  --muted:     #6B7FA3;
+
+  --font-display: 'Fredoka One', cursive;
+  --font-body:    'Nunito', sans-serif;
+
+  --ease-spring: cubic-bezier(0.34,1.56,0.64,1);
+  --ease-out:    cubic-bezier(0.25,0.46,0.45,0.94);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Animated grid background */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: grid-drift 20s linear infinite;
+  pointer-events: none; z-index: 0;
+}
+@keyframes grid-drift {
+  from { background-position: 0 0; }
+  to   { background-position: 40px 40px; }
+}
+
+/* Glowing orbs background */
+.bg-orb {
+  position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+  filter: blur(80px); opacity: 0.15;
+}
+.bg-orb--1 { width:500px;height:500px;background:var(--neon2);top:-100px;left:-100px; animation: orb1 12s ease-in-out infinite alternate;}
+.bg-orb--2 { width:400px;height:400px;background:var(--neon);bottom:-80px;right:-80px; animation: orb2 10s ease-in-out infinite alternate;}
+.bg-orb--3 { width:300px;height:300px;background:var(--amber);top:50%;left:50%;transform:translate(-50%,-50%); animation: orb3 15s ease-in-out infinite alternate;}
+@keyframes orb1 { to { transform: translate(60px, 80px) scale(1.2); } }
+@keyframes orb2 { to { transform: translate(-60px, -40px) scale(1.15); } }
+@keyframes orb3 { to { transform: translate(-30%,-60%) scale(0.8); } }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.wrapper {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 20px 16px 60px;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header {
+  width: 100%; max-width: 900px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+}
+
+.logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.logo__icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--neon2), var(--neon));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; box-shadow: 0 0 20px rgba(0,245,255,0.3);
+  animation: icon-pulse 3s ease-in-out infinite;
+}
+@keyframes icon-pulse {
+  0%,100% { box-shadow: 0 0 20px rgba(0,245,255,0.3); }
+  50%      { box-shadow: 0 0 35px rgba(0,245,255,0.6); }
+}
+.logo__text {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  background: linear-gradient(90deg, var(--neon), var(--neon2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-stats {
+  display: flex; gap: 10px; flex-wrap: wrap;
+}
+.stat-pill {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 14px;
+  font-size: 0.85rem; font-weight: 700;
+}
+.stat-pill__icon { font-size: 1rem; }
+.stat-pill--xp   { border-color: rgba(255,214,0,0.4); color: var(--amber); }
+.stat-pill--streak{ border-color: rgba(255,109,0,0.4); color: var(--orange); }
+.stat-pill--win  { border-color: rgba(0,230,118,0.4); color: var(--green); }
+
+/* ============================================================
+   GAME CONTAINER
+   ============================================================ */
+.game-box {
+  width: 100%; max-width: 900px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 28px 28px 36px;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,245,255,0.05);
+  position: relative; overflow: hidden;
+}
+.game-box::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--neon2), var(--neon), var(--green), var(--amber));
+  background-size: 200% 100%;
+  animation: rainbow-border 4s linear infinite;
+}
+@keyframes rainbow-border {
+  from { background-position: 0% 0%; }
+  to   { background-position: 200% 0%; }
+}
+
+/* Category badge & meta */
+.game-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 10px;
+}
+.category-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(123,47,255,0.15); border: 1px solid rgba(123,47,255,0.4);
+  color: #C084FC; border-radius: 999px; padding: 5px 14px;
+  font-size: 0.78rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.06em; font-family: var(--font-body);
+}
+.attempts-display {
+  display: flex; gap: 6px; align-items: center;
+}
+.heart {
+  font-size: 1.3rem;
+  transition: transform 0.3s var(--ease-spring), opacity 0.3s;
+}
+.heart.lost {
+  opacity: 0.2; filter: grayscale(1);
+  animation: heart-break 0.4s var(--ease-spring) both;
+}
+@keyframes heart-break {
+  0%   { transform: scale(1.4); }
+  50%  { transform: scale(0.8) rotate(-20deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* ============================================================
+   GAME BODY — two columns
+   ============================================================ */
+.game-body {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+/* ============================================================
+   DATABOT CHARACTER (SVG animated hangman)
+   ============================================================ */
+.bot-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+
+.bot-canvas {
+  width: 200px; height: 220px; position: relative;
+}
+
+/* Gallows */
+.gallows {
+  position: absolute; bottom: 0; left: 10px;
+}
+
+/* DataBot SVG */
+#botSvg {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  overflow: visible;
+}
+
+/* Bot parts — revealed progressively */
+.bot-part { opacity: 0; transition: opacity 0.4s; }
+.bot-part.show { opacity: 1; }
+
+/* Rope animation */
+.rope-swing { animation: rope-sway 2s ease-in-out infinite; transform-origin: 100px 10px; }
+@keyframes rope-sway { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(2deg); } }
+
+/* Bot idle float */
+.bot-body-group {
+  animation: bot-float 3s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes bot-float {
+  0%,100% { transform: translateY(0px); }
+  50%      { transform: translateY(-5px); }
+}
+
+/* Bot blinking eyes */
+.bot-eye {
+  animation: bot-blink 4s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes bot-blink {
+  0%,90%,100% { scaleY: 1; }
+  95% { transform: scaleY(0.1); }
+}
+
+/* Bot expressions */
+.bot-mouth { transition: d 0.5s; }
+
+/* Shake animation on wrong */
+.shake { animation: shake 0.5s var(--ease-spring); }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%   { transform: translateX(-8px) rotate(-3deg); }
+  40%   { transform: translateX(8px) rotate(3deg); }
+  60%   { transform: translateX(-5px) rotate(-2deg); }
+  80%   { transform: translateX(5px) rotate(2deg); }
+}
+
+/* Win dance */
+.win-dance { animation: dance 0.5s ease-in-out infinite alternate; }
+@keyframes dance {
+  from { transform: translateY(0) rotate(-5deg); }
+  to   { transform: translateY(-10px) rotate(5deg); }
+}
+
+/* ============================================================
+   MOOD MESSAGE
+   ============================================================ */
+.bot-message {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 10px 14px;
+  font-size: 0.82rem; font-weight: 700; text-align: center;
+  color: var(--text); position: relative; max-width: 200px;
+  transition: all 0.4s var(--ease-out);
+  min-height: 52px; display: flex; align-items: center; justify-content: center;
+}
+.bot-message::before {
+  content: '▲';
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  color: var(--surface2); font-size: 1rem;
+}
+
+/* ============================================================
+   RIGHT PANEL
+   ============================================================ */
+.game-right {
+  display: flex; flex-direction: column; gap: 22px;
+}
+
+/* Hint box */
+.hint-box {
+  background: rgba(0,245,255,0.05); border: 1px solid rgba(0,245,255,0.15);
+  border-radius: 14px; padding: 14px 18px;
+  font-size: 0.88rem; color: var(--muted); line-height: 1.6;
+}
+.hint-box strong { color: var(--neon); }
+
+/* Word display */
+.word-display {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  min-height: 64px; align-items: flex-end;
+}
+.letter-slot {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.letter-slot__char {
+  font-family: var(--font-display);
+  font-size: 1.9rem; color: var(--text);
+  width: 36px; text-align: center; line-height: 1;
+  min-height: 40px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s var(--ease-spring);
+}
+.letter-slot__char.revealed {
+  animation: letter-pop 0.4s var(--ease-spring) both;
+}
+@keyframes letter-pop {
+  0%   { transform: scale(0) translateY(-20px); opacity: 0; }
+  60%  { transform: scale(1.3) translateY(0); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.letter-slot__char.wrong-letter { color: var(--red); }
+.letter-slot__line {
+  width: 36px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--neon2), var(--neon));
+}
+/* Space between words */
+.word-space { width: 16px; }
+
+/* ============================================================
+   KEYBOARD
+   ============================================================ */
+.keyboard {
+  display: flex; flex-direction: column; gap: 6px; align-items: center;
+}
+.kb-row {
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+}
+.key-btn {
+  width: 38px; height: 42px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; font-family: var(--font-display); font-size: 1rem;
+  color: var(--text); cursor: pointer;
+  transition: all 0.15s var(--ease-spring);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.key-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(0,245,255,0.15), transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+.key-btn:hover:not(:disabled)::before { opacity: 1; }
+.key-btn:hover:not(:disabled) {
+  border-color: var(--neon); color: var(--neon);
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 8px 20px rgba(0,245,255,0.2);
+}
+.key-btn:active:not(:disabled) { transform: translateY(0) scale(0.95); }
+.key-btn.hit {
+  background: rgba(0,230,118,0.12); border-color: var(--green);
+  color: var(--green); cursor: not-allowed;
+  transform: none !important;
+}
+.key-btn.miss {
+  background: rgba(255,23,68,0.08); border-color: rgba(255,23,68,0.3);
+  color: rgba(255,23,68,0.4); cursor: not-allowed;
+  transform: none !important;
+}
+.key-btn:disabled { cursor: not-allowed; }
+
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+.progress-row {
+  display: flex; align-items: center; gap: 10px; margin-top: 4px;
+}
+.progress-track {
+  flex: 1; height: 8px; background: var(--surface2); border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon2), var(--neon), var(--green));
+  border-radius: 999px;
+  transition: width 0.5s var(--ease-out);
+}
+.progress-label {
+  font-size: 0.78rem; font-weight: 800; color: var(--muted); white-space: nowrap;
+}
+
+/* ============================================================
+   OVERLAY (Win / Lose)
+   ============================================================ */
+.overlay {
+  position: absolute; inset: 0; z-index: 10;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 28px;
+  backdrop-filter: blur(6px);
+  padding: 32px;
+  text-align: center;
+}
+.overlay.show { display: flex; animation: overlay-in 0.5s var(--ease-spring) both; }
+@keyframes overlay-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.overlay--win  { background: rgba(10,14,26,0.9); }
+.overlay--lose { background: rgba(10,14,26,0.9); }
+
+.overlay__emoji { font-size: 4rem; margin-bottom: 10px; animation: emoji-bounce 0.6s var(--ease-spring) both 0.2s; }
+@keyframes emoji-bounce { from { transform: scale(0) rotate(-30deg); } to { transform: scale(1) rotate(0); } }
+
+.overlay__title {
+  font-family: var(--font-display); font-size: 2.5rem; margin-bottom: 8px;
+  animation: slide-up 0.5s var(--ease-spring) both 0.3s; opacity: 0;
+}
+.overlay--win  .overlay__title { color: var(--green); }
+.overlay--lose .overlay__title { color: var(--red); }
+
+.overlay__word {
+  font-size: 1rem; color: var(--muted); margin-bottom: 6px;
+  animation: slide-up 0.5s var(--ease-spring) both 0.4s; opacity: 0;
+}
+.overlay__word span { color: var(--neon); font-weight: 800; font-family: var(--font-display); font-size: 1.3rem; }
+
+.overlay__xp {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,214,0,0.12); border: 1px solid rgba(255,214,0,0.3);
+  color: var(--amber); border-radius: 999px; padding: 6px 20px;
+  font-weight: 800; font-size: 1rem; margin: 12px 0 20px;
+  animation: slide-up 0.5s var(--ease-spring) both 0.5s; opacity: 0;
+}
+
+.overlay__hint-reveal {
+  font-size: 0.85rem; color: var(--muted); max-width: 380px; line-height: 1.6;
+  margin-bottom: 24px;
+  animation: slide-up 0.5s var(--ease-spring) both 0.55s; opacity: 0;
+}
+.overlay__hint-reveal strong { color: var(--text); }
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.btn-next {
+  font-family: var(--font-display); font-size: 1.1rem;
+  padding: 14px 40px; border-radius: 999px;
+  border: none; cursor: pointer;
+  transition: all 0.2s var(--ease-spring);
+  animation: slide-up 0.5s var(--ease-spring) both 0.65s; opacity: 0;
+}
+.btn-next--win  { background: linear-gradient(135deg, var(--green), #00BFA5); color: #000; }
+.btn-next--lose { background: linear-gradient(135deg, var(--neon2), #C084FC); color: #fff; }
+.btn-next:hover { transform: scale(1.08) translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+.confetti-piece {
+  position: fixed; width: 10px; height: 10px;
+  pointer-events: none; z-index: 100;
+  animation: confetti-fall linear forwards;
+  border-radius: 2px;
+}
+@keyframes confetti-fall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ============================================================
+   WRONG LETTERS TRAIL
+   ============================================================ */
+.wrong-letters {
+  display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px;
+  align-items: center;
+}
+.wrong-letter-chip {
+  background: rgba(255,23,68,0.1); border: 1px solid rgba(255,23,68,0.3);
+  color: var(--red); border-radius: 8px; padding: 2px 10px;
+  font-family: var(--font-display); font-size: 1rem;
+  animation: chip-in 0.3s var(--ease-spring) both;
+}
+@keyframes chip-in {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* ============================================================
+   HINT PILL
+   ============================================================ */
+.hint-pill-row { display: flex; align-items: center; gap: 8px; }
+.hint-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(255,214,0,0.08); border: 1px solid rgba(255,214,0,0.25);
+  color: var(--amber); border-radius: 999px; padding: 4px 12px;
+  font-size: 0.78rem; font-weight: 800; cursor: pointer;
+  transition: all 0.2s;
+}
+.hint-pill:hover { background: rgba(255,214,0,0.15); }
+.hint-pill.used { opacity: 0.4; cursor: not-allowed; }
+.hint-used-text { font-size: 0.8rem; color: var(--muted); }
+
+/* ============================================================
+   LEVEL UP TOAST
+   ============================================================ */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px 24px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  z-index: 9999; transition: transform 0.5s var(--ease-spring);
+  pointer-events: none; max-width: 340px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast__icon { font-size: 1.8rem; }
+.toast__title { font-family: var(--font-display); font-size: 1.1rem; color: var(--amber); }
+.toast__sub { font-size: 0.8rem; color: var(--muted); }
+
+/* ============================================================
+   SCOREBOARD / BOTTOM
+   ============================================================ */
+.scoreboard {
+  width: 100%; max-width: 900px; margin-top: 20px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+}
+.score-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 18px; padding: 18px 20px; text-align: center;
+}
+.score-card__val {
+  font-family: var(--font-display); font-size: 2rem;
+  background: linear-gradient(135deg, var(--neon), var(--neon2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; display: block;
+}
+.score-card__lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-top: 4px; }
+
+/* ============================================================
+   SCREEN (start / game)
+   ============================================================ */
+.screen { display: none; }
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+
+/* ============================================================
+   START SCREEN
+   ============================================================ */
+.start-screen {
+  text-align: center; max-width: 600px; margin: 0 auto;
+  padding: 20px;
+}
+.start-title {
+  font-family: var(--font-display); font-size: clamp(2.5rem, 8vw, 4rem);
+  background: linear-gradient(135deg, var(--neon), var(--neon2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 8px;
+  animation: title-glow 3s ease-in-out infinite alternate;
+}
+@keyframes title-glow {
+  from { filter: drop-shadow(0 0 8px rgba(0,245,255,0.3)); }
+  to   { filter: drop-shadow(0 0 20px rgba(123,47,255,0.6)); }
+}
+.start-sub { font-size: 1.05rem; color: var(--muted); margin-bottom: 32px; line-height: 1.6; }
+
+.start-bot { font-size: 6rem; margin-bottom: 20px; animation: float-bot 3s ease-in-out infinite; }
+@keyframes float-bot {
+  0%,100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-12px) rotate(3deg); }
+}
+
+.category-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  margin-bottom: 28px;
+}
+.cat-btn {
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: 16px; padding: 16px; cursor: pointer;
+  transition: all 0.2s var(--ease-spring); text-align: left;
+  font-family: var(--font-body);
+}
+.cat-btn:hover {
+  border-color: var(--neon); transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0,245,255,0.15);
+}
+.cat-btn.selected {
+  border-color: var(--neon2); background: rgba(123,47,255,0.1);
+  box-shadow: 0 0 0 3px rgba(123,47,255,0.2);
+}
+.cat-btn__icon { font-size: 1.8rem; margin-bottom: 6px; }
+.cat-btn__name { font-weight: 800; font-size: 0.95rem; color: var(--text); }
+.cat-btn__count { font-size: 0.75rem; color: var(--muted); }
+
+.btn-start {
+  font-family: var(--font-display); font-size: 1.3rem;
+  padding: 16px 52px; border-radius: 999px;
+  background: linear-gradient(135deg, var(--neon2), var(--neon));
+  color: #fff; border: none; cursor: pointer;
+  box-shadow: 0 0 40px rgba(0,245,255,0.3);
+  transition: all 0.2s var(--ease-spring);
+  animation: btn-pulse 2.5s ease-in-out infinite;
+}
+@keyframes btn-pulse {
+  0%,100% { box-shadow: 0 0 40px rgba(0,245,255,0.3); }
+  50%      { box-shadow: 0 0 60px rgba(0,245,255,0.6); }
+}
+.btn-start:hover { transform: scale(1.06) translateY(-3px); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 680px) {
+  .game-body { grid-template-columns: 1fr; }
+  .bot-stage { flex-direction: row; align-items: center; }
+  .bot-canvas { width: 120px; height: 130px; flex-shrink: 0; }
+  #botSvg { width: 120px; }
+  .bot-message { font-size: 0.75rem; max-width: 180px; min-height: 44px; }
+  .key-btn { width: 32px; height: 36px; font-size: 0.88rem; border-radius: 8px; }
+  .letter-slot__char { font-size: 1.4rem; width: 28px; }
+  .letter-slot__line { width: 28px; }
+  .scoreboard { grid-template-columns: 1fr 1fr; }
+  .category-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background orbs -->
+<div class="bg-orb bg-orb--1"></div>
+<div class="bg-orb bg-orb--2"></div>
+<div class="bg-orb bg-orb--3"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast__icon" id="toastIcon">🎉</div>
+  <div><div class="toast__title" id="toastTitle">¡Subiste de nivel!</div><div class="toast__sub" id="toastSub">Sigue así</div></div>
+</div>
+
+<div class="wrapper">
+
+  <!-- ============== START SCREEN ============== -->
+  <div class="screen active" id="startScreen" style="width:100%;flex-direction:column;align-items:center;">
+    <div class="start-screen">
+      <div class="start-bot">🤖</div>
+      <div class="start-title">DataBot<br>Ahorcado</div>
+      <p class="start-sub">¡Pon a prueba tu vocabulario de <strong style="color:var(--neon)">Power Query</strong> y <strong style="color:var(--neon2)">Power Pivot</strong>!<br>Adivina los términos clave antes de que el DataBot sufra las consecuencias.</p>
+
+      <div class="category-grid" id="categoryGrid">
+        <button class="cat-btn selected" data-cat="all" onclick="selectCategory(this)">
+          <div class="cat-btn__icon">⚡</div>
+          <div class="cat-btn__name">Todos los temas</div>
+          <div class="cat-btn__count">30 términos</div>
+        </button>
+        <button class="cat-btn" data-cat="etl" onclick="selectCategory(this)">
+          <div class="cat-btn__icon">🔄</div>
+          <div class="cat-btn__name">ETL & Power Query</div>
+          <div class="cat-btn__count">10 términos</div>
+        </button>
+        <button class="cat-btn" data-cat="funciones" onclick="selectCategory(this)">
+          <div class="cat-btn__icon">⚙️</div>
+          <div class="cat-btn__name">Funciones & Lenguaje M</div>
+          <div class="cat-btn__count">10 términos</div>
+        </button>
+        <button class="cat-btn" data-cat="pivot" onclick="selectCategory(this)">
+          <div class="cat-btn__icon">📊</div>
+          <div class="cat-btn__name">Power Pivot & DAX</div>
+          <div class="cat-btn__count">10 términos</div>
+        </button>
+      </div>
+
+      <button class="btn-start" onclick="startGame()">🚀 ¡Jugar ahora!</button>
+    </div>
+  </div>
+
+  <!-- ============== GAME SCREEN ============== -->
+  <div class="screen" id="gameScreen" style="width:100%;flex-direction:column;align-items:center;gap:16px;">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">
+        <div class="logo__icon">⚡</div>
+        <div class="logo__text">DataBot</div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill stat-pill--xp">
+          <span class="stat-pill__icon">⚡</span>
+          <span id="xpDisplay">0</span> XP
+        </div>
+        <div class="stat-pill stat-pill--streak">
+          <span class="stat-pill__icon">🔥</span>
+          <span id="streakDisplay">0</span>
+        </div>
+        <div class="stat-pill stat-pill--win">
+          <span class="stat-pill__icon">🏆</span>
+          <span id="winsDisplay">0</span>/<span id="totalDisplay">0</span>
+        </div>
+        <button onclick="goHome()" style="background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:6px 14px;font-size:0.78rem;font-weight:800;cursor:pointer;">← Inicio</button>
+      </div>
+    </div>
+
+    <!-- Main game box -->
+    <div class="game-box" id="gameBox">
+
+      <!-- Win/Lose overlays -->
+      <div class="overlay overlay--win" id="winOverlay">
+        <div class="overlay__emoji" id="winEmoji">🎉</div>
+        <div class="overlay__title">¡Lo lograste!</div>
+        <div class="overlay__word">La palabra era: <span id="winWord"></span></div>
+        <div class="overlay__xp" id="winXp">⚡ +0 XP</div>
+        <div class="overlay__hint-reveal" id="winHint"></div>
+        <button class="btn-next btn-next--win" onclick="nextWord()">Siguiente palabra →</button>
+      </div>
+
+      <div class="overlay overlay--lose" id="loseOverlay">
+        <div class="overlay__emoji">😵</div>
+        <div class="overlay__title">¡El DataBot cayó!</div>
+        <div class="overlay__word">La palabra era: <span id="loseWord"></span></div>
+        <div class="overlay__xp" style="background:rgba(255,23,68,0.1);border-color:rgba(255,23,68,0.3);color:var(--red);">😓 Sin XP esta vez</div>
+        <div class="overlay__hint-reveal" id="loseHint"></div>
+        <button class="btn-next btn-next--lose" onclick="nextWord()">💪 Intentar otra</button>
+      </div>
+
+      <!-- Game meta -->
+      <div class="game-meta">
+        <div class="category-badge" id="catBadge">⚡ Todos los temas</div>
+        <div class="attempts-display" id="heartsDisplay" aria-label="Intentos restantes"></div>
+      </div>
+
+      <!-- Game body -->
+      <div class="game-body">
+
+        <!-- LEFT: DataBot SVG -->
+        <div class="bot-stage">
+          <div class="bot-canvas">
+            <!-- Gallows structure (always visible) -->
+            <svg width="200" height="220" viewBox="0 0 200 220" style="position:absolute;bottom:0;left:0;">
+              <!-- Base -->
+              <rect x="10" y="208" width="120" height="8" rx="4" fill="#2A3A55"/>
+              <!-- Pole -->
+              <rect x="55" y="20" width="8" height="190" rx="4" fill="#2A3A55"/>
+              <!-- Top bar -->
+              <rect x="55" y="20" width="80" height="8" rx="4" fill="#2A3A55"/>
+              <!-- Support diagonal -->
+              <line x1="55" y1="60" x2="85" y2="30" stroke="#2A3A55" stroke-width="5" stroke-linecap="round"/>
+              <!-- Rope -->
+              <line x1="127" y1="28" x2="127" y2="52" stroke="#4A5A7A" stroke-width="3" stroke-linecap="round" class="bot-part" id="part-rope"/>
+            </svg>
+
+            <!-- DataBot SVG (the character) -->
+            <svg id="botSvg" width="60" height="160" viewBox="0 0 60 160" style="top:38px;">
+              <!-- Head -->
+              <g class="bot-part" id="part-head">
+                <rect x="10" y="0" width="40" height="38" rx="10" fill="#1E3A5F" stroke="#4361EE" stroke-width="2"/>
+                <!-- Antenna -->
+                <line x1="30" y1="0" x2="30" y2="-10" stroke="#4361EE" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="30" cy="-13" r="4" fill="var(--neon)" class="bot-eye"/>
+                <!-- Eyes -->
+                <rect x="15" y="10" width="10" height="8" rx="3" fill="var(--neon)" class="bot-eye"/>
+                <rect x="35" y="10" width="10" height="8" rx="3" fill="var(--neon)" class="bot-eye"/>
+                <!-- Mouth (happy by default) -->
+                <path id="botMouth" d="M18 26 Q30 34 42 26" stroke="var(--green)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </g>
+              <!-- Body -->
+              <g class="bot-body-group bot-part" id="part-body">
+                <rect x="12" y="42" width="36" height="42" rx="8" fill="#152C4A" stroke="#2A5A8A" stroke-width="1.5"/>
+                <!-- Chest light -->
+                <circle cx="30" cy="63" r="8" fill="rgba(0,245,255,0.1)" stroke="var(--neon)" stroke-width="1.5"/>
+                <circle cx="30" cy="63" r="4" fill="var(--neon)" opacity="0.7"/>
+                <!-- Bolts -->
+                <rect x="16" y="48" width="6" height="8" rx="2" fill="#4361EE" opacity="0.6"/>
+                <rect x="38" y="48" width="6" height="8" rx="2" fill="#4361EE" opacity="0.6"/>
+              </g>
+              <!-- Left arm -->
+              <g class="bot-part" id="part-larm">
+                <rect x="-2" y="44" width="12" height="28" rx="6" fill="#1E3A5F" stroke="#2A5A8A" stroke-width="1.5"/>
+                <circle cx="4" cy="74" r="6" fill="#152C4A" stroke="#2A5A8A" stroke-width="1.5"/>
+              </g>
+              <!-- Right arm -->
+              <g class="bot-part" id="part-rarm">
+                <rect x="50" y="44" width="12" height="28" rx="6" fill="#1E3A5F" stroke="#2A5A8A" stroke-width="1.5"/>
+                <circle cx="56" cy="74" r="6" fill="#152C4A" stroke="#2A5A8A" stroke-width="1.5"/>
+              </g>
+              <!-- Left leg -->
+              <g class="bot-part" id="part-lleg">
+                <rect x="14" y="86" width="12" height="32" rx="6" fill="#1E3A5F" stroke="#2A5A8A" stroke-width="1.5"/>
+                <rect x="10" y="114" width="18" height="10" rx="5" fill="#152C4A" stroke="#2A5A8A" stroke-width="1.5"/>
+              </g>
+              <!-- Right leg -->
+              <g class="bot-part" id="part-rleg">
+                <rect x="34" y="86" width="12" height="32" rx="6" fill="#1E3A5F" stroke="#2A5A8A" stroke-width="1.5"/>
+                <rect x="32" y="114" width="18" height="10" rx="5" fill="#152C4A" stroke="#2A5A8A" stroke-width="1.5"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Mood message -->
+          <div class="bot-message" id="botMessage">¡Puedo hacerlo! 💪</div>
+        </div>
+
+        <!-- RIGHT: Game elements -->
+        <div class="game-right">
+
+          <!-- Hint -->
+          <div>
+            <div class="hint-pill-row">
+              <div class="hint-box" id="hintBox" style="flex:1;">
+                <strong>💡 Categoría:</strong> <span id="hintCategory">—</span>
+              </div>
+              <div class="hint-pill" id="hintPill" onclick="useHint()" title="Usar pista (-10 XP)">💡 Pista</div>
+            </div>
+            <div class="hint-used-text" id="hintUsedText" style="margin-top:6px;display:none;"></div>
+          </div>
+
+          <!-- Word display -->
+          <div class="word-display" id="wordDisplay" aria-label="Palabra a adivinar"></div>
+
+          <!-- Wrong letters -->
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Letras incorrectas:</div>
+            <div class="wrong-letters" id="wrongLetters"></div>
+          </div>
+
+          <!-- Progress -->
+          <div class="progress-row">
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+            <div class="progress-label" id="progressLabel">0 / 30</div>
+          </div>
+
+          <!-- Keyboard -->
+          <div class="keyboard" id="keyboard" aria-label="Teclado para adivinar letras"></div>
+        </div>
+
+      </div><!-- end game-body -->
+    </div><!-- end game-box -->
+
+    <!-- Score cards -->
+    <div class="scoreboard">
+      <div class="score-card">
+        <span class="score-card__val" id="scoreXp">0</span>
+        <div class="score-card__lbl">⚡ XP Total</div>
+      </div>
+      <div class="score-card">
+        <span class="score-card__val" id="scoreStreak">0</span>
+        <div class="score-card__lbl">🔥 Racha máxima</div>
+      </div>
+      <div class="score-card">
+        <span class="score-card__val" id="scoreAcc">0%</span>
+        <div class="score-card__lbl">🎯 Precisión</div>
+      </div>
+    </div>
+
+  </div><!-- end game screen -->
+
+</div><!-- end wrapper -->
+
+<script>
+/* ============================================================
+   WORD BANK — 30 términos del contenido del curso
+   ============================================================ */
+const WORDS = [
+  // ETL & Power Query
+  { word:"EXTRACCION",   cat:"etl",      catLabel:"ETL & Power Query",
+    hint:"Primera E de ETL: tomar datos de sus fuentes originales sin modificarlos.",
+    fullDef:"La Extracción es el primer paso del proceso ETL. Power Query se conecta a más de 70 tipos de fuentes y obtiene los datos para traerlos al editor." },
+  { word:"TRANSFORMACION",cat:"etl",     catLabel:"ETL & Power Query",
+    hint:"Segunda T de ETL: limpiar, filtrar y reestructurar los datos.",
+    fullDef:"La Transformación es el paso donde Power Query limpia, filtra, combina y da forma a los datos para que sean útiles en el análisis." },
+  { word:"CARGA",        cat:"etl",      catLabel:"ETL & Power Query",
+    hint:"Última C de ETL: enviar los datos transformados a su destino final.",
+    fullDef:"La Carga (Load) es el último paso del ETL: enviar los datos ya limpios y transformados a una tabla de Excel o al modelo de Power Pivot." },
+  { word:"CONSULTA",     cat:"etl",      catLabel:"ETL & Power Query",
+    hint:"En Power Query, cada conexión a una fuente de datos se guarda como una ___.",
+    fullDef:"Una Consulta (Query) es el objeto que Power Query crea para conectarse a una fuente de datos y aplicarle transformaciones. Todas las consultas se gestionan en el panel izquierdo del editor." },
+  { word:"AUTOMATIZACION",cat:"etl",     catLabel:"ETL & Power Query",
+    hint:"Gracias a los 'Pasos Aplicados', Power Query puede repetir transformaciones sin intervención manual.",
+    fullDef:"La Automatización es una de las grandes fortalezas de Power Query: al registrar cada transformación como un paso, solo debes hacer clic en 'Actualizar' para que todo se repita automáticamente." },
+  { word:"IMPORTAR",     cat:"etl",      catLabel:"ETL & Power Query",
+    hint:"Acción de traer datos de una fuente externa hacia Excel o Power Query.",
+    fullDef:"Importar datos es el punto de entrada del proceso ETL. Desde la pestaña 'Datos' → 'Obtener datos', puedes conectarte a archivos, bases de datos y servicios en la nube." },
+  { word:"INTERFAZ",     cat:"etl",      catLabel:"ETL & Power Query",
+    hint:"La pantalla del Editor de Power Query con cinta de opciones, paneles y vista previa.",
+    fullDef:"La Interfaz del Editor de Power Query tiene 5 componentes clave: Cinta de opciones, Panel de Consultas, Vista previa de datos, Panel de Pasos Aplicados y Barra de Fórmulas." },
+  { word:"ACTUALIZAR",   cat:"etl",      catLabel:"ETL & Power Query",
+    hint:"Acción de volver a ejecutar todos los pasos aplicados con los datos nuevos.",
+    fullDef:"Actualizar (Refresh) la consulta hace que Power Query repita todo el proceso ETL desde cero, aplicando las transformaciones guardadas a los datos más recientes de la fuente." },
+  { word:"FUENTE",       cat:"etl",      catLabel:"ETL & Power Query",
+    hint:"Origen de los datos: puede ser un archivo, base de datos o servicio en la nube.",
+    fullDef:"La Fuente de datos es el origen desde donde Power Query extrae la información. Puede ser Excel, CSV, SQL Server, Azure, APIs REST, SharePoint y muchos más." },
+  { word:"EDITOR",       cat:"etl",      catLabel:"ETL & Power Query",
+    hint:"Ventana especial de Power Query donde se aplican todas las transformaciones.",
+    fullDef:"El Editor de Power Query es una ventana separada de Excel donde se visualizan, configuran y aplican todas las transformaciones de datos. Es el corazón del trabajo con Power Query." },
+
+  // Funciones & Lenguaje M
+  { word:"FILTRAR",      cat:"funciones",catLabel:"Funciones & Lenguaje M",
+    hint:"Transformación para mostrar solo filas que cumplen cierta condición.",
+    fullDef:"Filtrar filas es una transformación básica que permite incluir en la consulta únicamente los datos que cumplan criterios específicos, como fechas mayores a X o categorías iguales a Y." },
+  { word:"COMBINAR",     cat:"funciones",catLabel:"Funciones & Lenguaje M",
+    hint:"Unir dos tablas mediante columnas comunes, similar a un JOIN en SQL.",
+    fullDef:"Combinar consultas (Merge Queries) une dos tablas usando columnas comunes como clave. Es equivalente a un JOIN en SQL y genera una nueva tabla con los datos de ambas fuentes." },
+  { word:"ANEXAR",       cat:"funciones",catLabel:"Funciones & Lenguaje M",
+    hint:"Agregar filas de una tabla al final de otra que tiene la misma estructura.",
+    fullDef:"Anexar consultas (Append Queries) apila las filas de una tabla al final de otra con idénticas columnas. Ideal para consolidar datos de múltiples períodos o regiones." },
+  { word:"COLUMNA",      cat:"funciones",catLabel:"Funciones & Lenguaje M",
+    hint:"Elemento vertical de una tabla. Power Query permite agregarlas, eliminarlas y transformarlas.",
+    fullDef:"En Power Query puedes Eliminar columnas innecesarias, Cambiar su tipo de datos, Dividir una columna en varias, o Agregar columnas calculadas con fórmulas en lenguaje M." },
+  { word:"DELIMITADOR",  cat:"funciones",catLabel:"Funciones & Lenguaje M",
+    hint:"Carácter como coma o espacio usado para dividir una columna en varias.",
+    fullDef:"Un Delimitador es el carácter separador que Power Query usa para dividir columnas. Por ejemplo, para separar 'Nombre, Apellido' en dos columnas usando la coma como delimitador." },
+  { word:"PERSONALIZADA",cat:"funciones",catLabel:"Funciones & Lenguaje M",
+    hint:"Tipo de columna o condición que el usuario define con código M.",
+    fullDef:"Las columnas personalizadas permiten crear fórmulas a medida en lenguaje M. Se accede desde 'Agregar columna → Columna personalizada' y soporta lógica condicional y funciones avanzadas." },
+  { word:"CONDICIONAL",  cat:"funciones",catLabel:"Funciones & Lenguaje M",
+    hint:"Tipo especial de columna que aplica reglas 'si...entonces...si no' (if...then...else).",
+    fullDef:"Una columna condicional en lenguaje M usa la estructura if...then...else. Ejemplo: if [Ventas] > 1000 then \"Alto\" else \"Normal\". Se crea en 'Agregar columna → Columna condicional'." },
+  { word:"REDONDEAR",    cat:"funciones",catLabel:"Funciones & Lenguaje M",
+    hint:"Función Number.___ en lenguaje M para eliminar decimales innecesarios.",
+    fullDef:"Number.Round() es una función del lenguaje M que redondea un número al número de decimales especificado. Ejemplo: Number.Round(3.14159, 2) devuelve 3.14." },
+  { word:"MINUSCULAS",   cat:"funciones",catLabel:"Funciones & Lenguaje M",
+    hint:"Text.Lower() convierte texto a este formato.",
+    fullDef:"Text.Lower() es una función del lenguaje M que convierte todo el texto de una columna a minúsculas. Su opuesto es Text.Upper() para mayúsculas y Text.Proper() para formato título." },
+  { word:"MAYUSCULAS",   cat:"funciones",catLabel:"Funciones & Lenguaje M",
+    hint:"Text.Upper() convierte texto a este formato. ¡TODO EN GRANDE!",
+    fullDef:"Text.Upper() convierte todo el texto a mayúsculas en el lenguaje M de Power Query. Junto con Text.Lower() y Text.Proper(), forma el trío de funciones básicas de manipulación de texto." },
+
+  // Power Pivot & DAX
+  { word:"MODELO",       cat:"pivot",    catLabel:"Power Pivot & DAX",
+    hint:"Estructura de datos con tablas relacionadas en Power Pivot.",
+    fullDef:"El Modelo de datos de Power Pivot es una representación estructurada de las tablas y sus relaciones. Permite analizar datos de múltiples fuentes de forma coherente mediante DAX." },
+  { word:"RELACION",     cat:"pivot",    catLabel:"Power Pivot & DAX",
+    hint:"Vínculo entre dos tablas basado en una columna clave en Power Pivot.",
+    fullDef:"Las Relaciones en Power Pivot conectan tablas mediante columnas clave (como IDs) sin necesidad de usar BUSCARV. Permiten cruzar datos de tablas distintas en tablas dinámicas." },
+  { word:"MEDIDA",       cat:"pivot",    catLabel:"Power Pivot & DAX",
+    hint:"Cálculo DAX que se actualiza dinámicamente según el contexto del reporte.",
+    fullDef:"Una Medida es una fórmula DAX que calcula un valor dinámico en función del contexto del filtro. Ejemplos: suma total de ventas, promedio por región, o tasa de crecimiento mensual." },
+  { word:"DINAMICA",     cat:"pivot",    catLabel:"Power Pivot & DAX",
+    hint:"Tipo de tabla de Excel para resumir datos. Power Pivot la potencia enormemente.",
+    fullDef:"La Tabla Dinámica de Excel se potencia enormemente con Power Pivot: puede conectarse al modelo de datos, usar medidas DAX y analizar millones de filas sin limitaciones de Excel tradicional." },
+  { word:"EXPRESION",    cat:"pivot",    catLabel:"Power Pivot & DAX",
+    hint:"DAX es un lenguaje de ___ de análisis de datos.",
+    fullDef:"DAX (Data Analysis Expressions) es el lenguaje de expresiones de Power Pivot. Permite crear fórmulas para medidas, columnas calculadas y KPIs en el modelo de datos." },
+  { word:"CALCULADO",    cat:"pivot",    catLabel:"Power Pivot & DAX",
+    hint:"Campo o columna en Power Pivot cuyo valor se obtiene mediante una fórmula DAX.",
+    fullDef:"Un Campo Calculado en Power Pivot es una columna o medida cuyo valor se define mediante una fórmula DAX. Siempre comienza con el signo = (igual) y puede referenciar otras columnas o tablas." },
+  { word:"MEMORIA",      cat:"pivot",    catLabel:"Power Pivot & DAX",
+    hint:"El motor xVelocity de Power Pivot almacena datos comprimidos aquí para mayor velocidad.",
+    fullDef:"El motor xVelocity de Power Pivot almacena los datos comprimidos en la Memoria RAM del equipo, permitiendo consultar millones de filas con tiempos de respuesta casi instantáneos." },
+  { word:"COMPLEMENTO",  cat:"pivot",    catLabel:"Power Pivot & DAX",
+    hint:"Power Pivot es un ___ de Excel, disponible en versiones Professional Plus.",
+    fullDef:"Power Pivot es un Complemento de Excel (Add-in) disponible únicamente en Office Professional Plus y Office 365 Professional Plus. No viene activado por defecto en todas las versiones." },
+  { word:"CONTEXTO",     cat:"pivot",    catLabel:"Power Pivot & DAX",
+    hint:"En DAX, el ___ de filtro determina qué datos ve cada medida en un momento dado.",
+    fullDef:"El Contexto de filtro en DAX es el conjunto de filtros activos que determinan qué filas de datos se incluyen en el cálculo de una medida. Cambia dinámicamente con cada filtro aplicado en la tabla dinámica." },
+  { word:"VISUALIZACION",cat:"pivot",    catLabel:"Power Pivot & DAX",
+    hint:"Gráficos e informes en Power BI que muestran el resultado del análisis de datos.",
+    fullDef:"La Visualización es el paso final del flujo de análisis: una vez que los datos están preparados con Power Query y modelados con Power Pivot, Power BI crea dashboards e informes interactivos." },
+];
+
+/* ============================================================
+   GAME STATE
+   ============================================================ */
+const MAX_WRONG = 6;
+const BOT_PARTS = ['part-rope','part-head','part-body','part-larm','part-rarm','part-lleg','part-rleg'];
+// We show parts progressively: rope then head then body etc. (wrong guesses = 6 => show 1..6 of body parts)
+const WRONG_PARTS = ['part-head','part-body','part-larm','part-rarm','part-lleg','part-rleg'];
+
+const MESSAGES = {
+  start:   ["¡Puedo hacerlo! 💪","¡A descifrar! 🧠","¡Tú puedes! 🚀","¡Vamos a ganar! ⚡"],
+  good:    ["¡Sí! ¡Eso es! 🎉","¡Correctísimo! ✨","¡Lo sabía! 🔥","¡Genial! 🤩","¡Boom! 💥"],
+  bad:     ["¡Ay! 😬","¡Cuidado! 😰","¡Eso no era! 😅","¡Piensa bien! 🤔","¡Ups! 😓"],
+  danger:  ["¡Ayyyy! 😱","¡Última oportunidad! 😨","¡Piénsalo bien! 🆘","¡No más! 😰"],
+  win:     ["¡LO LOGRÉ! 🏆","¡SABÍA QUE SÍ! 🎊","¡CAMPEÓN! 🥇","¡ÉPICO! ⚡"],
+  lose:    ["Oops... 😵","¡La próxima! 😞","Sigue intentando 💙","¡Casi! 😓"],
+};
+
+let gameState = {
+  xp: 0, wins: 0, losses: 0, streak: 0, maxStreak: 0,
+  wordsPlayed: [], currentWord: null, wrongGuesses: [],
+  hintUsed: false, selectedCategory: 'all',
+};
+
+// localStorage
+const SKEY = 'databot_hangman_v1';
+function saveGS() { try { localStorage.setItem(SKEY, JSON.stringify(gameState)); } catch(e){} }
+function loadGS() {
+  try {
+    const s = localStorage.getItem(SKEY);
+    if (s) { const p = JSON.parse(s); gameState = {...gameState, ...p, currentWord: null, wrongGuesses: [], hintUsed: false}; }
+  } catch(e) {}
+}
+
+/* ============================================================
+   CATEGORY SELECTION
+   ============================================================ */
+let selectedCategory = 'all';
+function selectCategory(btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedCategory = btn.dataset.cat;
+}
+
+/* ============================================================
+   SCREEN MANAGEMENT
+   ============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  showScreen('startScreen');
+}
+
+/* ============================================================
+   START GAME
+   ============================================================ */
+function startGame() {
+  loadGS();
+  gameState.selectedCategory = selectedCategory;
+  gameState.wordsPlayed = [];
+  showScreen('gameScreen');
+  nextWord();
+  updateScoreUI();
+}
+
+/* ============================================================
+   PICK NEXT WORD
+   ============================================================ */
+function nextWord() {
+  // Hide overlays
+  document.getElementById('winOverlay').classList.remove('show');
+  document.getElementById('loseOverlay').classList.remove('show');
+
+  // Reset bot appearance
+  resetBot();
+
+  // Pick a word
+  const pool = WORDS.filter(w =>
+    (gameState.selectedCategory === 'all' || w.cat === gameState.selectedCategory) &&
+    !gameState.wordsPlayed.includes(w.word)
+  );
+
+  if (pool.length === 0) {
+    // All words played — reset and restart
+    gameState.wordsPlayed = [];
+    return nextWord();
+  }
+
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  gameState.currentWord = pick;
+  gameState.wrongGuesses = [];
+  gameState.hintUsed = false;
+  gameState.wordsPlayed.push(pick.word);
+
+  // Update hint pill
+  document.getElementById('hintPill').classList.remove('used');
+  document.getElementById('hintUsedText').style.display = 'none';
+
+  // Category badge
+  document.getElementById('catBadge').textContent = `${pick.cat === 'etl' ? '🔄' : pick.cat === 'funciones' ? '⚙️' : '📊'} ${pick.catLabel}`;
+
+  // Category hint
+  document.getElementById('hintBox').innerHTML = `<strong>📂 Categoría:</strong> ${pick.catLabel}`;
+
+  renderHearts();
+  renderWordDisplay();
+  renderKeyboard();
+  updateBotMessage(MESSAGES.start);
+  updateProgress();
+}
+
+/* ============================================================
+   RENDER HEARTS
+   ============================================================ */
+function renderHearts() {
+  const c = document.getElementById('heartsDisplay');
+  c.innerHTML = '';
+  for (let i = 0; i < MAX_WRONG; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = '❤️';
+    if (i < gameState.wrongGuesses.length) h.classList.add('lost');
+    c.appendChild(h);
+  }
+}
+
+/* ============================================================
+   RENDER WORD DISPLAY (handles multi-word with spaces)
+   ============================================================ */
+function renderWordDisplay() {
+  const w = gameState.currentWord.word;
+  const container = document.getElementById('wordDisplay');
+  container.innerHTML = '';
+  container.setAttribute('aria-label', `Palabra: ${w.split('').map(c => gameState.wrongGuesses.includes(c) || c === ' ' ? c : 'sin revelar').join(' ')}`);
+
+  for (let i = 0; i < w.length; i++) {
+    const ch = w[i];
+    if (ch === ' ') {
+      const sp = document.createElement('div');
+      sp.className = 'word-space';
+      container.appendChild(sp);
+      continue;
+    }
+    const slot = document.createElement('div');
+    slot.className = 'letter-slot';
+    const charDiv = document.createElement('div');
+    charDiv.className = 'letter-slot__char';
+    charDiv.id = `slot-${i}`;
+
+    if (gameState.wrongGuesses.includes(ch)) {
+      charDiv.textContent = ch;
+      charDiv.classList.add('revealed');
+    } else {
+      charDiv.textContent = '';
+    }
+
+    const line = document.createElement('div');
+    line.className = 'letter-slot__line';
+    slot.appendChild(charDiv);
+    slot.appendChild(line);
+    container.appendChild(slot);
+  }
+}
+
+function revealLetter(letter) {
+  const w = gameState.currentWord.word;
+  for (let i = 0; i < w.length; i++) {
+    if (w[i] === letter) {
+      const el = document.getElementById(`slot-${i}`);
+      if (el) {
+        el.textContent = letter;
+        el.classList.add('revealed');
+      }
+    }
+  }
+}
+
+/* ============================================================
+   RENDER KEYBOARD
+   ============================================================ */
+const KB_ROWS = [
+  'QWERTYUIOP',
+  'ASDFGHJKL',
+  'ZXCVBNM'
+];
+
+function renderKeyboard() {
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+  KB_ROWS.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'kb-row';
+    [...row].forEach(letter => {
+      const btn = document.createElement('button');
+      btn.className = 'key-btn';
+      btn.textContent = letter;
+      btn.id = `key-${letter}`;
+      btn.setAttribute('aria-label', `Letra ${letter}`);
+      btn.onclick = () => guess(letter);
+      rowEl.appendChild(btn);
+    });
+    kb.appendChild(rowEl);
+  });
+}
+
+/* ============================================================
+   GUESS LOGIC
+   ============================================================ */
+function guess(letter) {
+  if (gameState.wrongGuesses.includes(letter)) return;
+  const word = gameState.currentWord.word;
+  const btn = document.getElementById(`key-${letter}`);
+  if (btn) btn.disabled = true;
+
+  if (word.includes(letter)) {
+    // Correct!
+    gameState.wrongGuesses.push(letter);
+    btn && btn.classList.add('hit');
+    revealLetter(letter);
+    updateBotMessage(MESSAGES.good);
+    flashBotHappy();
+
+    // Check win
+    const allRevealed = [...word].filter(c => c !== ' ').every(c => gameState.wrongGuesses.includes(c));
+    if (allRevealed) { handleWin(); return; }
+  } else {
+    // Wrong!
+    const wrongCount = gameState.wrongGuesses.filter(g => !word.includes(g)).length;
+    gameState.wrongGuesses.push(letter);
+    btn && btn.classList.add('miss');
+
+    // Show wrong letter chip
+    addWrongChip(letter);
+
+    // Reveal bot part
+    if (wrongCount < WRONG_PARTS.length) {
+      const part = document.getElementById(WRONG_PARTS[wrongCount]);
+      if (part) { part.classList.add('show'); }
+      // Also always show rope
+      document.getElementById('part-rope').classList.add('show');
+    }
+
+    // Update hearts
+    updateHeart(wrongCount);
+
+    const totalWrong = wrongCount + 1;
+    if (totalWrong >= MAX_WRONG - 1) updateBotMessage(MESSAGES.danger);
+    else updateBotMessage(MESSAGES.bad);
+
+    shakeBotOnWrong();
+
+    // Update mouth to sad
+    if (totalWrong >= 3) setBotMouth('sad');
+
+    if (totalWrong >= MAX_WRONG) { handleLose(); return; }
+  }
+}
+
+function updateHeart(wrongIdx) {
+  const hearts = document.querySelectorAll('.heart');
+  if (hearts[wrongIdx]) hearts[wrongIdx].classList.add('lost');
+}
+
+function addWrongChip(letter) {
+  const c = document.getElementById('wrongLetters');
+  const chip = document.createElement('span');
+  chip.className = 'wrong-letter-chip';
+  chip.textContent = letter;
+  c.appendChild(chip);
+}
+
+/* ============================================================
+   BOT ANIMATIONS & EXPRESSIONS
+   ============================================================ */
+function resetBot() {
+  // Hide all body parts
+  BOT_PARTS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('show');
+  });
+  document.getElementById('wrongLetters').innerHTML = '';
+  setBotMouth('happy');
+  const svg = document.getElementById('botSvg');
+  if (svg) { svg.classList.remove('win-dance', 'shake'); }
+}
+
+function setBotMouth(mood) {
+  const mouth = document.getElementById('botMouth');
+  if (!mouth) return;
+  if (mood === 'happy') {
+    mouth.setAttribute('d', 'M18 26 Q30 34 42 26');
+    mouth.setAttribute('stroke', 'var(--green)');
+  } else if (mood === 'sad') {
+    mouth.setAttribute('d', 'M18 32 Q30 24 42 32');
+    mouth.setAttribute('stroke', 'var(--red)');
+  } else if (mood === 'neutral') {
+    mouth.setAttribute('d', 'M18 29 L42 29');
+    mouth.setAttribute('stroke', 'var(--amber)');
+  }
+}
+
+function updateBotMessage(pool) {
+  const el = document.getElementById('botMessage');
+  el.textContent = pool[Math.floor(Math.random() * pool.length)];
+  el.style.animation = 'none';
+  requestAnimationFrame(() => { el.style.animation = ''; });
+}
+
+function flashBotHappy() {
+  const svg = document.getElementById('botSvg');
+  if (!svg) return;
+  svg.style.filter = 'drop-shadow(0 0 12px var(--green))';
+  setTimeout(() => { svg.style.filter = ''; }, 400);
+}
+
+function shakeBotOnWrong() {
+  const svg = document.getElementById('botSvg');
+  if (!svg) return;
+  svg.classList.remove('shake');
+  requestAnimationFrame(() => { svg.classList.add('shake'); });
+  svg.style.filter = 'drop-shadow(0 0 12px var(--red))';
+  setTimeout(() => { svg.classList.remove('shake'); svg.style.filter = ''; }, 600);
+}
+
+/* ============================================================
+   WIN & LOSE
+   ============================================================ */
+function handleWin() {
+  gameState.wins++;
+  gameState.streak++;
+  if (gameState.streak > gameState.maxStreak) gameState.maxStreak = gameState.streak;
+
+  // XP: base + streak bonus + hint penalty
+  let xpGain = 200;
+  const wrongCount = gameState.wrongGuesses.filter(g => !gameState.currentWord.word.includes(g)).length;
+  xpGain += (MAX_WRONG - wrongCount) * 30; // bonus for few mistakes
+  if (gameState.streak >= 3) xpGain += 100; // streak bonus
+  if (gameState.hintUsed) xpGain = Math.max(50, xpGain - 50);
+  gameState.xp += xpGain;
+
+  // Bot dance
+  const svg = document.getElementById('botSvg');
+  if (svg) svg.classList.add('win-dance');
+  setBotMouth('happy');
+  updateBotMessage(MESSAGES.win);
+
+  // Overlay
+  document.getElementById('winWord').textContent = gameState.currentWord.word;
+  document.getElementById('winXp').textContent = `⚡ +${xpGain} XP`;
+  document.getElementById('winHint').innerHTML = `<strong>¿Sabías que?</strong> ${gameState.currentWord.fullDef}`;
+  document.getElementById('winEmoji').textContent = gameState.streak >= 5 ? '🔥' : gameState.streak >= 3 ? '🌟' : '🎉';
+  setTimeout(() => document.getElementById('winOverlay').classList.add('show'), 300);
+
+  launchConfetti();
+  updateScoreUI();
+  saveGS();
+}
+
+function handleLose() {
+  gameState.losses++;
+  gameState.streak = 0;
+  setBotMouth('sad');
+  updateBotMessage(MESSAGES.lose);
+
+  document.getElementById('loseWord').textContent = gameState.currentWord.word;
+  document.getElementById('loseHint').innerHTML = `<strong>Recuerda:</strong> ${gameState.currentWord.fullDef}`;
+  setTimeout(() => document.getElementById('loseOverlay').classList.add('show'), 400);
+
+  updateScoreUI();
+  saveGS();
+}
+
+/* ============================================================
+   HINT
+   ============================================================ */
+function useHint() {
+  const pill = document.getElementById('hintPill');
+  if (pill.classList.contains('used')) return;
+  pill.classList.add('used');
+  gameState.hintUsed = true;
+
+  const hint = gameState.currentWord.hint;
+  document.getElementById('hintBox').innerHTML = `<strong>💡 Pista:</strong> ${hint}`;
+  document.getElementById('hintUsedText').textContent = '(-50 XP si ganas con pista)';
+  document.getElementById('hintUsedText').style.display = 'block';
+
+  showToast('💡', 'Pista usada', 'La pista te costará -50 XP si ganas');
+}
+
+/* ============================================================
+   PROGRESS
+   ============================================================ */
+function updateProgress() {
+  const pool = WORDS.filter(w => gameState.selectedCategory === 'all' || w.cat === gameState.selectedCategory);
+  const played = gameState.wordsPlayed.length;
+  const total = pool.length;
+  const pct = Math.round((played / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${played} / ${total}`;
+}
+
+/* ============================================================
+   SCORE UI
+   ============================================================ */
+function updateScoreUI() {
+  document.getElementById('xpDisplay').textContent = gameState.xp;
+  document.getElementById('streakDisplay').textContent = gameState.streak + (gameState.streak >= 3 ? ' 🔥' : '');
+  document.getElementById('winsDisplay').textContent = gameState.wins;
+  document.getElementById('totalDisplay').textContent = gameState.wins + gameState.losses;
+  document.getElementById('scoreXp').textContent = gameState.xp;
+  document.getElementById('scoreStreak').textContent = gameState.maxStreak;
+  const total = gameState.wins + gameState.losses;
+  document.getElementById('scoreAcc').textContent = total > 0 ? Math.round((gameState.wins/total)*100) + '%' : '—';
+}
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+const CONFETTI_COLORS = ['#00F5FF','#7B2FFF','#00E676','#FFD600','#FF4081','#FF6D00'];
+function launchConfetti() {
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const size = 6 + Math.random() * 10;
+    piece.style.cssText = `
+      left: ${Math.random()*100}vw;
+      width: ${size}px; height: ${size}px;
+      background: ${CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)]};
+      animation-duration: ${1.5 + Math.random()*2}s;
+      animation-delay: ${Math.random()*0.5}s;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+    `;
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 3000);
+  }
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(icon, title, sub) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastSub').textContent = sub;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ============================================================
+   KEYBOARD SHORTCUT (physical keyboard)
+   ============================================================ */
+document.addEventListener('keydown', e => {
+  const key = e.key.toUpperCase();
+  if (/^[A-Z]$/.test(key) && document.getElementById('gameScreen').classList.contains('active')) {
+    const btn = document.getElementById(`key-${key}`);
+    if (btn && !btn.disabled) guess(key);
+  }
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+loadGS();
+updateScoreUI();
+</script>
+</body>
+</html>

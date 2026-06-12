@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataBot — Asistente de Ciencia de Datos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f172a;--bg2:#1e293b;--card:#253349;
+  --teal:#2dd4bf;--teal2:rgba(45,212,191,.12);
+  --white:#f1f5f9;--muted:#94a3b8;--border:rgba(45,212,191,.15);
+  --bot-bubble:#1e3a5f;--user-bubble:rgba(45,212,191,.15);
+  --font-h:'Space Grotesk',sans-serif;--font-b:'Inter',sans-serif;
+  --r:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--font-b)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:rgba(45,212,191,.3);border-radius:3px}
+
+/* LAYOUT */
+#app{display:flex;height:100vh;flex-direction:column}
+
+/* HEADER */
+#header{
+  background:rgba(15,23,42,.95);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+  padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-shrink:0;
+}
+.bot-avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,#0f766e,#2dd4bf);
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+  flex-shrink:0;box-shadow:0 0 16px rgba(45,212,191,.3);
+}
+.bot-name{font-family:var(--font-h);font-weight:700;font-size:1rem;color:var(--white)}
+.bot-status{font-size:.72rem;color:var(--teal);display:flex;align-items:center;gap:.3rem;margin-top:.1rem}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.header-right{margin-left:auto;display:flex;gap:.6rem;align-items:center}
+.icon-btn{
+  background:var(--teal2);border:1px solid var(--border);border-radius:8px;
+  padding:.4rem .7rem;color:var(--muted);font-size:.8rem;cursor:pointer;transition:.2s;
+}
+.icon-btn:hover{color:var(--teal);border-color:var(--teal)}
+
+/* TOPICS SIDEBAR (on desktop) */
+#main{display:flex;flex:1;overflow:hidden}
+#sidebar{
+  width:220px;flex-shrink:0;border-right:1px solid var(--border);
+  background:var(--bg2);padding:1rem;overflow-y:auto;
+}
+#sidebar h3{font-family:var(--font-h);font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.8rem}
+.topic-btn{
+  display:block;width:100%;text-align:left;padding:.55rem .8rem;
+  border-radius:8px;background:transparent;border:1px solid transparent;
+  color:var(--muted);font-size:.8rem;cursor:pointer;transition:.2s;margin-bottom:.3rem;
+  font-family:var(--font-b);
+}
+.topic-btn:hover{background:var(--teal2);border-color:var(--border);color:var(--white)}
+.topic-btn span{margin-right:.5rem}
+
+/* CHAT AREA */
+#chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#messages{
+  flex:1;overflow-y:auto;padding:1.5rem;
+  display:flex;flex-direction:column;gap:1rem;
+}
+
+/* BUBBLES */
+.msg{display:flex;gap:.8rem;max-width:80%;animation:msgIn .3s ease}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.avatar-sm{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;
+  align-self:flex-end;margin-bottom:2px;
+}
+.bot-av{background:linear-gradient(135deg,#0f766e,#2dd4bf)}
+.user-av{background:rgba(129,140,248,.25)}
+
+.bubble{
+  padding:.85rem 1.1rem;border-radius:var(--r);
+  font-size:.87rem;line-height:1.65;max-width:100%;
+}
+.bot .bubble{background:var(--bot-bubble);color:var(--white);border-bottom-left-radius:4px}
+.user .bubble{background:var(--user-bubble);color:var(--white);border-bottom-right-radius:4px;border:1px solid var(--border)}
+
+/* Quick replies */
+.quick-replies{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.qr-btn{
+  background:var(--teal2);border:1px solid var(--border);
+  border-radius:20px;padding:.3rem .85rem;
+  color:var(--teal);font-size:.78rem;cursor:pointer;transition:.2s;
+  font-family:var(--font-b);
+}
+.qr-btn:hover{background:rgba(45,212,191,.22);border-color:var(--teal)}
+
+/* Typing indicator */
+#typing{
+  display:none;padding:0 1.5rem .5rem;align-items:center;gap:.6rem;
+  font-size:.78rem;color:var(--muted);
+}
+#typing.show{display:flex}
+.typing-dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal);animation:dot .9s infinite;margin:0 1px}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+/* INPUT */
+#input-area{
+  padding:1rem 1.5rem;border-top:1px solid var(--border);
+  background:rgba(15,23,42,.9);display:flex;gap:.8rem;align-items:flex-end;flex-shrink:0;
+}
+#user-input{
+  flex:1;background:var(--bg2);border:1.5px solid var(--border);
+  border-radius:12px;padding:.75rem 1rem;color:var(--white);
+  font-family:var(--font-b);font-size:.88rem;resize:none;outline:none;
+  max-height:120px;overflow-y:auto;line-height:1.5;transition:.2s;
+}
+#user-input:focus{border-color:var(--teal)}
+#user-input::placeholder{color:var(--muted)}
+#send-btn{
+  background:var(--teal);color:#0f172a;border:none;border-radius:10px;
+  padding:.7rem 1.1rem;cursor:pointer;font-size:1rem;transition:.2s;flex-shrink:0;
+}
+#send-btn:hover{background:#5eead4;transform:translateY(-1px)}
+
+/* INFO CARD inside bubble */
+.info-card{
+  background:rgba(0,0,0,.2);border:1px solid rgba(45,212,191,.15);
+  border-radius:10px;padding:.8rem;margin-top:.6rem;font-size:.82rem;
+}
+.info-card dt{color:var(--teal);font-weight:600;margin-bottom:.15rem}
+.info-card dd{color:var(--muted);margin-bottom:.4rem}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  #sidebar{display:none}
+  .msg{max-width:92%}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="header">
+    <div class="bot-avatar">🤖</div>
+    <div>
+      <div class="bot-name">DataBot</div>
+      <div class="bot-status"><span class="status-dot"></span>En línea — Asistente de Ciencia de Datos</div>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="clearChat()" title="Limpiar chat">🗑 Limpiar</button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Tema">☀</button>
+    </div>
+  </div>
+
+  <div id="main">
+
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+      <h3>📚 Explorar temas</h3>
+      <button class="topic-btn" onclick="askTopic('¿Qué es la ciencia de datos?')"><span>🔬</span>¿Qué es Data Science?</button>
+      <button class="topic-btn" onclick="askTopic('Explícame el ciclo OSEMN')"><span>♻️</span>Ciclo OSEMN</button>
+      <button class="topic-btn" onclick="askTopic('¿Cuáles son los tipos de análisis?')"><span>📊</span>Tipos de análisis</button>
+      <button class="topic-btn" onclick="askTopic('¿Qué son las 4 V del Big Data?')"><span>💾</span>Big Data: 4 V's</button>
+      <button class="topic-btn" onclick="askTopic('¿Qué herramientas se usan en ciencia de datos?')"><span>🛠</span>Herramientas</button>
+      <button class="topic-btn" onclick="askTopic('¿Cómo se aplica la ciencia de datos en salud?')"><span>🏥</span>Aplicación: Salud</button>
+      <button class="topic-btn" onclick="askTopic('¿Cómo se usa en finanzas?')"><span>💳</span>Aplicación: Finanzas</button>
+      <button class="topic-btn" onclick="askTopic('¿Qué es el sesgo algorítmico?')"><span>⚠️</span>Ética y sesgos</button>
+      <button class="topic-btn" onclick="askTopic('¿Qué es machine learning?')"><span>🤖</span>Machine Learning</button>
+      <button class="topic-btn" onclick="askTopic('¿Qué es un científico de datos?')"><span>👨‍💻</span>Perfil del Data Scientist</button>
+    </div>
+
+    <!-- CHAT -->
+    <div id="chat-area">
+      <div id="messages"></div>
+      <div id="typing"><div class="typing-dots"><span></span><span></span><span></span></div> DataBot está escribiendo...</div>
+      <div id="input-area">
+        <textarea id="user-input" rows="1" placeholder="Escribe tu pregunta sobre Ciencia de Datos..." onkeydown="onKey(event)" oninput="autoResize(this)"></textarea>
+        <button id="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================
+   KNOWLEDGE BASE — 25+ Q&A con árbol de decisiones
+   ===================================================== */
+const KB = [
+  // === DEFINICIÓN ===
+  {
+    id:'def_ds',
+    triggers:['qué es','data science','ciencia de datos','definición','concepto','significado'],
+    title:'¿Qué es la Ciencia de Datos?',
+    answer:`La **Ciencia de Datos** es un enfoque multidisciplinario que combina matemáticas, estadística, programación e ingeniería de computación para extraer conocimiento accionable de grandes volúmenes de datos.
+
+Su objetivo central es descubrir patrones ocultos y generar *insights* que guíen la toma de decisiones estratégicas. Aunque el término surgió en los años 60, se formalizó a finales de los 90 y explotó fuera del ámbito académico en la última década.`,
+    suggestions:['¿Qué hace un científico de datos?','¿Qué es el ciclo OSEMN?','¿Por qué es importante?']
+  },
+  {
+    id:'perfil',
+    triggers:['científico de datos','data scientist','perfil','trabajo','profesional','habilidades','competencias'],
+    title:'El Científico de Datos',
+    answer:`Definido como el **"trabajo más sexy del siglo XXI"**, el científico de datos es un profesional híbrido entre programador, analista estadístico, comunicador y estratega de negocio.
+
+Sus responsabilidades incluyen:
+• 🎯 Identificar puntos críticos de dolor del negocio
+• 📊 Aplicar análisis estadístico y computación
+• 🤖 Automatizar procesos con algoritmos
+• 📢 Traducir resultados técnicos en narrativas claras para stakeholders`,
+    suggestions:['¿Qué herramientas debe dominar?','¿Qué es Python?','¿Cuánto gana un Data Scientist?']
+  },
+  // === OSEMN ===
+  {
+    id:'osemn',
+    triggers:['osemn','ciclo','flujo','proceso','metodología','vida','pasos','etapas','workflow'],
+    title:'El Ciclo OSEMN',
+    answer:`**OSEMN** es el flujo de trabajo estándar de Data Science:
+
+**O — OBTAIN** (Obtener): Recolección de datos de fuentes internas (CRM, servidores) y externas (redes sociales, IoT, web scraping).
+
+**S — SCRUB** (Limpiar): Normalización de formatos, manejo de datos faltantes, eliminación de outliers y duplicados.
+
+**E — EXPLORE** (Explorar): Análisis estadístico preliminar y visualizaciones para identificar patrones iniciales (EDA).
+
+**M — MODEL** (Modelar): Aplicación de algoritmos de ML (clasificación, regresión, clustering) y entrenamiento de modelos.
+
+**N — iNTERPRET** (Interpretar): Traducir resultados técnicos en gráficos y narrativas para la toma de decisiones.`,
+    suggestions:['¿Qué es la fase SCRUB?','¿Qué algoritmos se usan en MODEL?','¿Qué herramientas se usan en EXPLORE?']
+  },
+  {
+    id:'scrub',
+    triggers:['scrub','limpieza','limpiar','depurar','outliers','valores atípicos','datos faltantes','normalizar','missing'],
+    title:'Fase SCRUB — Limpieza de Datos',
+    answer:`La fase **SCRUB** es frecuentemente la más laboriosa del ciclo OSEMN. Incluye:
+
+• **Normalización de formatos**: unificar fechas, monedas, categorías
+• **Datos faltantes**: imputación (media, mediana, KNN) o eliminación
+• **Outliers**: identificar y decidir si eliminar o transformar valores extremos
+• **Duplicados**: detectar y remover registros repetidos
+• **Errores tipográficos**: corregir inconsistencias en texto
+
+⚠️ *"La calidad de los datos determina la calidad del modelo"*`,
+    suggestions:['¿Qué es un outlier?','¿Qué es la imputación de datos?','¿Qué herramienta se usa para limpiar?']
+  },
+  // === TIPOS DE ANÁLISIS ===
+  {
+    id:'tipos_analisis',
+    triggers:['tipos de análisis','descriptivo','diagnóstico','predictivo','prescriptivo','análisis','niveles'],
+    title:'Tipos de Análisis en Data Science',
+    answer:`Existen **4 niveles** de análisis, ordenados por complejidad y valor estratégico:
+
+| Tipo | Pregunta clave | Valor |
+|------|---------------|-------|
+| **Descriptivo** | ¿Qué pasó? | Bajo — Reportes |
+| **Diagnóstico** | ¿Por qué pasó? | Medio |
+| **Predictivo** | ¿Qué pasará? | Alto — Modelos ML |
+| **Prescriptivo** | ¿Qué debo hacer? | Máximo — IA |`,
+    suggestions:['Cuéntame sobre análisis predictivo','¿Qué es análisis prescriptivo?','Ejemplo de análisis descriptivo']
+  },
+  {
+    id:'predictivo',
+    triggers:['predictivo','predecir','predicción','pronosticar','pronóstico','futuro','forecasting'],
+    title:'Análisis Predictivo',
+    answer:`El **análisis predictivo** usa datos históricos para pronosticar patrones futuros mediante modelos de Machine Learning.
+
+**Modelos comunes:**
+• Regresión lineal / logística
+• Árboles de decisión
+• Random Forest (Ensemble)
+• Redes neuronales
+
+**Ejemplo real:** Pronosticar la demanda de productos para optimizar el inventario del próximo trimestre.
+
+**Métricas de evaluación:** Accuracy, F1-Score, RMSE, AUC-ROC según el tipo de problema.`,
+    suggestions:['¿Qué es Random Forest?','¿Qué es la regresión logística?','Diferencia entre clasificación y regresión']
+  },
+  {
+    id:'prescriptivo',
+    triggers:['prescriptivo','prescripción','acción óptima','recomendar','optimizar','ia aplicada'],
+    title:'Análisis Prescriptivo',
+    answer:`El **análisis prescriptivo** es el nivel más avanzado de análisis de datos. No solo predice qué pasará, sino que **sugiere la acción óptima** para maximizar un resultado deseado.
+
+Se apoya en técnicas de:
+• Optimización matemática
+• Simulación de escenarios
+• Inteligencia Artificial (reinforcement learning)
+
+**Ejemplo:** Una plataforma de e-commerce que no solo predice un pico de ventas, sino que automáticamente recomienda qué canales de marketing activar, con qué presupuesto y qué audiencias segmentar.`,
+    suggestions:['¿Cómo se aplica en marketing?','¿Qué herramientas usa?','Diferencia con análisis predictivo']
+  },
+  // === BIG DATA ===
+  {
+    id:'bigdata',
+    triggers:['big data','grandes datos','4v','4 v','volumen','velocidad','variedad','veracidad'],
+    title:'Big Data y las 4 V\'s',
+    answer:`**Big Data** se caracteriza por cuatro dimensiones clave:
+
+🔵 **V1 — Volumen**: Cantidades masivas de datos generadas constantemente. Ejemplo: 2.5 quintillones de bytes por día globalmente.
+
+⚡ **V2 — Velocidad**: Rapidez de generación y procesamiento. Datos en tiempo real (streaming con Apache Kafka).
+
+🎨 **V3 — Variedad**: Datos estructurados (SQL), semiestructurados (JSON/XML) y no estructurados (video, audio, texto libre).
+
+✅ **V4 — Veracidad**: Calidad, confiabilidad y precisión. "Datos sucios" producen conclusiones erróneas.`,
+    suggestions:['¿Qué tecnologías manejan Big Data?','¿Qué es Apache Spark?','¿Cómo se almacena Big Data?']
+  },
+  // === HERRAMIENTAS ===
+  {
+    id:'herramientas',
+    triggers:['herramientas','tecnologías','stack','software','plataformas','tools','lenguajes'],
+    title:'Ecosistema de Herramientas',
+    answer:`El stack tecnológico de Data Science incluye:
+
+**Lenguajes:**
+• 🐍 Python — ML/IA (TensorFlow, PyTorch, Scikit-learn, Pandas)
+• 📊 R — Estadística y bioestadística
+• 🗃 SQL — Gestión de bases de datos relacionales
+
+**Big Data:**
+• Apache Hadoop y Spark (procesamiento distribuido)
+• Apache Kafka (streaming en tiempo real)
+
+**Visualización / BI:**
+• Tableau, Power BI, Qlik, D3.js
+
+**Bases de datos:**
+• SQL Server, PostgreSQL (relacionales)
+• MongoDB (NoSQL)`,
+    suggestions:['¿Por qué Python es el más popular?','Diferencia entre Tableau y Power BI','¿Qué es Apache Spark?']
+  },
+  {
+    id:'python',
+    triggers:['python','pandas','numpy','scikit','tensorflow','pytorch','matplotlib'],
+    title:'Python en Data Science',
+    answer:`**Python** es el lenguaje dominante en Data Science por su flexibilidad y ecosistema de bibliotecas:
+
+• **NumPy**: Computación numérica y álgebra lineal
+• **Pandas**: Manipulación y análisis de DataFrames
+• **Matplotlib / Seaborn**: Visualización de datos
+• **Scikit-learn**: Algoritmos de ML (clasificación, regresión, clustering)
+• **TensorFlow / PyTorch**: Deep Learning y redes neuronales
+• **Jupyter Notebooks**: Entorno interactivo para análisis exploratorio`,
+    suggestions:['¿Qué es Scikit-learn?','¿Python vs R?','¿Cómo empezar con Python?']
+  },
+  {
+    id:'sql',
+    triggers:['sql','base de datos','nosql','mongodb','relacional','query','consulta'],
+    title:'SQL y Bases de Datos',
+    answer:`**SQL** (Structured Query Language) es fundamental para gestionar datos en bases de datos relacionales.
+
+**Bases relacionales (SQL):** SQL Server, PostgreSQL, MySQL → datos estructurados en tablas con esquema fijo.
+
+**Bases NoSQL:** MongoDB, Cassandra, Redis → preferidas en Big Data por:
+• Escalabilidad horizontal
+• Manejo de datos no estructurados
+• Mayor flexibilidad de esquema
+
+*Ejemplo:* Las redes sociales usan MongoDB para almacenar posts con estructuras variables.`,
+    suggestions:['¿Qué es NoSQL?','¿Cuándo usar SQL vs NoSQL?','¿Qué es un data warehouse?']
+  },
+  // === APLICACIONES ===
+  {
+    id:'salud',
+    triggers:['salud','medicina','biomedicina','diagnóstico','hospital','clínico','cáncer','wisconsin'],
+    title:'Ciencia de Datos en Salud',
+    answer:`La Ciencia de Datos está transformando la salud:
+
+🧬 **Biomedicina**: Big Data para investigación de enfermedades y unificación de expedientes clínicos nacionales.
+
+🔬 **Diagnóstico predictivo**: ML aplicado al diagnóstico temprano. El **Wisconsin Breast Cancer Dataset** es el caso paradigmático para predecir riesgo de cáncer de mama con alta precisión.
+
+💊 **Farmacovigilancia**: Monitoreo de efectos adversos de medicamentos con análisis de texto de reportes médicos.
+
+🏥 **Eficiencia hospitalaria**: Optimización de camas, programación quirúrgica y predicción de reingresos.`,
+    suggestions:['¿Qué es el Wisconsin Breast Cancer dataset?','Otros usos de ML en medicina','¿Qué es la medicina de precisión?']
+  },
+  {
+    id:'finanzas',
+    triggers:['finanzas','fraude','crédito','banca','scoring','préstamo','riesgo','financiero'],
+    title:'Ciencia de Datos en Finanzas',
+    answer:`Las finanzas fueron los primeros adoptantes de Data Science:
+
+💳 **Detección de fraude**: Modelos de clasificación que analizan miles de transacciones por segundo para identificar patrones anómalos.
+
+📋 **Credit Scoring**: Regresión logística para evaluar riesgo crediticio y determinar si otorgar un préstamo.
+
+📱 **Banca móvil**: Modelos de riesgo en tiempo real para aprobar micropréstamos en segundos.
+
+📈 **Trading algorítmico**: Series temporales y ML para predecir movimientos de precios.`,
+    suggestions:['¿Cómo funciona la detección de fraude?','¿Qué es el credit scoring?','Regulación y privacidad en finanzas']
+  },
+  {
+    id:'marketing',
+    triggers:['marketing','publicidad','amazon','netflix','recomendación','personalización','obama','política','campaña'],
+    title:'Data Science en Marketing y Sociedad',
+    answer:`El marketing es uno de los casos de uso más maduros:
+
+🎬 **Netflix y Amazon**: Usan Big Data para personalización extrema. Los motores de recomendación generan ~35% de los ingresos de Amazon.
+
+🗳 **Campaña de Obama (2008/2012)**: Caso paradigmático del uso de datos para segmentación de votantes, personalización de mensajes y optimización de recaudación.
+
+🎯 **Marketing programático**: Segmentación de audiencias en tiempo real para mostrar el anuncio correcto a la persona correcta en el momento preciso.
+
+✈ **Turismo**: Destinos Turísticos Inteligentes (DTI) que usan datos de comportamiento para mejorar la experiencia del viajero.`,
+    suggestions:['¿Cómo funcionan los motores de recomendación?','Data Science en política','Privacidad en marketing digital']
+  },
+  // === ML / IA ===
+  {
+    id:'ml',
+    triggers:['machine learning','aprendizaje automático','algoritmo','modelo','entrenamiento','ia','inteligencia artificial','deep learning'],
+    title:'Machine Learning en Data Science',
+    answer:`**Machine Learning** es la columna vertebral del análisis predictivo y prescriptivo.
+
+**Tipos principales:**
+• **Supervisado**: Clasificación (spam, fraude) y Regresión (predicción de precios). Necesita datos etiquetados.
+• **No supervisado**: Clustering (K-Means), reducción dimensional (PCA). Sin etiquetas.
+• **Por refuerzo**: El modelo aprende mediante recompensas. Base de AlphaGo y sistemas de recomendación.
+
+**Modelos populares:** Logistic Regression, Decision Trees, Random Forest, SVM, Redes Neuronales, XGBoost.`,
+    suggestions:['¿Qué es Random Forest?','Diferencia entre ML y Deep Learning','¿Cómo se evalúa un modelo?']
+  },
+  {
+    id:'ensemble',
+    triggers:['ensemble','random forest','conjuntos','bagging','boosting','xgboost','combinación'],
+    title:'Modelos Ensemble',
+    answer:`Los **modelos Ensemble** (de conjuntos) combinan múltiples modelos para mejorar la precisión y robustez.
+
+🌲 **Random Forest**: Combina múltiples árboles de decisión entrenados con subconjuntos aleatorios de datos. Alta precisión, resistente al overfitting.
+
+💪 **Gradient Boosting (XGBoost)**: Construye modelos secuencialmente, cada uno corrigiendo los errores del anterior. Muy popular en competencias de ML.
+
+🎰 **Bagging vs Boosting**:
+• Bagging: modelos en paralelo, reduce varianza
+• Boosting: modelos en serie, reduce sesgo`,
+    suggestions:['¿Cómo funciona un árbol de decisión?','¿Qué es el overfitting?','¿Cuándo usar Random Forest?']
+  },
+  // === ÉTICA ===
+  {
+    id:'etica',
+    triggers:['ética','sesgo','bias','discriminación','privacidad','riesgo','problema','limitación','correlación','causalidad'],
+    title:'Retos Éticos y Limitaciones',
+    answer:`La Ciencia de Datos enfrenta retos significativos:
+
+⚠️ **Sesgo algorítmico**: Los modelos heredan prejuicios de los datos de entrenamiento. Un modelo de crédito entrenado con datos históricos puede discriminar por edad, género o ingresos.
+
+🔒 **Privacidad**: El manejo de datos personales plantea riesgos constantes. GDPR en Europa y otras regulaciones buscan proteger a los ciudadanos.
+
+🎯 **Calidad de datos**: *"La correlación no implica causalidad"* es la advertencia fundamental. Datos incorrectos → conclusiones erróneas.
+
+⏰ **Actualización**: Los modelos se vuelven obsoletos. El comportamiento humano cambia rápidamente.`,
+    suggestions:['¿Qué es el sesgo de confirmación?','¿Cómo mitigar sesgos?','GDPR y protección de datos']
+  },
+  {
+    id:'privacidad',
+    triggers:['privacidad','gdpr','datos personales','protección','regulación','legal','ley'],
+    title:'Privacidad y Regulación',
+    answer:`La privacidad de datos es una preocupación central en la era de Big Data:
+
+🇪🇺 **GDPR** (Europa): Otorga a los ciudadanos derechos sobre sus datos: acceso, corrección, eliminación ("derecho al olvido") y portabilidad.
+
+🔐 **Técnicas de privacidad:**
+• **Anonimización**: eliminar identificadores directos
+• **Pseudonimización**: reemplazar por pseudónimos
+• **Privacidad diferencial**: añadir ruido matemático para proteger individuos en datasets estadísticos
+
+**Principio clave**: *Minimización de datos* — recolectar solo lo estrictamente necesario para el objetivo definido.`,
+    suggestions:['¿Qué es el derecho al olvido?','¿Qué es privacidad diferencial?','Ética en IA']
+  },
+  // === VISUALIZACIÓN ===
+  {
+    id:'visualizacion',
+    triggers:['visualización','tableau','power bi','dashboard','gráfico','plot','d3','spss','qlik'],
+    title:'Visualización y Business Intelligence',
+    answer:`La visualización es el puente entre el análisis técnico y las decisiones de negocio.
+
+📊 **Tableau**: Líder en visualización interactiva. Destaca por el manejo de grandes volúmenes y gráficos avanzados. Más potente pero más costoso.
+
+📈 **Power BI**: De Microsoft. Integración fluida con Excel, Azure y Office 365. Más accesible para empresas con ecosistema Microsoft.
+
+🌐 **D3.js**: Biblioteca JavaScript para visualizaciones web personalizadas. Control total pero mayor curva de aprendizaje.
+
+🔍 **IBM SPSS / SAS**: Herramientas estadísticas avanzadas, populares en investigación y análisis clínico.`,
+    suggestions:['¿Tableau vs Power BI, cuál elegir?','¿Qué tipos de gráficos existen?','¿Qué es un dashboard?']
+  },
+  // === CONCEPTOS TÉCNICOS ===
+  {
+    id:'regresion',
+    triggers:['regresión','regresion','lineal','logística','correlación','coeficiente'],
+    title:'Regresión en Data Science',
+    answer:`La **regresión** es una de las técnicas más fundamentales:
+
+📏 **Regresión Lineal**: Predice un valor continuo (precio, temperatura). Modela la relación lineal entre variables.
+
+📊 **Regresión Logística**: Predice una probabilidad (0-1). Muy usada en clasificación binaria (fraude/no fraude, spam/no spam, enfermo/sano).
+
+📋 **Aplicación real**: Credit scoring en banca móvil — la regresión logística calcula la probabilidad de que un cliente incumpla con un préstamo.
+
+⚠️ **Importante**: La regresión muestra correlación, NO causalidad.`,
+    suggestions:['Diferencia regresión vs clasificación','¿Qué es overfitting?','¿Cómo evaluar un modelo de regresión?']
+  },
+  {
+    id:'clustering',
+    triggers:['clustering','cluster','agrupamiento','kmeans','k-means','segmentación','no supervisado'],
+    title:'Clustering y Aprendizaje No Supervisado',
+    answer:`El **clustering** agrupa datos sin etiquetas previas, descubriendo estructura oculta.
+
+🎯 **K-Means**: Divide datos en K grupos minimizando la distancia intra-cluster. Requiere definir K previamente.
+
+🌳 **DBSCAN**: Agrupa puntos densos. Detecta outliers automáticamente. No requiere K fijo.
+
+🔗 **Clustering jerárquico**: Construye un dendrograma. Útil cuando no sabes cuántos clusters existen.
+
+**Aplicaciones reales:**
+• Segmentación de clientes por comportamiento de compra
+• Detección de grupos de enfermedades similares
+• Agrupación de noticias por tema`,
+    suggestions:['¿Cómo elegir el número de clusters?','K-Means vs DBSCAN','Aplicaciones de clustering en marketing']
+  },
+  {
+    id:'spark_hadoop',
+    triggers:['spark','hadoop','hdfs','mapreduce','distribuido','clúster','pyspark','apache'],
+    title:'Apache Spark y Hadoop',
+    answer:`Los frameworks líderes para procesamiento distribuido de Big Data:
+
+🐘 **Hadoop**: Framework open-source basado en HDFS (sistema de archivos distribuido) y MapReduce. Robusto para procesamiento batch pero más lento.
+
+⚡ **Apache Spark**: Hasta 100x más rápido que Hadoop gracias al procesamiento en memoria (RAM). Soporta batch, streaming, ML (MLlib) y SQL (Spark SQL). Lenguaje principal: PySpark.
+
+🔄 **Kafka**: Plataforma de streaming para ingestión de datos en tiempo real. Se integra con Spark Streaming.`,
+    suggestions:['¿Cuándo usar Spark vs Hadoop?','¿Qué es PySpark?','¿Qué es el procesamiento batch?']
+  },
+  {
+    id:'importancia',
+    triggers:['por qué','importante','relevante','impacto','necesidad','beneficio','ventaja'],
+    title:'¿Por qué es importante Data Science?',
+    answer:`La Ciencia de Datos es crítica porque:
+
+🌐 **Omnipresencia de datos**: Dispositivos IoT, redes sociales y transacciones generan datos masivos que contienen valor oculto.
+
+💰 **Ventaja competitiva**: Amazon, Netflix y Google construyeron negocios de billones sobre recomendaciones basadas en datos.
+
+🏥 **Impacto social**: Diagnóstico temprano de enfermedades, predicción de desastres naturales, optimización de recursos públicos.
+
+🔮 **Futuro del trabajo**: La IA y el ML están transformando cada industria. Los profesionales que entiendan datos tendrán ventaja en el mercado laboral.`,
+    suggestions:['¿Qué industrias usan Data Science?','¿Cómo empezar en Data Science?','El futuro de la IA']
+  },
+  {
+    id:'citizen_ds',
+    triggers:['citizen','ciudadano','low code','no code','automl','brecha','talento'],
+    title:'Citizen Data Scientist y Low-Code',
+    answer:`La **brecha de talento** en Data Science ha impulsado el surgimiento de nuevos perfiles:
+
+👥 **Citizen Data Scientist**: Profesional de negocio (marketing, finanzas, operaciones) que usa herramientas de análisis sin programar en profundidad.
+
+🔧 **Plataformas Low-Code / No-Code:**
+• **AutoML** (Google, Azure, AWS): Automatiza la selección y optimización de modelos
+• **Power BI / Tableau**: Análisis visual sin código
+• **DataRobot**: ML automatizado end-to-end
+
+⚠️ **Límite**: Para análisis complejos, la programación sigue siendo esencial. El Citizen DS complementa, no reemplaza, al data scientist tradicional.`,
+    suggestions:['¿Qué es AutoML?','Herramientas low-code recomendadas','¿Necesito programar para ser Data Scientist?']
+  },
+];
+
+/* =====================================================
+   FALLBACK RESPONSES
+   ===================================================== */
+const FALLBACKS = [
+  'No encontré información específica sobre eso en mi base de conocimiento, pero puedo ayudarte con temas como el ciclo OSEMN, tipos de análisis, Big Data, herramientas (Python, SQL, Spark) o aplicaciones por industria. ¿Qué te gustaría explorar?',
+  'Esa es una pregunta interesante. Mi conocimiento está enfocado en Ciencia de Datos según la presentación "El Arte de Convertir Información en Oro". ¿Puedes reformular o elegir uno de los temas del panel izquierdo?',
+  'No tengo información sobre eso en mi base de datos. Te sugiero explorar los temas del menú lateral o preguntar sobre OSEMN, Machine Learning, Big Data, Python, SQL o aplicaciones en salud, finanzas y marketing.',
+];
+
+const GREETINGS = ['hola','buenos','buenas','hey','hi','saludos','qué tal','cómo estás'];
+const THANKS = ['gracias','thank','perfecto','excelente','genial','entiendo','claro','ok','entendido'];
+
+/* =====================================================
+   MATCHING ENGINE
+   ===================================================== */
+function findAnswer(input) {
+  const low = input.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if (GREETINGS.some(g=>low.includes(g))) return {
+    type:'greeting',
+    answer:`¡Hola! 👋 Soy **DataBot**, tu asistente especializado en **Ciencia de Datos**.
+
+Puedo ayudarte con:
+• El ciclo OSEMN y sus fases
+• Tipos de análisis (descriptivo, predictivo…)
+• Big Data y las 4 V's
+• Herramientas: Python, R, SQL, Spark
+• Aplicaciones en salud, finanzas, marketing
+• Ética y sesgos algorítmicos
+
+¿Qué tema quieres explorar hoy?`,
+    suggestions:['¿Qué es Data Science?','¿Qué es OSEMN?','¿Cómo se usa en empresas?']
+  };
+
+  if (THANKS.some(t=>low.includes(t))) return {
+    type:'thanks',
+    answer:'¡Con gusto! 😊 Si tienes más preguntas sobre Ciencia de Datos, aquí estoy. También puedes explorar los temas del panel izquierdo.',
+    suggestions:['¿Qué más puedo aprender?','¿Qué es Machine Learning?','Tipos de análisis']
+  };
+
+  // Score-based matching
+  let best = null, bestScore = 0;
+  for (const entry of KB) {
+    let score = 0;
+    for (const trigger of entry.triggers) {
+      if (low.includes(trigger)) score += trigger.length;
+    }
+    if (score > bestScore) { bestScore = score; best = entry; }
+  }
+  if (best && bestScore >= 3) return { type:'kb', ...best };
+  return { type:'fallback', answer: FALLBACKS[Math.floor(Math.random()*FALLBACKS.length)], suggestions:['¿Qué es OSEMN?','Tipos de análisis','Herramientas de Data Science'] };
+}
+
+/* =====================================================
+   UI FUNCTIONS
+   ===================================================== */
+const messagesEl = document.getElementById('messages');
+const inputEl    = document.getElementById('user-input');
+const typingEl   = document.getElementById('typing');
+
+function formatText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/\n/g,'<br>')
+    .replace(/• /g,'&nbsp;&nbsp;• ');
+}
+
+function addMsg(role, text, suggestions=[]) {
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}`;
+  const av = document.createElement('div');
+  av.className = `avatar-sm ${role==='bot'?'bot-av':'user-av'}`;
+  av.textContent = role==='bot' ? '🤖' : '👤';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = formatText(text);
+  if (suggestions.length) {
+    const qr = document.createElement('div');
+    qr.className = 'quick-replies';
+    suggestions.forEach(s => {
+      const btn = document.createElement('button');
+      btn.className = 'qr-btn';
+      btn.textContent = s;
+      btn.onclick = () => { sendUserMsg(s); };
+      qr.appendChild(btn);
+    });
+    bubble.appendChild(qr);
+  }
+  const wrap = document.createElement('div');
+  wrap.style.display='flex';wrap.style.flexDirection='column';wrap.style.gap='.25rem';
+  if(role==='bot'){wrap.style.alignItems='flex-start'} else {wrap.style.alignItems='flex-end'}
+  wrap.appendChild(bubble);
+  msg.appendChild(av);
+  msg.appendChild(wrap);
+  messagesEl.appendChild(msg);
+  scrollBottom();
+}
+
+function scrollBottom() {
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function showTyping() { typingEl.classList.add('show'); scrollBottom(); }
+function hideTyping() { typingEl.classList.remove('show'); }
+
+function botReply(input) {
+  showTyping();
+  const delay = 600 + Math.random()*600;
+  setTimeout(() => {
+    hideTyping();
+    const result = findAnswer(input);
+    const title = result.title ? `**${result.title}**\n\n` : '';
+    addMsg('bot', title + result.answer, result.suggestions||[]);
+  }, delay);
+}
+
+function sendUserMsg(text) {
+  if (!text.trim()) return;
+  addMsg('user', text);
+  botReply(text);
+}
+
+function sendMessage() {
+  const text = inputEl.value.trim();
+  if (!text) return;
+  inputEl.value = ''; autoResize(inputEl);
+  sendUserMsg(text);
+}
+
+function askTopic(text) { sendUserMsg(text); }
+
+function onKey(e) {
+  if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height='auto';
+  el.style.height = Math.min(el.scrollHeight, 120)+'px';
+}
+
+function clearChat() {
+  messagesEl.innerHTML='';
+  addMsg('bot','Chat reiniciado. ¡Hola de nuevo! ¿Sobre qué tema de Ciencia de Datos quieres aprender?',
+    ['¿Qué es Data Science?','Ciclo OSEMN','Herramientas']);
+}
+
+let lightMode = false;
+function toggleTheme() {
+  lightMode = !lightMode;
+  document.documentElement.style.setProperty('--bg', lightMode?'#f0f6ff':'#0f172a');
+  document.documentElement.style.setProperty('--bg2', lightMode?'#e2ecf8':'#1e293b');
+  document.documentElement.style.setProperty('--card', lightMode?'#ffffff':'#253349');
+  document.documentElement.style.setProperty('--bot-bubble', lightMode?'#dbeafe':'#1e3a5f');
+  document.documentElement.style.setProperty('--white', lightMode?'#1e293b':'#f1f5f9');
+  document.documentElement.style.setProperty('--muted', lightMode?'#475569':'#94a3b8');
+}
+
+/* =====================================================
+   INIT — Welcome message
+   ===================================================== */
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    addMsg('bot',
+      `¡Bienvenido! 🎓 Soy **DataBot**, tu asistente educativo especializado en **Ciencia de Datos**.
+
+Estoy basado en el contenido de la presentación *"El Arte de Convertir Información en Oro"* y puedo responderte sobre el ciclo OSEMN, tipos de análisis, Big Data, herramientas, aplicaciones por industria y ética.
+
+¿Por dónde empezamos?`,
+      ['¿Qué es la Ciencia de Datos?','Explícame el ciclo OSEMN','¿Qué son las 4 V\'s del Big Data?']
+    );
+  }, 500);
+});
+</script>
+</body>
+</html>

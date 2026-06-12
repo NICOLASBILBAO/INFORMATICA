@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA & Aprendizaje — Misión Educativa 3D</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000;color:#fff;font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;width:100vw}
+  #canvas{position:fixed;top:0;left:0;z-index:0}
+
+  /* HUD */
+  #hud{position:fixed;top:0;left:0;width:100%;z-index:10;pointer-events:none;display:none}
+  #hud-top{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 24px;background:linear-gradient(180deg,rgba(0,0,0,0.7)0%,transparent 100%)}
+  .hud-block{display:flex;flex-direction:column;gap:4px}
+  .hud-label{font-size:10px;letter-spacing:3px;color:#4af0c4;text-transform:uppercase;font-family:'Orbitron',sans-serif}
+  .hud-value{font-size:22px;font-weight:700;font-family:'Orbitron',sans-serif;color:#fff}
+  #lives-display{display:flex;gap:6px;margin-top:4px}
+  .life-icon{width:18px;height:18px;background:#ff4757;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transition:all 0.3s}
+  .life-icon.dead{background:#333;opacity:.3}
+  #level-bar-wrap{position:fixed;bottom:0;left:0;width:100%;z-index:10;pointer-events:none;display:none}
+  #level-bar-inner{padding:10px 24px 14px;background:linear-gradient(0deg,rgba(0,0,0,0.7)0%,transparent 100%)}
+  #level-label{font-size:10px;letter-spacing:3px;color:#4af0c4;font-family:'Orbitron',sans-serif;margin-bottom:6px}
+  #xp-track{width:100%;height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden}
+  #xp-fill{height:100%;background:linear-gradient(90deg,#4af0c4,#7b4fff);width:0%;transition:width 0.5s ease;border-radius:3px}
+  #crosshair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10;pointer-events:none;display:none}
+  #crosshair svg{opacity:.6}
+
+  /* SCREENS */
+  .screen{position:fixed;top:0;left:0;width:100%;height:100%;z-index:100;display:flex;align-items:center;justify-content:center}
+  #screen-start{background:radial-gradient(ellipse at center,#0a0a1a 0%,#000 100%)}
+  .start-content{text-align:center;max-width:700px;padding:40px}
+  .game-title{font-family:'Orbitron',sans-serif;font-size:clamp(28px,5vw,52px);font-weight:900;letter-spacing:4px;line-height:1.1;background:linear-gradient(135deg,#4af0c4,#7b4fff,#ff6b9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+  .game-sub{font-size:14px;letter-spacing:6px;color:#4af0c4;text-transform:uppercase;margin-bottom:32px;font-family:'Orbitron',sans-serif}
+  .start-desc{font-size:16px;color:rgba(255,255,255,0.6);line-height:1.7;margin-bottom:40px;font-weight:300}
+  .diff-section{margin-bottom:36px}
+  .diff-title{font-size:11px;letter-spacing:4px;color:#4af0c4;text-transform:uppercase;margin-bottom:14px;font-family:'Orbitron',sans-serif}
+  .diff-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .diff-btn{padding:10px 24px;border:1.5px solid rgba(74,240,196,0.3);background:transparent;color:#fff;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;cursor:pointer;border-radius:4px;transition:all 0.2s;letter-spacing:2px}
+  .diff-btn:hover,.diff-btn.active{border-color:#4af0c4;background:rgba(74,240,196,0.1);color:#4af0c4}
+  .diff-btn.active{border-color:#7b4fff;background:rgba(123,79,255,0.15);color:#a78bfa}
+  .btn-main{padding:16px 48px;background:linear-gradient(135deg,#4af0c4,#7b4fff);border:none;color:#000;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;letter-spacing:3px;cursor:pointer;border-radius:4px;transition:all 0.2s;text-transform:uppercase}
+  .btn-main:hover{transform:scale(1.04);filter:brightness(1.1)}
+  .stars-bg{position:absolute;width:100%;height:100%;overflow:hidden;pointer-events:none}
+
+  /* QUESTION MODAL */
+  #question-modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:200;width:min(600px,92vw);background:rgba(8,8,20,0.97);border:1px solid rgba(74,240,196,0.3);border-radius:12px;padding:36px;display:none;backdrop-filter:blur(20px)}
+  #q-level-tag{font-size:10px;letter-spacing:4px;color:#4af0c4;font-family:'Orbitron',sans-serif;margin-bottom:16px}
+  #q-category{font-size:11px;color:#a78bfa;letter-spacing:2px;margin-bottom:12px;text-transform:uppercase}
+  #q-text{font-size:18px;font-weight:600;line-height:1.5;color:#fff;margin-bottom:28px}
+  .q-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .q-opt{padding:14px 18px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;cursor:pointer;font-size:14px;font-weight:400;color:rgba(255,255,255,0.85);transition:all 0.2s;font-family:'Rajdhani',sans-serif;text-align:left;line-height:1.4}
+  .q-opt:hover{background:rgba(74,240,196,0.08);border-color:rgba(74,240,196,0.4);color:#fff}
+  .q-opt.correct{background:rgba(74,240,196,0.15);border-color:#4af0c4;color:#4af0c4}
+  .q-opt.wrong{background:rgba(255,71,87,0.15);border-color:#ff4757;color:#ff4757}
+  #q-feedback{margin-top:20px;font-size:14px;color:rgba(255,255,255,0.7);line-height:1.6;min-height:20px}
+  #q-timer-bar{width:100%;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;margin-bottom:20px;overflow:hidden}
+  #q-timer-fill{height:100%;background:linear-gradient(90deg,#4af0c4,#7b4fff);width:100%;transition:width linear;border-radius:2px}
+  #q-continue{margin-top:20px;padding:12px 32px;background:rgba(74,240,196,0.1);border:1px solid #4af0c4;color:#4af0c4;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:3px;cursor:pointer;border-radius:4px;display:none;transition:all 0.2s}
+  #q-continue:hover{background:rgba(74,240,196,0.2)}
+
+  /* NOTIFICATION */
+  #notif{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:300;font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:2px;padding:12px 28px;border-radius:4px;opacity:0;transition:opacity 0.4s;pointer-events:none;white-space:nowrap}
+  #notif.show{opacity:1}
+  #notif.success{background:rgba(74,240,196,0.15);border:1px solid #4af0c4;color:#4af0c4}
+  #notif.fail{background:rgba(255,71,87,0.15);border:1px solid #ff4757;color:#ff4757}
+  #notif.info{background:rgba(123,79,255,0.15);border:1px solid #7b4fff;color:#a78bfa}
+
+  /* END SCREEN */
+  #screen-end{display:none;background:radial-gradient(ellipse at center,#0a0a1a 0%,#000 100%)}
+  .end-content{text-align:center;max-width:600px;padding:40px}
+  .end-title{font-family:'Orbitron',sans-serif;font-size:clamp(24px,4vw,42px);font-weight:900;margin-bottom:8px}
+  .end-sub{font-size:12px;letter-spacing:4px;color:#4af0c4;margin-bottom:40px;font-family:'Orbitron',sans-serif}
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px}
+  .stat-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:20px 16px;text-align:center}
+  .stat-n{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:700;color:#4af0c4}
+  .stat-l{font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:4px}
+  #score-badge{font-family:'Orbitron',sans-serif;font-size:64px;font-weight:900;background:linear-gradient(135deg,#4af0c4,#7b4fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;line-height:1}
+  .end-msg{font-size:16px;color:rgba(255,255,255,0.6);margin-bottom:36px;line-height:1.6}
+  .end-btns{display:flex;gap:16px;justify-content:center}
+  .btn-secondary{padding:14px 32px;background:transparent;border:1.5px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2px;cursor:pointer;border-radius:4px;transition:all 0.2s}
+  .btn-secondary:hover{border-color:rgba(255,255,255,0.5);color:#fff}
+
+  /* OVERLAY FADE */
+  #overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:500;pointer-events:none;opacity:0;transition:opacity 0.5s}
+
+  /* LEVEL INTRO */
+  #level-intro{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:400;text-align:center;display:none;pointer-events:none}
+  #level-intro .li-num{font-family:'Orbitron',sans-serif;font-size:80px;font-weight:900;color:rgba(255,255,255,0.05);line-height:1}
+  #level-intro .li-text{font-family:'Orbitron',sans-serif;font-size:24px;letter-spacing:6px;color:#4af0c4;margin-top:-20px}
+  #level-intro .li-sub{font-size:13px;letter-spacing:3px;color:rgba(255,255,255,0.4);margin-top:8px}
+
+  .hint-pulse{animation:hpulse 2s ease-in-out infinite}
+  @keyframes hpulse{0%,100%{opacity:.5}50%{opacity:1}}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<!-- START SCREEN -->
+<div id="screen-start" class="screen">
+  <div class="stars-bg" id="stars-bg"></div>
+  <div class="start-content">
+    <div class="game-title">IA en el<br>Aprendizaje</div>
+    <div class="game-sub">Misión Educativa 3D</div>
+    <p class="start-desc">Explora un universo de conocimiento sobre Inteligencia Artificial y educación. Recoge orbes de información, responde preguntas y domina los conceptos clave de la IA en el proceso de aprendizaje.</p>
+    <div class="diff-section">
+      <div class="diff-title">Nivel de dificultad</div>
+      <div class="diff-btns">
+        <button class="diff-btn active" data-diff="0">🟢 Explorador</button>
+        <button class="diff-btn" data-diff="1">🔵 Investigador</button>
+        <button class="diff-btn" data-diff="2">🔴 Experto</button>
+      </div>
+    </div>
+    <button class="btn-main" id="btn-start">INICIAR MISIÓN</button>
+    <p style="margin-top:20px;font-size:12px;color:rgba(255,255,255,0.25);letter-spacing:2px">Mueve el mouse · Click en orbes · Responde preguntas</p>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="hud-top">
+    <div class="hud-block">
+      <span class="hud-label">Puntos</span>
+      <span class="hud-value" id="hud-score">0</span>
+    </div>
+    <div class="hud-block" style="align-items:center">
+      <span class="hud-label" id="hud-level-name">Nivel 1</span>
+      <div id="lives-display"></div>
+    </div>
+    <div class="hud-block" style="align-items:flex-end">
+      <span class="hud-label">Orbes</span>
+      <span class="hud-value"><span id="hud-collected">0</span><span style="font-size:13px;color:rgba(255,255,255,0.4)"> / <span id="hud-total">0</span></span></span>
+    </div>
+  </div>
+</div>
+
+<div id="level-bar-wrap">
+  <div id="level-bar-inner">
+    <div id="level-label">PROGRESO DEL NIVEL</div>
+    <div id="xp-track"><div id="xp-fill"></div></div>
+  </div>
+</div>
+
+<div id="crosshair">
+  <svg width="28" height="28" viewBox="0 0 28 28">
+    <circle cx="14" cy="14" r="10" fill="none" stroke="#4af0c4" stroke-width="1"/>
+    <line x1="14" y1="2" x2="14" y2="8" stroke="#4af0c4" stroke-width="1.5"/>
+    <line x1="14" y1="20" x2="14" y2="26" stroke="#4af0c4" stroke-width="1.5"/>
+    <line x1="2" y1="14" x2="8" y2="14" stroke="#4af0c4" stroke-width="1.5"/>
+    <line x1="20" y1="14" x2="26" y2="14" stroke="#4af0c4" stroke-width="1.5"/>
+  </svg>
+</div>
+
+<!-- QUESTION MODAL -->
+<div id="question-modal">
+  <div id="q-level-tag">PREGUNTA</div>
+  <div id="q-category"></div>
+  <div id="q-timer-bar"><div id="q-timer-fill"></div></div>
+  <div id="q-text"></div>
+  <div class="q-options" id="q-options"></div>
+  <div id="q-feedback"></div>
+  <button id="q-continue">CONTINUAR →</button>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notif"></div>
+
+<!-- LEVEL INTRO -->
+<div id="level-intro">
+  <div class="li-num" id="li-num">1</div>
+  <div class="li-text" id="li-text">NIVEL 1</div>
+  <div class="li-sub" id="li-sub">Fundamentos de IA</div>
+</div>
+
+<!-- END SCREEN -->
+<div id="screen-end" class="screen">
+  <div class="end-content">
+    <div class="end-title" id="end-title">Misión Completada</div>
+    <div class="end-sub" id="end-sub">RESULTADO FINAL</div>
+    <div id="score-badge">0</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-n" id="stat-correct">0</div><div class="stat-l">Correctas</div></div>
+      <div class="stat-card"><div class="stat-n" id="stat-wrong">0</div><div class="stat-l">Incorrectas</div></div>
+      <div class="stat-card"><div class="stat-n" id="stat-lvl">3</div><div class="stat-l">Niveles</div></div>
+    </div>
+    <p class="end-msg" id="end-msg">¡Excelente dominio de los conceptos de IA en educación!</p>
+    <div class="end-btns">
+      <button class="btn-secondary" id="btn-menu">MENÚ PRINCIPAL</button>
+      <button class="btn-main" id="btn-replay">JUGAR DE NUEVO</button>
+    </div>
+  </div>
+</div>
+
+<div id="overlay"></div>
+
+<script>
+// ============================================================
+// QUESTIONS DATABASE
+// ============================================================
+const QUESTIONS = {
+  1: [
+    {cat:"Conceptos Básicos",q:"¿Qué es la Inteligencia Artificial (IA)?",opts:["Un robot humanoide","Simulación de procesos cognitivos humanos por máquinas","Un tipo de internet","Un lenguaje de programación"],ans:1,exp:"La IA es la simulación de procesos cognitivos humanos por sistemas informáticos, incluyendo aprendizaje, razonamiento y autocorrección."},
+    {cat:"IA en Educación",q:"¿Cuál es una ventaja principal de la IA en el aprendizaje?",opts:["Reemplaza completamente a los docentes","Personaliza el aprendizaje según cada estudiante","Elimina la necesidad de estudiar","Solo sirve para matemáticas"],ans:1,exp:"La IA permite personalizar el proceso de aprendizaje adaptándose al ritmo, estilo y necesidades de cada estudiante."},
+    {cat:"Aprendizaje Adaptativo",q:"¿Qué hace un sistema de aprendizaje adaptativo?",opts:["Da las mismas tareas a todos","Ajusta el contenido según el progreso del estudiante","Solo evalúa exámenes","Gestiona asistencia"],ans:1,exp:"Los sistemas adaptativos usan IA para ajustar el contenido, nivel y formato según el desempeño y necesidades individuales."},
+    {cat:"Herramientas IA",q:"¿Cuál es un ejemplo de herramienta de IA para aprendizaje?",opts:["Calculadora básica","ChatGPT como asistente educativo","Pizarrón tradicional","Libro de texto impreso"],ans:1,exp:"ChatGPT y herramientas similares permiten a estudiantes explorar conceptos, resolver dudas y recibir retroalimentación instantánea."},
+    {cat:"Conceptos Básicos",q:"¿Qué es el Machine Learning (Aprendizaje Automático)?",opts:["Programar robots físicamente","Que las máquinas aprendan de datos sin ser programadas explícitamente","Un curso en línea","Un videojuego educativo"],ans:1,exp:"El Machine Learning permite a los sistemas aprender y mejorar automáticamente a partir de la experiencia y datos, sin programación explícita."},
+    {cat:"IA en Educación",q:"¿Qué es un 'tutor virtual' impulsado por IA?",opts:["Un maestro en videoconferencia","Un sistema que guía al estudiante con retroalimentación personalizada 24/7","Una red social educativa","Un libro digital"],ans:1,exp:"Los tutores virtuales con IA ofrecen orientación personalizada, disponible en cualquier momento, adaptándose al ritmo de cada estudiante."},
+    {cat:"Ética IA",q:"¿Cuál es un desafío ético del uso de IA en educación?",opts:["Que funciona muy rápido","Privacidad de datos de los estudiantes","Que es muy barata","Que puede enseñar idiomas"],ans:1,exp:"La privacidad y seguridad de los datos de los estudiantes es uno de los desafíos éticos más importantes al implementar IA en entornos educativos."},
+  ],
+  2: [
+    {cat:"Análisis de Aprendizaje",q:"¿Qué son los 'Learning Analytics' (Análisis de Aprendizaje)?",opts:["Estadísticas del colegio","Análisis de datos educativos para mejorar el aprendizaje","Calificaciones numéricas","Estadísticas deportivas"],ans:1,exp:"Los Learning Analytics usan datos del proceso educativo para entender y optimizar el aprendizaje y los entornos donde ocurre."},
+    {cat:"Procesamiento de Lenguaje",q:"¿Qué tecnología permite a la IA entender y generar texto humano?",opts:["Bluetooth","Procesamiento de Lenguaje Natural (NLP)","GPS","WiFi"],ans:1,exp:"El NLP (Natural Language Processing) permite a los sistemas de IA comprender, interpretar y generar lenguaje humano natural."},
+    {cat:"Gamificación IA",q:"¿Cómo combina la IA con la gamificación en educación?",opts:["Solo crea videojuegos","Usa mecánicas de juego adaptadas por IA para motivar el aprendizaje","Solo da puntos fijos","Reemplaza los deportes"],ans:1,exp:"La IA personaliza elementos de gamificación (desafíos, recompensas, niveles) según el perfil del estudiante para maximizar la motivación."},
+    {cat:"Realimentación",q:"¿Qué ventaja ofrece la retroalimentación automática de IA?",opts:["Es más ruda que la humana","Es instantánea y disponible en cualquier momento","Solo funciona en matemáticas","Requiere conexión especial"],ans:1,exp:"La retroalimentación automática permite corrección inmediata, lo que acelera el ciclo de aprendizaje y permite al estudiante corregir errores al instante."},
+    {cat:"Modelos de IA",q:"¿Qué es un 'modelo de lenguaje grande' (LLM)?",opts:["Un diccionario digital","Sistema de IA entrenado con enormes cantidades de texto para generar lenguaje","Un traductor básico","Un corrector ortográfico"],ans:1,exp:"Los LLMs (como GPT) son modelos de IA entrenados con grandes volúmenes de texto que pueden generar, resumir y responder preguntas con lenguaje natural."},
+    {cat:"Inclusión Educativa",q:"¿Cómo apoya la IA a estudiantes con necesidades especiales?",opts:["No puede apoyarlos","Con tecnologías de accesibilidad adaptadas: texto a voz, interfaces personalizadas","Solo con traducciones","Solo con videos"],ans:1,exp:"La IA impulsa herramientas de accesibilidad como texto-a-voz, reconocimiento de gestos y contenido adaptado que apoyan a estudiantes con diversas capacidades."},
+    {cat:"Docentes y IA",q:"¿Cuál es el rol del docente en un aula con IA?",opts:["Ya no es necesario","Facilitador y guía que usa IA como herramienta para enriquecer su enseñanza","Solo califica exámenes","Solo administra tecnología"],ans:1,exp:"El docente evoluciona a un rol de facilitador y mentor, usando la IA como herramienta para personalizar, enriquecer y ampliar las experiencias de aprendizaje."},
+  ],
+  3: [
+    {cat:"Deep Learning",q:"¿Qué son las 'redes neuronales artificiales' en IA?",opts:["Redes de computadoras físicas","Sistemas inspirados en el cerebro humano que procesan información en capas","Cableado de internet","Neuronas biológicas digitalizadas"],ans:1,exp:"Las redes neuronales artificiales imitan la estructura del cerebro: capas de nodos interconectados que aprenden patrones complejos de grandes conjuntos de datos."},
+    {cat:"Evaluación con IA",q:"¿Qué es la evaluación formativa automatizada con IA?",opts:["Calificación solo al final","Evaluación continua que retroalimenta el proceso de aprendizaje en tiempo real","Solo pruebas escritas","Evaluación manual mejorada"],ans:1,exp:"La evaluación formativa con IA monitorea continuamente el aprendizaje, identificando brechas y ajustando el camino de aprendizaje antes del examen final."},
+    {cat:"Sesgos en IA",q:"¿Qué es el 'sesgo algorítmico' en sistemas educativos de IA?",opts:["Un error de programación simple","Discriminación sistemática en los resultados de IA por datos de entrenamiento sesgados","Una falla de internet","Un tipo de virus"],ans:1,exp:"El sesgo algorítmico ocurre cuando los sistemas de IA reproducen o amplifican prejuicios presentes en los datos de entrenamiento, afectando inequidades educativas."},
+    {cat:"Futuro IA-Educación",q:"¿Qué es el concepto de 'Educación 4.0'?",opts:["Educación con 4 asignaturas","La integración de tecnologías como IA, IoT y Big Data en ecosistemas educativos personalizados","La 4ª generación de libros","Cuatro horas de clase diaria"],ans:1,exp:"Educación 4.0 es la transformación educativa que integra IA, IoT, Big Data y automatización para crear experiencias de aprendizaje hiperpersonalizadas y conectadas."},
+    {cat:"Diseño Instruccional",q:"¿Qué es el 'diseño instruccional basado en datos'?",opts:["Diseñar aulas físicas","Crear experiencias de aprendizaje usando análisis de datos de estudiantes para optimizar resultados","Solo diseñar presentaciones","Diseño gráfico educativo"],ans:1,exp:"Usar datos de comportamiento, rendimiento y preferencias de los estudiantes para diseñar rutas de aprendizaje más efectivas, eficientes y personalizadas."},
+    {cat:"IA Generativa",q:"¿Cómo puede la IA generativa apoyar la creación de contenido educativo?",opts:["Solo copia contenido existente","Genera materiales originales: ejercicios, explicaciones y recursos adaptados al nivel del estudiante","Solo traduce textos","Solo crea imágenes"],ans:1,exp:"La IA generativa puede crear ejercicios personalizados, generar explicaciones alternativas, adaptar textos al nivel lector y producir recursos multimodales de aprendizaje."},
+    {cat:"Metacognición",q:"¿Cómo puede la IA apoyar el desarrollo de habilidades metacognitivas?",opts:["No puede apoyarlas","Proporcionando retroalimentación que ayuda al estudiante a reflexionar sobre sus propios procesos de aprendizaje","Solo dando calificaciones","Con videos motivacionales"],ans:1,exp:"La IA puede ayudar al estudiante a 'aprender a aprender' mediante retroalimentación reflexiva, visualización de su progreso y sugerencias estratégicas basadas en sus patrones."},
+  ]
+};
+
+// ============================================================
+// GAME STATE
+// ============================================================
+let state = {
+  screen: 'start',
+  diff: 0,
+  level: 1,
+  score: 0,
+  lives: 3,
+  maxLives: 3,
+  correct: 0,
+  wrong: 0,
+  collected: 0,
+  totalOrbs: 0,
+  orbs: [],
+  questionActive: false,
+  timerInterval: null,
+  timerTimeout: null,
+  answered: false,
+  pendingOrb: null,
+  currentQ: null
+};
+
+const DIFF_CONFIG = [
+  {name:'Explorador', lives:3, timeLimit:30, basePoints:100, wrongPenalty:0},
+  {name:'Investigador', lives:3, timeLimit:20, basePoints:150, wrongPenalty:1},
+  {name:'Experto', lives:3, timeLimit:12, basePoints:200, wrongPenalty:1}
+];
+
+const LEVEL_NAMES = ['Fundamentos de IA','IA Aplicada','Horizontes Avanzados'];
+const LEVEL_COLORS = [0x4af0c4, 0x7b4fff, 0xff6b9d];
+const LEVEL_ORBS = [7, 7, 7];
+
+// ============================================================
+// THREE.JS SETUP
+// ============================================================
+const canvas = document.getElementById('canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000005, 1);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.set(0, 0, 18);
+
+// Ambient + dir light
+const ambLight = new THREE.AmbientLight(0xffffff, 0.3);
+scene.add(ambLight);
+const dirLight = new THREE.DirectionalLight(0x4af0c4, 1.2);
+dirLight.position.set(5,10,5);
+scene.add(dirLight);
+const dirLight2 = new THREE.DirectionalLight(0x7b4fff, 0.6);
+dirLight2.position.set(-5,-5,3);
+scene.add(dirLight2);
+
+// Stars background
+function createStars(){
+  const geo = new THREE.BufferGeometry();
+  const count = 2000;
+  const pos = new Float32Array(count*3);
+  for(let i=0;i<count*3;i++) pos[i]=(Math.random()-0.5)*400;
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat = new THREE.PointsMaterial({color:0xffffff, size:0.3, transparent:true, opacity:0.6});
+  return new THREE.Points(geo,mat);
+}
+const stars = createStars();
+scene.add(stars);
+
+// Planet / background sphere for each level
+let bgSphere = null;
+function createBgSphere(level){
+  if(bgSphere) scene.remove(bgSphere);
+  const colors = [0x0a0a2a, 0x0d0a1e, 0x1a0a0a];
+  const geo = new THREE.SphereGeometry(80,32,32);
+  const mat = new THREE.MeshBasicMaterial({color:colors[level-1], side:THREE.BackSide});
+  bgSphere = new THREE.Mesh(geo, mat);
+  scene.add(bgSphere);
+}
+
+// Orb group
+let orbGroup = new THREE.Group();
+scene.add(orbGroup);
+
+// Central planet
+let planet = null;
+function createPlanet(level){
+  if(planet){ scene.remove(planet); planet.geometry.dispose(); }
+  const geos = [
+    new THREE.IcosahedronGeometry(2.5,1),
+    new THREE.OctahedronGeometry(2.5,2),
+    new THREE.TorusKnotGeometry(1.8,0.5,120,16)
+  ];
+  const cols = [0x1a4a3a, 0x2a1a5a, 0x3a1a2a];
+  const matP = new THREE.MeshPhongMaterial({color:cols[level-1], emissive:cols[level-1], emissiveIntensity:0.2, wireframe:false, shininess:80});
+  planet = new THREE.Mesh(geos[level-1], matP);
+  scene.add(planet);
+  return planet;
+}
+
+// Floating particles ring
+let particleRing = null;
+function createParticleRing(level){
+  if(particleRing) scene.remove(particleRing);
+  const geo = new THREE.BufferGeometry();
+  const n = 300;
+  const pos = new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const angle = (i/n)*Math.PI*2;
+    const r = 5 + (Math.random()-0.5)*1.5;
+    const spread = (Math.random()-0.5)*1.2;
+    pos[i*3]=Math.cos(angle)*r;
+    pos[i*3+1]=spread;
+    pos[i*3+2]=Math.sin(angle)*r;
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat = new THREE.PointsMaterial({color:LEVEL_COLORS[level-1], size:0.12, transparent:true, opacity:0.7});
+  particleRing = new THREE.Points(geo,mat);
+  scene.add(particleRing);
+}
+
+// Create orbs for a level
+function createOrbs(level){
+  orbGroup.clear();
+  state.orbs = [];
+  const questions = [...QUESTIONS[level]];
+  const count = LEVEL_ORBS[level-1];
+  state.totalOrbs = count;
+  state.collected = 0;
+
+  for(let i=0;i<count;i++){
+    const angle = (i/count)*Math.PI*2 + Math.random()*0.3;
+    const r = 6 + Math.random()*3;
+    const x = Math.cos(angle)*r;
+    const y = (Math.random()-0.5)*5;
+    const z = Math.sin(angle)*r;
+
+    // Orb mesh
+    const geo = new THREE.SphereGeometry(0.45, 20, 20);
+    const mat = new THREE.MeshPhongMaterial({
+      color: LEVEL_COLORS[level-1],
+      emissive: LEVEL_COLORS[level-1],
+      emissiveIntensity: 0.5,
+      transparent: true, opacity: 0.9, shininess:120
+    });
+    const orb = new THREE.Mesh(geo, mat);
+    orb.position.set(x,y,z);
+
+    // Glow ring
+    const rGeo = new THREE.TorusGeometry(0.6, 0.04, 8, 32);
+    const rMat = new THREE.MeshBasicMaterial({color:LEVEL_COLORS[level-1], transparent:true, opacity:0.4});
+    const ring = new THREE.Mesh(rGeo, rMat);
+    orb.add(ring);
+
+    // Question data
+    const qIdx = i % questions.length;
+    orb.userData = {
+      question: questions[qIdx],
+      collected: false,
+      baseY: y,
+      phase: Math.random()*Math.PI*2,
+      index: i
+    };
+
+    orbGroup.add(orb);
+    state.orbs.push(orb);
+  }
+  updateHUD();
+}
+
+// ============================================================
+// MOUSE / RAYCASTING
+// ============================================================
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hoveredOrb = null;
+let cameraTarget = new THREE.Vector3(0,0,18);
+let cameraPos = new THREE.Vector3(0,0,18);
+
+window.addEventListener('mousemove', e => {
+  mouse.x = (e.clientX/window.innerWidth)*2-1;
+  mouse.y = -(e.clientY/window.innerHeight)*2+1;
+  if(state.screen==='game'){
+    cameraTarget.x = mouse.x * 2;
+    cameraTarget.y = mouse.y * 1.5;
+    cameraTarget.z = 18;
+  }
+});
+
+window.addEventListener('click', e => {
+  if(state.screen!=='game' || state.questionActive) return;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(state.orbs, true);
+  if(hits.length>0){
+    let orb = hits[0].object;
+    while(orb.parent && orb.parent !== orbGroup) orb = orb.parent;
+    if(orb && !orb.userData.collected){
+      triggerQuestion(orb);
+    }
+  }
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================
+// QUESTION SYSTEM
+// ============================================================
+function triggerQuestion(orb){
+  state.questionActive = true;
+  state.pendingOrb = orb;
+  state.answered = false;
+  const cfg = DIFF_CONFIG[state.diff];
+  const q = orb.userData.question;
+  state.currentQ = q;
+
+  document.getElementById('q-level-tag').textContent = `NIVEL ${state.level} · ${cfg.name.toUpperCase()}`;
+  document.getElementById('q-category').textContent = q.cat;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-feedback').textContent = '';
+  document.getElementById('q-continue').style.display = 'none';
+
+  const optsEl = document.getElementById('q-options');
+  optsEl.innerHTML = '';
+  q.opts.forEach((opt,i)=>{
+    const btn = document.createElement('button');
+    btn.className='q-opt';
+    btn.textContent = opt;
+    btn.addEventListener('click',()=>answerQ(i,btn));
+    optsEl.appendChild(btn);
+  });
+
+  // Timer
+  const fill = document.getElementById('q-timer-fill');
+  fill.style.transition='none';
+  fill.style.width='100%';
+  requestAnimationFrame(()=>{
+    fill.style.transition=`width ${cfg.timeLimit}s linear`;
+    fill.style.width='0%';
+  });
+
+  clearTimeout(state.timerTimeout);
+  state.timerTimeout = setTimeout(()=>{
+    if(!state.answered) answerQ(-1, null);
+  }, cfg.timeLimit*1000);
+
+  document.getElementById('question-modal').style.display='block';
+}
+
+function answerQ(idx, btn){
+  if(state.answered) return;
+  state.answered = true;
+  clearTimeout(state.timerTimeout);
+
+  const fill = document.getElementById('q-timer-fill');
+  fill.style.transition='none';
+
+  const q = state.currentQ;
+  const cfg = DIFF_CONFIG[state.diff];
+  const opts = document.querySelectorAll('.q-opt');
+  opts.forEach(b=>b.style.pointerEvents='none');
+
+  if(idx === q.ans){
+    if(btn) btn.classList.add('correct');
+    opts[q.ans].classList.add('correct');
+    state.score += cfg.basePoints;
+    state.correct++;
+    state.pendingOrb.userData.collected = true;
+    state.collected++;
+    animateOrbCollect(state.pendingOrb);
+    document.getElementById('q-feedback').innerHTML = `✓ ¡Correcto! <span style="color:rgba(255,255,255,0.5)">${q.exp}</span>`;
+    showNotif(`+${cfg.basePoints} pts`, 'success');
+  } else {
+    if(btn) btn.classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    if(idx>=0) opts[idx].classList.add('wrong');
+    if(cfg.wrongPenalty){
+      state.lives--;
+      updateLives();
+    }
+    state.wrong++;
+    state.pendingOrb.userData.collected = true;
+    state.collected++;
+    animateOrbCollect(state.pendingOrb);
+    document.getElementById('q-feedback').innerHTML = idx===-1
+      ? `⏱ ¡Tiempo agotado! <span style="color:rgba(255,255,255,0.5)">${q.exp}</span>`
+      : `✗ Incorrecto. <span style="color:rgba(255,255,255,0.5)">${q.exp}</span>`;
+    showNotif(idx===-1 ? '¡Tiempo!' : '✗ Incorrecto', 'fail');
+  }
+
+  updateHUD();
+  document.getElementById('q-continue').style.display='block';
+
+  // Check lives
+  if(state.lives<=0){
+    setTimeout(()=>endGame(false), 1200);
+    document.getElementById('q-continue').style.display='none';
+    return;
+  }
+}
+
+document.getElementById('q-continue').addEventListener('click',()=>{
+  document.getElementById('question-modal').style.display='none';
+  state.questionActive=false;
+  // Check level complete
+  if(state.collected >= state.totalOrbs){
+    if(state.level < 3){
+      setTimeout(()=>nextLevel(), 600);
+    } else {
+      setTimeout(()=>endGame(true), 800);
+    }
+  }
+});
+
+// ============================================================
+// ORB ANIMATION
+// ============================================================
+function animateOrbCollect(orb){
+  orb.userData.collecting = true;
+  orb.userData.collectT = 0;
+}
+
+// ============================================================
+// LEVEL MANAGEMENT
+// ============================================================
+function startLevel(level){
+  state.level = level;
+  createBgSphere(level);
+  createPlanet(level);
+  createParticleRing(level);
+  createOrbs(level);
+  document.getElementById('hud-level-name').textContent = `NIVEL ${level}`;
+  document.getElementById('xp-fill').style.width='0%';
+
+  const li = document.getElementById('level-intro');
+  document.getElementById('li-num').textContent = level;
+  document.getElementById('li-text').textContent = `NIVEL ${level}`;
+  document.getElementById('li-sub').textContent = LEVEL_NAMES[level-1];
+  li.style.display='block';
+  li.style.opacity=1;
+  setTimeout(()=>{ li.style.transition='opacity 1s'; li.style.opacity=0; }, 2000);
+  setTimeout(()=>{ li.style.display='none'; li.style.transition=''; }, 3000);
+}
+
+function nextLevel(){
+  state.level++;
+  fadeTransition(()=>{
+    startLevel(state.level);
+    showNotif(`¡NIVEL ${state.level} DESBLOQUEADO!`, 'info');
+  });
+}
+
+function fadeTransition(cb){
+  const ov = document.getElementById('overlay');
+  ov.style.opacity=1;
+  ov.style.pointerEvents='all';
+  setTimeout(()=>{
+    cb();
+    ov.style.opacity=0;
+    ov.style.pointerEvents='none';
+  }, 600);
+}
+
+// ============================================================
+// HUD
+// ============================================================
+function updateHUD(){
+  document.getElementById('hud-score').textContent = state.score.toLocaleString();
+  document.getElementById('hud-collected').textContent = state.collected;
+  document.getElementById('hud-total').textContent = state.totalOrbs;
+  const pct = state.totalOrbs>0 ? (state.collected/state.totalOrbs)*100 : 0;
+  document.getElementById('xp-fill').style.width = pct+'%';
+  updateLives();
+}
+
+function updateLives(){
+  const el = document.getElementById('lives-display');
+  el.innerHTML='';
+  for(let i=0;i<state.maxLives;i++){
+    const d = document.createElement('div');
+    d.className='life-icon'+(i>=state.lives?' dead':'');
+    el.appendChild(d);
+  }
+}
+
+// ============================================================
+// NOTIFICATION
+// ============================================================
+function showNotif(msg, type){
+  const el = document.getElementById('notif');
+  el.textContent=msg;
+  el.className='show '+type;
+  setTimeout(()=>el.className='',1800);
+}
+
+// ============================================================
+// GAME START / END
+// ============================================================
+function startGame(){
+  state.screen='game';
+  state.level=1;
+  state.score=0;
+  state.lives=DIFF_CONFIG[state.diff].lives;
+  state.maxLives=state.lives;
+  state.correct=0;
+  state.wrong=0;
+
+  document.getElementById('screen-start').style.display='none';
+  document.getElementById('screen-end').style.display='none';
+  document.getElementById('hud').style.display='block';
+  document.getElementById('level-bar-wrap').style.display='block';
+  document.getElementById('crosshair').style.display='block';
+  updateLives();
+  startLevel(1);
+}
+
+function endGame(win){
+  state.screen='end';
+  document.getElementById('question-modal').style.display='none';
+  setTimeout(()=>{
+    document.getElementById('hud').style.display='none';
+    document.getElementById('level-bar-wrap').style.display='none';
+    document.getElementById('crosshair').style.display='none';
+
+    document.getElementById('score-badge').textContent = state.score.toLocaleString();
+    document.getElementById('stat-correct').textContent = state.correct;
+    document.getElementById('stat-wrong').textContent = state.wrong;
+    document.getElementById('stat-lvl').textContent = state.level;
+
+    const msgs = {
+      win: ['¡Dominio excepcional! Eres un experto en IA y educación.','¡Excelente! Has demostrado sólido conocimiento sobre IA en el aprendizaje.','¡Muy bien! Comprendes los fundamentos de la IA educativa.'],
+      lose: ['Sigue practicando, ¡la IA espera por ti!','Cada error es una oportunidad de aprendizaje. ¡Inténtalo de nuevo!','¡Casi! Repasa los conceptos y vuelve a intentarlo.']
+    };
+    const idx = state.score > 800 ? 0 : state.score > 400 ? 1 : 2;
+    document.getElementById('end-title').textContent = win ? '¡Misión Completada!' : 'Misión Terminada';
+    document.getElementById('end-sub').textContent = win ? '¡UNIVERSO DOMINADO!' : 'SIN VIDAS';
+    document.getElementById('end-msg').textContent = win ? msgs.win[idx] : msgs.lose[idx];
+
+    document.getElementById('screen-end').style.display='flex';
+  }, 500);
+}
+
+// ============================================================
+// RENDER LOOP
+// ============================================================
+let t = 0;
+function animate(){
+  requestAnimationFrame(animate);
+  t += 0.01;
+
+  // Camera parallax
+  if(state.screen==='game'){
+    camera.position.x += (cameraTarget.x - camera.position.x)*0.04;
+    camera.position.y += (cameraTarget.y - camera.position.y)*0.04;
+    camera.position.z += (cameraTarget.z - camera.position.z)*0.04;
+    camera.lookAt(0,0,0);
+  }
+
+  // Planet rotation
+  if(planet){
+    planet.rotation.y += 0.004;
+    planet.rotation.x += 0.001;
+  }
+
+  // Particle ring
+  if(particleRing) particleRing.rotation.y += 0.002;
+
+  // Stars slow rotation
+  stars.rotation.y += 0.0001;
+
+  // Orb hover + float + collecting
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(state.orbs, true);
+  const newHovered = hits.length>0 ? hits[0].object : null;
+
+  state.orbs.forEach(orb=>{
+    if(orb.userData.collected){
+      if(orb.userData.collecting){
+        orb.userData.collectT = (orb.userData.collectT||0)+0.05;
+        orb.scale.setScalar(Math.max(0, 1-orb.userData.collectT*1.5));
+        orb.material.opacity = Math.max(0, 1-orb.userData.collectT);
+        if(orb.userData.collectT>0.8){
+          orb.userData.collecting=false;
+          orb.visible=false;
+        }
+      } else {
+        orb.visible=false;
+      }
+      return;
+    }
+    // Float
+    orb.position.y = orb.userData.baseY + Math.sin(t*1.2+orb.userData.phase)*0.3;
+    orb.rotation.y += 0.015;
+    // Hover scale
+    const isHov = newHovered && (newHovered===orb || newHovered.parent===orb);
+    const targetScale = isHov ? 1.3 : 1.0;
+    orb.scale.x += (targetScale-orb.scale.x)*0.12;
+    orb.scale.y = orb.scale.z = orb.scale.x;
+    // Pulse emissive
+    orb.material.emissiveIntensity = 0.4 + Math.sin(t*2+orb.userData.phase)*0.2 + (isHov?0.3:0);
+  });
+
+  // Update cursor
+  if(state.screen==='game' && !state.questionActive){
+    canvas.style.cursor = newHovered ? 'pointer' : 'default';
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+
+// ============================================================
+// UI EVENTS
+// ============================================================
+document.querySelectorAll('.diff-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.diff = parseInt(btn.dataset.diff);
+  });
+});
+
+document.getElementById('btn-start').addEventListener('click', startGame);
+document.getElementById('btn-replay').addEventListener('click', startGame);
+document.getElementById('btn-menu').addEventListener('click',()=>{
+  document.getElementById('screen-end').style.display='none';
+  document.getElementById('screen-start').style.display='flex';
+  state.screen='start';
+});
+
+// Generate CSS stars in start screen
+(function(){
+  const bg = document.getElementById('stars-bg');
+  let html='';
+  for(let i=0;i<120;i++){
+    const x=Math.random()*100, y=Math.random()*100, s=Math.random()*2+0.5, op=Math.random()*0.7+0.2, d=Math.random()*3;
+    html+=`<div style="position:absolute;left:${x}%;top:${y}%;width:${s}px;height:${s}px;border-radius:50%;background:#fff;opacity:${op};animation:hpulse ${2+d}s ease-in-out infinite;animation-delay:${d}s"></div>`;
+  }
+  bg.innerHTML=html;
+})();
+</script>
+</body>
+</html>

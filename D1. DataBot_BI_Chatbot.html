@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DataBot BI — Asistente Power View & Power BI</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════ */
+:root {
+  --bg:        #F0F4FF;
+  --bg2:       #FFFFFF;
+  --bg3:       #F8FAFF;
+  --bg4:       #EEF2FF;
+  --primary:   #3B5BDB;
+  --primary-d: #2F4AC5;
+  --primary-lt:#EEF2FF;
+  --accent:    #7048E8;
+  --teal:      #0CA678;
+  --teal-lt:   #EBFBF4;
+  --amber:     #F59F00;
+  --amber-lt:  #FFF9DB;
+  --red:       #FA5252;
+  --red-lt:    #FFF5F5;
+  --text:      #1A1F36;
+  --text2:     #4A5568;
+  --muted:     #8A94A6;
+  --border:    #E2E8F8;
+  --border2:   #D0D9EF;
+  --shadow:    0 4px 24px rgba(59,91,219,.10);
+  --shadow-sm: 0 2px 8px  rgba(59,91,219,.07);
+  --r:         18px;
+  --r-sm:      12px;
+  --font:      'Plus Jakarta Sans', sans-serif;
+  --mono:      'Fira Code', monospace;
+  --bot-bubble:  linear-gradient(135deg,#3B5BDB,#7048E8);
+  --user-bubble: #F0F4FF;
+}
+[data-theme="dark"] {
+  --bg:        #0D1117;
+  --bg2:       #161B27;
+  --bg3:       #1C2333;
+  --bg4:       #212840;
+  --primary:   #6C8EFF;
+  --primary-d: #5A7AFF;
+  --primary-lt:#1A2142;
+  --accent:    #9D7CFF;
+  --teal:      #20C997;
+  --teal-lt:   #0D2B22;
+  --amber:     #FFD43B;
+  --amber-lt:  #2B2200;
+  --red:       #FF6B6B;
+  --red-lt:    #2B0E0E;
+  --text:      #E8EDFB;
+  --text2:     #A0AABB;
+  --muted:     #5A6478;
+  --border:    #252D42;
+  --border2:   #303A56;
+  --shadow:    0 4px 24px rgba(0,0,0,.4);
+  --shadow-sm: 0 2px 8px  rgba(0,0,0,.3);
+  --bot-bubble:  linear-gradient(135deg,#2A3F9F,#5A3DB8);
+  --user-bubble: #1C2333;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  height: 100%; display: flex; flex-direction: column;
+  transition: background .3s, color .3s;
+  overflow: hidden;
+}
+
+/* ══════════════════════════════════════
+   TOP BAR
+══════════════════════════════════════ */
+.topbar {
+  height: 60px; flex-shrink: 0;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 1.25rem; gap: 1rem;
+  box-shadow: var(--shadow-sm);
+  z-index: 100;
+}
+.bot-avatar {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--bot-bubble);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(59,91,219,.3);
+}
+.bot-info { flex: 1; }
+.bot-name {
+  font-weight: 800; font-size: .95rem; line-height: 1.2;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.bot-status {
+  font-size: .7rem; color: var(--teal); font-weight: 600;
+  display: flex; align-items: center; gap: .3rem;
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--teal);
+  animation: blink 2s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+.topbar-actions { display: flex; gap: .5rem; }
+.tb-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; cursor: pointer; color: var(--text2);
+  transition: all .2s ease;
+}
+.tb-btn:hover { background: var(--primary-lt); color: var(--primary); border-color: var(--primary); }
+.pill-offline {
+  background: var(--teal-lt); color: var(--teal);
+  font-size: .65rem; font-weight: 700; letter-spacing: .06em;
+  padding: .22rem .65rem; border-radius: 20px; border: 1px solid var(--teal);
+  display: flex; align-items: center; gap: .3rem;
+}
+
+/* ══════════════════════════════════════
+   MAIN LAYOUT
+══════════════════════════════════════ */
+.layout {
+  flex: 1; display: grid;
+  grid-template-columns: 320px 1fr;
+  overflow: hidden;
+}
+@media (max-width: 768px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .sidebar.mobile-open { display: flex; position: fixed; inset: 60px 0 0 0; z-index: 50; }
+}
+
+/* ══════════════════════════════════════
+   QUESTIONS SIDEBAR
+══════════════════════════════════════ */
+.sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-head {
+  padding: 1rem 1.1rem .75rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.sidebar-title {
+  font-size: .8rem; font-weight: 800; color: var(--text2);
+  letter-spacing: .05em; text-transform: uppercase; margin-bottom: .6rem;
+}
+.search-wrap {
+  position: relative;
+}
+.search-icon {
+  position: absolute; left: .7rem; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: .85rem; pointer-events: none;
+}
+.search-input {
+  width: 100%; background: var(--bg3); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: .5rem .75rem .5rem 2rem;
+  font-family: var(--font); font-size: .82rem; color: var(--text); outline: none;
+  transition: border-color .2s;
+}
+.search-input:focus { border-color: var(--primary); }
+.search-input::placeholder { color: var(--muted); }
+
+.categories { flex: 1; overflow-y: auto; padding: .5rem; }
+.categories::-webkit-scrollbar { width: 4px; }
+.categories::-webkit-scrollbar-track { background: transparent; }
+.categories::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+.cat-group { margin-bottom: .4rem; }
+.cat-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .5rem .7rem; border-radius: 10px;
+  cursor: pointer; font-size: .78rem; font-weight: 700;
+  color: var(--text2); transition: all .15s ease;
+  user-select: none;
+}
+.cat-header:hover { background: var(--bg3); }
+.cat-header.open { color: var(--primary); }
+.cat-left { display: flex; align-items: center; gap: .5rem; }
+.cat-icon { font-size: 1rem; }
+.cat-chevron { font-size: .75rem; transition: transform .25s ease; }
+.cat-header.open .cat-chevron { transform: rotate(90deg); }
+.cat-count {
+  font-size: .65rem; background: var(--primary-lt); color: var(--primary);
+  padding: .12rem .45rem; border-radius: 10px; font-weight: 700;
+}
+
+.q-list { overflow: hidden; max-height: 0; transition: max-height .35s cubic-bezier(.4,0,.2,1); }
+.q-list.open { max-height: 1000px; }
+
+.q-btn {
+  display: flex; align-items: flex-start; gap: .55rem;
+  width: 100%; padding: .52rem .7rem .52rem 1.7rem;
+  background: transparent; border: none; border-radius: 10px;
+  text-align: left; cursor: pointer; color: var(--text2);
+  font-family: var(--font); font-size: .79rem; font-weight: 500;
+  transition: all .15s ease; line-height: 1.45;
+}
+.q-btn:hover { background: var(--primary-lt); color: var(--primary); }
+.q-btn.asked { color: var(--teal); }
+.q-btn.asked::before { content: '✓'; font-size: .7rem; margin-top: .15rem; flex-shrink: 0; color: var(--teal); }
+.q-btn-dot {
+  width: 5px; height: 5px; border-radius: 50%; background: var(--border2);
+  flex-shrink: 0; margin-top: .45rem; transition: background .15s;
+}
+.q-btn:hover .q-btn-dot { background: var(--primary); }
+.q-btn.asked .q-btn-dot { background: var(--teal); }
+
+.sidebar-footer {
+  padding: .75rem 1.1rem;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.prog-label { font-size: .7rem; color: var(--muted); font-weight: 600; margin-bottom: .35rem; display: flex; justify-content: space-between; }
+.prog-track { height: 5px; background: var(--bg4); border-radius: 100px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width .5s ease; }
+.reset-btn {
+  width: 100%; margin-top: .65rem; padding: .45rem;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+  font-family: var(--font); font-size: .75rem; font-weight: 700;
+  color: var(--text2); cursor: pointer; transition: all .2s;
+}
+.reset-btn:hover { background: var(--red-lt); color: var(--red); border-color: var(--red); }
+
+/* ══════════════════════════════════════
+   CHAT AREA
+══════════════════════════════════════ */
+.chat-area {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--bg);
+}
+
+.messages {
+  flex: 1; overflow-y: auto; padding: 1.5rem 1.25rem;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.messages::-webkit-scrollbar { width: 5px; }
+.messages::-webkit-scrollbar-track { background: transparent; }
+.messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* ── Welcome card ── */
+.welcome-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 1.5rem;
+  box-shadow: var(--shadow-sm); max-width: 540px;
+  animation: msgIn .4s cubic-bezier(.34,1.3,.64,1);
+}
+.wc-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .85rem; }
+.wc-avatar { font-size: 1.8rem; }
+.wc-title { font-size: 1.1rem; font-weight: 800; }
+.wc-sub { font-size: .82rem; color: var(--muted); margin-top: .12rem; }
+.wc-body { font-size: .88rem; color: var(--text2); line-height: 1.75; margin-bottom: 1rem; }
+.wc-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.wc-chip {
+  background: var(--primary-lt); color: var(--primary); border: 1px solid var(--primary);
+  border-radius: 8px; padding: .3rem .7rem; font-size: .73rem; font-weight: 700;
+  cursor: pointer; transition: all .15s ease;
+}
+.wc-chip:hover { background: var(--primary); color: #fff; }
+
+/* ── Message bubbles ── */
+.msg { display: flex; gap: .7rem; animation: msgIn .35s cubic-bezier(.34,1.2,.64,1); }
+@keyframes msgIn { from{opacity:0;transform:translateY(10px) scale(.97);} to{opacity:1;transform:translateY(0) scale(1);} }
+
+.msg.user { flex-direction: row-reverse; }
+.msg-avatar {
+  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: .9rem;
+  align-self: flex-end;
+}
+.msg.bot  .msg-avatar { background: var(--bot-bubble); }
+.msg.user .msg-avatar { background: var(--bg4); border: 1px solid var(--border2); }
+
+.msg-body { max-width: 72%; }
+.msg.user .msg-body { align-items: flex-end; display: flex; flex-direction: column; }
+
+.bubble {
+  border-radius: 18px; padding: .8rem 1.05rem;
+  font-size: .88rem; line-height: 1.7;
+  position: relative;
+}
+.msg.bot .bubble {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 18px 18px 18px 4px;
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+}
+.msg.user .bubble {
+  background: var(--bot-bubble); color: #fff;
+  border-radius: 18px 18px 4px 18px;
+  box-shadow: 0 3px 12px rgba(59,91,219,.25);
+}
+.msg-time { font-size: .65rem; color: var(--muted); margin-top: .3rem; padding: 0 .25rem; }
+
+/* Bot bubble content styles */
+.bubble h4 {
+  font-size: .88rem; font-weight: 800; margin-bottom: .5rem; color: var(--primary);
+  display: flex; align-items: center; gap: .4rem;
+}
+[data-theme="dark"] .bubble h4 { color: var(--accent); }
+.bubble ul { padding-left: 1.1rem; margin: .5rem 0; }
+.bubble ul li { margin-bottom: .3rem; font-size: .85rem; }
+.bubble strong { font-weight: 700; color: var(--text); }
+.msg.user .bubble strong { color: #fff; }
+.bubble code {
+  font-family: var(--mono); font-size: .78rem;
+  background: rgba(59,91,219,.1); color: var(--primary);
+  padding: .1rem .4rem; border-radius: 5px;
+}
+[data-theme="dark"] .bubble code { background: rgba(108,142,255,.15); }
+.bubble .tag-inline {
+  display: inline-block; font-size: .7rem; font-weight: 700;
+  padding: .15rem .5rem; border-radius: 6px; margin: .1rem .1rem;
+}
+.tag-pv  { background: #FFF0F3; color: #E64980; border: 1px solid #E64980; }
+.tag-pbi { background: #EBFBEE; color: #2F9E44; border: 1px solid #2F9E44; }
+.tag-both{ background: var(--amber-lt); color: var(--amber); border: 1px solid var(--amber); }
+[data-theme="dark"] .tag-pv  { background: #3B0A17; }
+[data-theme="dark"] .tag-pbi { background: #0A2B12; }
+[data-theme="dark"] .tag-both{ background: #2B1D00; }
+.info-row-b {
+  display: flex; gap: .6rem; padding: .45rem .5rem; border-radius: 8px;
+  background: var(--bg3); margin-bottom: .35rem; align-items: flex-start;
+  border: 1px solid var(--border); font-size: .83rem;
+}
+.info-row-b .ir-icon { font-size: 1rem; flex-shrink: 0; margin-top: .05rem; }
+.divider { height: 1px; background: var(--border); margin: .6rem 0; }
+.highlight-b {
+  background: var(--primary-lt); border-left: 3px solid var(--primary);
+  border-radius: 0 8px 8px 0; padding: .6rem .75rem; margin-top: .5rem;
+  font-size: .82rem; color: var(--text2); line-height: 1.6;
+}
+[data-theme="dark"] .highlight-b { background: #1A2142; }
+
+/* Typing indicator */
+.typing { display: flex; align-items: center; gap: .4rem; padding: .65rem 1rem; }
+.typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: typingBounce 1.2s ease infinite; }
+.typing-dot:nth-child(2) { animation-delay: .2s; }
+.typing-dot:nth-child(3) { animation-delay: .4s; }
+@keyframes typingBounce { 0%,80%,100%{transform:translateY(0);opacity:.4;} 40%{transform:translateY(-6px);opacity:1;} }
+
+/* ── Quick suggestions bar ── */
+.quick-bar {
+  padding: .65rem 1.25rem .5rem;
+  display: flex; gap: .5rem; overflow-x: auto; flex-shrink: 0;
+  border-top: 1px solid var(--border);
+}
+.quick-bar::-webkit-scrollbar { height: 3px; }
+.quick-bar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+.quick-chip {
+  flex-shrink: 0; background: var(--bg2); border: 1.5px solid var(--border2);
+  border-radius: 20px; padding: .38rem .85rem;
+  font-family: var(--font); font-size: .75rem; font-weight: 600; color: var(--text2);
+  cursor: pointer; white-space: nowrap; transition: all .15s ease;
+}
+.quick-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-lt); }
+
+/* ── Input bar ── */
+.input-bar {
+  padding: .75rem 1.25rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+  display: flex; gap: .6rem; align-items: flex-end;
+}
+.input-wrap {
+  flex: 1; background: var(--bg3); border: 1.5px solid var(--border2);
+  border-radius: 14px; display: flex; align-items: center;
+  padding: .55rem .9rem; gap: .5rem;
+  transition: border-color .2s, box-shadow .2s;
+}
+.input-wrap:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,91,219,.1); }
+.chat-input {
+  flex: 1; background: transparent; border: none; outline: none;
+  font-family: var(--font); font-size: .88rem; color: var(--text);
+  resize: none; max-height: 100px; line-height: 1.5;
+}
+.chat-input::placeholder { color: var(--muted); }
+.send-btn {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; color: #fff; flex-shrink: 0;
+  box-shadow: 0 3px 12px rgba(59,91,219,.3);
+  transition: all .2s ease;
+}
+.send-btn:hover { transform: scale(1.06); box-shadow: 0 5px 18px rgba(59,91,219,.4); }
+.send-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.mic-btn {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: var(--bg3); border: 1.5px solid var(--border2);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; color: var(--muted); flex-shrink: 0;
+  transition: all .2s ease;
+}
+.mic-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── No results ── */
+.no-results { padding: 1.5rem; text-align: center; color: var(--muted); font-size: .82rem; }
+.no-results-icon { font-size: 1.8rem; margin-bottom: .5rem; }
+
+/* ── Mobile toggle ── */
+.mob-toggle {
+  display: none; width: 36px; height: 36px; border-radius: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  align-items: center; justify-content: center;
+  font-size: .95rem; cursor: pointer; color: var(--text2);
+  transition: all .2s;
+}
+@media(max-width:768px){ .mob-toggle { display: flex; } }
+
+/* Scrollbar global */
+* { scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     TOP BAR
+══════════════════════════════════════ -->
+<div class="topbar">
+  <button class="mob-toggle" id="mobToggle" title="Ver preguntas">💬</button>
+  <div class="bot-avatar">🤖</div>
+  <div class="bot-info">
+    <div class="bot-name">DataBot BI</div>
+    <div class="bot-status">
+      <div class="status-dot"></div>
+      Activo · Power View & Power BI
+    </div>
+  </div>
+  <div class="pill-offline">📴 SIN INTERNET</div>
+  <div class="topbar-actions">
+    <button class="tb-btn" id="themeBtn" title="Cambiar tema">🌙</button>
+    <button class="tb-btn" onclick="clearChat()" title="Limpiar chat">🗑️</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LAYOUT
+══════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- SIDEBAR: Questions panel -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-title">📚 Preguntas disponibles</div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="searchInput" placeholder="Buscar pregunta..." oninput="filterQuestions(this.value)"/>
+      </div>
+    </div>
+
+    <div class="categories" id="categoriesPanel"></div>
+
+    <div class="sidebar-footer">
+      <div class="prog-label">
+        <span>Preguntas exploradas</span>
+        <span id="progText">0 / 0</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" id="progFill" style="width:0%"></div>
+      </div>
+      <button class="reset-btn" onclick="resetProgress()">↺ Reiniciar progreso</button>
+    </div>
+  </aside>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <!-- Welcome card -->
+      <div class="welcome-card">
+        <div class="wc-head">
+          <div class="wc-avatar">🤖</div>
+          <div>
+            <div class="wc-title">¡Hola! Soy DataBot BI</div>
+            <div class="wc-sub">Tu asistente de Business Intelligence</div>
+          </div>
+        </div>
+        <div class="wc-body">
+          Estoy especializado en <strong>Power View</strong> y <strong>Power BI</strong>. Funciono completamente sin internet — todo mi conocimiento está incorporado aquí.<br><br>
+          👈 Selecciona una pregunta del panel izquierdo, escoge una sugerencia rápida abajo, o escribe lo que necesitas saber.
+        </div>
+        <div class="wc-chips">
+          <span class="wc-chip" onclick="ask('¿Qué es Power View?')">¿Qué es Power View?</span>
+          <span class="wc-chip" onclick="ask('¿Qué es Power BI?')">¿Qué es Power BI?</span>
+          <span class="wc-chip" onclick="ask('¿Cuál es la diferencia entre Power View y Power BI?')">¿En qué se diferencian?</span>
+          <span class="wc-chip" onclick="ask('¿Qué es DAX?')">¿Qué es DAX?</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick suggestions -->
+    <div class="quick-bar" id="quickBar"></div>
+
+    <!-- Input -->
+    <div class="input-bar">
+      <div class="input-wrap">
+        <textarea class="chat-input" id="chatInput" placeholder="Escribe tu pregunta o selecciona una del panel..." rows="1"></textarea>
+      </div>
+      <button class="send-btn" id="sendBtn" onclick="sendFromInput()" title="Enviar">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+/* ══════════════════════════════════════
+   KNOWLEDGE BASE — Preguntas y respuestas
+══════════════════════════════════════ */
+const KB = [
+  /* ── CATEGORIA 1: Power View ── */
+  {
+    id:'pv1', cat:'Power View', catIcon:'📊',
+    q:'¿Qué es Power View?',
+    a:`<h4>📊 Power View</h4>
+<p>Power View es una <strong>tecnología de visualización interactiva</strong> desarrollada por Microsoft que permite crear informes visuales dinámicos sin requerir conocimientos avanzados de TI.</p>
+<div class="divider"></div>
+<div class="info-row-b"><span class="ir-icon">🏠</span><div><strong>¿Dónde vive?</strong><br>No es una app independiente. Es un complemento integrado en Excel (via Power Pivot), SharePoint Server y SQL Server Reporting Services (SSRS).</div></div>
+<div class="info-row-b"><span class="ir-icon">🎯</span><div><strong>¿Para qué sirve?</strong><br>Permite explorar y visualizar datos de manera visual e intuitiva, facilitando el descubrimiento de información clave en minutos.</div></div>
+<div class="highlight-b">💡 <strong>Clave:</strong> Power View es un <em>visualizador</em>, no un motor de datos. Siempre necesita un modelo de datos pre-construido para funcionar.</div>`,
+    tags:['definición','básico']
+  },
+  {
+    id:'pv2', cat:'Power View', catIcon:'📊',
+    q:'¿En qué plataformas funciona Power View?',
+    a:`<h4>🖥️ Plataformas de Power View</h4>
+<p>Power View se integra en tres plataformas de Microsoft:</p>
+<ul>
+  <li>📗 <strong>Excel con Power Pivot</strong> — la forma más común de usarlo</li>
+  <li>🏢 <strong>SharePoint Server</strong> — para portales empresariales</li>
+  <li>🗄️ <strong>SQL Server Reporting Services (SSRS)</strong> — para informes corporativos</li>
+</ul>
+<div class="highlight-b">⚠️ <strong>Importante:</strong> Power View <em>no funciona de forma independiente</em>. Requiere instalarse como parte de alguna de estas plataformas.</div>`,
+    tags:['plataformas','integración']
+  },
+  {
+    id:'pv3', cat:'Power View', catIcon:'📊',
+    q:'¿Qué fuentes de datos usa Power View?',
+    a:`<h4>🗄️ Fuentes de Datos de Power View</h4>
+<p>Power View <strong>no crea sus propios datos</strong>. Consume modelos de datos ya existentes:</p>
+<div class="info-row-b"><span class="ir-icon">⚡</span><div><strong>Power Pivot en Excel</strong><br>Modelos tabulares creados directamente en Excel con millones de filas.</div></div>
+<div class="info-row-b"><span class="ir-icon">🗄️</span><div><strong>SQL Server Analysis Services (SSAS)</strong><br>Modelos tabulares y multidimensionales (cubo OLAP) en el servidor.</div></div>
+<div class="info-row-b"><span class="ir-icon">☁️</span><div><strong>Azure SQL Database</strong><br>Bases de datos en la nube de Microsoft, accedidas vía SSAS.</div></div>
+<div class="info-row-b"><span class="ir-icon">📋</span><div><strong>Informes SSRS</strong><br>Informes de SQL Server Reporting Services que ya tienen un modelo de datos.</div></div>`,
+    tags:['datos','fuentes','SSAS','Power Pivot']
+  },
+  {
+    id:'pv4', cat:'Power View', catIcon:'📊',
+    q:'¿Qué tipos de visualizaciones ofrece Power View?',
+    a:`<h4>📈 Visualizaciones de Power View</h4>
+<p><strong>Visualizaciones Básicas:</strong></p>
+<ul>
+  <li>📋 Tablas simples, de matrices y tabulares</li>
+  <li>📊 Gráficos de columnas y barras</li>
+  <li>📈 Gráficos de líneas</li>
+  <li>🥧 Gráficos circulares (pie)</li>
+  <li>🗃️ Tarjetas (métricas clave resaltadas)</li>
+</ul>
+<p style="margin-top:.5rem"><strong>Visualizaciones Avanzadas:</strong></p>
+<ul>
+  <li>🗺️ Mapas geoespaciales (integración con Bing Maps)</li>
+  <li>🫧 Gráficos de burbujas (3 dimensiones en un gráfico)</li>
+  <li>⚡ Gráficos de dispersión (correlaciones entre variables)</li>
+  <li>🔲 Multiplicadores (comparar categorías en paralelo)</li>
+</ul>`,
+    tags:['visualizaciones','gráficos']
+  },
+  {
+    id:'pv5', cat:'Power View', catIcon:'📊',
+    q:'¿Cómo funciona la interactividad en Power View?',
+    a:`<h4>🔄 Interactividad en Power View</h4>
+<p>Los informes de Power View son <strong>altamente interactivos</strong> sin necesidad de programación:</p>
+<div class="info-row-b"><span class="ir-icon">🖱️</span><div><strong>Filtrado cruzado</strong><br>Al hacer clic en un elemento (ej. una barra), todos los demás visuales del informe se filtran automáticamente.</div></div>
+<div class="info-row-b"><span class="ir-icon">✂️</span><div><strong>Segmentaciones (Slicers)</strong><br>Controles visuales para filtrar datos específicos de forma interactiva.</div></div>
+<div class="info-row-b"><span class="ir-icon">↕️</span><div><strong>Ordenar y Agrupar</strong><br>Los usuarios pueden reorganizar la información sobre la marcha sin código.</div></div>
+<div class="highlight-b">🌐 <strong>Renderizado HTML5:</strong> Los informes se renderizan en HTML5, accesibles desde cualquier navegador moderno sin plugins adicionales.</div>`,
+    tags:['interactividad','filtros','HTML5']
+  },
+  {
+    id:'pv6', cat:'Power View', catIcon:'📊',
+    q:'¿Cuáles son las ventajas y limitaciones de Power View?',
+    a:`<h4>⚖️ Ventajas y Limitaciones de Power View</h4>
+<p><strong style="color:var(--teal)">✅ Ventajas:</strong></p>
+<ul>
+  <li>Descubrimiento de datos intuitivo con drag & drop</li>
+  <li>No requiere conocimientos técnicos de TI</li>
+  <li>Informes altamente interactivos y atractivos</li>
+  <li>Integración nativa con el ecosistema Microsoft</li>
+  <li>Renderizado HTML5 multiplataforma</li>
+</ul>
+<p style="margin-top:.5rem"><strong style="color:var(--red)">⚠️ Limitaciones:</strong></p>
+<ul>
+  <li>No es una aplicación independiente</li>
+  <li>Depende de modelos de datos pre-existentes</li>
+  <li>Funcionalidades analíticas limitadas vs Power BI</li>
+  <li>Microsoft prioriza Power BI como sucesor</li>
+  <li>Sin app móvil dedicada</li>
+</ul>`,
+    tags:['ventajas','limitaciones','comparativa']
+  },
+
+  /* ── CATEGORIA 2: Power BI ── */
+  {
+    id:'bi1', cat:'Power BI', catIcon:'⚡',
+    q:'¿Qué es Power BI?',
+    a:`<h4>⚡ Power BI</h4>
+<p>Power BI es la <strong>plataforma completa de Business Intelligence</strong> de Microsoft. A diferencia de Power View, es una solución end-to-end independiente que permite conectar, transformar, modelar, visualizar y compartir datos.</p>
+<div class="divider"></div>
+<div class="info-row-b"><span class="ir-icon">🆓</span><div><strong>Power BI Desktop</strong><br>Herramienta de escritorio <em>gratuita</em> para crear informes completos.</div></div>
+<div class="info-row-b"><span class="ir-icon">☁️</span><div><strong>Servicio Power BI</strong><br>Plataforma SaaS en la nube para publicar, compartir y colaborar.</div></div>
+<div class="info-row-b"><span class="ir-icon">📱</span><div><strong>Power BI Mobile</strong><br>Apps para iOS, Android y Windows para acceso en cualquier lugar.</div></div>
+<div class="highlight-b">🚀 <strong>Dato clave:</strong> Power BI es la herramienta principal de Microsoft para BI. Tiene hoja de ruta activa con nuevas funciones cada mes.</div>`,
+    tags:['definición','básico','plataforma']
+  },
+  {
+    id:'bi2', cat:'Power BI', catIcon:'⚡',
+    q:'¿Cuáles son los componentes de Power BI?',
+    a:`<h4>🧩 Los 6 Componentes de Power BI</h4>
+<div class="info-row-b"><span class="ir-icon">🖥️</span><div><strong>Power BI Desktop</strong><br>App gratuita de escritorio para crear y diseñar informes. Punto de inicio para analistas.</div></div>
+<div class="info-row-b"><span class="ir-icon">☁️</span><div><strong>Servicio Power BI</strong><br>Plataforma SaaS (app.powerbi.com) para publicar, compartir y colaborar en tiempo real.</div></div>
+<div class="info-row-b"><span class="ir-icon">📱</span><div><strong>Power BI Mobile</strong><br>Aplicaciones nativas para iOS, Android y Windows Phone.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔌</span><div><strong>Power BI Gateway</strong><br>Puente seguro entre datos locales (on-premise) y la nube.</div></div>
+<div class="info-row-b"><span class="ir-icon">🏠</span><div><strong>Power BI Report Server</strong><br>Para organizaciones que deben mantener informes en entornos locales.</div></div>
+<div class="info-row-b"><span class="ir-icon">💎</span><div><strong>Power BI Premium</strong><br>Capacidad dedicada para mayor rendimiento y volúmenes masivos de datos.</div></div>`,
+    tags:['componentes','arquitectura']
+  },
+  {
+    id:'bi3', cat:'Power BI', catIcon:'⚡',
+    q:'¿Qué es Power Query y para qué sirve?',
+    a:`<h4>🔧 Power Query — Motor ETL</h4>
+<p>Power Query es el <strong>motor de Extracción, Transformación y Carga (ETL)</strong> integrado en Power BI. Puede conectarse a más de 100 fuentes de datos diferentes.</p>
+<div class="divider"></div>
+<div class="info-row-b"><span class="ir-icon">📥</span><div><strong>Extracción</strong><br>Conecta con SQL Server, Excel, CSV, APIs web, Salesforce, Azure, SAP y más.</div></div>
+<div class="info-row-b"><span class="ir-icon">⚙️</span><div><strong>Transformación</strong><br>Limpia datos sucios, elimina duplicados, cambia tipos de datos, combina columnas.</div></div>
+<div class="info-row-b"><span class="ir-icon">📤</span><div><strong>Carga</strong><br>Envía los datos limpios al modelo de datos de Power BI para análisis.</div></div>
+<div class="highlight-b">🔑 <strong>Ventaja clave:</strong> Cada paso de transformación se registra como pasos auditables. Puedes deshacer o modificar cualquier cambio sin perder los datos originales.</div>`,
+    tags:['Power Query','ETL','transformación']
+  },
+  {
+    id:'bi4', cat:'Power BI', catIcon:'⚡',
+    q:'¿Qué es el modelado de datos en Power BI?',
+    a:`<h4>🔗 Modelado de Datos en Power BI</h4>
+<p>El modelado define cómo se relacionan las tablas entre sí para garantizar rendimiento y precisión en los análisis.</p>
+<div class="info-row-b"><span class="ir-icon">⭐</span><div><strong>Esquema de Estrella (recomendado)</strong><br>Una tabla de hechos central (transacciones) rodeada de tablas de dimensiones (fechas, clientes, productos). Optimiza el rendimiento.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔗</span><div><strong>Relaciones entre tablas</strong><br>Se definen relaciones 1:N, N:N entre tablas. La cardinalidad y dirección del filtro impactan los resultados.</div></div>
+<div class="info-row-b"><span class="ir-icon">🧮</span><div><strong>Medidas y Columnas DAX</strong><br>Cálculos creados con el lenguaje DAX para agregar lógica de negocio al modelo.</div></div>
+<div class="highlight-b">⚡ <strong>Regla de oro:</strong> Un modelo bien diseñado mejora la velocidad de consulta hasta 10x y reduce errores en los informes.</div>`,
+    tags:['modelado','esquema estrella','relaciones']
+  },
+  {
+    id:'bi5', cat:'Power BI', catIcon:'⚡',
+    q:'¿Qué es DAX y para qué se usa?',
+    a:`<h4>🧮 DAX — Data Analysis Expressions</h4>
+<p>DAX es el <strong>lenguaje de fórmulas nativo de Power BI</strong>. Permite crear cálculos dinámicos y complejos sobre los datos del modelo.</p>
+<div class="divider"></div>
+<p><strong>📐 Medidas (el uso más importante):</strong></p>
+<p style="font-size:.82rem;color:var(--text2);margin:.3rem 0 .5rem">Cálculos dinámicos evaluados según el contexto activo del informe (filtros, segmentaciones).</p>
+<code>Ventas Total = SUM(Ventas[Monto])</code><br><br>
+<code>Crecimiento % = DIVIDE([Ventas Actual],[Ventas Anterior]-1)</code>
+<div class="divider"></div>
+<p><strong>🗂️ Columnas Calculadas:</strong></p>
+<p style="font-size:.82rem;color:var(--text2);margin:.3rem 0 .5rem">Calculadas fila por fila al cargar datos. Se almacenan en el modelo.</p>
+<code>Ganancia = Ventas[Precio] - Ventas[Costo]</code>
+<div class="highlight-b">⚠️ <strong>Diferencia clave:</strong> Las <em>medidas</em> son más eficientes en memoria (se calculan en consulta). Las <em>columnas calculadas</em> consumen espacio pero son más rápidas de filtrar.</div>`,
+    tags:['DAX','medidas','columnas calculadas','fórmulas']
+  },
+  {
+    id:'bi6', cat:'Power BI', catIcon:'⚡',
+    q:'¿Qué es el Power BI Gateway?',
+    a:`<h4>🔌 Power BI Gateway</h4>
+<p>El Gateway es un <strong>software que actúa como puente seguro</strong> entre los datos almacenados localmente (on-premise) y el Servicio Power BI en la nube.</p>
+<div class="info-row-b"><span class="ir-icon">🔒</span><div><strong>¿Por qué es necesario?</strong><br>Los servidores locales (SQL Server, archivos de red) no son accesibles directamente desde internet. El Gateway crea un túnel seguro sin exponer los servidores.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔄</span><div><strong>Actualización automática</strong><br>Permite que los datos del Servicio Power BI se actualicen automáticamente desde fuentes locales según una programación definida.</div></div>
+<div class="info-row-b"><span class="ir-icon">🏢</span><div><strong>¿Cuándo se usa?</strong><br>Cuando la organización tiene bases de datos en servidores propios (no en la nube) y quiere publicar informes en el Servicio Power BI.</div></div>`,
+    tags:['Gateway','on-premise','nube','actualización']
+  },
+  {
+    id:'bi7', cat:'Power BI', catIcon:'⚡',
+    q:'¿Qué es RLS (Row-Level Security)?',
+    a:`<h4>🔒 Row-Level Security (RLS)</h4>
+<p>RLS es la funcionalidad de <strong>Seguridad a Nivel de Fila</strong> de Power BI. Garantiza que cada usuario vea únicamente los datos a los que tiene autorización.</p>
+<div class="divider"></div>
+<div class="info-row-b"><span class="ir-icon">👤</span><div><strong>Ejemplo práctico:</strong><br>Un informe de ventas por región. El gerente de Norte ve solo las ventas del Norte; el gerente de Sur ve solo las del Sur — pero ambos usan el mismo informe.</div></div>
+<div class="info-row-b"><span class="ir-icon">⚙️</span><div><strong>¿Cómo funciona?</strong><br>Se definen roles con filtros DAX en Power BI Desktop. Luego en el Servicio se asignan usuarios a cada rol.</div></div>
+<div class="info-row-b"><span class="ir-icon">🆚</span><div><strong>vs Power View:</strong><br>Power View tiene seguridad muy limitada. Power BI Premium soporta RLS avanzado con reglas dinámicas basadas en el usuario.</div></div>`,
+    tags:['RLS','seguridad','roles','permisos']
+  },
+  {
+    id:'bi8', cat:'Power BI', catIcon:'⚡',
+    q:'¿Cómo se publica y comparte un informe en Power BI?',
+    a:`<h4>📤 Publicar y Compartir en Power BI</h4>
+<div class="info-row-b"><span class="ir-icon">1️⃣</span><div><strong>Crear en Desktop</strong><br>Diseñas el informe en Power BI Desktop con todas sus páginas y visuales.</div></div>
+<div class="info-row-b"><span class="ir-icon">2️⃣</span><div><strong>Publicar al Servicio</strong><br>Con un clic en "Publicar", el informe se sube a app.powerbi.com en el espacio de trabajo elegido.</div></div>
+<div class="info-row-b"><span class="ir-icon">3️⃣</span><div><strong>Crear Dashboard</strong><br>En el Servicio puedes anclar visuales de varios informes en un panel de control (dashboard) unificado.</div></div>
+<div class="info-row-b"><span class="ir-icon">4️⃣</span><div><strong>Compartir</strong><br>Compartes por email, enlace, Teams o publicando en la web. Se definen permisos de visualización o edición.</div></div>
+<div class="highlight-b">📱 Los usuarios con licencia pueden acceder desde Power BI Mobile en iOS o Android sin configuración adicional.</div>`,
+    tags:['publicar','compartir','dashboard','servicio']
+  },
+
+  /* ── CATEGORIA 3: Comparativa ── */
+  {
+    id:'cmp1', cat:'Comparativa', catIcon:'🔄',
+    q:'¿Cuál es la diferencia entre Power View y Power BI?',
+    a:`<h4>🆚 Power View vs Power BI</h4>
+<div class="info-row-b"><span class="ir-icon">🏠</span><div><strong>Independencia</strong><br><span class="tag-inline tag-pv">Power View</span> Componente integrado en Excel/SharePoint/SSRS<br><span class="tag-inline tag-pbi">Power BI</span> Plataforma completa e independiente</div></div>
+<div class="info-row-b"><span class="ir-icon">🔧</span><div><strong>Motor ETL propio</strong><br><span class="tag-inline tag-pv">Power View</span> ✗ No — consume modelos ya creados<br><span class="tag-inline tag-pbi">Power BI</span> ✓ Sí — Power Query completo</div></div>
+<div class="info-row-b"><span class="ir-icon">📱</span><div><strong>App móvil</strong><br><span class="tag-inline tag-pv">Power View</span> ✗ No tiene<br><span class="tag-inline tag-pbi">Power BI</span> ✓ iOS, Android, Windows</div></div>
+<div class="info-row-b"><span class="ir-icon">🔒</span><div><strong>Seguridad RLS</strong><br><span class="tag-inline tag-pv">Power View</span> ✗ Muy limitada<br><span class="tag-inline tag-pbi">Power BI</span> ✓ Avanzada y configurable</div></div>
+<div class="info-row-b"><span class="ir-icon">📊</span><div><strong>Estado actual en Microsoft</strong><br><span class="tag-inline tag-pv">Power View</span> Legacy / mantenimiento<br><span class="tag-inline tag-pbi">Power BI</span> ✓ Plataforma principal activa</div></div>`,
+    tags:['diferencias','comparativa','vs']
+  },
+  {
+    id:'cmp2', cat:'Comparativa', catIcon:'🔄',
+    q:'¿Qué tienen en común Power View y Power BI?',
+    a:`<h4>🤝 Características Compartidas</h4>
+<p>Ambas herramientas comparten estas funcionalidades:</p>
+<div class="info-row-b"><span class="ir-icon">🌐</span><div><strong>Renderizado HTML5</strong><br>Ambas usan HTML5 para mostrar informes, permitiendo acceso desde cualquier navegador sin plugins.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔄</span><div><strong>Interactividad</strong><br>Las dos ofrecen filtrado cruzado, segmentaciones y exploración interactiva de datos.</div></div>
+<div class="info-row-b"><span class="ir-icon">📊</span><div><strong>Tipos de gráficos básicos</strong><br>Barras, columnas, líneas, circulares y tablas están disponibles en las dos herramientas.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔗</span><div><strong>Ecosistema Microsoft</strong><br>Ambas integran con el stack de Microsoft: SQL Server, Azure, SharePoint.</div></div>
+<div class="highlight-b">🔑 La diferencia principal es el alcance: Power View es un visualizador, Power BI es una suite completa de análisis de datos.</div>`,
+    tags:['similitudes','características comunes']
+  },
+  {
+    id:'cmp3', cat:'Comparativa', catIcon:'🔄',
+    q:'¿Cuándo usar Power View y cuándo Power BI?',
+    a:`<h4>🎯 ¿Cuándo usar cada herramienta?</h4>
+<p><strong>Usa <span class="tag-inline tag-pv">Power View</span> cuando:</strong></p>
+<ul>
+  <li>Ya tienes modelos de datos en Power Pivot y no puedes migrar</li>
+  <li>Tu organización está profundamente integrada en SharePoint</li>
+  <li>Necesitas informes interactivos embebidos en SSRS existente</li>
+  <li>Tu presupuesto o política de TI no permite nuevas herramientas</li>
+</ul>
+<p style="margin-top:.6rem"><strong>Usa <span class="tag-inline tag-pbi">Power BI</span> cuando:</strong></p>
+<ul>
+  <li>Necesitas conectar múltiples fuentes de datos heterogéneas</li>
+  <li>Quieres colaborar en la nube con tu equipo en tiempo real</li>
+  <li>Necesitas acceso móvil a los informes</li>
+  <li>Requieres seguridad avanzada (RLS) por usuario o rol</li>
+  <li>Buscas una solución escalable a largo plazo</li>
+</ul>`,
+    tags:['cuándo usar','decisión','selección']
+  },
+
+  /* ── CATEGORIA 4: Conceptos Clave ── */
+  {
+    id:'cc1', cat:'Conceptos Clave', catIcon:'🧩',
+    q:'¿Qué significa ETL?',
+    a:`<h4>⚙️ ETL — Extracción, Transformación y Carga</h4>
+<p>ETL es el proceso fundamental de preparación de datos para Business Intelligence:</p>
+<div class="info-row-b"><span class="ir-icon">📥</span><div><strong>E — Extracción</strong><br>Obtener datos desde fuentes diversas: bases de datos SQL, Excel, APIs web, archivos CSV, servicios cloud como Salesforce o Azure.</div></div>
+<div class="info-row-b"><span class="ir-icon">⚙️</span><div><strong>T — Transformación</strong><br>Limpiar, normalizar, combinar y estructurar los datos para que sean consistentes y útiles: eliminar duplicados, corregir errores, cambiar formatos.</div></div>
+<div class="info-row-b"><span class="ir-icon">📤</span><div><strong>L — Carga (Load)</strong><br>Cargar los datos transformados al destino final: el modelo de datos de Power BI, un data warehouse o un data mart.</div></div>
+<div class="highlight-b">🔧 En Power BI, <strong>Power Query</strong> es el motor ETL. En Power View, el ETL debe hacerse antes, en Power Pivot o SSAS.</div>`,
+    tags:['ETL','Power Query','datos','proceso']
+  },
+  {
+    id:'cc2', cat:'Conceptos Clave', catIcon:'🧩',
+    q:'¿Qué es el esquema de estrella?',
+    a:`<h4>⭐ Esquema de Estrella</h4>
+<p>El esquema de estrella es el <strong>diseño de modelo de datos recomendado</strong> para Power BI. Su nombre viene de la forma que tiene: una tabla central rodeada de tablas alrededor.</p>
+<div class="info-row-b"><span class="ir-icon">🎯</span><div><strong>Tabla de Hechos (centro)</strong><br>Contiene las transacciones o eventos: ventas, pedidos, visitas. Tiene claves foráneas y métricas numéricas.</div></div>
+<div class="info-row-b"><span class="ir-icon">📅</span><div><strong>Tablas de Dimensiones (puntas)</strong><br>Contextualizan los hechos: Dim_Fecha, Dim_Cliente, Dim_Producto, Dim_Región.</div></div>
+<div class="info-row-b"><span class="ir-icon">⚡</span><div><strong>¿Por qué es mejor?</strong><br>Reduce las relaciones entre tablas, mejora el rendimiento de las consultas DAX y hace el modelo más intuitivo para los usuarios.</div></div>`,
+    tags:['esquema estrella','modelado','diseño','tabla de hechos']
+  },
+  {
+    id:'cc3', cat:'Conceptos Clave', catIcon:'🧩',
+    q:'¿Qué es un KPI en Business Intelligence?',
+    a:`<h4>📊 KPI — Key Performance Indicator</h4>
+<p>Un KPI (Indicador Clave de Rendimiento) es una <strong>métrica cuantificable</strong> que refleja el grado de cumplimiento de un objetivo estratégico de la organización.</p>
+<div class="info-row-b"><span class="ir-icon">💰</span><div><strong>Ejemplos financieros</strong><br>Ingresos totales, margen de utilidad, ROI, costo de adquisición de cliente.</div></div>
+<div class="info-row-b"><span class="ir-icon">📈</span><div><strong>Ejemplos de ventas</strong><br>Unidades vendidas por región, tasa de conversión, ticket promedio, churn rate.</div></div>
+<div class="info-row-b"><span class="ir-icon">⚙️</span><div><strong>En Power BI</strong><br>Los KPIs se visualizan con tarjetas, medidores (gauge) o visuales de KPI que muestran el valor actual vs el objetivo.</div></div>
+<div class="highlight-b">🎯 Un buen KPI debe ser: <strong>Específico, Medible, Alcanzable, Relevante y con límite de Tiempo</strong> (criterios SMART).</div>`,
+    tags:['KPI','métricas','indicadores','rendimiento']
+  },
+  {
+    id:'cc4', cat:'Conceptos Clave', catIcon:'🧩',
+    q:'¿Qué es SSAS?',
+    a:`<h4>🗄️ SSAS — SQL Server Analysis Services</h4>
+<p>SSAS es el <strong>motor analítico de Microsoft</strong> para modelado y consulta de grandes volúmenes de datos. Es especialmente relevante para Power View.</p>
+<div class="info-row-b"><span class="ir-icon">📦</span><div><strong>Modo Tabular</strong><br>Modelos en memoria con relaciones y DAX. Muy eficiente para análisis ad-hoc. Es el formato que usa Power BI internamente.</div></div>
+<div class="info-row-b"><span class="ir-icon">🎲</span><div><strong>Modo Multidimensional (OLAP)</strong><br>Cubos de datos con dimensiones y medidas. Usa el lenguaje MDX. Ideal para análisis predefinidos corporativos.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔗</span><div><strong>Relación con Power View</strong><br>Power View puede conectarse directamente a modelos tabulares de SSAS para crear visualizaciones interactivas sobre datos corporativos.</div></div>`,
+    tags:['SSAS','Analysis Services','OLAP','tabular']
+  },
+  {
+    id:'cc5', cat:'Conceptos Clave', catIcon:'🧩',
+    q:'¿Qué es Power Pivot?',
+    a:`<h4>⚡ Power Pivot</h4>
+<p>Power Pivot es un <strong>complemento gratuito de Excel</strong> que extiende sus capacidades de análisis de datos más allá de las limitaciones tradicionales de las hojas de cálculo.</p>
+<div class="info-row-b"><span class="ir-icon">📊</span><div><strong>Volumen de datos</strong><br>Mientras Excel tiene límite de ~1 millón de filas, Power Pivot puede manejar decenas o cientos de millones de filas gracias a su motor xVelocity en memoria.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔗</span><div><strong>Múltiples tablas</strong><br>Permite importar y relacionar tablas de múltiples fuentes dentro de Excel, creando un modelo de datos integrado.</div></div>
+<div class="info-row-b"><span class="ir-icon">🧮</span><div><strong>Lenguaje DAX</strong><br>Power Pivot introdujo DAX en Excel. Las medidas y columnas calculadas que creas en Power Pivot son la base para Power View.</div></div>
+<div class="highlight-b">🔗 <strong>Relación:</strong> Power Pivot crea el modelo → Power View lo visualiza → Power BI reemplaza y mejora ambos.</div>`,
+    tags:['Power Pivot','Excel','xVelocity','modelo']
+  },
+  {
+    id:'cc6', cat:'Conceptos Clave', catIcon:'🧩',
+    q:'¿Qué es un Dashboard vs un Informe en Power BI?',
+    a:`<h4>📊 Dashboard vs Informe en Power BI</h4>
+<div class="info-row-b"><span class="ir-icon">📋</span><div><strong>Informe (Report)</strong><br>Puede tener múltiples páginas. Es altamente interactivo con filtros, slicers y drill-through. Se crea en Power BI Desktop. Es el documento principal de análisis.</div></div>
+<div class="info-row-b"><span class="ir-icon">📌</span><div><strong>Dashboard (Panel)</strong><br>Es una <em>sola página</em> con visuales fijados (pinned) de uno o más informes. Solo en el Servicio Power BI. Ideal para monitoreo rápido de KPIs.</div></div>
+<div class="divider"></div>
+<table style="width:100%;font-size:.78rem;border-collapse:collapse">
+  <tr style="color:var(--muted)"><td style="padding:.3rem">Característica</td><td>Informe</td><td>Dashboard</td></tr>
+  <tr><td style="padding:.3rem">Páginas</td><td>Múltiples</td><td>1 sola</td></tr>
+  <tr><td style="padding:.3rem">Filtros interactivos</td><td>✓ Sí</td><td>✗ No</td></tr>
+  <tr><td style="padding:.3rem">Creado en</td><td>Desktop</td><td>Servicio</td></tr>
+  <tr><td style="padding:.3rem">Alertas</td><td>✗ No</td><td>✓ Sí</td></tr>
+</table>`,
+    tags:['dashboard','informe','report','diferencia']
+  },
+
+  /* ── CATEGORIA 5: Flujo de Trabajo ── */
+  {
+    id:'fw1', cat:'Flujo de Trabajo', catIcon:'🔧',
+    q:'¿Cuál es el flujo completo de un proyecto en Power BI?',
+    a:`<h4>🔧 Flujo de Trabajo en Power BI</h4>
+<div class="info-row-b"><span class="ir-icon">1️⃣</span><div><strong>Conectar Orígenes</strong><br>Power BI se conecta a las fuentes de datos: SQL Server, Excel, APIs, Azure, Salesforce, etc.</div></div>
+<div class="info-row-b"><span class="ir-icon">2️⃣</span><div><strong>Transformar con Power Query (ETL)</strong><br>Se limpian, normalizan y combinan los datos. Se registran todos los pasos de transformación.</div></div>
+<div class="info-row-b"><span class="ir-icon">3️⃣</span><div><strong>Modelar los Datos</strong><br>Se definen relaciones entre tablas, se crea el esquema de estrella y se escriben medidas DAX.</div></div>
+<div class="info-row-b"><span class="ir-icon">4️⃣</span><div><strong>Crear Visualizaciones</strong><br>Se diseñan gráficos, tablas, mapas y tarjetas en el lienzo de informes de Power BI Desktop.</div></div>
+<div class="info-row-b"><span class="ir-icon">5️⃣</span><div><strong>Publicar en el Servicio</strong><br>El informe se publica en app.powerbi.com con un clic.</div></div>
+<div class="info-row-b"><span class="ir-icon">6️⃣</span><div><strong>Compartir y Colaborar</strong><br>Se comparte con el equipo con los permisos adecuados, se crean dashboards y se programan actualizaciones automáticas.</div></div>`,
+    tags:['flujo','pipeline','proceso','proyecto']
+  },
+  {
+    id:'fw2', cat:'Flujo de Trabajo', catIcon:'🔧',
+    q:'¿Qué son las actualizaciones de datos en Power BI?',
+    a:`<h4>🔄 Actualizaciones de Datos en Power BI</h4>
+<p>En Power BI, los datos de un informe publicado no se actualizan solos. Hay que configurar el método de actualización según la naturaleza de los datos.</p>
+<div class="info-row-b"><span class="ir-icon">📅</span><div><strong>Actualización Programada</strong><br>El Servicio Power BI conecta automáticamente a la fuente en horarios definidos (ej. cada 8 horas). Requiere Gateway si los datos son locales.</div></div>
+<div class="info-row-b"><span class="ir-icon">⚡</span><div><strong>DirectQuery</strong><br>No importa datos. Cada visual consulta directamente la base de datos origen en tiempo real. Datos siempre actualizados pero más lento.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔴</span><div><strong>Streaming en tiempo real</strong><br>Para dashboards con datos en vivo: sensores IoT, feeds de redes sociales, mercado financiero.</div></div>
+<div class="highlight-b">🔌 Para datos locales (on-premise), <strong>el Gateway es obligatorio</strong> para que el Servicio Power BI pueda acceder a ellos.</div>`,
+    tags:['actualización','DirectQuery','streaming','Gateway']
+  },
+  {
+    id:'fw3', cat:'Flujo de Trabajo', catIcon:'🔧',
+    q:'¿Qué roles existen en un proyecto de Power BI?',
+    a:`<h4>👥 Roles en un Proyecto de Power BI</h4>
+<div class="info-row-b"><span class="ir-icon">👤</span><div><strong>Analista de Datos</strong><br>Crea los informes en Power BI Desktop, diseña visualizaciones y escribe medidas DAX. Es el rol más común.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔗</span><div><strong>Experto en Modelado</strong><br>Diseña el modelo de datos: esquema de estrella, relaciones, jerarquías y lógica de negocio compleja en DAX.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔧</span><div><strong>Ingeniero de Datos</strong><br>Diseña los pipelines ETL con Power Query, gestiona las fuentes de datos y configura los Gateways.</div></div>
+<div class="info-row-b"><span class="ir-icon">🔐</span><div><strong>Administrador de Power BI</strong><br>Gestiona el inquilino de Power BI: seguridad, capacidades Premium, licencias, auditoría y gobernanza.</div></div>
+<div class="info-row-b"><span class="ir-icon">👁️</span><div><strong>Usuario Final (Consumer)</strong><br>Consume y explora los informes y dashboards. Puede filtrar datos pero no modifica el informe base.</div></div>`,
+    tags:['roles','equipo','analista','administrador']
+  },
+
+  /* ── CATEGORIA 6: Casos de Uso ── */
+  {
+    id:'cu1', cat:'Casos de Uso', catIcon:'💼',
+    q:'¿Qué casos de uso tiene Power BI en empresas?',
+    a:`<h4>💼 Casos de Uso Empresariales de Power BI</h4>
+<div class="info-row-b"><span class="ir-icon">💰</span><div><strong>Análisis Financiero</strong><br>Estados de resultados interactivos, seguimiento de presupuesto vs real, análisis de rentabilidad por línea de negocio.</div></div>
+<div class="info-row-b"><span class="ir-icon">📈</span><div><strong>Ventas y Marketing</strong><br>Pipeline de ventas, análisis de embudo de conversión, segmentación de clientes, ROI de campañas publicitarias.</div></div>
+<div class="info-row-b"><span class="ir-icon">⚙️</span><div><strong>Operaciones y Supply Chain</strong><br>Monitoreo de producción en tiempo real, niveles de inventario, tiempos de entrega y eficiencia operacional.</div></div>
+<div class="info-row-b"><span class="ir-icon">👥</span><div><strong>Recursos Humanos</strong><br>Análisis de rotación, seguimiento de desempeño, métricas de reclutamiento, distribución salarial.</div></div>
+<div class="info-row-b"><span class="ir-icon">🏥</span><div><strong>Salud y Sector Público</strong><br>Seguimiento de indicadores epidemiológicos, gestión de recursos hospitalarios, transparencia gubernamental.</div></div>`,
+    tags:['casos de uso','empresas','industrias','aplicaciones']
+  },
+  {
+    id:'cu2', cat:'Casos de Uso', catIcon:'💼',
+    q:'¿Qué integraciones tiene Power BI con otros servicios Microsoft?',
+    a:`<h4>🔗 Integraciones de Power BI con Microsoft</h4>
+<div class="info-row-b"><span class="ir-icon">📊</span><div><strong>Excel</strong><br>Analiza datos de Power BI directamente en Excel con tablas dinámicas conectadas. O importa modelos de Excel a Power BI.</div></div>
+<div class="info-row-b"><span class="ir-icon">💬</span><div><strong>Microsoft Teams</strong><br>Incrusta informes y dashboards directamente en canales de Teams para discutir datos en contexto.</div></div>
+<div class="info-row-b"><span class="ir-icon">☁️</span><div><strong>Azure</strong><br>Conecta con Azure SQL, Azure Synapse Analytics, Azure Data Lake, Azure ML y servicios cognitivos.</div></div>
+<div class="info-row-b"><span class="ir-icon">🏢</span><div><strong>SharePoint</strong><br>Incrusta informes de Power BI en páginas de SharePoint Online para portales de información.</div></div>
+<div class="info-row-b"><span class="ir-icon">📧</span><div><strong>Power Automate</strong><br>Configura flujos automáticos: alertas por email cuando un KPI supera umbrales, actualizar datos al recibir un correo.</div></div>`,
+    tags:['integraciones','Microsoft','Teams','Azure','Excel']
+  },
+];
+
+/* ══════════════════════════════════════
+   QUICK SUGGESTIONS (rotativas)
+══════════════════════════════════════ */
+const QUICK_SUGGESTIONS = [
+  '¿Qué es DAX?',
+  '¿Qué es el esquema de estrella?',
+  '¿Qué es un Dashboard vs Informe?',
+  '¿Qué es el Power BI Gateway?',
+  '¿Cuándo usar Power View vs Power BI?',
+  '¿Qué roles existen en Power BI?',
+  '¿Qué es SSAS?',
+  '¿Qué es Power Pivot?',
+];
+
+/* ══════════════════════════════════════
+   STATE
+══════════════════════════════════════ */
+let askedIds   = JSON.parse(localStorage.getItem('databot-asked') || '[]');
+let catStates  = {};   // open/closed
+let isDark     = localStorage.getItem('databot-theme') === 'dark';
+
+/* ══════════════════════════════════════
+   THEME
+══════════════════════════════════════ */
+const themeBtn = document.getElementById('themeBtn');
+applyTheme();
+themeBtn.addEventListener('click', () => {
+  isDark = !isDark;
+  localStorage.setItem('databot-theme', isDark ? 'dark' : 'light');
+  applyTheme();
+});
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  themeBtn.textContent = isDark ? '☀️' : '🌙';
+}
+
+/* ══════════════════════════════════════
+   MOBILE SIDEBAR
+══════════════════════════════════════ */
+document.getElementById('mobToggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+});
+
+/* ══════════════════════════════════════
+   BUILD SIDEBAR
+══════════════════════════════════════ */
+function buildSidebar(filter = '') {
+  const panel = document.getElementById('categoriesPanel');
+  panel.innerHTML = '';
+
+  // Group by category
+  const cats = {};
+  KB.forEach(item => {
+    if (!cats[item.cat]) cats[item.cat] = { icon: item.catIcon, items: [] };
+    cats[item.cat].items.push(item);
+  });
+
+  let anyResult = false;
+  Object.entries(cats).forEach(([catName, catData]) => {
+    const filtered = filter
+      ? catData.items.filter(i => i.q.toLowerCase().includes(filter.toLowerCase()) ||
+          i.tags.some(t => t.toLowerCase().includes(filter.toLowerCase())))
+      : catData.items;
+    if (!filtered.length) return;
+    anyResult = true;
+
+    const group = document.createElement('div');
+    group.className = 'cat-group';
+
+    const isOpen = filter ? true : (catStates[catName] !== false);
+    const askedInCat = filtered.filter(i => askedIds.includes(i.id)).length;
+
+    group.innerHTML = `
+      <div class="cat-header ${isOpen ? 'open' : ''}" onclick="toggleCat('${catName}', this)">
+        <div class="cat-left">
+          <span class="cat-icon">${catData.icon}</span>
+          <span>${catName}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:.4rem">
+          <span class="cat-count">${filtered.length}</span>
+          <span class="cat-chevron">›</span>
+        </div>
+      </div>
+      <div class="q-list ${isOpen ? 'open' : ''}">
+        ${filtered.map(item => `
+          <button class="q-btn ${askedIds.includes(item.id) ? 'asked' : ''}"
+                  onclick="ask(${JSON.stringify(item.q)})"
+                  title="${item.q}">
+            <span class="q-btn-dot"></span>
+            <span>${item.q}</span>
+          </button>`).join('')}
+      </div>`;
+    panel.appendChild(group);
+  });
+
+  if (!anyResult) {
+    panel.innerHTML = `<div class="no-results">
+      <div class="no-results-icon">🔍</div>
+      No encontré preguntas para "<strong>${filter}</strong>"
+    </div>`;
+  }
+  updateProgress();
+}
+
+function toggleCat(catName, header) {
+  catStates[catName] = !header.classList.contains('open');
+  buildSidebar(document.getElementById('searchInput').value);
+}
+
+function filterQuestions(val) { buildSidebar(val); }
+
+/* ══════════════════════════════════════
+   QUICK BAR
+══════════════════════════════════════ */
+function buildQuickBar() {
+  const bar = document.getElementById('quickBar');
+  const shuffled = [...QUICK_SUGGESTIONS].sort(() => Math.random() - .5).slice(0, 5);
+  bar.innerHTML = shuffled.map(q =>
+    `<button class="quick-chip" onclick="ask(${JSON.stringify(q)})">${q}</button>`
+  ).join('');
+}
+
+/* ══════════════════════════════════════
+   PROGRESS
+══════════════════════════════════════ */
+function updateProgress() {
+  const total = KB.length;
+  const done  = askedIds.length;
+  const pct   = Math.round((done / total) * 100);
+  document.getElementById('progText').textContent = `${done} / ${total}`;
+  document.getElementById('progFill').style.width = pct + '%';
+}
+
+function resetProgress() {
+  if (!confirm('¿Reiniciar el progreso de preguntas exploradas?')) return;
+  askedIds = [];
+  localStorage.removeItem('databot-asked');
+  buildSidebar(document.getElementById('searchInput').value);
+}
+
+/* ══════════════════════════════════════
+   FIND ANSWER
+══════════════════════════════════════ */
+function findAnswer(question) {
+  const q = question.toLowerCase().trim();
+
+  // Direct match on question text
+  let match = KB.find(item => item.q.toLowerCase() === q);
+  if (match) return match;
+
+  // Tag / keyword match
+  const keywords = q.split(/\s+/).filter(w => w.length > 2);
+  let best = null, bestScore = 0;
+  KB.forEach(item => {
+    const corpus = (item.q + ' ' + item.tags.join(' ')).toLowerCase();
+    let score = 0;
+    keywords.forEach(kw => { if (corpus.includes(kw)) score++; });
+    if (score > bestScore) { bestScore = score; best = item; }
+  });
+
+  if (bestScore >= 1) return best;
+  return null;
+}
+
+/* ══════════════════════════════════════
+   CHAT
+══════════════════════════════════════ */
+function ask(question) {
+  // Close mobile sidebar
+  document.getElementById('sidebar').classList.remove('mobile-open');
+
+  appendMsg('user', question);
+  showTyping();
+
+  const delay = 600 + Math.random() * 500;
+  setTimeout(() => {
+    removeTyping();
+    const item = findAnswer(question);
+    if (item) {
+      appendBotMsg(item.a, item.q);
+      if (!askedIds.includes(item.id)) {
+        askedIds.push(item.id);
+        localStorage.setItem('databot-asked', JSON.stringify(askedIds));
+        buildSidebar(document.getElementById('searchInput').value);
+      }
+    } else {
+      appendBotMsg(noAnswerMsg(question));
+    }
+    buildQuickBar();
+  }, delay);
+}
+
+function appendMsg(role, text) {
+  const messages = document.getElementById('messages');
+  const now = new Date().toLocaleTimeString('es', {hour:'2-digit',minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  if (role === 'user') {
+    div.innerHTML = `<div class="msg-avatar">🧑‍💻</div>
+      <div class="msg-body">
+        <div class="bubble">${escapeHtml(text)}</div>
+        <div class="msg-time">${now}</div>
+      </div>`;
+  }
+  messages.appendChild(div);
+  scrollToBottom();
+}
+
+function appendBotMsg(html, questionLabel) {
+  const messages = document.getElementById('messages');
+  const now = new Date().toLocaleTimeString('es', {hour:'2-digit',minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.innerHTML = `<div class="msg-avatar">🤖</div>
+    <div class="msg-body">
+      <div class="bubble">${html}</div>
+      <div class="msg-time">${now}</div>
+    </div>`;
+  messages.appendChild(div);
+  scrollToBottom();
+}
+
+function showTyping() {
+  const messages = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = 'typing-indicator';
+  div.innerHTML = `<div class="msg-avatar">🤖</div>
+    <div class="msg-body">
+      <div class="bubble">
+        <div class="typing">
+          <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+        </div>
+      </div>
+    </div>`;
+  messages.appendChild(div);
+  scrollToBottom();
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+function scrollToBottom() {
+  const m = document.getElementById('messages');
+  m.scrollTo({ top: m.scrollHeight, behavior: 'smooth' });
+}
+
+function noAnswerMsg(q) {
+  return `<h4>🤔 No encontré una respuesta exacta</h4>
+<p>No encontré información específica sobre: <strong>"${escapeHtml(q)}"</strong></p>
+<div class="highlight-b">💡 <strong>Sugerencia:</strong> Prueba con estas palabras clave: <code>Power View</code>, <code>Power BI</code>, <code>DAX</code>, <code>ETL</code>, <code>RLS</code>, <code>Gateway</code>, <code>esquema estrella</code>, <code>KPI</code>. O selecciona una pregunta del panel izquierdo.</div>`;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ══════════════════════════════════════
+   INPUT HANDLING
+══════════════════════════════════════ */
+const chatInput = document.getElementById('chatInput');
+const sendBtn   = document.getElementById('sendBtn');
+
+chatInput.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+  sendBtn.disabled = !this.value.trim();
+});
+
+chatInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendFromInput(); }
+});
+
+function sendFromInput() {
+  const val = chatInput.value.trim();
+  if (!val) return;
+  chatInput.value = ''; chatInput.style.height = 'auto';
+  sendBtn.disabled = true;
+  ask(val);
+}
+
+function clearChat() {
+  if (!confirm('¿Limpiar la conversación?')) return;
+  const messages = document.getElementById('messages');
+  // Keep only welcome card
+  while (messages.children.length > 1) messages.lastChild.remove();
+  buildQuickBar();
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+buildSidebar();
+buildQuickBar();
+sendBtn.disabled = true;
+
+// Greet after delay
+setTimeout(() => {
+  appendBotMsg(`<h4>👋 ¡Listo para ayudarte!</h4>
+<p>Tengo <strong>${KB.length} respuestas</strong> sobre Power View y Power BI disponibles offline.</p>
+<ul>
+  <li>📌 Selecciona cualquier pregunta del panel izquierdo</li>
+  <li>⚡ Usa los chips de sugerencias rápidas de abajo</li>
+  <li>✏️ O escribe tu duda directamente aquí</li>
+</ul>
+<div class="highlight-b">🔒 <strong>100% offline:</strong> No necesitas internet. Todo el conocimiento está incorporado en este archivo HTML.</div>`);
+}, 800);
+</script>
+</body>
+</html>

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Chatbot EDU: Datos en Tiempo Real</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #e9f0f5 0%, #d9e2ec 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Contenedor principal del chat */
+        .chat-container {
+            width: 100%;
+            max-width: 900px;
+            height: 85vh;
+            background: #fefdf8;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 2px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            transition: all 0.2s;
+        }
+
+        /* Header */
+        .chat-header {
+            background: #2c3e4e;
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .title-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar {
+            background: #5dade2;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .title-area h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        .title-area p {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-icon {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 8px 14px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-icon:hover {
+            background: rgba(255,255,255,0.35);
+            transform: scale(0.97);
+        }
+
+        /* Caja de mensajes */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #f9fafc;
+            scroll-behavior: smooth;
+        }
+
+        /* Burbujas */
+        .message {
+            display: flex;
+            max-width: 80%;
+            animation: fadeSlideUp 0.25s ease;
+        }
+        .message.user {
+            align-self: flex-end;
+            justify-content: flex-end;
+        }
+        .message.bot {
+            align-self: flex-start;
+        }
+        .bubble {
+            padding: 12px 18px;
+            border-radius: 28px;
+            font-size: 0.95rem;
+            line-height: 1.45;
+            word-break: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .user .bubble {
+            background: #b8d9f5;
+            color: #1a2c3c;
+            border-bottom-right-radius: 6px;
+        }
+        .bot .bubble {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 6px;
+            color: #1f2f3e;
+        }
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 28px;
+            width: fit-content;
+            border: 1px solid #e2e8f0;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #9aa9bb;
+            border-radius: 50%;
+            display: inline-block;
+            animation: wave 1.2s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes wave {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Área de entrada */
+        .chat-input-area {
+            background: white;
+            padding: 16px 20px;
+            border-top: 1px solid #e9edf2;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .input-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .input-row input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1.5px solid #dce3ec;
+            border-radius: 60px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .input-row input:focus {
+            border-color: #5dade2;
+            box-shadow: 0 0 0 3px rgba(93,173,226,0.2);
+        }
+        .input-row button {
+            background: #2c3e4e;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .input-row button:hover {
+            background: #1f2f3e;
+            transform: scale(0.97);
+        }
+
+        /* Chips / sugerencias rápidas */
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .chip {
+            background: #edf2f7;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #1e3a5f;
+            font-weight: 500;
+            border: none;
+        }
+        .chip:hover {
+            background: #dbe4ef;
+            transform: translateY(-1px);
+        }
+        .count-badge {
+            background: #f1c40f;
+            color: #2c3e4e;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            background: #fefdf8;
+            padding: 8px;
+            border-top: 1px solid #eceff5;
+            color: #5b6f82;
+        }
+        @media (max-width: 640px) {
+            .chat-container { height: 95vh; }
+            .message { max-width: 95%; }
+            .title-area h2 { font-size: 1rem; }
+            .btn-icon { padding: 5px 10px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="chat-header">
+        <div class="title-area">
+            <div class="avatar">🤖💬</div>
+            <div>
+                <h2>DataSense · IA Educativa</h2>
+                <p>Datos en Tiempo Real y Visualización</p>
+            </div>
+        </div>
+        <div class="header-buttons">
+            <button class="btn-icon" id="topicsBtn">📚 Temas disponibles</button>
+            <button class="btn-icon" id="resetChatBtn">🔄 Reiniciar chat</button>
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <!-- Los mensajes se cargarán dinámicamente -->
+    </div>
+
+    <div class="chat-input-area">
+        <div class="input-row">
+            <input type="text" id="userInput" placeholder="Escribe tu pregunta... Ej: ¿Qué es el tiempo real?" autocomplete="off">
+            <button id="sendBtn">Enviar ➤</button>
+        </div>
+        <div class="suggestions" id="suggestionsChips">
+            <!-- chips dinámicos de categorías / sugerencias rápidas -->
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+            <span class="count-badge" id="questionCounter">📊 Preguntas: 0</span>
+        </div>
+    </div>
+    <footer>💡 Chatbot offline · Aprendizaje sobre ecosistemas de datos · Respuestas instantáneas</footer>
+</div>
+
+<script>
+    // -----------------------------
+    // KNOWLEDGE BASE (JSON) - 25 preguntas, 5 categorías, sinónimos
+    // Tema: Datos en Tiempo Real y Visualización de Datos (basado en PPT)
+    // -----------------------------
+    const KNOWLEDGE = {
+        categories: [
+            { name: "📊 Paradigma y Tiempo Real", id: "paradigma" },
+            { name: "📜 Evolución Histórica", id: "historia" },
+            { name: "🎨 Diseño y Transformador", id: "diseno" },
+            { name: "⚙️ Arquitectura y Herramientas", id: "arquitectura" },
+            { name: "🔐 Retos, Ética y Mejores Prácticas", id: "etica" }
+        ],
+        // Cada entrada: keywords (array de sinónimos), respuesta, categoriaId
+        qa: [
+            { id: 1, category: "paradigma", keywords: ["batch", "procesamiento por lotes", "lotes", "procesamiento batch"], respuesta: "El procesamiento por lotes (batch) ejecuta tareas en intervalos programados, ideal para grandes volúmenes pero con latencia. En cambio, el streaming en tiempo real procesa datos al instante, permitiendo decisiones proactivas." },
+            { id: 2, category: "paradigma", keywords: ["tiempo real", "streaming", "real-time", "datos en movimiento"], respuesta: "Los datos en tiempo real fluyen continuamente y se analizan casi instantáneamente. Esto permite dashboards vivos, alertas automáticas y decisiones estratégicas proactivas, como se explica en 'El Poder del Tiempo Real'." },
+            { id: 3, category: "paradigma", keywords: ["decisión reactiva", "reactiva", "proactiva", "diferencia reactiva proactiva"], respuesta: "Decisiones reactivas: basadas en datos históricos después del evento. Proactivas: usando análisis en tiempo real para anticiparse. El cambio de paradigma busca pasar de lotes a streaming para ser proactivo." },
+            { id: 4, category: "historia", keywords: ["john snow", "cólera", "mapa cólera", "john snow mapa"], respuesta: "John Snow, en el siglo XIX, mapeó casos de cólera en Londres y descubrió la fuente en una bomba de agua. Es un pionero de la visualización geográfica de datos." },
+            { id: 5, category: "historia", keywords: ["florence nightingale", "diagrama polar", "enfermería", "mortalidad"], respuesta: "Florence Nightingale usó el diagrama de área polar (coxcomb) para mostrar muertes evitables en hospitales militares. Su visualización salvó vidas al influir en reformas sanitarias." },
+            { id: 6, category: "historia", keywords: ["evolución visualización", "big data historia", "siglo xxi"], respuesta: "Hoy la visualización explotó con Big Data e IA: dashboards interactivos, realidad aumentada y procesamiento masivo. Lo que antes era estático ahora es inmersivo y en tiempo real." },
+            { id: 7, category: "diseno", keywords: ["diseñador transformador", "datos sin diseño", "ruido visual"], respuesta: "El diseñador actúa como 'transformador': convierte datos crudos en información comprensible mediante atributos físicos (rapidez), cognitivos (sin fatiga) y afectivos (confianza). Sin diseño, los datos son ruido." },
+            { id: 8, category: "diseno", keywords: ["atributos físico cognitivo afectivo", "físico cognitivo afectivo"], respuesta: "Físico: encontrar información rápido; Cognitivo: entender sin esfuerzo; Afectivo: motivar a la acción y generar confianza. Juntos hacen que una visualización sea efectiva." },
+            { id: 9, category: "diseno", keywords: ["interactividad retención", "presentaciones lineales", "engagement"], respuesta: "La interactividad (filtros, clics, quizzes) aumenta el engagement, permite navegación personalizada y feedback directo. Las presentaciones lineales están obsoletas en aprendizaje moderno." },
+            { id: 10, category: "diseno", keywords: ["chartjunk", "evitar chartjunk", "decoración excesiva"], respuesta: "Chartjunk son elementos visuales innecesarios que distorsionan o confunden. El diseño limpio y minimalista es clave para no inducir a error." },
+            { id: 11, category: "arquitectura", keywords: ["arquitectura tiempo real", "pipeline datos", "flujo datos"], respuesta: "La anatomía típica: 1) Sensores/fuentes, 2) Buses de eventos (baja latencia), 3) Motores de análisis en movimiento, 4) Visualización y alertas automatizadas. Es un flujo continuo." },
+            { id: 12, category: "arquitectura", keywords: ["herramientas dashboards", "power bi", "tableau", "kpis"], respuesta: "Herramientas como Power BI, Tableau o Looker permiten crear dashboards interactivos. Se usan para analizar KPIs en comercio, salud y seguridad, transformando datos en decisiones." },
+            { id: 13, category: "arquitectura", keywords: ["buses eventos", "broker", "kafka", "rabbitmq"], respuesta: "Los buses de eventos (ej. Apache Kafka) son canales que transportan datos con latencia mínima entre productores y consumidores, esenciales para arquitecturas en tiempo real." },
+            { id: 14, category: "arquitectura", keywords: ["sensores iot", "fuentes datos", "streaming fuente"], respuesta: "Los sensores IoT, logs de servidores, redes sociales o transacciones bancarias generan flujos continuos. El primer paso en el pipeline son las fuentes de datos." },
+            { id: 15, category: "arquitectura", keywords: ["alertas automatizadas", "detección anomalías"], respuesta: "Los motores analíticos pueden disparar alertas automáticas cuando se detectan patrones anómalos, permitiendo acciones inmediatas en seguridad, salud o finanzas." },
+            { id: 16, category: "etica", keywords: ["privacidad datos", "gdpr", "hipaa", "anonimización"], respuesta: "El GDPR (Europa) y HIPAA (salud) exigen proteger datos personales. La anonimización y el consentimiento son obligaciones éticas para prevenir violaciones de privacidad." },
+            { id: 17, category: "etica", keywords: ["sesgos algoritmos", "sesgo diseño", "discriminación"], respuesta: "Los sesgos en datos o algoritmos pueden generar discriminación. El diseño debe evitar inducir a error, revisando fuentes y usando equipos diversos para mitigarlos." },
+            { id: 18, category: "etica", keywords: ["costes escalabilidad", "infraestructura datos"], respuesta: "Implementar sistemas en tiempo real tiene costes elevados: almacenamiento, computación, ancho de banda. Escalar requiere planificación y equilibrio costo-beneficio." },
+            { id: 19, category: "etica", keywords: ["mejores prácticas", "cultura data-driven", "co-creación"], respuesta: "Mejores prácticas: 1) Simplicidad visual, 2) Fomentar cultura basada en evidencia, 3) Co-crear con usuarios finales, 4) Equipos híbridos (ingenieros+diseñadores+negocio)." },
+            { id: 20, category: "etica", keywords: ["gobierno del dato", "data governance", "calidad dato"], respuesta: "El gobierno del dato establece políticas de calidad, seguridad y acceso. Sin gobernanza, el tiempo real puede convertirse en caos o violaciones regulatorias." },
+            { id: 21, category: "paradigma", keywords: ["proactivo tiempo real", "beneficio streaming"], respuesta: "Beneficios: detección temprana de fraudes, monitoreo de redes sociales en vivo, optimización logística y respuesta inmediata a eventos críticos." },
+            { id: 22, category: "historia", keywords: ["visualización salva vidas", "ejemplo histórico salud"], respuesta: "Los mapas de John Snow y los diagramas de Nightingale salvaron vidas al evidenciar problemas de salud pública. Hoy, los tableros de pandemia continúan esa misión." },
+            { id: 23, category: "diseno", keywords: ["cognitivo fatiga mental", "usabilidad", "carga cognitiva"], respuesta: "El atributo cognitivo busca reducir la fatiga mental: usar colores consistentes, tipografía legible y organización lógica para que el usuario entienda sin esfuerzo." },
+            { id: 24, category: "arquitectura", keywords: ["kpi", "indicadores rendimiento", "business intelligence"], respuesta: "Los KPIs (Key Performance Indicators) miden el éxito operativo. En dashboards en tiempo real, permiten reaccionar al instante ante desviaciones (ej. ventas, ocupación hospitalaria)." },
+            { id: 25, category: "etica", keywords: ["chartjunk riesgos", "ética visualización"], respuesta: "El chartjunk (adornos sin función) puede inducir a error, malinterpretar tendencias y erosionar la confianza. La ética en visualización exige honestidad y claridad." }
+        ]
+    };
+
+    // Mapeo de categorías a sus nombres legibles
+    const categoryMap = {};
+    KNOWLEDGE.categories.forEach(cat => { categoryMap[cat.id] = cat.name; });
+
+    // Almacenar preguntas respondidas (contador localStorage)
+    let questionsAnswered = localStorage.getItem("chatbot_questions_count") ? parseInt(localStorage.getItem("chatbot_questions_count")) : 0;
+    // Historial de mensajes (para mostrar en pantalla)
+    let conversationHistory = []; // cada { role, content }
+
+    // Elementos DOM
+    const chatDiv = document.getElementById("chatMessages");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const resetBtn = document.getElementById("resetChatBtn");
+    const topicsBtn = document.getElementById("topicsBtn");
+    const suggestionsContainer = document.getElementById("suggestionsChips");
+    const counterSpan = document.getElementById("questionCounter");
+
+    // Actualiza el contador en UI
+    function updateCounterUI() {
+        counterSpan.innerText = `📊 Preguntas: ${questionsAnswered}`;
+        localStorage.setItem("chatbot_questions_count", questionsAnswered);
+    }
+
+    // Agrega un mensaje a la interfaz y desplaza scroll
+    function addMessageToUI(role, text, isTypingEffect = false) {
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `message ${role}`;
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.innerText = text;
+        messageDiv.appendChild(bubble);
+        chatDiv.appendChild(messageDiv);
+        // scroll suave
+        messageDiv.scrollIntoView({ behavior: "smooth", block: "end" });
+        return messageDiv;
+    }
+
+    // Simula escritura "escribiendo..." y luego respuesta
+    async function simulateTypingAndRespond(responseText) {
+        // Mostrar indicador de escritura
+        const typingDiv = document.createElement("div");
+        typingDiv.className = "message bot";
+        const typingBubble = document.createElement("div");
+        typingBubble.className = "typing-indicator";
+        typingBubble.innerHTML = "<span></span><span></span><span></span>";
+        typingDiv.appendChild(typingBubble);
+        chatDiv.appendChild(typingDiv);
+        typingDiv.scrollIntoView({ behavior: "smooth", block: "end" });
+
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        // Eliminar indicador
+        typingDiv.remove();
+        // Mostrar respuesta definitiva
+        addMessageToUI("bot", responseText);
+        // Incrementar contador SOLO si es una respuesta válida (no es mensaje de sugerencias o error)
+        // Se incrementa cuando se responde una pregunta real; lo haremos en la función getResponse
+    }
+
+    // Función que detecta la mejor respuesta según palabras clave (sinónimos)
+    function findBestAnswer(userMessage) {
+        const lowerMsg = userMessage.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        // Recorrer todas las preguntas buscando coincidencia de keywords
+        let bestMatch = null;
+        let maxMatches = 0;
+        for (const qa of KNOWLEDGE.qa) {
+            let matchCount = 0;
+            for (const kw of qa.keywords) {
+                const lowerKw = kw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                if (lowerMsg.includes(lowerKw)) {
+                    matchCount++;
+                }
+            }
+            if (matchCount > maxMatches && matchCount > 0) {
+                maxMatches = matchCount;
+                bestMatch = qa;
+            }
+        }
+        if (bestMatch) {
+            // incrementar contador global
+            questionsAnswered++;
+            updateCounterUI();
+            return bestMatch.respuesta;
+        }
+        // Respuesta por defecto con sugerencia de temas
+        const categoriesList = KNOWLEDGE.categories.map(c => c.name).join(", ");
+        return `Lo siento, no encontré una respuesta exacta. Puedes preguntarme sobre: ${categoriesList}. Intenta usar palabras clave como "tiempo real", "John Snow", "GDPR", "Power BI" o "diseñador transformador".`;
+    }
+
+    // Maneja el mensaje del usuario
+    async function handleUserMessage(messageText) {
+        if (!messageText.trim()) return;
+        // Mostrar mensaje del usuario inmediatamente
+        addMessageToUI("user", messageText);
+        // Limpiar input
+        userInput.value = "";
+        // Obtener respuesta del bot
+        const response = findBestAnswer(messageText);
+        await simulateTypingAndRespond(response);
+        // Guardar conversación en localStorage si se desea (opcional, se puede omitir por simplicidad)
+    }
+
+    // Botón enviar + Enter
+    function onSend() {
+        const msg = userInput.value.trim();
+        if (msg) handleUserMessage(msg);
+    }
+
+    // Mostrar sugerencias rápidas (chips de categorías)
+    function renderSuggestionChips() {
+        suggestionsContainer.innerHTML = "";
+        KNOWLEDGE.categories.forEach(cat => {
+            const chip = document.createElement("button");
+            chip.className = "chip";
+            chip.innerText = cat.name;
+            chip.onclick = () => {
+                // Al hacer clic, sugerir preguntas típicas de esa categoría
+                let ejemploPregunta = "";
+                if (cat.id === "paradigma") ejemploPregunta = "¿Qué es el streaming en tiempo real?";
+                else if (cat.id === "historia") ejemploPregunta = "¿Quién fue John Snow?";
+                else if (cat.id === "diseno") ejemploPregunta = "¿Qué es el diseñador transformador?";
+                else if (cat.id === "arquitectura") ejemploPregunta = "¿Cómo funciona la arquitectura de tiempo real?";
+                else if (cat.id === "etica") ejemploPregunta = "¿Qué es GDPR y privacidad?";
+                handleUserMessage(ejemploPregunta);
+            };
+            suggestionsContainer.appendChild(chip);
+        });
+        // añadir chip extra de "Mostrar temas"
+        const temasChip = document.createElement("button");
+        temasChip.className = "chip";
+        temasChip.innerText = "❓ ¿Qué puedes preguntar?";
+        temasChip.onclick = () => {
+            const temas = KNOWLEDGE.categories.map(c => c.name).join(", ");
+            handleUserMessage(`temas disponibles: ${temas}`);
+        };
+        suggestionsContainer.appendChild(temasChip);
+    }
+
+    // Botón "Temas disponibles" muestra los chips con las categorías
+    function showTopicsModal() {
+        const categoriesList = KNOWLEDGE.categories.map(c => `• ${c.name}`).join("\n");
+        handleUserMessage(`Los temas principales son:\n${categoriesList}\nPregúntame sobre cualquiera de ellos.`);
+    }
+
+    // Reiniciar chat: limpiar mensajes y dejar solo bienvenida
+    function resetChat() {
+        // Limpiar contenedor de mensajes
+        while (chatDiv.firstChild) chatDiv.removeChild(chatDiv.firstChild);
+        // No reiniciamos el contador de preguntas (decisión de diseño: el contador refleja preguntas respondidas históricas, pero el usuario puede querer resetearlo? mejor dejamos opcional, no se toca localStorage).
+        // Agregar mensaje de bienvenida fresco
+        addWelcomeMessage();
+    }
+
+    // Mensaje de bienvenida personalizado
+    function addWelcomeMessage() {
+        const welcomeText = `¡Hola! Soy DataSense 🤖, tu asistente sobre **Datos en Tiempo Real y Visualización de Datos**. Puedes preguntarme sobre: ${KNOWLEDGE.categories.map(c => c.name).join(", ")}. ¡Escribe tu duda o prueba las sugerencias!`;
+        const welcomeDiv = document.createElement("div");
+        welcomeDiv.className = "message bot";
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.innerText = welcomeText;
+        welcomeDiv.appendChild(bubble);
+        chatDiv.appendChild(welcomeDiv);
+        // adicional puede mostrar un chip intro
+    }
+
+    // Carga historial inicial (solo mensaje de bienvenida)
+    function initChat() {
+        renderSuggestionChips();
+        addWelcomeMessage();
+        updateCounterUI();
+    }
+
+    // Event listeners
+    sendBtn.addEventListener("click", onSend);
+    userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") onSend(); });
+    resetBtn.addEventListener("click", resetChat);
+    topicsBtn.addEventListener("click", showTopicsModal);
+    
+    // Inicializar
+    initChat();
+</script>
+</body>
+</html>

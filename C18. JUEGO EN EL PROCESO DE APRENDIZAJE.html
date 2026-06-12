@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IA en el Proceso de Aprendizaje - Juego 3D</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow:hidden;
+    font-family:Arial, sans-serif;
+    background:#050816;
+    color:white;
+}
+
+canvas{
+    display:block;
+}
+
+#ui{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+}
+
+.panel{
+    position:absolute;
+    background:rgba(0,0,0,0.75);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:16px;
+    backdrop-filter:blur(8px);
+}
+
+#hud{
+    top:20px;
+    left:20px;
+    padding:16px;
+    width:250px;
+}
+
+#hud h2{
+    font-size:20px;
+    margin-bottom:10px;
+    color:#ffd166;
+}
+
+.stat{
+    margin:8px 0;
+    font-size:16px;
+}
+
+#questionBox{
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    width:70%;
+    padding:20px;
+    text-align:center;
+    pointer-events:auto;
+}
+
+.answers{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:15px;
+}
+
+.answerBtn{
+    padding:12px 18px;
+    border:none;
+    border-radius:10px;
+    background:#1f4068;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:bold;
+}
+
+.answerBtn:hover{
+    background:#4ea8de;
+    transform:scale(1.05);
+}
+
+.overlay{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg,#020617,#0f172a);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:10;
+    pointer-events:auto;
+}
+
+.overlay h1{
+    font-size:54px;
+    margin-bottom:20px;
+    color:#ffd166;
+    text-align:center;
+}
+
+.overlay p{
+    width:70%;
+    text-align:center;
+    line-height:1.6;
+    margin-bottom:30px;
+    color:#dbeafe;
+}
+
+.menuBtns{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.startBtn{
+    padding:16px 28px;
+    font-size:18px;
+    border:none;
+    border-radius:14px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.startBtn:hover{
+    background:#60a5fa;
+    transform:translateY(-4px);
+}
+
+#levelInfo{
+    position:absolute;
+    top:20px;
+    right:20px;
+    padding:15px;
+    width:240px;
+}
+
+#gameOver{
+    display:none;
+}
+
+#crosshair{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:30px;
+    color:#ffd166;
+}
+
+.correct{
+    background:#16a34a !important;
+}
+
+.wrong{
+    background:#dc2626 !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+
+    <div id="hud" class="panel">
+        <h2>🧠 IA Educativa</h2>
+        <div class="stat">⭐ Puntos: <span id="score">0</span></div>
+        <div class="stat">❤️ Vidas: <span id="lives">3</span></div>
+        <div class="stat">🎯 Nivel: <span id="level">1</span></div>
+    </div>
+
+    <div id="levelInfo" class="panel">
+        <h3 style="color:#ffd166">Objetivo</h3>
+        <p id="objectiveText" style="margin-top:10px; line-height:1.5;">
+            Responde correctamente para avanzar.
+        </p>
+    </div>
+
+    <div id="questionBox" class="panel">
+        <h2 id="question">Selecciona la respuesta correcta</h2>
+        <div class="answers" id="answers"></div>
+    </div>
+
+    <div id="crosshair">+</div>
+
+</div>
+
+<div id="startScreen" class="overlay">
+    <h1>🧠 IA EN EL PROCESO DE APRENDIZAJE</h1>
+
+    <p>
+        Explora un ecosistema 3D interactivo sobre Inteligencia Artificial educativa.
+        Responde preguntas sobre:
+        Machine Learning, PLN, Tutoría Inteligente, Analítica Predictiva,
+        Personalización, Ética y Accesibilidad.
+    </p>
+
+    <div class="menuBtns">
+        <button class="startBtn" onclick="startGame(1)">Nivel Fácil</button>
+        <button class="startBtn" onclick="startGame(2)">Nivel Medio</button>
+        <button class="startBtn" onclick="startGame(3)">Nivel Difícil</button>
+    </div>
+</div>
+
+<div id="gameOver" class="overlay">
+    <h1>🎮 Juego Finalizado</h1>
+    <h2 id="finalScore"></h2>
+    <p id="finalMessage"></p>
+
+    <button class="startBtn" onclick="location.reload()">
+        Reiniciar Juego
+    </button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+
+<script>
+
+////////////////////////////////////////////////////////////
+// ESCENA 3D
+////////////////////////////////////////////////////////////
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050816);
+
+const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth/window.innerHeight,
+    0.1,
+    1000
+);
+
+camera.position.z = 12;
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+////////////////////////////////////////////////////////////
+// LUCES
+////////////////////////////////////////////////////////////
+
+const ambient = new THREE.AmbientLight(0xffffff,1);
+scene.add(ambient);
+
+const pointLight = new THREE.PointLight(0x4ea8de,3,100);
+pointLight.position.set(10,10,10);
+scene.add(pointLight);
+
+////////////////////////////////////////////////////////////
+// ESTRELLAS
+////////////////////////////////////////////////////////////
+
+const starsGeometry = new THREE.BufferGeometry();
+const starsCount = 2000;
+
+const positions = [];
+
+for(let i=0;i<starsCount;i++){
+    positions.push(
+        (Math.random()-0.5)*200,
+        (Math.random()-0.5)*200,
+        (Math.random()-0.5)*200
+    );
+}
+
+starsGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(positions,3)
+);
+
+const starsMaterial = new THREE.PointsMaterial({
+    color:0xffffff,
+    size:0.1
+});
+
+const stars = new THREE.Points(starsGeometry,starsMaterial);
+scene.add(stars);
+
+////////////////////////////////////////////////////////////
+// VARIABLES
+////////////////////////////////////////////////////////////
+
+let score = 0;
+let lives = 3;
+let level = 1;
+let currentQuestion = 0;
+let objects = [];
+
+////////////////////////////////////////////////////////////
+// PREGUNTAS
+////////////////////////////////////////////////////////////
+
+const questions = {
+
+1:[
+{
+q:"¿Qué significa IA?",
+a:["Inteligencia Artificial","Internet Avanzado","Interfaz Automatizada"],
+c:0
+},
+{
+q:"¿Qué tecnología entiende lenguaje humano?",
+a:["PLN","HTML","CPU"],
+c:0
+},
+{
+q:"¿Qué hace la IA educativa?",
+a:["Personaliza aprendizaje","Cocina alimentos","Repara autos"],
+c:0
+}
+],
+
+2:[
+{
+q:"¿Qué analiza Machine Learning?",
+a:["Patrones de datos","Motores","Electricidad"],
+c:0
+},
+{
+q:"¿Qué hace la analítica predictiva?",
+a:["Predice abandono escolar","Dibuja imágenes","Aumenta RAM"],
+c:0
+},
+{
+q:"¿Qué beneficio tiene la tutoría virtual?",
+a:["Disponible 24/7","Apaga internet","Elimina docentes"],
+c:0
+}
+],
+
+3:[
+{
+q:"¿Qué riesgo crítico tiene la IA?",
+a:["Brecha digital","Más libros","Más docentes"],
+c:0
+},
+{
+q:"¿Qué busca la ética en IA?",
+a:["Uso responsable","Más publicidad","Menos estudiantes"],
+c:0
+},
+{
+q:"¿Qué permite la accesibilidad?",
+a:["Adaptación para todos","Eliminar clases","Reducir aprendizaje"],
+c:0
+}
+]
+
+};
+
+////////////////////////////////////////////////////////////
+// CREAR OBJETOS 3D
+////////////////////////////////////////////////////////////
+
+function createObjects(){
+
+    objects.forEach(o=>scene.remove(o));
+    objects=[];
+
+    for(let i=0;i<3;i++){
+
+        const geometry = new THREE.IcosahedronGeometry(1.3,1);
+
+        const material = new THREE.MeshStandardMaterial({
+            color:[
+                0x4ea8de,
+                0x8338ec,
+                0xffbe0b
+            ][i],
+            emissive:[
+                0x1d4ed8,
+                0x6d28d9,
+                0xb45309
+            ][i],
+            metalness:0.6,
+            roughness:0.3
+        });
+
+        const mesh = new THREE.Mesh(geometry,material);
+
+        mesh.position.x = (i-1)*5;
+
+        mesh.userData.index=i;
+
+        scene.add(mesh);
+
+        objects.push(mesh);
+    }
+}
+
+////////////////////////////////////////////////////////////
+// CARGAR PREGUNTA
+////////////////////////////////////////////////////////////
+
+function loadQuestion(){
+
+    if(currentQuestion >= questions[level].length){
+        endGame(true);
+        return;
+    }
+
+    const q = questions[level][currentQuestion];
+
+    document.getElementById("question").innerText=q.q;
+
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML="";
+
+    q.a.forEach((answer,index)=>{
+
+        const btn = document.createElement("button");
+
+        btn.className="answerBtn";
+        btn.innerText=answer;
+
+        btn.onclick=()=>checkAnswer(index,btn);
+
+        answersDiv.appendChild(btn);
+
+    });
+
+}
+
+////////////////////////////////////////////////////////////
+// VERIFICAR RESPUESTA
+////////////////////////////////////////////////////////////
+
+function checkAnswer(index,btn){
+
+    const q = questions[level][currentQuestion];
+
+    if(index===q.c){
+
+        score += 100;
+
+        btn.classList.add("correct");
+
+    }else{
+
+        lives--;
+
+        btn.classList.add("wrong");
+
+    }
+
+    updateHUD();
+
+    setTimeout(()=>{
+
+        if(lives<=0){
+
+            endGame(false);
+
+        }else{
+
+            currentQuestion++;
+            loadQuestion();
+
+        }
+
+    },1000);
+
+}
+
+////////////////////////////////////////////////////////////
+// ACTUALIZAR HUD
+////////////////////////////////////////////////////////////
+
+function updateHUD(){
+
+    document.getElementById("score").innerText=score;
+    document.getElementById("lives").innerText=lives;
+    document.getElementById("level").innerText=level;
+
+}
+
+////////////////////////////////////////////////////////////
+// INICIAR JUEGO
+////////////////////////////////////////////////////////////
+
+function startGame(selectedLevel){
+
+    level = selectedLevel;
+
+    document.getElementById("startScreen").style.display="none";
+
+    if(level===1){
+        lives=5;
+    }
+
+    if(level===2){
+        lives=4;
+    }
+
+    if(level===3){
+        lives=3;
+    }
+
+    createObjects();
+    loadQuestion();
+    updateHUD();
+
+}
+
+////////////////////////////////////////////////////////////
+// FIN DEL JUEGO
+////////////////////////////////////////////////////////////
+
+function endGame(win){
+
+    document.getElementById("gameOver").style.display="flex";
+
+    document.getElementById("finalScore").innerText=
+        "Puntaje Final: "+score;
+
+    document.getElementById("finalMessage").innerText=
+        win
+        ? "🎉 Excelente. Comprendes los conceptos clave de IA educativa."
+        : "⚠️ Sigue aprendiendo sobre IA y educación.";
+
+}
+
+////////////////////////////////////////////////////////////
+// ANIMACIÓN
+////////////////////////////////////////////////////////////
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    stars.rotation.y += 0.0005;
+
+    objects.forEach((obj,i)=>{
+
+        obj.rotation.x += 0.01;
+        obj.rotation.y += 0.01;
+
+        obj.position.y =
+            Math.sin(Date.now()*0.001+i)*0.4;
+
+    });
+
+    renderer.render(scene,camera);
+
+}
+
+animate();
+
+////////////////////////////////////////////////////////////
+// RESPONSIVE
+////////////////////////////////////////////////////////////
+
+window.addEventListener("resize",()=>{
+
+    camera.aspect =
+        window.innerWidth/window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IA Generativa & Prompting — Clase 6</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       VARIABLES & RESET
+    ============================================================ */
+    :root {
+      --bg:          #F2F5FF;
+      --bg2:         #E9EEFF;
+      --white:       #FFFFFF;
+      --primary:     #4361EE;
+      --primary-d:   #3451D1;
+      --primary-l:   #EDF0FF;
+      --secondary:   #7B2D8B;
+      --secondary-l: #F7EEFA;
+      --accent:      #06D6A0;
+      --accent-l:    #E0FBF4;
+      --warning:     #FF9F1C;
+      --danger:      #EF476F;
+      --text:        #1A1A2E;
+      --text2:       #4A4E69;
+      --text3:       #9A9BB8;
+      --border:      #DDE2F4;
+      --card:        #FFFFFF;
+      --shadow:      0 4px 28px rgba(67,97,238,.09);
+      --shadow-lg:   0 12px 48px rgba(67,97,238,.18);
+      --r:           16px;
+      --r-sm:        10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       NAVIGATION
+    ============================================================ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: rgba(255,255,255,.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      height: 60px;
+      display: flex; align-items: center;
+      padding: 0 28px;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800; font-size: 1rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      white-space: nowrap;
+    }
+    .nav-links { display: flex; gap: 2px; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--text2);
+      font-size: .82rem; font-weight: 700;
+      padding: 6px 11px; border-radius: 8px;
+      transition: all .2s;
+    }
+    .nav-links a:hover { background: var(--primary-l); color: var(--primary); }
+    .nav-points {
+      display: flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white; padding: 5px 14px; border-radius: 20px;
+      font-weight: 800; font-size: .82rem; cursor: pointer;
+      transition: opacity .2s;
+    }
+    .nav-points:hover { opacity: .85; }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    #hero {
+      min-height: 100vh; padding-top: 60px;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+      background: linear-gradient(150deg, #F2F5FF 0%, #EBEEff 45%, #F5EEFF 100%);
+    }
+    .hero-blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(72px); opacity: .13;
+      pointer-events: none; transition: all .5s;
+    }
+    .hero-blob.b1 { width: 480px; height: 480px; background: var(--primary); top: -120px; right: -80px; }
+    .hero-blob.b2 { width: 340px; height: 340px; background: var(--secondary); bottom: 0; left: 60px; }
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto; padding: 80px 28px;
+      display: grid; grid-template-columns: 1fr 420px; gap: 56px;
+      align-items: center; position: relative; z-index: 1;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--primary-l); color: var(--primary);
+      font-size: .72rem; font-weight: 800;
+      padding: 5px 14px; border-radius: 20px; margin-bottom: 22px;
+      text-transform: uppercase; letter-spacing: .08em;
+    }
+    .hero-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+      font-weight: 800; line-height: 1.18; margin-bottom: 20px;
+    }
+    .hero-title .gr {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.05rem; color: var(--text2);
+      max-width: 520px; margin-bottom: 36px; line-height: 1.85;
+    }
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white; border: none;
+      padding: 13px 26px; border-radius: 12px;
+      font-family: 'Nunito', sans-serif; font-size: .95rem; font-weight: 800;
+      cursor: pointer; transition: all .3s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: 0 8px 24px rgba(67,97,238,.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(67,97,238,.42); }
+
+    .btn-outline {
+      background: white; color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 11px 24px; border-radius: 12px;
+      font-family: 'Nunito', sans-serif; font-size: .95rem; font-weight: 800;
+      cursor: pointer; transition: all .25s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .btn-outline:hover { background: var(--primary-l); }
+
+    .hero-stats { display: flex; gap: 32px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .stat-num {
+      font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      line-height: 1;
+    }
+    .stat-lbl { font-size: .75rem; color: var(--text3); font-weight: 700; margin-top: 2px; }
+
+    /* ---- 3D Neural Network ---- */
+    .nn-scene {
+      width: 380px; height: 380px; perspective: 700px;
+      cursor: grab; user-select: none;
+    }
+    .nn-scene:active { cursor: grabbing; }
+    .nn-ring {
+      width: 100%; height: 100%;
+      position: relative; transform-style: preserve-3d;
+      animation: rotNN 22s linear infinite;
+    }
+    @keyframes rotNN {
+      from { transform: rotateY(0deg) rotateX(18deg); }
+      to   { transform: rotateY(360deg) rotateX(18deg); }
+    }
+    .nn-ring:hover { animation-play-state: paused; }
+    .nn-node {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.6), rgba(67,97,238,.8));
+      box-shadow: 0 0 18px rgba(67,97,238,.6), 0 0 40px rgba(67,97,238,.2);
+      transform-style: preserve-3d;
+    }
+    .nn-node.sec {
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.6), rgba(123,45,139,.8));
+      box-shadow: 0 0 18px rgba(123,45,139,.6), 0 0 40px rgba(123,45,139,.2);
+    }
+    .nn-node.acc {
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.6), rgba(6,214,160,.8));
+      box-shadow: 0 0 18px rgba(6,214,160,.7), 0 0 40px rgba(6,214,160,.2);
+    }
+    .nn-pulse {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: inherit; animation: pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: .5; }
+      50%      { transform: scale(2.5); opacity: 0; }
+    }
+    /* SVG connections are drawn by JS */
+    .nn-svg {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+
+    /* Scroll hint */
+    .scroll-hint {
+      position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      color: var(--text3); font-size: .75rem; font-weight: 700;
+      animation: bob 2s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(-8px); }
+    }
+
+    /* ============================================================
+       SECTION COMMONS
+    ============================================================ */
+    .full-section { width: 100%; }
+    .section-inner { max-width: 1200px; margin: 0 auto; padding: 80px 28px; }
+    .alt-bg { background: var(--white); }
+
+    .s-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--primary-l); color: var(--primary);
+      font-size: .72rem; font-weight: 800; padding: 5px 13px;
+      border-radius: 20px; text-transform: uppercase; letter-spacing: .08em;
+      margin-bottom: 14px;
+    }
+    .s-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800; margin-bottom: 14px;
+    }
+    .s-desc { color: var(--text2); font-size: 1rem; max-width: 600px; }
+    .s-head { text-align: center; margin-bottom: 52px; }
+
+    /* ============================================================
+       STUDY MODULES
+    ============================================================ */
+    .modules-wrap {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 32px;
+    }
+    .mod-sidebar { position: sticky; top: 76px; height: fit-content; }
+    .mod-nav-btn {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; border-radius: var(--r-sm);
+      cursor: pointer; transition: all .2s;
+      font-weight: 700; font-size: .88rem; color: var(--text2);
+      margin-bottom: 4px; border: none; background: none;
+      width: 100%; text-align: left;
+    }
+    .mod-nav-btn:hover, .mod-nav-btn.active {
+      background: var(--primary-l); color: var(--primary);
+    }
+    .mod-nav-btn .ico {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+      background: var(--bg); transition: all .2s;
+    }
+    .mod-nav-btn.active .ico {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+    .mod-nav-btn .check { font-size: .7rem; color: var(--accent); margin-left: auto; }
+
+    .mod-panel { display: none; }
+    .mod-panel.active {
+      display: block;
+      animation: fadeUp .32s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .mod-header {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 32px;
+    }
+    .mod-ico-lg {
+      width: 54px; height: 54px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; flex-shrink: 0;
+    }
+    .mod-name {
+      font-family: 'Poppins', sans-serif; font-size: 1.55rem; font-weight: 700;
+    }
+    .mod-desc { color: var(--text2); font-size: .9rem; }
+
+    /* Cards */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px; margin-bottom: 24px;
+    }
+    .info-card {
+      background: var(--bg); border-radius: var(--r);
+      padding: 22px; border: 1.5px solid var(--border);
+      transition: all .3s; position: relative; overflow: hidden;
+    }
+    .info-card::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 4px; height: 100%;
+      background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    }
+    .info-card:hover {
+      transform: translateY(-4px); box-shadow: var(--shadow);
+      border-color: rgba(67,97,238,.25);
+    }
+    .card-ico { font-size: 1.8rem; margin-bottom: 10px; }
+    .card-ttl { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: .97rem; margin-bottom: 7px; }
+    .card-txt { font-size: .88rem; color: var(--text2); line-height: 1.7; }
+
+    /* Accordions */
+    .acc {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--r); overflow: hidden; margin-bottom: 10px;
+    }
+    .acc-head {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 22px; cursor: pointer;
+      font-weight: 700; font-size: .95rem;
+      transition: background .2s;
+    }
+    .acc-head:hover { background: var(--primary-l); }
+    .acc-arrow { margin-left: auto; color: var(--text3); transition: transform .3s; font-size: .8rem; }
+    .acc.open .acc-arrow { transform: rotate(180deg); }
+    .acc-body { max-height: 0; overflow: hidden; transition: max-height .4s ease; }
+    .acc.open .acc-body { max-height: 700px; }
+    .acc-inner {
+      padding: 16px 22px 20px;
+      font-size: .9rem; color: var(--text2); line-height: 1.8;
+      background: var(--bg);
+    }
+
+    /* Highlight boxes */
+    .hl {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-l);
+      border-radius: 0 var(--r-sm) var(--r-sm) 0;
+      padding: 14px 18px; margin: 14px 0;
+      font-size: .9rem; color: var(--text);
+    }
+    .hl.green { border-color: var(--accent); background: var(--accent-l); }
+    .hl.purple { border-color: var(--secondary); background: var(--secondary-l); }
+    .hl.warn { border-color: var(--warning); background: #FFF8EC; }
+
+    /* Prompt code blocks */
+    .prompt-block {
+      background: #1A1A2E; border-radius: var(--r);
+      padding: 20px 22px; margin: 14px 0;
+      color: #B8C6E8; font-family: 'Courier New', monospace;
+      font-size: .84rem; line-height: 1.85; position: relative;
+    }
+    .prompt-lbl {
+      display: inline-block; background: var(--primary);
+      color: white; font-family: 'Nunito', sans-serif;
+      font-size: .68rem; font-weight: 800;
+      padding: 2px 9px; border-radius: 4px;
+      margin-bottom: 10px; letter-spacing: .08em;
+    }
+    .pt { color: #A5F3C9; }
+
+    /* Steps */
+    .steps { display: flex; flex-direction: column; gap: 14px; }
+    .step { display: flex; gap: 14px; align-items: flex-start; }
+    .step-n {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white; font-weight: 800; font-size: .85rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .step-ttl { font-weight: 700; margin-bottom: 3px; }
+    .step-txt { font-size: .88rem; color: var(--text2); }
+
+    /* Tags */
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .tag {
+      background: var(--primary-l); color: var(--primary);
+      font-size: .77rem; font-weight: 800;
+      padding: 3px 11px; border-radius: 20px;
+    }
+    .tag.g { background: var(--accent-l); color: #00A878; }
+    .tag.p { background: var(--secondary-l); color: var(--secondary); }
+    .tag.w { background: #FFF8EC; color: #C07800; }
+
+    /* Mark-read btn */
+    .btn-read {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent-l); color: #00A878;
+      border: 2px solid var(--accent);
+      padding: 9px 18px; border-radius: 10px;
+      font-family: 'Nunito', sans-serif; font-size: .88rem; font-weight: 800;
+      cursor: pointer; transition: all .25s; margin-top: 24px;
+    }
+    .btn-read:hover { background: var(--accent); color: white; }
+    .btn-read.done { background: var(--accent); color: white; pointer-events: none; }
+
+    /* ============================================================
+       QUIZ
+    ============================================================ */
+    #quiz { background: linear-gradient(150deg, #F2F5FF 0%, #F5EEFF 100%); }
+    .quiz-wrap { max-width: 780px; margin: 0 auto; }
+
+    .qprog-bar {
+      height: 7px; background: var(--border); border-radius: 4px;
+      margin-bottom: 36px; overflow: hidden;
+    }
+    .qprog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 4px; transition: width .5s ease;
+    }
+
+    .q-card {
+      background: var(--white); border-radius: var(--r);
+      padding: 36px; box-shadow: var(--shadow);
+      display: none; margin-bottom: 20px;
+    }
+    .q-card.active { display: block; animation: fadeUp .35s ease; }
+
+    .q-count {
+      font-size: .72rem; color: var(--text3); font-weight: 800;
+      text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px;
+    }
+    .q-text {
+      font-family: 'Poppins', sans-serif; font-size: 1.15rem;
+      font-weight: 700; margin-bottom: 26px; line-height: 1.5;
+    }
+    .q-options { display: flex; flex-direction: column; gap: 10px; }
+    .q-opt {
+      padding: 14px 18px; border: 2px solid var(--border);
+      border-radius: var(--r-sm); cursor: pointer;
+      transition: all .2s; font-size: .93rem; font-weight: 600;
+      display: flex; align-items: center; gap: 11px;
+      background: var(--bg);
+    }
+    .q-opt:hover:not(.locked) {
+      border-color: var(--primary); background: var(--primary-l); color: var(--primary);
+    }
+    .q-opt.correct { border-color: var(--accent); background: var(--accent-l); color: #00A878; }
+    .q-opt.wrong   { border-color: var(--danger);  background: #FFE8EE; color: var(--danger); }
+    .opt-dot {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--border); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .78rem; font-weight: 800; transition: all .2s;
+    }
+    .q-opt.correct .opt-dot { background: var(--accent); color: white; }
+    .q-opt.wrong   .opt-dot { background: var(--danger); color: white; }
+
+    .q-fb {
+      margin-top: 18px; padding: 14px 18px;
+      border-radius: var(--r-sm); font-weight: 700; font-size: .9rem;
+      display: none; animation: fadeUp .3s ease;
+    }
+    .q-fb.show { display: block; }
+    .q-fb.ok   { background: var(--accent-l); color: #00A878; border-left: 4px solid var(--accent); }
+    .q-fb.fail { background: #FFE8EE; color: var(--danger); border-left: 4px solid var(--danger); }
+
+    .q-nav {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-top: 24px;
+    }
+
+    /* Results */
+    .q-results {
+      display: none; text-align: center;
+      background: var(--white); border-radius: var(--r);
+      padding: 52px 36px; box-shadow: var(--shadow);
+    }
+    .q-results.show { display: block; animation: fadeUp .5s ease; }
+    .res-score {
+      font-family: 'Poppins', sans-serif; font-size: 5rem;
+      font-weight: 800; line-height: 1; margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .res-msg { font-size: 1.15rem; color: var(--text2); margin-bottom: 36px; }
+
+    /* ============================================================
+       GAMIFICATION
+    ============================================================ */
+    .xp-hero {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: var(--r); padding: 32px;
+      color: white; display: flex; align-items: center;
+      gap: 28px; margin-bottom: 48px;
+      box-shadow: 0 16px 48px rgba(67,97,238,.3);
+    }
+    .xp-ring {
+      width: 110px; height: 110px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.4);
+      background: rgba(255,255,255,.15);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .xp-num {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2.2rem; font-weight: 800; line-height: 1;
+    }
+    .xp-lbl { font-size: .75rem; opacity: .8; font-weight: 700; }
+    .xp-info h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.35rem; font-weight: 700; margin-bottom: 6px;
+    }
+    .xp-info p { opacity: .85; font-size: .93rem; margin-bottom: 14px; }
+    .xp-bar {
+      height: 10px; background: rgba(255,255,255,.25);
+      border-radius: 5px; overflow: hidden; width: 320px; max-width: 100%;
+    }
+    .xp-bar-fill {
+      height: 100%; background: white;
+      border-radius: 5px; transition: width .8s ease;
+    }
+
+    .badges-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 20px;
+    }
+    .badge-c {
+      background: var(--bg); border-radius: var(--r);
+      padding: 26px 18px; text-align: center;
+      border: 2px solid var(--border); transition: all .3s;
+      position: relative;
+    }
+    .badge-c.unlocked {
+      border-color: var(--accent); background: var(--accent-l);
+    }
+    .badge-c.unlocked::after {
+      content: '✓';
+      position: absolute; top: 10px; right: 10px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); color: white;
+      font-size: .75rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .b-emoji {
+      font-size: 2.6rem; display: block; margin-bottom: 11px;
+      filter: grayscale(1) opacity(.35); transition: filter .35s;
+    }
+    .badge-c.unlocked .b-emoji { filter: none; }
+    .b-name {
+      font-family: 'Poppins', sans-serif; font-weight: 700;
+      font-size: .95rem; margin-bottom: 5px;
+    }
+    .b-desc { font-size: .8rem; color: var(--text2); }
+    .b-pts {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: var(--primary-l); color: var(--primary);
+      font-size: .75rem; font-weight: 800; padding: 3px 9px;
+      border-radius: 10px; margin-top: 9px;
+    }
+
+    /* ============================================================
+       TOAST
+    ============================================================ */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #1A1A2E; color: white;
+      padding: 14px 18px; border-radius: var(--r-sm);
+      font-size: .88rem; font-weight: 700;
+      box-shadow: 0 10px 36px rgba(0,0,0,.25);
+      z-index: 9999; display: flex; align-items: center; gap: 11px;
+      transform: translateY(90px); opacity: 0; transition: all .4s ease;
+      max-width: 320px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      background: #1A1A2E; color: rgba(255,255,255,.7);
+      text-align: center; padding: 36px 28px;
+      font-size: .85rem;
+    }
+    footer strong { color: white; }
+
+    /* ============================================================
+       DARK MODE
+    ============================================================ */
+    body.dark {
+      --bg:          #0F1021;
+      --bg2:         #151729;
+      --white:       #1A1D35;
+      --primary-l:   rgba(67,97,238,.18);
+      --secondary-l: rgba(123,45,139,.18);
+      --accent-l:    rgba(6,214,160,.15);
+      --text:        #E8ECFF;
+      --text2:       #9BA3CC;
+      --text3:       #5A6090;
+      --border:      rgba(255,255,255,.09);
+      --card:        #1A1D35;
+      --shadow:      0 4px 28px rgba(0,0,0,.35);
+      --shadow-lg:   0 12px 48px rgba(0,0,0,.5);
+    }
+    body.dark nav {
+      background: rgba(15,16,33,.92);
+    }
+    body.dark .hero-blob { opacity: .22; }
+    body.dark #hero {
+      background: linear-gradient(150deg, #0F1021 0%, #151729 45%, #1A0E2A 100%);
+    }
+    body.dark #quiz {
+      background: linear-gradient(150deg, #0F1021 0%, #1A0E2A 100%);
+    }
+    body.dark .info-card,
+    body.dark .acc,
+    body.dark .prompt-block,
+    body.dark .q-card,
+    body.dark .q-results,
+    body.dark .badge-c { border-color: var(--border); }
+    body.dark .acc-inner { background: var(--bg); }
+    body.dark .q-opt { background: var(--bg); }
+
+    .dark-toggle {
+      width: 44px; height: 26px; border-radius: 13px;
+      background: var(--border); border: none; cursor: pointer;
+      position: relative; transition: background .3s; flex-shrink: 0;
+      outline: none;
+    }
+    .dark-toggle::after {
+      content: '☀️';
+      position: absolute; top: 3px; left: 3px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: white; font-size: .7rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .3s, background .3s;
+      line-height: 20px; text-align: center;
+    }
+    body.dark .dark-toggle { background: var(--primary); }
+    body.dark .dark-toggle::after {
+      content: '🌙';
+      transform: translateX(18px);
+      background: #1A1A2E;
+    }
+
+    /* ============================================================
+       FLASHCARDS
+    ============================================================ */
+    .fc-controls {
+      display: flex; align-items: center; gap: 14px;
+      justify-content: center; margin-bottom: 36px; flex-wrap: wrap;
+    }
+    .fc-counter {
+      font-family: 'Poppins', sans-serif; font-weight: 700;
+      font-size: 1rem; color: var(--text2);
+    }
+    .fc-scene {
+      perspective: 1000px; max-width: 600px; margin: 0 auto 36px;
+      height: 320px; cursor: pointer;
+    }
+    .fc-card {
+      width: 100%; height: 100%;
+      position: relative; transform-style: preserve-3d;
+      transition: transform .6s cubic-bezier(.4,0,.2,1);
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-front, .fc-back {
+      position: absolute; inset: 0;
+      border-radius: var(--r);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 36px; text-align: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .fc-front {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white; box-shadow: var(--shadow-lg);
+    }
+    .fc-back {
+      background: var(--white); color: var(--text);
+      transform: rotateY(180deg);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-lg);
+    }
+    .fc-tag {
+      font-size: .72rem; font-weight: 800; letter-spacing: .1em;
+      text-transform: uppercase; opacity: .7; margin-bottom: 16px;
+    }
+    .fc-question {
+      font-family: 'Poppins', sans-serif; font-weight: 700;
+      font-size: 1.25rem; line-height: 1.45;
+    }
+    .fc-hint {
+      margin-top: 16px; font-size: .8rem; opacity: .6;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .fc-answer {
+      font-size: .97rem; color: var(--text2); line-height: 1.7;
+    }
+    .fc-answer strong { color: var(--primary); }
+    .fc-dots {
+      display: flex; gap: 7px; justify-content: center;
+    }
+    .fc-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--border); transition: background .25s;
+    }
+    .fc-dot.active { background: var(--primary); }
+    .fc-dot.seen   { background: var(--accent); }
+
+    /* ============================================================
+       PROMPT LAB
+    ============================================================ */
+    #lab { background: var(--white); }
+    .lab-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 32px; align-items: start;
+    }
+    .lab-builder {
+      background: var(--bg); border-radius: var(--r);
+      padding: 28px; border: 1.5px solid var(--border);
+    }
+    .lab-builder h3 {
+      font-family: 'Poppins', sans-serif; font-weight: 700;
+      font-size: 1.05rem; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .lab-field { margin-bottom: 18px; }
+    .lab-field label {
+      display: block; font-weight: 800; font-size: .83rem;
+      color: var(--text2); margin-bottom: 7px; text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .lab-field label span {
+      background: var(--primary-l); color: var(--primary);
+      font-size: .72rem; padding: 2px 8px; border-radius: 10px;
+      margin-left: 7px; text-transform: none; letter-spacing: 0;
+    }
+    .lab-field select,
+    .lab-field input,
+    .lab-field textarea {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid var(--border); border-radius: var(--r-sm);
+      background: var(--white); color: var(--text);
+      font-family: 'Nunito', sans-serif; font-size: .9rem;
+      transition: border-color .2s; outline: none; resize: vertical;
+    }
+    .lab-field select:focus,
+    .lab-field input:focus,
+    .lab-field textarea:focus { border-color: var(--primary); }
+    .lab-score-wrap {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+    }
+    .lab-score {
+      font-family: 'Poppins', sans-serif; font-size: 2.6rem;
+      font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .lab-level { font-weight: 700; font-size: .88rem; color: var(--text2); }
+    .score-bar {
+      height: 8px; background: var(--border); border-radius: 4px;
+      overflow: hidden; margin-bottom: 14px;
+    }
+    .score-bar-fill {
+      height: 100%; border-radius: 4px; transition: width .5s ease;
+      background: linear-gradient(90deg, var(--danger), var(--warning), var(--accent));
+    }
+    .lab-preview {
+      background: #1A1A2E; border-radius: var(--r);
+      padding: 22px; min-height: 200px;
+    }
+    body.dark .lab-preview { background: #0a0b16; }
+    .lab-preview .prompt-lbl { margin-bottom: 12px; }
+    .lab-out {
+      color: #B8C6E8; font-family: 'Courier New', monospace;
+      font-size: .85rem; line-height: 1.9; white-space: pre-wrap;
+    }
+    .lab-tips {
+      background: var(--bg); border-radius: var(--r);
+      padding: 22px; border: 1.5px solid var(--border); margin-top: 16px;
+    }
+    .lab-tips h4 {
+      font-family: 'Poppins', sans-serif; font-weight: 700;
+      font-size: .92rem; margin-bottom: 12px;
+    }
+    .tip-item {
+      display: flex; align-items: flex-start; gap: 9px;
+      font-size: .85rem; color: var(--text2); margin-bottom: 9px;
+    }
+    .tip-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--primary); flex-shrink: 0; margin-top: 7px;
+    }
+    .tip-dot.ok   { background: var(--accent); }
+    .tip-dot.warn { background: var(--warning); }
+
+    /* ============================================================
+       GLOSSARY & ETHICS
+    ============================================================ */
+    #glossary { background: linear-gradient(150deg, #F2F5FF 0%, #F5EEFF 100%); }
+    body.dark #glossary {
+      background: linear-gradient(150deg, #0F1021 0%, #1A0E2A 100%);
+    }
+    .glo-search-wrap {
+      max-width: 540px; margin: 0 auto 36px;
+      position: relative;
+    }
+    .glo-search {
+      width: 100%; padding: 14px 18px 14px 48px;
+      border: 2px solid var(--border); border-radius: 14px;
+      background: var(--white); color: var(--text);
+      font-family: 'Nunito', sans-serif; font-size: 1rem;
+      outline: none; transition: border-color .2s;
+    }
+    .glo-search:focus { border-color: var(--primary); }
+    .glo-search-ico {
+      position: absolute; left: 16px; top: 50%;
+      transform: translateY(-50%); font-size: 1.1rem;
+      pointer-events: none;
+    }
+    .glo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px; margin-bottom: 56px;
+    }
+    .glo-card {
+      background: var(--white); border-radius: var(--r);
+      padding: 20px; border: 1.5px solid var(--border);
+      transition: all .25s;
+    }
+    .glo-card:hover {
+      border-color: var(--primary); transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+    .glo-card.hidden { display: none; }
+    .glo-term {
+      font-family: 'Poppins', sans-serif; font-weight: 700;
+      font-size: 1rem; color: var(--primary); margin-bottom: 7px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .glo-cat {
+      font-size: .68rem; font-weight: 800; letter-spacing: .08em;
+      padding: 2px 8px; border-radius: 8px; text-transform: uppercase;
+    }
+    .glo-def { font-size: .88rem; color: var(--text2); line-height: 1.7; }
+
+    /* Ethics dilemmas */
+    .eth-wrap { display: flex; flex-direction: column; gap: 18px; }
+    .eth-card {
+      background: var(--white); border-radius: var(--r);
+      padding: 26px; border: 1.5px solid var(--border);
+      transition: all .25s;
+    }
+    .eth-card:hover { box-shadow: var(--shadow); }
+    .eth-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: .72rem; font-weight: 800; padding: 3px 11px;
+      border-radius: 20px; margin-bottom: 12px;
+      text-transform: uppercase; letter-spacing: .07em;
+    }
+    .eth-q {
+      font-family: 'Poppins', sans-serif; font-weight: 700;
+      font-size: 1.05rem; margin-bottom: 16px; line-height: 1.45;
+    }
+    .eth-opts { display: flex; flex-wrap: wrap; gap: 9px; }
+    .eth-opt {
+      padding: 8px 16px; border-radius: 9px;
+      border: 2px solid var(--border); background: var(--bg);
+      font-size: .88rem; font-weight: 700; cursor: pointer;
+      transition: all .2s; color: var(--text2);
+    }
+    .eth-opt:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-l); }
+    .eth-opt.selected { border-color: var(--secondary); color: var(--secondary); background: var(--secondary-l); }
+    .eth-fb {
+      margin-top: 14px; padding: 14px 18px;
+      background: var(--secondary-l); border-left: 4px solid var(--secondary);
+      border-radius: 0 var(--r-sm) var(--r-sm) 0;
+      font-size: .88rem; color: var(--text2); line-height: 1.7;
+      display: none;
+    }
+    .eth-fb.show { display: block; animation: fadeUp .3s ease; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 960px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; }
+      .hero-sub { max-width: 100%; }
+      .hero-ctas { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .nn-scene { width: 260px; height: 260px; margin: 0 auto; }
+      .modules-wrap { grid-template-columns: 1fr; }
+      .mod-sidebar { position: static; display: flex; overflow-x: auto; gap: 6px; padding-bottom: 8px; }
+      .mod-nav-btn { white-space: nowrap; flex-shrink: 0; }
+      .xp-hero { flex-direction: column; text-align: center; }
+      .xp-bar { width: 100%; }
+      .nav-links { display: none; }
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .q-card { padding: 22px; }
+      .res-score { font-size: 4rem; }
+      .hero-stats { gap: 18px; }
+      .fc-scene { height: 260px; }
+      .fc-question { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========================== NAVIGATION ========================== -->
+<nav>
+  <div class="nav-logo">🤖 IA Generativa — Clase 6</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Inicio</a></li>
+    <li><a href="#study">Estudio</a></li>
+    <li><a href="#flashcards">Flashcards</a></li>
+    <li><a href="#lab">Lab</a></li>
+    <li><a href="#glossary">Glosario</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#gamification">Logros</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="dark-toggle" id="darkToggle" onclick="toggleDark()" title="Modo oscuro"></button>
+    <div class="nav-points" onclick="document.getElementById('gamification').scrollIntoView({behavior:'smooth'})">
+      ⭐ <span id="nav-pts">0</span> XP
+    </div>
+  </div>
+</nav>
+
+<!-- ========================== HERO ========================== -->
+<section id="hero">
+  <div class="hero-blob b1"></div>
+  <div class="hero-blob b2"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge">🎓 Clase 6 · Fundamentos</div>
+      <h1 class="hero-title">
+        Inteligencia Artificial<br>
+        <span class="gr">Generativa &amp; Prompting</span>
+      </h1>
+      <p class="hero-sub">
+        Domina los conceptos clave de la IA generativa, aprende el arte del prompting 
+        y descubre cómo estas tecnologías están redefiniendo la creatividad y la productividad.
+      </p>
+      <div class="hero-ctas">
+        <a href="#study" class="btn-primary">📚 Comenzar a Estudiar</a>
+        <a href="#quiz" class="btn-outline">🎯 Ir al Quiz</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">19</div>
+          <div class="stat-lbl">Diapositivas</div>
+        </div>
+        <div>
+          <div class="stat-num">5</div>
+          <div class="stat-lbl">Módulos</div>
+        </div>
+        <div>
+          <div class="stat-num">8</div>
+          <div class="stat-lbl">Preguntas</div>
+        </div>
+        <div>
+          <div class="stat-num">6</div>
+          <div class="stat-lbl">Medallas</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D Neural Network -->
+    <div class="hero-visual">
+      <div class="nn-scene" id="nnScene" title="Haz hover para pausar la rotación">
+        <div class="nn-ring" id="nnRing">
+          <!-- Nodes generated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>↓</span>
+    <span>Explorar</span>
+  </div>
+</section>
+
+<!-- ========================== STUDY ========================== -->
+<div class="full-section alt-bg" id="study">
+  <div class="section-inner">
+    <div class="s-head">
+      <div class="s-tag">📖 Módulos de Estudio</div>
+      <h2 class="s-title">Aprende paso a paso</h2>
+      <p class="s-desc">Explora cada módulo a tu ritmo. Marca los módulos como completados para ganar XP y desbloquear medallas.</p>
+    </div>
+
+    <div class="modules-wrap">
+      <!-- Sidebar nav -->
+      <div class="mod-sidebar">
+        <button class="mod-nav-btn active" onclick="switchMod(0)" id="mnb-0">
+          <span class="ico">🤖</span> Fundamentos IA
+          <span class="check" id="chk-0"></span>
+        </button>
+        <button class="mod-nav-btn" onclick="switchMod(1)" id="mnb-1">
+          <span class="ico">⚙️</span> ¿Cómo Funciona?
+          <span class="check" id="chk-1"></span>
+        </button>
+        <button class="mod-nav-btn" onclick="switchMod(2)" id="mnb-2">
+          <span class="ico">💬</span> Arte del Prompting
+          <span class="check" id="chk-2"></span>
+        </button>
+        <button class="mod-nav-btn" onclick="switchMod(3)" id="mnb-3">
+          <span class="ico">🌐</span> Aplicaciones
+          <span class="check" id="chk-3"></span>
+        </button>
+        <button class="mod-nav-btn" onclick="switchMod(4)" id="mnb-4">
+          <span class="ico">🔮</span> Futuro y Ética
+          <span class="check" id="chk-4"></span>
+        </button>
+      </div>
+
+      <!-- Module Panels -->
+      <div>
+
+        <!-- MODULE 0: Fundamentos -->
+        <div class="mod-panel active" id="mod-0">
+          <div class="mod-header">
+            <div class="mod-ico-lg">🤖</div>
+            <div>
+              <div class="mod-name">Fundamentos de la IA</div>
+              <div class="mod-desc">¿Qué es la inteligencia artificial y cómo llegamos a la IA Generativa?</div>
+            </div>
+          </div>
+
+          <div class="hl">
+            <strong>Definición clave:</strong> La IA es la capacidad de una máquina para realizar tareas que normalmente requieren inteligencia humana, como <em>aprender, razonar y tomar decisiones</em>.
+          </div>
+
+          <div class="cards-grid">
+            <div class="info-card">
+              <div class="card-ico">🧠</div>
+              <div class="card-ttl">Inteligencia Artificial</div>
+              <div class="card-txt">Sistemas que procesan grandes cantidades de datos mediante algoritmos avanzados, imitando la forma en que los humanos aprenden y razonan.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">✨</div>
+              <div class="card-ttl">IA Generativa</div>
+              <div class="card-txt">Modelos capaces de <strong>crear contenido nuevo y original</strong> (texto, imágenes, audio, video, código) que no existía previamente.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">📊</div>
+              <div class="card-ttl">Aprendizaje de Patrones</div>
+              <div class="card-txt">Aprenden de grandes conjuntos de datos para comprender patrones y estructuras, generando resultados coherentes y creativos.</div>
+            </div>
+          </div>
+
+          <div class="acc">
+            <div class="acc-head" onclick="toggleAcc(this)">
+              <span>🎯 Finalidad de la Inteligencia Artificial</span>
+              <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="acc-inner">
+                La finalidad de la IA consiste en crear teorías y modelos que muestren la organización y funcionamiento de la inteligencia. El mayor esfuerzo actual se centra en desarrollar sistemas capaces de imitar la inteligencia humana en:
+                <div class="tags" style="margin-top:12px">
+                  <span class="tag">Aprendizaje</span>
+                  <span class="tag">Solución de problemas</span>
+                  <span class="tag">Toma de decisiones</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc">
+            <div class="acc-head" onclick="toggleAcc(this)">
+              <span>🔬 Bases de Estudio de la IA</span>
+              <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">
+              <div class="acc-inner">
+                La inteligencia artificial se basa en <strong>dos grandes áreas</strong>:
+                <div class="steps" style="margin-top:14px">
+                  <div class="step">
+                    <div class="step-n">1</div>
+                    <div>
+                      <div class="step-ttl">El cuerpo humano</div>
+                      <div class="step-txt">Redes neuronales inspiradas en el funcionamiento del cerebro humano y sus conexiones sinápticas.</div>
+                    </div>
+                  </div>
+                  <div class="step">
+                    <div class="step-n">2</div>
+                    <div>
+                      <div class="step-ttl">El ordenador electrónico</div>
+                      <div class="step-txt">Hardware y arquitecturas computacionales que permiten el procesamiento masivo de datos.</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="hl purple" style="margin-top:14px">
+                  Otros investigadores buscan teorías generales de inteligencia aplicables a <em>cualquier sistema inteligente</em>, no solo al humano.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-read" id="rd-0" onclick="markRead(0)">✔ Marcar como completado (+25 XP)</button>
+        </div>
+
+        <!-- MODULE 1: Cómo Funciona -->
+        <div class="mod-panel" id="mod-1">
+          <div class="mod-header">
+            <div class="mod-ico-lg">⚙️</div>
+            <div>
+              <div class="mod-name">¿Cómo Funciona la IA Generativa?</div>
+              <div class="mod-desc">Arquitecturas y mecanismos detrás de los modelos generativos.</div>
+            </div>
+          </div>
+
+          <div class="hl">
+            La IA Generativa se basa en <strong>arquitecturas avanzadas</strong> que permiten crear contenido original a partir de patrones aprendidos en millones de ejemplos.
+          </div>
+
+          <div class="cards-grid">
+            <div class="info-card">
+              <div class="card-ico">⚔️</div>
+              <div class="card-ttl">GANs (Redes Generativas Antagónicas)</div>
+              <div class="card-txt"><strong>Dos redes compiten:</strong> el <em>generador</em> crea datos falsos y el <em>discriminador</em> intenta detectarlos. Esta rivalidad mejora la calidad hasta producir resultados hiperrealistas.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🔄</div>
+              <div class="card-ttl">Transformers (Transformadores)</div>
+              <div class="card-txt">Dominan el <strong>procesamiento del lenguaje natural</strong> y la generación de texto. Usan mecanismos de "atención" para entender el contexto completo de un texto.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🌫️</div>
+              <div class="card-ttl">Modelos de Difusión</div>
+              <div class="card-txt">Crean imágenes mediante la <strong>eliminación gradual de "ruido"</strong>, comenzando con datos aleatorios y refinándolos iterativamente hasta producir imágenes detalladas.</div>
+            </div>
+          </div>
+
+          <!-- Interactive architecture diagram -->
+          <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:16px">
+            <div style="font-family:'Poppins',sans-serif;font-weight:700;margin-bottom:16px;">📊 Comparativa de Arquitecturas</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center">
+              <div style="padding:14px;background:var(--primary-l);border-radius:var(--r-sm)">
+                <div style="font-size:1.4rem;margin-bottom:6px">⚔️</div>
+                <div style="font-weight:800;color:var(--primary);font-size:.85rem">GANs</div>
+                <div style="font-size:.78rem;color:var(--text2);margin-top:4px">Imágenes realistas</div>
+              </div>
+              <div style="padding:14px;background:var(--secondary-l);border-radius:var(--r-sm)">
+                <div style="font-size:1.4rem;margin-bottom:6px">🔄</div>
+                <div style="font-weight:800;color:var(--secondary);font-size:.85rem">Transformers</div>
+                <div style="font-size:.78rem;color:var(--text2);margin-top:4px">Texto y código</div>
+              </div>
+              <div style="padding:14px;background:var(--accent-l);border-radius:var(--r-sm)">
+                <div style="font-size:1.4rem;margin-bottom:6px">🌫️</div>
+                <div style="font-weight:800;color:#00A878;font-size:.85rem">Difusión</div>
+                <div style="font-size:.78rem;color:var(--text2);margin-top:4px">Arte generativo</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hl green">
+            <strong>💡 Dato clave:</strong> Modelos como ChatGPT y Claude usan Transformers; DALL-E y Stable Diffusion usan Modelos de Difusión. Muchos sistemas modernos combinan varias arquitecturas.
+          </div>
+
+          <button class="btn-read" id="rd-1" onclick="markRead(1)">✔ Marcar como completado (+25 XP)</button>
+        </div>
+
+        <!-- MODULE 2: Prompting -->
+        <div class="mod-panel" id="mod-2">
+          <div class="mod-header">
+            <div class="mod-ico-lg">💬</div>
+            <div>
+              <div class="mod-name">El Arte del Prompting</div>
+              <div class="mod-desc">Técnicas, tipos y elementos para comunicarte efectivamente con la IA.</div>
+            </div>
+          </div>
+
+          <div class="hl">
+            <strong>Prompting</strong> es el arte y la ciencia de formular instrucciones a los modelos de IA Generativa para <em>guiar su salida</em>. Un prompt bien elaborado es clave para obtener resultados precisos y de alta calidad.
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:20px 0 12px">¿Por qué es crucial?</h3>
+          <div class="cards-grid">
+            <div class="info-card">
+              <div class="card-ico">🎯</div>
+              <div class="card-ttl">Precisión</div>
+              <div class="card-txt">Dirige la IA hacia resultados específicos, evitando respuestas vagas o irrelevantes.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">💡</div>
+              <div class="card-ttl">Creatividad</div>
+              <div class="card-txt">Libera el potencial creativo de la IA, abriendo posibilidades inimaginables con las instrucciones correctas.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">⚡</div>
+              <div class="card-ttl">Eficiencia</div>
+              <div class="card-txt">Reduce iteraciones y tiempo de generación, ahorrando recursos en cada interacción.</div>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:24px 0 12px">Tipos de Prompts</h3>
+          <div class="acc">
+            <div class="acc-head" onclick="toggleAcc(this)"><span>📝 Descriptivos</span><span class="acc-arrow">▼</span></div>
+            <div class="acc-body"><div class="acc-inner">
+              Indican <strong>qué crear</strong>. Son el tipo más básico y directo.
+              <div class="prompt-block"><div class="prompt-lbl">EJEMPLO</div><div class="pt">"Describe un paisaje montañoso al amanecer con niebla en los valles"</div></div>
+            </div></div>
+          </div>
+          <div class="acc">
+            <div class="acc-head" onclick="toggleAcc(this)"><span>🚫 Limitadores / Excluyentes</span><span class="acc-arrow">▼</span></div>
+            <div class="acc-body"><div class="acc-inner">
+              Especifican <strong>qué NO incluir</strong>, definiendo los límites del resultado.
+              <div class="prompt-block"><div class="prompt-lbl">EJEMPLO</div><div class="pt">"Crea un logo para una cafetería, sin colores oscuros ni elementos vintage"</div></div>
+            </div></div>
+          </div>
+          <div class="acc">
+            <div class="acc-head" onclick="toggleAcc(this)"><span>🎨 Estilísticos</span><span class="acc-arrow">▼</span></div>
+            <div class="acc-body"><div class="acc-inner">
+              Definen el <strong>estilo o referencia visual/textual</strong> deseada.
+              <div class="prompt-block"><div class="prompt-lbl">EJEMPLO</div><div class="pt">"Escribe este poema al estilo de Pablo Neruda, con metáforas marinas"</div></div>
+            </div></div>
+          </div>
+          <div class="acc">
+            <div class="acc-head" onclick="toggleAcc(this)"><span>📋 De Formato</span><span class="acc-arrow">▼</span></div>
+            <div class="acc-body"><div class="acc-inner">
+              Dictan la <strong>estructura de la salida</strong> para facilitar su uso posterior.
+              <div class="prompt-block"><div class="prompt-lbl">EJEMPLO</div><div class="pt">"Explica los beneficios del ejercicio usando una lista con viñetas, máximo 5 puntos"</div></div>
+            </div></div>
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:24px 0 12px">Elementos de un Buen Prompt</h3>
+          <div class="steps">
+            <div class="step">
+              <div class="step-n">1</div>
+              <div>
+                <div class="step-ttl">Claridad — Ser específico y evitar ambigüedades</div>
+                <div class="step-txt">Cuanto más preciso seas, mejor será la respuesta. Evita términos vagos como "algo bonito" o "algo interesante".</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-n">2</div>
+              <div>
+                <div class="step-ttl">Contexto — Proporcionar información relevante</div>
+                <div class="step-txt">Indica la audiencia, el propósito y el contexto para que la IA adapte su respuesta.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-n">3</div>
+              <div>
+                <div class="step-ttl">Palabras Clave — Usar términos precisos y relevantes</div>
+                <div class="step-txt">Las palabras exactas importan. Usa terminología del dominio para obtener respuestas más especializadas.</div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-n">4</div>
+              <div>
+                <div class="step-ttl">Few-Shot Prompting — Dar ejemplos de la salida deseada</div>
+                <div class="step-txt">Mostrar 2-3 ejemplos del resultado esperado guía a la IA de forma extraordinariamente efectiva.</div>
+              </div>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:24px 0 12px">Técnicas Avanzadas</h3>
+          <div class="cards-grid">
+            <div class="info-card">
+              <div class="card-ico">🎭</div>
+              <div class="card-ttl">Role Prompting</div>
+              <div class="card-txt">Asigna un rol específico a la IA para obtener perspectivas expertas.</div>
+              <div class="prompt-block" style="margin-top:10px"><div class="pt">"Actúa como un experto en marketing con 20 años de experiencia..."</div></div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🌿</div>
+              <div class="card-ttl">Tree of Thought</div>
+              <div class="card-txt">Explora múltiples caminos de razonamiento antes de converger en una solución óptima.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🔗</div>
+              <div class="card-ttl">Chain-of-Thought</div>
+              <div class="card-txt">Pide a la IA que "piense en voz alta" y desglose el problema paso a paso.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🔄</div>
+              <div class="card-ttl">Iteración y Refinamiento</div>
+              <div class="card-txt">Pide a la IA que revise y mejore sus propias respuestas usando la salida anterior como base.</div>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:24px 0 12px">Ejemplo Práctico: SST (Seguridad y Salud)</h3>
+          <div class="prompt-block">
+            <div class="prompt-lbl">PROMPT DE ROL — SEGURIDAD INDUSTRIAL</div>
+            <div class="pt">"Actúa como un experto en seguridad industrial. Redacta un protocolo detallado para el uso de equipos de protección personal (EPP) en un área de soldadura, incluyendo una lista de chequeo para la supervisión diaria. Asegúrate de que las instrucciones sean concisas y directas."</div>
+          </div>
+          <div class="prompt-block">
+            <div class="prompt-lbl">PROMPT DE SIMULACIÓN</div>
+            <div class="pt">"Crea un escenario de simulación virtual para el entrenamiento de brigadas de emergencia en caso de un derrame químico en una planta de manufactura. Describe paso a paso las acciones de respuesta inicial y pide a la IA que piense en voz alta para justificar cada medida de seguridad tomada."</div>
+          </div>
+
+          <button class="btn-read" id="rd-2" onclick="markRead(2)">✔ Marcar como completado (+25 XP)</button>
+        </div>
+
+        <!-- MODULE 3: Aplicaciones -->
+        <div class="mod-panel" id="mod-3">
+          <div class="mod-header">
+            <div class="mod-ico-lg">🌐</div>
+            <div>
+              <div class="mod-name">Aplicaciones de la IA Generativa</div>
+              <div class="mod-desc">Chatbots, asistentes virtuales, robótica y mucho más.</div>
+            </div>
+          </div>
+
+          <div class="hl">
+            La IA Generativa está transformando industrias enteras, desde el diseño gráfico hasta la medicina, redefiniendo cómo trabajamos, creamos y nos relacionamos.
+          </div>
+
+          <div class="cards-grid">
+            <div class="info-card">
+              <div class="card-ico">🎨</div>
+              <div class="card-ttl">Diseño Gráfico</div>
+              <div class="card-txt">Creación de imágenes, ilustraciones, logos y diseño de productos de manera autónoma o asistida.</div>
+              <div class="tags"><span class="tag g">DALL-E</span><span class="tag g">Midjourney</span></div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">💻</div>
+              <div class="card-ttl">Desarrollo de Software</div>
+              <div class="card-txt">Generación de código, auto-completado inteligente y depuración automatizada de errores.</div>
+              <div class="tags"><span class="tag g">GitHub Copilot</span></div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">📝</div>
+              <div class="card-ttl">Creación de Contenido</div>
+              <div class="card-txt">Generación de artículos, guiones, poesía y música con calidad profesional.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🔬</div>
+              <div class="card-ttl">Investigación y Desarrollo</div>
+              <div class="card-txt">Síntesis de nuevos materiales y fármacos, acelerando décadas de investigación.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🎮</div>
+              <div class="card-ttl">Simulación</div>
+              <div class="card-txt">Creación de escenarios virtuales para pruebas, entrenamiento y educación.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🛍️</div>
+              <div class="card-ttl">Personalización</div>
+              <div class="card-txt">Experiencias de usuario adaptadas en marketing, e-commerce y plataformas digitales.</div>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:28px 0 14px">💬 Chatbots e Inteligencia Conversacional</h3>
+          <div class="hl">
+            Un chatbot es un programa informático diseñado para simular una conversación humana en una interfaz de chat, ya sea por texto o voz. Puede ser simple o complejo, utilizando o no inteligencia artificial.
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:22px 0 12px">🎙️ Asistentes de Voz Populares</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+            <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:14px;text-align:center">
+              <div style="font-size:1.5rem;margin-bottom:6px">🟠</div>
+              <div style="font-weight:800;font-size:.88rem">Alexa</div>
+              <div style="font-size:.75rem;color:var(--text3)">Amazon</div>
+            </div>
+            <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:14px;text-align:center">
+              <div style="font-size:1.5rem;margin-bottom:6px">🔵</div>
+              <div style="font-weight:800;font-size:.88rem">Google Assistant</div>
+              <div style="font-size:.75rem;color:var(--text3)">Google</div>
+            </div>
+            <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:14px;text-align:center">
+              <div style="font-size:1.5rem;margin-bottom:6px">⬜</div>
+              <div style="font-weight:800;font-size:.88rem">Siri</div>
+              <div style="font-size:.75rem;color:var(--text3)">Apple</div>
+            </div>
+            <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:14px;text-align:center">
+              <div style="font-size:1.5rem;margin-bottom:6px">🟣</div>
+              <div style="font-weight:800;font-size:.88rem">Bixby</div>
+              <div style="font-size:.75rem;color:var(--text3)">Samsung</div>
+            </div>
+            <div style="background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:14px;text-align:center">
+              <div style="font-size:1.5rem;margin-bottom:6px">🟦</div>
+              <div style="font-weight:800;font-size:.88rem">Cortana</div>
+              <div style="font-size:.75rem;color:var(--text3)">Microsoft</div>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:28px 0 14px">🤖 IA en Robótica</h3>
+          <div class="hl green">
+            La IA transforma a los robots de simples máquinas en <strong>agentes inteligentes</strong> capaces de realizar tareas complejas y adaptarse a entornos cambiantes de forma autónoma.
+          </div>
+          <div class="tags" style="margin-top:8px">
+            <span class="tag">Mantenimiento Predictivo</span>
+            <span class="tag">Optimización Energética</span>
+            <span class="tag">Control de Calidad</span>
+            <span class="tag">Monitorización de Seguridad</span>
+            <span class="tag">Reconocimiento de Objetos</span>
+            <span class="tag">Navegación Autónoma</span>
+            <span class="tag">Tareas de Ensamblaje</span>
+          </div>
+
+          <button class="btn-read" id="rd-3" onclick="markRead(3)">✔ Marcar como completado (+25 XP)</button>
+        </div>
+
+        <!-- MODULE 4: Futuro y Ética -->
+        <div class="mod-panel" id="mod-4">
+          <div class="mod-header">
+            <div class="mod-ico-lg">🔮</div>
+            <div>
+              <div class="mod-name">Futuro y Ética de la IA</div>
+              <div class="mod-desc">Desafíos, consideraciones éticas y hacia dónde vamos.</div>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:0 0 16px">🔮 El Futuro del Prompting</h3>
+          <div class="cards-grid">
+            <div class="info-card">
+              <div class="card-ico">🖼️</div>
+              <div class="card-ttl">Multimodalidad</div>
+              <div class="card-txt">Prompts que combinarán texto, imágenes y voz de forma fluida y natural.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🤝</div>
+              <div class="card-ttl">Interacción Intuitiva</div>
+              <div class="card-txt">Menor necesidad de prompts complejos a medida que la IA se vuelve más inteligente y contextual.</div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🔁</div>
+              <div class="card-ttl">Auto-Prompting</div>
+              <div class="card-txt">IAs que generan y refinan sus propios prompts de forma autónoma para mejorar sus resultados.</div>
+            </div>
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:28px 0 14px">⚠️ Desafíos del Prompting</h3>
+          <div class="acc">
+            <div class="acc-head" onclick="toggleAcc(this)"><span>🌫️ Ambigüedad</span><span class="acc-arrow">▼</span></div>
+            <div class="acc-body"><div class="acc-inner">
+              La IA puede malinterpretar prompts vagos, generando resultados incorrectos o irrelevantes. La especificidad es fundamental.
+              <div class="hl warn" style="margin-top:10px"><strong>Consejo:</strong> Siempre revisa si tu prompt tiene más de una interpretación posible.</div>
+            </div></div>
+          </div>
+          <div class="acc">
+            <div class="acc-head" onclick="toggleAcc(this)"><span>⚖️ Sesgos</span><span class="acc-arrow">▼</span></div>
+            <div class="acc-body"><div class="acc-inner">
+              Los modelos pueden reflejar los sesgos presentes en los datos de entrenamiento, perpetuando estereotipos o discriminación. Es crucial revisar y cuestionar las salidas de la IA.
+            </div></div>
+          </div>
+          <div class="acc">
+            <div class="acc-head" onclick="toggleAcc(this)"><span>🔒 Limitaciones del Modelo</span><span class="acc-arrow">▼</span></div>
+            <div class="acc-body"><div class="acc-inner">
+              No todas las IAs pueden generar todo tipo de contenido. Hay restricciones éticas, técnicas y de seguridad que limitan las capacidades de los modelos.
+            </div></div>
+          </div>
+          <div class="acc">
+            <div class="acc-head" onclick="toggleAcc(this)"><span>📏 Overfitting / Underfitting en Prompts</span><span class="acc-arrow">▼</span></div>
+            <div class="acc-body"><div class="acc-inner">
+              <strong>Demasiado detalle</strong> puede confundir a la IA (overfitting). <strong>Muy poco detalle</strong> produce resultados genéricos (underfitting). El equilibrio es clave.
+            </div></div>
+          </div>
+
+          <h3 style="font-family:'Poppins',sans-serif;font-weight:700;margin:28px 0 14px">🏛️ Consideraciones Éticas</h3>
+          <div class="cards-grid">
+            <div class="info-card">
+              <div class="card-ico">🎭</div>
+              <div class="card-ttl">Deepfakes</div>
+              <div class="card-txt">La IA puede crear contenido hiperrealista falso (videos, audios) usado para desinformación, fraude o manipulación. Requiere marcos legales urgentes.</div>
+              <div class="tags"><span class="tag p">Alto Riesgo</span></div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">©️</div>
+              <div class="card-ttl">Propiedad Intelectual</div>
+              <div class="card-txt">¿Quién posee los derechos del contenido generado por IA? Especialmente cuando se entrena con datos protegidos por derechos de autor.</div>
+              <div class="tags"><span class="tag w">En debate</span></div>
+            </div>
+            <div class="info-card">
+              <div class="card-ico">🌱</div>
+              <div class="card-ttl">Principios Éticos</div>
+              <div class="card-txt">Es imperativo establecer principios éticos para garantizar el desarrollo y uso responsable de la IA Generativa.</div>
+              <div class="tags"><span class="tag g">Urgente</span></div>
+            </div>
+          </div>
+
+          <div class="hl green" style="margin-top:24px">
+            <strong>Conclusión:</strong> La IA generativa, potenciada por un prompting inteligente, está redefiniendo los límites de la creación. Es una herramienta poderosa que requiere <em>habilidad, ética y visión</em> para su máximo aprovechamiento. Comprender y aplicar la IA generativa será una <strong>competencia clave en la era digital</strong>.
+          </div>
+
+          <button class="btn-read" id="rd-4" onclick="markRead(4)">✔ Marcar como completado (+25 XP)</button>
+        </div>
+
+      </div><!-- end panels -->
+    </div><!-- end modules-wrap -->
+  </div>
+</div>
+
+<!-- ========================== QUIZ ========================== -->
+<div class="full-section" id="quiz">
+  <div class="section-inner">
+    <div class="s-head">
+      <div class="s-tag">🎯 Evaluación</div>
+      <h2 class="s-title">Quiz Interactivo</h2>
+      <p class="s-desc">Pon a prueba lo que aprendiste. Recibirás retroalimentación inmediata en cada pregunta.</p>
+    </div>
+
+    <div class="quiz-wrap">
+      <div class="qprog-bar">
+        <div class="qprog-fill" id="qprog" style="width:0%"></div>
+      </div>
+
+      <!-- Q1 -->
+      <div class="q-card active" id="qc-0">
+        <div class="q-count">Pregunta 1 de 8</div>
+        <div class="q-text">¿Qué tipo de contenido puede crear la Inteligencia Artificial Generativa?</div>
+        <div class="q-options">
+          <div class="q-opt" onclick="answer(0,0,1)"><div class="opt-dot">A</div>Solo texto escrito</div>
+          <div class="q-opt" onclick="answer(0,1,1)"><div class="opt-dot">B</div>Texto, imágenes, audio, video y código</div>
+          <div class="q-opt" onclick="answer(0,2,1)"><div class="opt-dot">C</div>Solo imágenes y videos</div>
+          <div class="q-opt" onclick="answer(0,3,1)"><div class="opt-dot">D</div>Únicamente código de programación</div>
+        </div>
+        <div class="q-fb" id="fb-0"></div>
+        <div class="q-nav">
+          <span style="color:var(--text3);font-size:.85rem;font-weight:600">Selecciona una respuesta</span>
+          <button class="btn-primary" style="display:none" id="next-0" onclick="nextQ(1)">Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-card" id="qc-1">
+        <div class="q-count">Pregunta 2 de 8</div>
+        <div class="q-text">¿Cómo funcionan las Redes Generativas Antagónicas (GANs)?</div>
+        <div class="q-options">
+          <div class="q-opt" onclick="answer(1,0,1)"><div class="opt-dot">A</div>Una sola red aprende de datos etiquetados por humanos</div>
+          <div class="q-opt" onclick="answer(1,1,1)"><div class="opt-dot">B</div>Dos redes compiten: una genera y otra discrimina datos</div>
+          <div class="q-opt" onclick="answer(1,2,1)"><div class="opt-dot">C</div>Procesan imágenes mediante la eliminación gradual de ruido</div>
+          <div class="q-opt" onclick="answer(1,3,1)"><div class="opt-dot">D</div>Usan solo mecanismos de atención para procesar datos</div>
+        </div>
+        <div class="q-fb" id="fb-1"></div>
+        <div class="q-nav">
+          <span style="color:var(--text3);font-size:.85rem;font-weight:600">Selecciona una respuesta</span>
+          <button class="btn-primary" style="display:none" id="next-1" onclick="nextQ(2)">Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-card" id="qc-2">
+        <div class="q-count">Pregunta 3 de 8</div>
+        <div class="q-text">¿Cuál es la función principal del Prompting en la IA Generativa?</div>
+        <div class="q-options">
+          <div class="q-opt" onclick="answer(2,0,2)"><div class="opt-dot">A</div>Programar la IA desde cero con nuevas instrucciones</div>
+          <div class="q-opt" onclick="answer(2,1,2)"><div class="opt-dot">B</div>Entrenar modelos con conjuntos de datos nuevos</div>
+          <div class="q-opt" onclick="answer(2,2,2)"><div class="opt-dot">C</div>Formular instrucciones para guiar y dirigir la salida de la IA</div>
+          <div class="q-opt" onclick="answer(2,3,2)"><div class="opt-dot">D</div>Crear bases de datos de entrenamiento automatizadas</div>
+        </div>
+        <div class="q-fb" id="fb-2"></div>
+        <div class="q-nav">
+          <span style="color:var(--text3);font-size:.85rem;font-weight:600">Selecciona una respuesta</span>
+          <button class="btn-primary" style="display:none" id="next-2" onclick="nextQ(3)">Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-card" id="qc-3">
+        <div class="q-count">Pregunta 4 de 8</div>
+        <div class="q-text">¿Qué técnica de prompting consiste en proporcionar ejemplos de la salida deseada?</div>
+        <div class="q-options">
+          <div class="q-opt" onclick="answer(3,0,2)"><div class="opt-dot">A</div>Zero-Shot Prompting</div>
+          <div class="q-opt" onclick="answer(3,1,2)"><div class="opt-dot">B</div>Role Prompting</div>
+          <div class="q-opt" onclick="answer(3,2,2)"><div class="opt-dot">C</div>Few-Shot Prompting</div>
+          <div class="q-opt" onclick="answer(3,3,2)"><div class="opt-dot">D</div>Chain-of-Thought</div>
+        </div>
+        <div class="q-fb" id="fb-3"></div>
+        <div class="q-nav">
+          <span style="color:var(--text3);font-size:.85rem;font-weight:600">Selecciona una respuesta</span>
+          <button class="btn-primary" style="display:none" id="next-3" onclick="nextQ(4)">Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q-card" id="qc-4">
+        <div class="q-count">Pregunta 5 de 8</div>
+        <div class="q-text">¿Cuál de los siguientes NO es un tipo de prompt mencionado en la clase?</div>
+        <div class="q-options">
+          <div class="q-opt" onclick="answer(4,0,0)"><div class="opt-dot">A</div>Descriptivo</div>
+          <div class="q-opt" onclick="answer(4,1,0)"><div class="opt-dot">B</div>Estilístico</div>
+          <div class="q-opt" onclick="answer(4,2,0)"><div class="opt-dot">C</div>Matemático</div>
+          <div class="q-opt" onclick="answer(4,3,0)"><div class="opt-dot">D</div>De Formato</div>
+        </div>
+        <div class="q-fb" id="fb-4"></div>
+        <div class="q-nav">
+          <span style="color:var(--text3);font-size:.85rem;font-weight:600">Selecciona una respuesta</span>
+          <button class="btn-primary" style="display:none" id="next-4" onclick="nextQ(5)">Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="q-card" id="qc-5">
+        <div class="q-count">Pregunta 6 de 8</div>
+        <div class="q-text">¿Qué son los Deepfakes en el contexto de la IA Generativa?</div>
+        <div class="q-options">
+          <div class="q-opt" onclick="answer(5,0,1)"><div class="opt-dot">A</div>Técnicas avanzadas para mejorar la calidad del prompting</div>
+          <div class="q-opt" onclick="answer(5,1,1)"><div class="opt-dot">B</div>Contenido hiperrealista falso (videos/audios) creado por IA</div>
+          <div class="q-opt" onclick="answer(5,2,1)"><div class="opt-dot">C</div>Modelos de difusión especializados en texto</div>
+          <div class="q-opt" onclick="answer(5,3,1)"><div class="opt-dot">D</div>Redes neuronales de última generación</div>
+        </div>
+        <div class="q-fb" id="fb-5"></div>
+        <div class="q-nav">
+          <span style="color:var(--text3);font-size:.85rem;font-weight:600">Selecciona una respuesta</span>
+          <button class="btn-primary" style="display:none" id="next-5" onclick="nextQ(6)">Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q-card" id="qc-6">
+        <div class="q-count">Pregunta 7 de 8</div>
+        <div class="q-text">¿Cuál es uno de los principales desafíos del Prompting?</div>
+        <div class="q-options">
+          <div class="q-opt" onclick="answer(6,0,2)"><div class="opt-dot">A</div>La IA siempre produce resultados perfectos sin supervisión</div>
+          <div class="q-opt" onclick="answer(6,1,2)"><div class="opt-dot">B</div>Los prompts son completamente innecesarios con IA avanzada</div>
+          <div class="q-opt" onclick="answer(6,2,2)"><div class="opt-dot">C</div>La ambigüedad puede llevar a malinterpretaciones del modelo</div>
+          <div class="q-opt" onclick="answer(6,3,2)"><div class="opt-dot">D</div>No hay limitaciones en el tipo de contenido que puede generarse</div>
+        </div>
+        <div class="q-fb" id="fb-6"></div>
+        <div class="q-nav">
+          <span style="color:var(--text3);font-size:.85rem;font-weight:600">Selecciona una respuesta</span>
+          <button class="btn-primary" style="display:none" id="next-6" onclick="nextQ(7)">Siguiente →</button>
+        </div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="q-card" id="qc-7">
+        <div class="q-count">Pregunta 8 de 8</div>
+        <div class="q-text">Según la clase, ¿qué es el Auto-Prompting en el futuro de la IA?</div>
+        <div class="q-options">
+          <div class="q-opt" onclick="answer(7,0,1)"><div class="opt-dot">A</div>Un usuario que optimiza sus propios prompts manualmente</div>
+          <div class="q-opt" onclick="answer(7,1,1)"><div class="opt-dot">B</div>IAs que generan y refinan sus propios prompts de forma autónoma</div>
+          <div class="q-opt" onclick="answer(7,2,1)"><div class="opt-dot">C</div>Plantillas de prompts prediseñadas por empresas tecnológicas</div>
+          <div class="q-opt" onclick="answer(7,3,1)"><div class="opt-dot">D</div>Prompts sin ningún tipo de instrucción específica</div>
+        </div>
+        <div class="q-fb" id="fb-7"></div>
+        <div class="q-nav">
+          <span style="color:var(--text3);font-size:.85rem;font-weight:600">Selecciona una respuesta</span>
+          <button class="btn-primary" style="display:none" id="next-7" onclick="finishQuiz()">Ver Resultados →</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="q-results" id="q-results">
+        <div style="font-size:3rem;margin-bottom:16px">🏆</div>
+        <div class="res-score" id="res-score-txt">0/8</div>
+        <div class="res-msg" id="res-msg-txt">¡Completaste el quiz!</div>
+        <div id="res-badges" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:32px"></div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="btn-primary" onclick="resetQuiz()">🔄 Reintentar Quiz</button>
+          <a href="#gamification" class="btn-outline">🏅 Ver Logros</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ========================== GAMIFICATION ========================== -->
+<div class="full-section alt-bg" id="gamification">
+  <div class="section-inner">
+    <div class="s-head">
+      <div class="s-tag">🏅 Gamificación</div>
+      <h2 class="s-title">Tus Logros y Progreso</h2>
+      <p class="s-desc">Cada módulo completado y pregunta correcta te acerca a nuevas medallas. ¡Tu progreso se guarda automáticamente!</p>
+    </div>
+
+    <!-- XP Overview -->
+    <div class="xp-hero">
+      <div class="xp-ring">
+        <div class="xp-num" id="xp-display">0</div>
+        <div class="xp-lbl">XP</div>
+      </div>
+      <div class="xp-info">
+        <h3 id="level-name">🌱 Aprendiz Curioso</h3>
+        <p id="level-desc">Completa módulos y responde preguntas para subir de nivel.</p>
+        <div class="xp-bar">
+          <div class="xp-bar-fill" id="xp-bar-fill" style="width:0%"></div>
+        </div>
+        <div style="margin-top:8px;font-size:.8rem;opacity:.75" id="xp-next-txt">0 / 200 XP para el próximo nivel</div>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <h3 style="font-family:'Poppins',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:20px">🎖️ Colección de Medallas</h3>
+    <div class="badges-grid">
+      <div class="badge-c" id="badge-0">
+        <span class="b-emoji">🚀</span>
+        <div class="b-name">Primer Paso</div>
+        <div class="b-desc">Completa tu primer módulo de estudio</div>
+        <div class="b-pts">+10 XP</div>
+      </div>
+      <div class="badge-c" id="badge-1">
+        <span class="b-emoji">📚</span>
+        <div class="b-name">Estudiante Dedicado</div>
+        <div class="b-desc">Completa los 5 módulos de estudio</div>
+        <div class="b-pts">+30 XP</div>
+      </div>
+      <div class="badge-c" id="badge-2">
+        <span class="b-emoji">🎯</span>
+        <div class="b-name">Primer Intento</div>
+        <div class="b-desc">Completa el quiz por primera vez</div>
+        <div class="b-pts">+20 XP</div>
+      </div>
+      <div class="badge-c" id="badge-3">
+        <span class="b-emoji">⭐</span>
+        <div class="b-name">Prompt Master</div>
+        <div class="b-desc">Obtén 7 o más respuestas correctas en el quiz</div>
+        <div class="b-pts">+50 XP</div>
+      </div>
+      <div class="badge-c" id="badge-4">
+        <span class="b-emoji">💯</span>
+        <div class="b-name">Perfección</div>
+        <div class="b-desc">Obtén el 100% en el quiz</div>
+        <div class="b-pts">+75 XP</div>
+      </div>
+      <div class="badge-c" id="badge-5">
+        <span class="b-emoji">🏆</span>
+        <div class="b-name">Campeón de IA</div>
+        <div class="b-desc">Completa todos los módulos y el quiz perfectamente</div>
+        <div class="b-pts">+100 XP</div>
+      </div>
+    </div>
+
+    <!-- Reset -->
+    <div style="text-align:center;margin-top:40px">
+      <button class="btn-outline" onclick="resetAll()" style="font-size:.85rem;padding:8px 18px">
+        🗑️ Reiniciar Progreso
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================== FLASHCARDS ========================== -->
+<div class="full-section" id="flashcards">
+  <div class="section-inner">
+    <div class="s-head">
+      <div class="s-tag">🃏 Flashcards</div>
+      <h2 class="s-title">Repaso Rápido</h2>
+      <p class="s-desc">Haz clic en cada tarjeta para revelar la respuesta. Repasa todos los conceptos clave antes de tu examen.</p>
+    </div>
+
+    <div class="fc-controls">
+      <button class="btn-outline" onclick="prevCard()" style="padding:8px 18px">← Anterior</button>
+      <div class="fc-counter"><span id="fc-num">1</span> / <span id="fc-total">10</span></div>
+      <button class="btn-outline" onclick="nextCard()" style="padding:8px 18px">Siguiente →</button>
+      <button class="btn-primary" onclick="shuffleCards()" style="padding:8px 18px">🔀 Mezclar</button>
+    </div>
+
+    <div class="fc-scene" onclick="flipCard()">
+      <div class="fc-card" id="fc-card">
+        <div class="fc-front">
+          <div class="fc-tag">Concepto</div>
+          <div class="fc-question" id="fc-question">Cargando...</div>
+          <div class="fc-hint">👆 Haz clic para ver la respuesta</div>
+        </div>
+        <div class="fc-back">
+          <div class="fc-tag" id="fc-back-tag" style="color:var(--primary)">Respuesta</div>
+          <div class="fc-answer" id="fc-answer">...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-dots" id="fc-dots"></div>
+  </div>
+</div>
+
+<!-- ========================== PROMPT LAB ========================== -->
+<div class="full-section alt-bg" id="lab">
+  <div class="section-inner">
+    <div class="s-head">
+      <div class="s-tag">🧪 Laboratorio de Prompting</div>
+      <h2 class="s-title">Construye tu Prompt Perfecto</h2>
+      <p class="s-desc">Combina los elementos clave del prompting y obtén una puntuación de calidad en tiempo real.</p>
+    </div>
+
+    <div class="lab-grid">
+      <!-- Builder form -->
+      <div class="lab-builder">
+        <h3>⚙️ Constructor de Prompts</h3>
+
+        <div class="lab-field">
+          <label>Tipo de Prompt <span>Obligatorio</span></label>
+          <select id="lp-tipo" onchange="buildPrompt()">
+            <option value="">— Selecciona el tipo —</option>
+            <option value="rol">🎭 Asignación de Rol</option>
+            <option value="desc">📝 Descriptivo</option>
+            <option value="limit">🚫 Limitador / Excluyente</option>
+            <option value="estilo">🎨 Estilístico</option>
+            <option value="formato">📋 De Formato</option>
+          </select>
+        </div>
+
+        <div class="lab-field">
+          <label>Rol o Experto <span>Recomendado</span></label>
+          <input type="text" id="lp-rol" placeholder='Ej: "experto en seguridad industrial"' oninput="buildPrompt()" />
+        </div>
+
+        <div class="lab-field">
+          <label>Tarea Principal <span>Obligatorio</span></label>
+          <textarea id="lp-tarea" rows="2" placeholder='Ej: "Redacta un protocolo de seguridad para soldadura"' oninput="buildPrompt()"></textarea>
+        </div>
+
+        <div class="lab-field">
+          <label>Contexto o Audiencia <span>Recomendado</span></label>
+          <input type="text" id="lp-ctx" placeholder='Ej: "para operarios con poca experiencia"' oninput="buildPrompt()" />
+        </div>
+
+        <div class="lab-field">
+          <label>Restricciones / Formato <span>Opcional</span></label>
+          <input type="text" id="lp-fmt" placeholder='Ej: "en formato de lista, máximo 5 puntos"' oninput="buildPrompt()" />
+        </div>
+
+        <div class="lab-field">
+          <label>Ejemplo de Salida (Few-Shot) <span>Opcional +15 pts</span></label>
+          <textarea id="lp-ex" rows="2" placeholder='Ej: "El resultado debe verse así: 1. Paso inicial..."' oninput="buildPrompt()"></textarea>
+        </div>
+      </div>
+
+      <!-- Preview + Score -->
+      <div>
+        <div style="margin-bottom:20px">
+          <div class="lab-score-wrap">
+            <div class="lab-score" id="lab-score">0</div>
+            <div>
+              <div class="lab-level" id="lab-level">Sin prompt</div>
+              <div style="font-size:.78rem;color:var(--text3)">Puntuación de calidad</div>
+            </div>
+          </div>
+          <div class="score-bar"><div class="score-bar-fill" id="lab-score-bar" style="width:0%"></div></div>
+        </div>
+
+        <div class="lab-preview">
+          <div class="prompt-lbl">TU PROMPT GENERADO</div>
+          <div class="lab-out" id="lab-out">Comienza llenando el formulario para ver tu prompt aquí...</div>
+        </div>
+
+        <div class="lab-tips" id="lab-tips">
+          <h4>💡 Sugerencias de mejora</h4>
+          <div id="lab-tips-list">
+            <div class="tip-item"><div class="tip-dot warn"></div><div>Selecciona el tipo de prompt para comenzar.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================== GLOSSARY + ETHICS ========================== -->
+<div class="full-section" id="glossary">
+  <div class="section-inner">
+    <div class="s-head">
+      <div class="s-tag">📖 Glosario</div>
+      <h2 class="s-title">Términos Clave</h2>
+      <p class="s-desc">Busca cualquier concepto del curso y encuentra su definición clara al instante.</p>
+    </div>
+
+    <div class="glo-search-wrap">
+      <span class="glo-search-ico">🔍</span>
+      <input class="glo-search" type="text" id="glo-input" placeholder="Buscar término... (ej: GAN, prompt, deepfake)" oninput="filterGlossary()" />
+    </div>
+
+    <div class="glo-grid" id="glo-grid">
+      <!-- Generated by JS -->
+    </div>
+
+    <!-- Ethical Dilemmas -->
+    <div class="s-head" style="margin-top:16px">
+      <div class="s-tag">⚖️ Dilemas Éticos</div>
+      <h2 class="s-title">Reflexiona y Decide</h2>
+      <p class="s-desc">Escenarios reales donde la IA plantea preguntas difíciles. ¿Qué harías tú?</p>
+    </div>
+
+    <div class="eth-wrap">
+      <div class="eth-card">
+        <div class="eth-tag" style="background:#FFE8EE;color:var(--danger)">🎭 Deepfakes</div>
+        <div class="eth-q">Un periodista usa IA para crear un video falso de un político diciendo algo que nunca dijo, para "ilustrar" cómo podría verse una declaración futura. ¿Esto es aceptable?</div>
+        <div class="eth-opts">
+          <div class="eth-opt" onclick="ethSelect(this, 0, 'a')">✅ Sí, si es claramente ficticio</div>
+          <div class="eth-opt" onclick="ethSelect(this, 0, 'b')">❌ No, siempre es desinformación</div>
+          <div class="eth-opt" onclick="ethSelect(this, 0, 'c')">🤔 Depende del contexto</div>
+        </div>
+        <div class="eth-fb" id="eth-0">
+          <strong>Perspectiva académica:</strong> Aunque la intención sea ilustrativa, los deepfakes sin marcas de agua claras o disclaimers son peligrosos: el 58% de las personas que ve un deepfake no lo detecta. La desinformación viaja 6 veces más rápido que la verdad (MIT, 2018). La <em>transparencia absoluta</em> es el mínimo estándar ético. Incluso con buenas intenciones, el riesgo de manipulación masiva es alto.
+        </div>
+      </div>
+
+      <div class="eth-card">
+        <div class="eth-tag" style="background:var(--secondary-l);color:var(--secondary)">©️ Propiedad Intelectual</div>
+        <div class="eth-q">Una empresa entrena su modelo de IA con millones de libros, artículos y obras de arte protegidos por derechos de autor sin pedir permiso. Luego vende el modelo como producto. ¿Esto es correcto?</div>
+        <div class="eth-opts">
+          <div class="eth-opt" onclick="ethSelect(this, 1, 'a')">✅ Sí, es innovación tecnológica</div>
+          <div class="eth-opt" onclick="ethSelect(this, 1, 'b')">❌ No, viola los derechos de autor</div>
+          <div class="eth-opt" onclick="ethSelect(this, 1, 'c')">🤔 Es un área gris legal</div>
+        </div>
+        <div class="eth-fb" id="eth-1">
+          <strong>Perspectiva académica:</strong> Este es uno de los debates legales más activos de 2024-2025. Varios artistas y escritores han demandado a empresas de IA (NYT vs OpenAI, Getty vs Stability AI). La pregunta central es: ¿el entrenamiento en datos protegidos es "uso transformativo"? Actualmente no hay consenso legal global. Lo que sí es claro: se necesitan <em>marcos de compensación y atribución</em> para los creadores originales.
+        </div>
+      </div>
+
+      <div class="eth-card">
+        <div class="eth-tag" style="background:var(--accent-l);color:#00A878">🤖 Automatización Laboral</div>
+        <div class="eth-q">Una empresa reemplaza a 200 trabajadores de atención al cliente con un chatbot de IA que tiene mejor desempeño y cuesta 95% menos. ¿Cuál es la responsabilidad ética de la empresa?</div>
+        <div class="eth-opts">
+          <div class="eth-opt" onclick="ethSelect(this, 2, 'a')">💼 Capacitar a los trabajadores en IA</div>
+          <div class="eth-opt" onclick="ethSelect(this, 2, 'b')">💰 Compensación económica justa</div>
+          <div class="eth-opt" onclick="ethSelect(this, 2, 'c')">🏛️ No tiene ninguna responsabilidad</div>
+          <div class="eth-opt" onclick="ethSelect(this, 2, 'd')">🤝 Reintegración en nuevos roles</div>
+        </div>
+        <div class="eth-fb" id="eth-2">
+          <strong>Perspectiva académica:</strong> Según el Foro Económico Mundial, la IA podría desplazar 85 millones de empleos pero crear 97 millones nuevos para 2025. La clave es la <em>transición justa</em>: las empresas que invierten en recapacitación reducen su rotación y mejoran su reputación. La opción C es legalmente posible en muchos países, pero éticamente cuestionable. Lo ideal es una combinación de A, B y D con apoyo institucional.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>IA Generativa & Prompting — Clase 6</strong><br>
+  Contenido educativo interactivo · Todos los derechos reservados
+</footer>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- ========================== JAVASCRIPT ========================== -->
+<script>
+/* ============================================================
+   STATE — persisted to localStorage
+============================================================ */
+const LS_KEY = 'ia-clase6-v2';
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem(LS_KEY)) || defaultState();
+  } catch(e) { return defaultState(); }
+}
+
+function defaultState() {
+  return {
+    xp: 0,
+    modulesRead: [false, false, false, false, false],
+    badges: [false, false, false, false, false, false],
+    quizDone: false,
+    quizScore: 0
+  };
+}
+
+function saveState() {
+  localStorage.setItem(LS_KEY, JSON.stringify(STATE));
+}
+
+let STATE = loadState();
+
+/* ============================================================
+   NEURAL NETWORK 3D CANVAS
+============================================================ */
+(function buildNN() {
+  const ring = document.getElementById('nnRing');
+  const W = 380, H = 380, CX = W / 2, CY = H / 2;
+
+  // Define node positions (x, y, z in 3D space)
+  const nodes = [
+    // Input layer
+    {x:-120,y:-80,z:0,  t:'acc'},
+    {x:-120,y: -20,z:0, t:'acc'},
+    {x:-120,y:  40,z:0, t:'acc'},
+    {x:-120,y: 100,z:0, t:'acc'},
+    // Hidden layer 1
+    {x: -30,y:-100,z:30, t:'sec'},
+    {x: -30,y: -30,z:30, t:'sec'},
+    {x: -30,y:  40,z:30, t:'sec'},
+    {x: -30,y: 110,z:30, t:'sec'},
+    // Hidden layer 2
+    {x:  60,y:-70, z:10, t:''},
+    {x:  60,y:  0, z:10, t:''},
+    {x:  60,y:  70,z:10, t:''},
+    // Output layer
+    {x: 130,y:-30, z:0,  t:'acc'},
+    {x: 130,y:  50,z:0,  t:'acc'},
+  ];
+
+  const connections = [
+    [0,4],[0,5],[1,4],[1,5],[1,6],[2,5],[2,6],[2,7],[3,6],[3,7],
+    [4,8],[4,9],[5,8],[5,9],[5,10],[6,9],[6,10],[7,9],[7,10],
+    [8,11],[8,12],[9,11],[9,12],[10,11],[10,12]
+  ];
+
+  const size = 14;
+
+  // Create nodes
+  nodes.forEach((n, i) => {
+    const el = document.createElement('div');
+    el.className = 'nn-node' + (n.t ? ' ' + n.t : '');
+    el.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${CX + n.x - size/2}px;
+      top: ${CY + n.y - size/2}px;
+      transform: translateZ(${n.z}px);
+      animation-delay:${Math.random()*2}s;
+    `;
+    const pulse = document.createElement('div');
+    pulse.className = 'nn-pulse';
+    pulse.style.animationDelay = `${Math.random()*3}s`;
+    el.appendChild(pulse);
+    ring.appendChild(el);
+  });
+
+  // Draw SVG connections
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.className = 'nn-svg';
+  const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+  const grad = document.createElementNS('http://www.w3.org/2000/svg','linearGradient');
+  grad.setAttribute('id','lg1');
+  grad.innerHTML = `<stop offset="0%" stop-color="#4361EE" stop-opacity=".4"/>
+                    <stop offset="100%" stop-color="#7B2D8B" stop-opacity=".4"/>`;
+  defs.appendChild(grad);
+  svg.appendChild(defs);
+
+  connections.forEach(([a, b]) => {
+    const na = nodes[a], nb = nodes[b];
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', CX + na.x);
+    line.setAttribute('y1', CY + na.y);
+    line.setAttribute('x2', CX + nb.x);
+    line.setAttribute('y2', CY + nb.y);
+    line.setAttribute('stroke', 'url(#lg1)');
+    line.setAttribute('stroke-width', '1.2');
+    svg.appendChild(line);
+  });
+
+  ring.appendChild(svg);
+})();
+
+/* ============================================================
+   MODULES
+============================================================ */
+let currentMod = 0;
+
+function switchMod(idx) {
+  document.querySelectorAll('.mod-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.mod-nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mod-' + idx).classList.add('active');
+  document.getElementById('mnb-' + idx).classList.add('active');
+  currentMod = idx;
+}
+
+function toggleAcc(header) {
+  const acc = header.parentElement;
+  acc.classList.toggle('open');
+}
+
+function markRead(idx) {
+  if (STATE.modulesRead[idx]) return;
+  STATE.modulesRead[idx] = true;
+  addXP(25);
+
+  const btn = document.getElementById('rd-' + idx);
+  btn.textContent = '✅ ¡Completado!';
+  btn.classList.add('done');
+  document.getElementById('chk-' + idx).textContent = '✓';
+
+  // Unlock badge 0: first module
+  const done = STATE.modulesRead.filter(Boolean).length;
+  if (done >= 1) unlockBadge(0);
+  // Unlock badge 1: all modules
+  if (done === 5) unlockBadge(1);
+
+  // Check master badge
+  checkMasterBadge();
+  saveState();
+  showToast('📚 +25 XP — Módulo completado!');
+}
+
+/* ============================================================
+   QUIZ
+============================================================ */
+// Correct answer index for each question
+const CORRECT = [1, 1, 2, 2, 2, 1, 2, 1];
+const FEEDBACK_OK = [
+  '¡Correcto! La IA Generativa puede producir texto, imágenes, audio, video y código.',
+  '¡Exacto! Las GANs usan dos redes que compiten: el generador y el discriminador.',
+  '¡Así es! El prompting guía y dirige la salida de la IA mediante instrucciones.',
+  '¡Correcto! El Few-Shot Prompting consiste en dar ejemplos de la salida esperada.',
+  '¡Muy bien! "Matemático" no es un tipo de prompt. Los tipos son: descriptivo, limitador, estilístico y de formato.',
+  '¡Exacto! Los Deepfakes son contenidos hiperrealistas falsos que representan un gran riesgo ético.',
+  '¡Correcto! La ambigüedad en los prompts puede llevar a malinterpretaciones del modelo.',
+  '¡Así es! El Auto-Prompting es la capacidad de la IA para generar y refinar sus propios prompts.'
+];
+const FEEDBACK_FAIL = [
+  'Incorrecto. La IA Generativa puede crear texto, imágenes, audio, video y código.',
+  'Incorrecto. Las GANs usan dos redes: una genera datos y otra discrimina su autenticidad.',
+  'Incorrecto. El Prompting consiste en formular instrucciones para guiar la salida de la IA.',
+  'Incorrecto. Few-Shot Prompting proporciona ejemplos de la salida deseada.',
+  'Incorrecto. "Matemático" no está en la lista. Los tipos son: descriptivo, limitador/excluyente, estilístico y de formato.',
+  'Incorrecto. Los Deepfakes son videos/audios hiperrealistas falsos creados con IA.',
+  'Incorrecto. Uno de los desafíos es que la ambigüedad puede llevar a malinterpretaciones.',
+  'Incorrecto. Auto-Prompting se refiere a IAs que generan y refinan sus propios prompts.'
+];
+
+let quizScore = 0;
+let quizAnswered = new Array(8).fill(false);
+
+function answer(qIdx, optIdx, correctIdx) {
+  if (quizAnswered[qIdx]) return;
+  quizAnswered[qIdx] = true;
+
+  const card = document.getElementById('qc-' + qIdx);
+  const opts = card.querySelectorAll('.q-opt');
+  opts.forEach(o => o.classList.add('locked'));
+
+  const fb = document.getElementById('fb-' + qIdx);
+  fb.classList.add('show');
+
+  if (optIdx === correctIdx) {
+    opts[optIdx].classList.add('correct');
+    opts[optIdx].querySelector('.opt-dot').textContent = '✓';
+    fb.className = 'q-fb show ok';
+    fb.textContent = '✅ ' + FEEDBACK_OK[qIdx];
+    quizScore++;
+  } else {
+    opts[optIdx].classList.add('wrong');
+    opts[optIdx].querySelector('.opt-dot').textContent = '✗';
+    opts[correctIdx].classList.add('correct');
+    opts[correctIdx].querySelector('.opt-dot').textContent = '✓';
+    fb.className = 'q-fb show fail';
+    fb.textContent = '❌ ' + FEEDBACK_FAIL[qIdx];
+  }
+
+  // Show next button
+  const nextBtn = document.getElementById('next-' + qIdx);
+  if (nextBtn) {
+    nextBtn.style.display = 'inline-flex';
+    card.querySelector('.q-nav').firstElementChild.style.display = 'none';
+  }
+
+  // Update progress bar
+  const answered = quizAnswered.filter(Boolean).length;
+  document.getElementById('qprog').style.width = (answered / 8 * 100) + '%';
+}
+
+function nextQ(idx) {
+  document.getElementById('qc-' + (idx-1)).classList.remove('active');
+  document.getElementById('qc-' + idx).classList.add('active');
+  document.getElementById('qc-' + idx).scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function finishQuiz() {
+  document.getElementById('qc-7').classList.remove('active');
+  const results = document.getElementById('q-results');
+  results.classList.add('show');
+  results.scrollIntoView({behavior:'smooth', block:'start'});
+
+  document.getElementById('qprog').style.width = '100%';
+  document.getElementById('res-score-txt').textContent = quizScore + ' / 8';
+
+  let msg = '';
+  if (quizScore === 8)      msg = '🎉 ¡Perfecto! ¡Eres un experto en IA Generativa!';
+  else if (quizScore >= 6)  msg = '🌟 ¡Excelente! Dominas muy bien los conceptos.';
+  else if (quizScore >= 4)  msg = '👍 Buen trabajo. Repasa los módulos para mejorar.';
+  else                      msg = '📖 Sigue estudiando, ¡puedes lograrlo!';
+  document.getElementById('res-msg-txt').textContent = msg;
+
+  // XP from quiz
+  const xpEarned = quizScore * 10;
+  addXP(xpEarned);
+
+  // Badges
+  unlockBadge(2); // completed quiz
+  if (quizScore >= 7) unlockBadge(3); // prompt master
+  if (quizScore === 8) unlockBadge(4); // perfection
+  checkMasterBadge();
+
+  STATE.quizDone = true;
+  STATE.quizScore = Math.max(STATE.quizScore || 0, quizScore);
+  saveState();
+
+  showToast(`🎯 Quiz completado: ${quizScore}/8 — +${xpEarned} XP!`);
+
+  // Show earned badges in results
+  const badgeNames = ['🚀','📚','🎯','⭐','💯','🏆'];
+  const badgeDiv = document.getElementById('res-badges');
+  badgeDiv.innerHTML = '';
+  STATE.badges.forEach((unlocked, i) => {
+    if (unlocked) {
+      const s = document.createElement('span');
+      s.style.cssText = 'font-size:2.2rem;filter:none';
+      s.textContent = badgeNames[i];
+      badgeDiv.appendChild(s);
+    }
+  });
+}
+
+function resetQuiz() {
+  quizScore = 0;
+  quizAnswered = new Array(8).fill(false);
+
+  document.getElementById('q-results').classList.remove('show');
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('qc-0').classList.add('active');
+  document.getElementById('qprog').style.width = '0%';
+
+  // Reset options
+  document.querySelectorAll('.q-opt').forEach(o => {
+    o.className = 'q-opt';
+    o.classList.remove('locked','correct','wrong');
+    const dot = o.querySelector('.opt-dot');
+    const letters = ['A','B','C','D'];
+    const idx = Array.from(o.parentElement.children).indexOf(o);
+    dot.textContent = letters[idx];
+  });
+  document.querySelectorAll('.q-fb').forEach(f => { f.className = 'q-fb'; f.textContent = ''; });
+  document.querySelectorAll('[id^="next-"]').forEach(b => b.style.display = 'none');
+  document.querySelectorAll('.q-nav').forEach(n => {
+    if (n.firstElementChild) n.firstElementChild.style.display = '';
+  });
+  document.getElementById('qc-0').scrollIntoView({behavior:'smooth'});
+}
+
+/* ============================================================
+   XP & LEVELS
+============================================================ */
+const LEVELS = [
+  { name: '🌱 Aprendiz Curioso',   min: 0   },
+  { name: '📖 Explorador Digital', min: 50  },
+  { name: '💡 Pensador Crítico',   min: 150 },
+  { name: '⚡ Especialista IA',    min: 300 },
+  { name: '🏆 Maestro del Prompt', min: 500 }
+];
+
+function addXP(amount) {
+  STATE.xp += amount;
+  updateXPDisplay();
+  saveState();
+}
+
+function updateXPDisplay() {
+  const xp = STATE.xp;
+  document.getElementById('xp-display').textContent = xp;
+  document.getElementById('nav-pts').textContent = xp;
+
+  // Find level
+  let lvl = LEVELS[0];
+  for (const l of LEVELS) { if (xp >= l.min) lvl = l; }
+  const nextLvl = LEVELS[LEVELS.indexOf(lvl) + 1];
+
+  document.getElementById('level-name').textContent = lvl.name;
+  document.getElementById('level-desc').textContent = nextLvl
+    ? `Sigue aprendiendo para convertirte en "${nextLvl.name}"`
+    : '¡Nivel máximo alcanzado! Eres un verdadero maestro de la IA.';
+
+  if (nextLvl) {
+    const progress = ((xp - lvl.min) / (nextLvl.min - lvl.min)) * 100;
+    document.getElementById('xp-bar-fill').style.width = Math.min(100, progress) + '%';
+    document.getElementById('xp-next-txt').textContent = `${xp} / ${nextLvl.min} XP para "${nextLvl.name}"`;
+  } else {
+    document.getElementById('xp-bar-fill').style.width = '100%';
+    document.getElementById('xp-next-txt').textContent = '¡Nivel máximo alcanzado! 🏆';
+  }
+}
+
+/* ============================================================
+   BADGES
+============================================================ */
+function unlockBadge(idx) {
+  if (STATE.badges[idx]) return;
+  STATE.badges[idx] = true;
+  document.getElementById('badge-' + idx).classList.add('unlocked');
+  const pts = [10, 30, 20, 50, 75, 100];
+  addXP(pts[idx]);
+  const names = ['Primer Paso','Estudiante Dedicado','Primer Intento','Prompt Master','Perfección','Campeón de IA'];
+  showToast(`🏅 ¡Medalla desbloqueada: "${names[idx]}"!`);
+  saveState();
+}
+
+function checkMasterBadge() {
+  const allMods = STATE.modulesRead.every(Boolean);
+  if (allMods && STATE.quizScore === 8) unlockBadge(5);
+}
+
+function renderSavedState() {
+  // Restore XP
+  updateXPDisplay();
+
+  // Restore modules
+  STATE.modulesRead.forEach((done, i) => {
+    if (done) {
+      const btn = document.getElementById('rd-' + i);
+      if (btn) { btn.textContent = '✅ ¡Completado!'; btn.classList.add('done'); }
+      const chk = document.getElementById('chk-' + i);
+      if (chk) chk.textContent = '✓';
+    }
+  });
+
+  // Restore badges
+  STATE.badges.forEach((unlocked, i) => {
+    if (unlocked) document.getElementById('badge-' + i)?.classList.add('unlocked');
+  });
+}
+
+function resetAll() {
+  if (!confirm('¿Seguro que deseas reiniciar todo tu progreso? Esta acción no se puede deshacer.')) return;
+  localStorage.removeItem(LS_KEY);
+  STATE = defaultState();
+  location.reload();
+}
+
+/* ============================================================
+   TOAST
+============================================================ */
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+
+/* ============================================================
+   DARK MODE
+============================================================ */
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  localStorage.setItem('ia-dark', isDark ? '1' : '0');
+}
+
+function initDark() {
+  if (localStorage.getItem('ia-dark') === '1') {
+    document.body.classList.add('dark');
+  }
+}
+
+/* ============================================================
+   FLASHCARDS DATA
+============================================================ */
+const FLASHCARDS = [
+  { q: '¿Qué es la Inteligencia Artificial Generativa?', a: '<strong>IA Generativa</strong> son modelos capaces de crear contenido nuevo y original — texto, imágenes, audio, video o código — que no existía previamente, aprendiendo patrones de grandes conjuntos de datos.', cat: 'Fundamentos' },
+  { q: '¿Qué son las GANs y cómo funcionan?', a: 'Las <strong>Redes Generativas Antagónicas (GANs)</strong> usan dos redes en competencia: el <em>generador</em> crea datos falsos y el <em>discriminador</em> intenta detectarlos. Esta rivalidad produce resultados cada vez más realistas.', cat: 'Arquitecturas' },
+  { q: '¿Qué son los Modelos de Difusión?', a: 'Crean imágenes mediante la <strong>eliminación gradual de ruido</strong>: comienzan con datos aleatorios y los refinan iterativamente. Ejemplos: DALL-E, Stable Diffusion, Midjourney.', cat: 'Arquitecturas' },
+  { q: '¿Qué son los Transformers en IA?', a: 'Arquitecturas que usan <strong>mecanismos de "atención"</strong> para entender el contexto completo de un texto. Dominan el procesamiento del lenguaje natural. Base de ChatGPT, Claude y Gemini.', cat: 'Arquitecturas' },
+  { q: '¿Qué es el Prompting?', a: 'El arte y la ciencia de <strong>formular instrucciones</strong> a los modelos de IA Generativa para guiar su salida. Un buen prompt mejora la precisión, creatividad y eficiencia de los resultados.', cat: 'Prompting' },
+  { q: '¿Cuáles son los 4 tipos de prompts?', a: '<strong>1. Descriptivo</strong> — qué crear<br><strong>2. Limitador/Excluyente</strong> — qué NO incluir<br><strong>3. Estilístico</strong> — estilo o referencia deseada<br><strong>4. De Formato</strong> — estructura de la salida', cat: 'Prompting' },
+  { q: '¿Qué es el Few-Shot Prompting?', a: 'Técnica que consiste en <strong>proporcionar 2-3 ejemplos</strong> de la salida deseada dentro del prompt, para guiar a la IA de forma efectiva hacia el resultado esperado.', cat: 'Prompting' },
+  { q: '¿Qué es el Role Prompting?', a: 'Asignar un <strong>rol o experto específico</strong> a la IA para obtener perspectivas especializadas. Ejemplo: "Actúa como un experto en marketing con 20 años de experiencia..."', cat: 'Prompting' },
+  { q: '¿Qué es el Chain-of-Thought Prompting?', a: 'Técnica que pide a la IA que <strong>"piense en voz alta"</strong>, desglosando el problema paso a paso. Mejora la precisión en tareas complejas de razonamiento.', cat: 'Prompting' },
+  { q: '¿Qué son los Deepfakes?', a: 'Contenido multimedia <strong>hiperrealista falso</strong> (videos, audios, imágenes) generado por IA. Representan uno de los principales riesgos éticos de la IA Generativa por su potencial para la desinformación.', cat: 'Ética' },
+];
+
+let fcIndex = 0;
+let fcOrder = [...Array(FLASHCARDS.length).keys()];
+let fcSeen = new Set();
+
+function initFlashcards() {
+  document.getElementById('fc-total').textContent = FLASHCARDS.length;
+  renderDots();
+  showCard();
+}
+
+function showCard() {
+  const idx = fcOrder[fcIndex];
+  const card = FLASHCARDS[idx];
+  document.getElementById('fc-question').textContent = card.q;
+  document.getElementById('fc-answer').innerHTML = card.a;
+  document.getElementById('fc-back-tag').textContent = card.cat;
+  document.getElementById('fc-num').textContent = fcIndex + 1;
+  document.getElementById('fc-card').classList.remove('flipped');
+  fcSeen.add(fcIndex);
+  renderDots();
+}
+
+function flipCard() {
+  document.getElementById('fc-card').classList.toggle('flipped');
+}
+
+function nextCard() {
+  if (fcIndex < FLASHCARDS.length - 1) {
+    fcIndex++;
+    showCard();
+  } else {
+    showToast('🎉 ¡Repasaste todas las flashcards! +15 XP');
+    addXP(15);
+    fcIndex = 0;
+    showCard();
+  }
+}
+
+function prevCard() {
+  if (fcIndex > 0) { fcIndex--; showCard(); }
+}
+
+function shuffleCards() {
+  for (let i = fcOrder.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [fcOrder[i], fcOrder[j]] = [fcOrder[j], fcOrder[i]];
+  }
+  fcIndex = 0;
+  fcSeen.clear();
+  showCard();
+  showToast('🔀 ¡Tarjetas mezcladas!');
+}
+
+function renderDots() {
+  const wrap = document.getElementById('fc-dots');
+  wrap.innerHTML = '';
+  fcOrder.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'fc-dot' + (i === fcIndex ? ' active' : (fcSeen.has(i) ? ' seen' : ''));
+    d.onclick = () => { fcIndex = i; showCard(); };
+    wrap.appendChild(d);
+  });
+}
+
+/* ============================================================
+   PROMPT LAB
+============================================================ */
+function buildPrompt() {
+  const tipo  = document.getElementById('lp-tipo').value;
+  const rol   = document.getElementById('lp-rol').value.trim();
+  const tarea = document.getElementById('lp-tarea').value.trim();
+  const ctx   = document.getElementById('lp-ctx').value.trim();
+  const fmt   = document.getElementById('lp-fmt').value.trim();
+  const ex    = document.getElementById('lp-ex').value.trim();
+
+  let score = 0;
+  let tips = [];
+  let parts = [];
+
+  // Type selected
+  if (tipo) {
+    score += 10;
+    const tipoLabels = {
+      rol: '🎭 Tipo: Rol/Experto',
+      desc: '📝 Tipo: Descriptivo',
+      limit: '🚫 Tipo: Limitador',
+      estilo: '🎨 Tipo: Estilístico',
+      formato: '📋 Tipo: Formato'
+    };
+  } else {
+    tips.push({ dot: 'warn', text: 'Selecciona el tipo de prompt para mayor claridad.' });
+  }
+
+  // Role
+  if (rol) {
+    score += 20;
+    parts.push('Actúa como ' + rol + '.');
+  } else {
+    tips.push({ dot: 'warn', text: 'Agrega un rol de experto para obtener respuestas más especializadas.' });
+  }
+
+  // Task — most important
+  if (tarea) {
+    score += 30;
+    parts.push(tarea.charAt(0).toUpperCase() + tarea.slice(1) + (tarea.endsWith('.') ? '' : '.'));
+  } else {
+    tips.push({ dot: 'warn', text: 'La tarea principal es obligatoria. Describe qué debe hacer la IA.' });
+  }
+
+  // Context
+  if (ctx) {
+    score += 20;
+    parts.push('El resultado está dirigido a: ' + ctx + '.');
+  } else {
+    tips.push({ dot: '', text: 'Añadir contexto o audiencia mejora la relevancia de la respuesta.' });
+  }
+
+  // Format
+  if (fmt) {
+    score += 15;
+    parts.push('Formato requerido: ' + fmt + '.');
+  } else {
+    tips.push({ dot: '', text: 'Especifica el formato de salida (lista, párrafo, tabla) para mayor control.' });
+  }
+
+  // Few-shot example
+  if (ex) {
+    score += 15;
+    parts.push('Ejemplo de salida esperada:\n' + ex);
+  } else {
+    tips.push({ dot: '', text: 'Un ejemplo de salida (Few-Shot) puede mejorar drásticamente los resultados.' });
+  }
+
+  // Clamp score
+  score = Math.min(score, 100);
+
+  // Output
+  const out = parts.length > 0 ? parts.join('\n\n') : 'Comienza llenando el formulario para ver tu prompt aquí...';
+  document.getElementById('lab-out').textContent = out;
+  document.getElementById('lab-score').textContent = score;
+  document.getElementById('lab-score-bar').style.width = score + '%';
+
+  // Level label
+  let level = 'Sin prompt';
+  if (score >= 90)      level = '🏆 Prompt Experto';
+  else if (score >= 70) level = '⭐ Prompt Avanzado';
+  else if (score >= 50) level = '💡 Prompt Intermedio';
+  else if (score >= 20) level = '🌱 Prompt Básico';
+  else if (score > 0)   level = '🔧 Prompt Incompleto';
+  document.getElementById('lab-level').textContent = level;
+
+  // Tips
+  const tl = document.getElementById('lab-tips-list');
+  if (tips.length === 0) {
+    tl.innerHTML = '<div class="tip-item"><div class="tip-dot ok"></div><div>¡Excelente! Tu prompt usa todos los elementos clave.</div></div>';
+  } else {
+    tl.innerHTML = tips.map(t =>
+      `<div class="tip-item"><div class="tip-dot ${t.dot}"></div><div>${t.text}</div></div>`
+    ).join('');
+  }
+}
+
+/* ============================================================
+   GLOSSARY
+============================================================ */
+const GLOSSARY = [
+  { term: 'Inteligencia Artificial (IA)', def: 'Capacidad de una máquina para realizar tareas que normalmente requieren inteligencia humana: aprender, razonar y tomar decisiones.', cat: 'Fundamentos', color: 'primary' },
+  { term: 'IA Generativa', def: 'Modelos de IA capaces de crear contenido nuevo y original (texto, imágenes, audio, video, código) que no existía previamente.', cat: 'Fundamentos', color: 'primary' },
+  { term: 'GAN', def: 'Red Generativa Antagónica. Arquitectura con dos redes en competencia: el generador (crea datos) y el discriminador (detecta datos falsos).', cat: 'Arquitecturas', color: 'secondary' },
+  { term: 'Transformer', def: 'Arquitectura de IA que usa mecanismos de "atención" para entender el contexto completo de secuencias de texto. Base de GPT, Claude, Gemini.', cat: 'Arquitecturas', color: 'secondary' },
+  { term: 'Modelo de Difusión', def: 'Genera imágenes eliminando gradualmente ruido aleatorio. Base de DALL-E, Stable Diffusion y Midjourney.', cat: 'Arquitecturas', color: 'secondary' },
+  { term: 'Prompt', def: 'Instrucción o consulta que se le proporciona a un modelo de IA para guiar su respuesta o salida generada.', cat: 'Prompting', color: 'accent' },
+  { term: 'Prompting', def: 'Arte y ciencia de formular instrucciones a los modelos de IA Generativa para obtener resultados precisos, creativos y de calidad.', cat: 'Prompting', color: 'accent' },
+  { term: 'Few-Shot Prompting', def: 'Técnica de proporcionar 2-3 ejemplos de la salida deseada dentro del prompt para guiar al modelo hacia el resultado esperado.', cat: 'Prompting', color: 'accent' },
+  { term: 'Zero-Shot Prompting', def: 'Solicitar a la IA que realice una tarea sin proporcionar ejemplos previos, dependiendo únicamente de su entrenamiento previo.', cat: 'Prompting', color: 'accent' },
+  { term: 'Role Prompting', def: 'Técnica de asignar un rol de experto específico a la IA para obtener respuestas desde una perspectiva especializada.', cat: 'Prompting', color: 'accent' },
+  { term: 'Chain-of-Thought', def: 'Técnica de prompting que pide a la IA que desglose su razonamiento paso a paso, mejorando la precisión en tareas complejas.', cat: 'Prompting', color: 'accent' },
+  { term: 'Tree of Thought', def: 'Técnica avanzada que explora múltiples caminos de razonamiento antes de converger en la solución óptima.', cat: 'Prompting', color: 'accent' },
+  { term: 'Deepfake', def: 'Contenido multimedia hiperrealista falso (video, audio o imagen) generado por IA, usado potencialmente para desinformación o fraude.', cat: 'Ética', color: 'danger' },
+  { term: 'Chatbot', def: 'Programa informático diseñado para simular conversaciones humanas mediante texto o voz, con o sin inteligencia artificial.', cat: 'Aplicaciones', color: 'primary' },
+  { term: 'Sesgo (Bias)', def: 'Distorsión sistemática en las salidas de la IA causada por desequilibrios o prejuicios presentes en los datos de entrenamiento.', cat: 'Ética', color: 'danger' },
+  { term: 'Auto-Prompting', def: 'Capacidad futura de las IAs para generar y refinar automáticamente sus propios prompts de forma autónoma y optimizada.', cat: 'Futuro', color: 'secondary' },
+  { term: 'Multimodalidad', def: 'Capacidad de los sistemas de IA para procesar y generar múltiples tipos de contenido simultáneamente: texto, imagen, audio y video.', cat: 'Futuro', color: 'secondary' },
+  { term: 'Redes Neuronales', def: 'Sistemas computacionales inspirados en el cerebro humano, compuestos por capas de nodos interconectados que aprenden de datos.', cat: 'Fundamentos', color: 'primary' },
+];
+
+const catColors = {
+  primary: { bg: 'var(--primary-l)', color: 'var(--primary)' },
+  secondary: { bg: 'var(--secondary-l)', color: 'var(--secondary)' },
+  accent: { bg: 'var(--accent-l)', color: '#00A878' },
+  danger: { bg: '#FFE8EE', color: 'var(--danger)' },
+};
+
+function initGlossary() {
+  const grid = document.getElementById('glo-grid');
+  grid.innerHTML = '';
+  GLOSSARY.forEach((g, i) => {
+    const c = catColors[g.color] || catColors.primary;
+    const div = document.createElement('div');
+    div.className = 'glo-card';
+    div.dataset.search = (g.term + ' ' + g.cat + ' ' + g.def).toLowerCase();
+    div.innerHTML = `
+      <div class="glo-term">
+        ${g.term}
+        <span class="glo-cat" style="background:${c.bg};color:${c.color}">${g.cat}</span>
+      </div>
+      <div class="glo-def">${g.def}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function filterGlossary() {
+  const q = document.getElementById('glo-input').value.toLowerCase().trim();
+  document.querySelectorAll('.glo-card').forEach(card => {
+    card.classList.toggle('hidden', q && !card.dataset.search.includes(q));
+  });
+}
+
+/* ============================================================
+   ETHICAL DILEMMAS
+============================================================ */
+function ethSelect(el, idx, val) {
+  // Deselect siblings
+  el.parentElement.querySelectorAll('.eth-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  // Show feedback
+  const fb = document.getElementById('eth-' + idx);
+  fb.classList.add('show');
+  fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  addXP(5);
+}
+
+/* ============================================================
+   UPDATED INIT
+============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  initDark();
+  renderSavedState();
+  initFlashcards();
+  initGlossary();
+  buildPrompt();
+});
+
+</script>
+</body>
+</html>

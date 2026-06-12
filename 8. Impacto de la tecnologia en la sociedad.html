@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="description" content="Clase 7 – Impacto de la Tecnología en la Sociedad · Americana Institución Universitaria."/>
+<title>Clase 7 · Impacto de la Tecnología en la Sociedad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#F3F0FF;--surf:#FFF;--surf2:#EDE9FE;--surf3:#DDD6FE;
+  --p:#5B21B6;--pdk:#3B0F8C;--plt:#EDE9FE;
+  --s:#7C3AED;--acc:#F59E0B;--acc2:#D97706;
+  --grn:#059669;--red:#DC2626;--teal:#0891B2;
+  --tx:#1A0533;--tx2:#4C1D95;--tx3:#7C6FA8;
+  --bd:#C4B5FD;--nh:62px;
+  --sh0:0 2px 10px rgba(91,33,182,.10);--sh1:0 8px 28px rgba(91,33,182,.14);--sh2:0 20px 56px rgba(91,33,182,.18);
+  --rm:8px;--rm2:14px;--rm3:22px;--tr:.3s cubic-bezier(.4,0,.2,1);
+  --fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0D0520;--surf:#150A2E;--surf2:#1F1242;--surf3:#291A55;
+  --p:#A78BFA;--pdk:#7C3AED;--plt:#1F1242;--s:#C4B5FD;--acc:#FCD34D;--acc2:#F59E0B;
+  --tx:#EDE9FE;--tx2:#C4B5FD;--tx3:#7C6FA8;--bd:#2D1B69;
+  --sh0:0 2px 10px rgba(0,0,0,.35);--sh1:0 8px 28px rgba(0,0,0,.45);--sh2:0 20px 56px rgba(0,0,0,.55);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--tx);line-height:1.6;overflow-x:hidden;transition:background var(--tr),color var(--tr)}
+button{cursor:pointer;font-family:var(--fb);border:none}
+a{color:inherit;text-decoration:none}
+
+/* NAV */
+#nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--nh);background:var(--surf);border-bottom:1px solid var(--bd);box-shadow:var(--sh0);display:flex;align-items:center;justify-content:space-between;padding:0 22px;transition:background var(--tr)}
+.brand{font-family:var(--fd);font-weight:800;font-size:.94rem;color:var(--p);display:flex;align-items:center;gap:9px}
+.bdot{width:8px;height:8px;background:var(--acc);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4);opacity:.7}}
+.nlinks{display:flex;gap:2px}
+.nlinks a{font-size:.74rem;font-weight:500;padding:5px 9px;border-radius:var(--rm);color:var(--tx2);transition:all var(--tr)}
+.nlinks a:hover,.nlinks a.active{background:var(--surf2);color:var(--p)}
+.nr{display:flex;align-items:center;gap:9px}
+#nxp{display:flex;align-items:center;gap:5px;background:var(--surf2);border:1px solid var(--bd);border-radius:20px;padding:3px 11px;font-size:.74rem;font-weight:700;color:var(--acc2)}
+#tg{width:34px;height:34px;border-radius:50%;background:var(--surf2);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:.95rem;transition:all var(--tr)}
+#tg:hover{background:var(--p);color:#fff}
+#hbg{display:none;flex-direction:column;gap:5px;background:none;padding:6px}
+#hbg span{display:block;width:22px;height:2px;background:var(--tx);border-radius:2px}
+#mm{display:none;position:fixed;top:var(--nh);left:0;right:0;background:var(--surf);border-bottom:1px solid var(--bd);z-index:999;padding:10px 14px;flex-direction:column;gap:4px}
+#mm a{display:block;padding:9px 13px;border-radius:var(--rm);font-size:.88rem;color:var(--tx2);font-weight:500;transition:background var(--tr)}
+#mm a:hover{background:var(--surf2);color:var(--p)}
+#pw{position:fixed;top:var(--nh);left:0;right:0;z-index:998;height:4px;background:var(--bd)}
+#pf{height:100%;background:linear-gradient(90deg,var(--p),var(--s));width:0%;transition:width .5s ease}
+.stop{position:fixed;bottom:80px;right:22px;width:40px;height:40px;background:var(--p);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh1);opacity:0;pointer-events:none;transition:all var(--tr);font-size:1rem;z-index:900}
+.stop.show{opacity:1;pointer-events:auto}
+#tw{position:fixed;bottom:24px;right:22px;z-index:2000;display:flex;flex-direction:column;gap:9px}
+.toast{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm2);padding:11px 15px;box-shadow:var(--sh2);font-size:.82rem;display:flex;align-items:center;gap:9px;max-width:270px;animation:tIn .3s ease}
+@keyframes tIn{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+
+/* PAGE */
+.page{max-width:1100px;margin:0 auto;padding:calc(var(--nh)+26px) 22px 60px}
+
+/* HERO */
+#hero{min-height:88vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:calc(var(--nh)+36px) 22px 56px;max-width:1100px;margin:0 auto}
+.htag{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--s);background:var(--surf2);border:1px solid var(--bd);padding:4px 14px;border-radius:20px;margin-bottom:18px;display:inline-block}
+.htitle{font-family:var(--fd);font-size:clamp(2rem,5vw,3.8rem);font-weight:800;line-height:1.08;color:var(--tx);max-width:680px;margin-bottom:16px}
+.htitle em{font-style:normal;color:var(--p)}
+.htitle .ac{color:var(--acc)}
+.hsub{font-size:1.02rem;color:var(--tx2);max-width:540px;margin-bottom:32px;line-height:1.7}
+.hcta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:var(--rm2);font-weight:600;font-size:.93rem;transition:all var(--tr)}
+.btnp{background:var(--p);color:#fff;box-shadow:0 4px 16px rgba(91,33,182,.35)}
+.btnp:hover{background:var(--pdk);transform:translateY(-2px);box-shadow:0 8px 24px rgba(91,33,182,.45)}
+.btno{background:transparent;border:2px solid var(--bd);color:var(--tx2)}
+.btno:hover{border-color:var(--p);color:var(--p);background:var(--plt)}
+.hstats{display:flex;gap:24px;margin-top:36px;flex-wrap:wrap}
+.hstat{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm2);padding:12px 18px;text-align:center}
+.hn{font-family:var(--fd);font-size:1.7rem;font-weight:800;color:var(--p);line-height:1}
+.hl{font-size:.72rem;color:var(--tx3);margin-top:3px}
+
+/* SECTIONS */
+.sec{padding:70px 0;opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.sec.vis{opacity:1;transform:none}
+.stag{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:7px;color:var(--s)}
+.stitle{font-family:var(--fd);font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;color:var(--tx);line-height:1.1}
+.stitle span{color:var(--p)}
+.sdesc{margin-top:10px;font-size:.96rem;color:var(--tx2);max-width:540px;line-height:1.7}
+.div{width:44px;height:4px;border-radius:2px;margin-top:13px;background:linear-gradient(90deg,var(--p),var(--acc))}
+.sh{margin-bottom:30px}
+
+/* CARDS */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm3);padding:22px;transition:all var(--tr);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--p),var(--acc))}
+.card:hover{transform:translateY(-4px);box-shadow:var(--sh1)}
+.ci{font-size:1.8rem;margin-bottom:10px}
+.ct{font-family:var(--fd);font-weight:700;font-size:.95rem;color:var(--tx);margin-bottom:7px}
+.cb{font-size:.85rem;color:var(--tx2);line-height:1.6}
+
+/* STEPPER */
+.stepper{display:flex;flex-direction:column;gap:0;position:relative}
+.stepper::before{content:'';position:absolute;left:24px;top:26px;bottom:26px;width:2px;background:var(--bd);z-index:0}
+.step{display:grid;grid-template-columns:50px 1fr;gap:16px;position:relative;z-index:1;padding-bottom:6px}
+.snum{width:50px;height:50px;border-radius:50%;border:2px solid var(--bd);background:var(--surf);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:800;font-size:1rem;color:var(--tx3);flex-shrink:0;transition:all var(--tr);cursor:pointer}
+.sbox{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm2);padding:16px 20px;margin-bottom:14px;cursor:pointer;transition:all var(--tr)}
+.sbox:hover{border-color:var(--s);box-shadow:var(--sh0)}
+.step.act .snum{background:var(--p);color:#fff;border-color:var(--p);box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 18%,transparent)}
+.step.act .sbox{border-color:var(--p);box-shadow:var(--sh1)}
+.stit{font-family:var(--fd);font-weight:700;font-size:1rem;color:var(--tx);display:flex;justify-content:space-between;align-items:center}
+.sarr{color:var(--tx3);transition:transform var(--tr)}
+.step.act .sarr{transform:rotate(180deg);color:var(--p)}
+.sdet{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s ease}
+.step.act .sdet{max-height:200px;padding-top:10px}
+.sdet p{font-size:.88rem;color:var(--tx2);line-height:1.65}
+
+/* IMPACT BLOCKS */
+.iblock{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm3);padding:26px;display:flex;gap:20px;align-items:flex-start;transition:all var(--tr);margin-bottom:16px}
+.iblock:hover{box-shadow:var(--sh1);border-color:var(--s)}
+.iblock-num{font-family:var(--fd);font-weight:800;font-size:2.2rem;color:color-mix(in srgb,var(--p) 20%,transparent);line-height:1;flex-shrink:0;width:50px}
+.iblock-title{font-family:var(--fd);font-weight:700;font-size:1rem;color:var(--tx);margin-bottom:7px}
+.iblock-body{font-size:.88rem;color:var(--tx2);line-height:1.65}
+
+/* COMPARISON */
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.comp-side{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm3);padding:24px}
+.comp-title{font-family:var(--fd);font-weight:700;font-size:1rem;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.comp-title.pos{color:var(--grn)}
+.comp-title.neg{color:var(--red)}
+.comp-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;font-size:.86rem;color:var(--tx2)}
+.comp-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:7px}
+.comp-dot.pos{background:var(--grn)}
+.comp-dot.neg{background:var(--red)}
+
+/* MARK */
+.mbtn{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;background:var(--surf2);border:1px solid var(--bd);border-radius:20px;font-size:.8rem;font-weight:600;color:var(--tx2);margin-top:22px;transition:all var(--tr)}
+.mbtn:hover{border-color:var(--p);color:var(--p)}
+.mbtn.done{background:color-mix(in srgb,var(--grn) 12%,transparent);border-color:var(--grn);color:var(--grn)}
+
+/* QUIZ */
+.qpw{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm3);padding:14px 20px;margin-bottom:22px;display:flex;align-items:center;gap:14px}
+.qpb{flex:1;height:8px;background:var(--surf2);border-radius:4px;overflow:hidden}
+.qpbf{height:100%;background:linear-gradient(90deg,var(--p),var(--s));border-radius:4px;transition:width .5s ease}
+.qcnt{font-family:var(--fd);font-weight:700;font-size:.85rem;color:var(--tx2);white-space:nowrap}
+.qstrk{display:flex;align-items:center;gap:3px;font-weight:700;font-size:.78rem;color:var(--acc2);background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);border-radius:20px;padding:3px 10px}
+.qcard{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm3);padding:28px;box-shadow:var(--sh0)}
+.qtype{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--s);background:color-mix(in srgb,var(--s) 10%,transparent);border:1px solid color-mix(in srgb,var(--s) 25%,transparent);border-radius:20px;padding:3px 12px;display:inline-block;margin-bottom:13px}
+.qq{font-family:var(--fd);font-weight:700;font-size:1.12rem;color:var(--tx);line-height:1.4;margin-bottom:20px}
+.qopts{display:flex;flex-direction:column;gap:10px}
+.qopt{display:flex;align-items:center;gap:13px;padding:12px 17px;background:var(--surf2);border:2px solid var(--bd);border-radius:var(--rm2);cursor:pointer;font-size:.9rem;color:var(--tx);font-family:var(--fb);transition:all var(--tr);width:100%}
+.qopt:hover:not(:disabled){border-color:var(--p);background:var(--plt)}
+.qopt.ok{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 10%,transparent);color:var(--grn)}
+.qopt.ng{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red)}
+.ql{width:27px;height:27px;border-radius:6px;background:var(--surf);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:.8rem;color:var(--tx2);flex-shrink:0}
+.qfb{margin-top:15px;border-radius:var(--rm2);padding:12px 16px;font-size:.86rem;line-height:1.6;display:none}
+.qfb.show{display:block}
+.qfb.ok{background:color-mix(in srgb,var(--grn) 10%,transparent);border:1px solid color-mix(in srgb,var(--grn) 28%,transparent);color:var(--grn)}
+.qfb.ng{background:color-mix(in srgb,var(--red) 10%,transparent);border:1px solid color-mix(in srgb,var(--red) 28%,transparent);color:var(--red)}
+.qnxt{margin-top:16px;padding:10px 24px;background:var(--p);color:#fff;border-radius:var(--rm2);font-weight:600;font-size:.9rem;display:none;transition:all var(--tr)}
+.qnxt.show{display:inline-flex;align-items:center;gap:8px}
+.qnxt:hover{background:var(--pdk);transform:translateX(3px)}
+.tfrow{display:flex;gap:12px;margin-top:10px}
+.tfb{flex:1;padding:13px;border-radius:var(--rm2);font-family:var(--fd);font-weight:700;font-size:.95rem;border:2px solid var(--bd);background:var(--surf2);color:var(--tx);transition:all var(--tr)}
+.tfb:hover:not(:disabled){border-color:var(--p)}
+.tfb.ok{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 12%,transparent);color:var(--grn)}
+.tfb.ng{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+#qres{display:none;background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm3);padding:40px 32px;text-align:center;box-shadow:var(--sh1)}
+#qres.show{display:block}
+.rscore{font-family:var(--fd);font-size:3rem;font-weight:800;color:var(--p)}
+.rmsg{font-size:.97rem;color:var(--tx);margin:16px auto;line-height:1.6;max-width:400px}
+.ract{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+
+/* GAMIFICATION */
+#gam{background:var(--surf);border:1px solid var(--bd);border-radius:var(--rm3);padding:28px;box-shadow:var(--sh0)}
+.xpc{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--s));display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(91,33,182,.35)}
+.xpn{font-family:var(--fd);font-weight:800;font-size:.9rem;color:#fff;line-height:1}
+.xpl{font-size:.55rem;color:rgba(255,255,255,.8);font-weight:600}
+.gpb{height:10px;background:var(--surf2);border-radius:5px;overflow:hidden;margin-bottom:20px}
+.gpf{height:100%;background:linear-gradient(90deg,var(--p),var(--s));border-radius:5px;transition:width .8s ease}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.bi{background:var(--surf2);border:1px solid var(--bd);border-radius:var(--rm2);padding:14px 10px;text-align:center;transition:all var(--tr);position:relative}
+.bi.un{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 14%,var(--surf)),color-mix(in srgb,var(--p) 8%,var(--surf)));border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 18%,transparent)}
+.bi.lk{opacity:.4;filter:grayscale(.8)}
+.be{font-size:1.6rem}
+.bn{font-size:.72rem;font-weight:600;color:var(--tx);margin-top:7px;line-height:1.3}
+.bc{font-size:.64rem;color:var(--tx3);margin-top:3px}
+.btg{position:absolute;top:5px;right:5px;background:var(--acc);border-radius:10px;padding:1px 6px;font-size:.58rem;font-weight:700;color:#fff}
+
+@media(max-width:768px){
+  .nlinks{display:none}
+  #hbg{display:flex}
+  .page{padding:calc(var(--nh)+12px) 14px 48px}
+  #hero{padding:calc(var(--nh)+24px) 14px 44px}
+  .comp{grid-template-columns:1fr}
+  .cgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="brand"><div class="bdot"></div>Tecnología y Sociedad · Clase 7</div>
+  <div class="nlinks">
+    <a href="#intro">Intro</a><a href="#comunicacion">Comunicación</a>
+    <a href="#educacion">Educación</a><a href="#laboral">Laboral</a>
+    <a href="#salud">Salud</a><a href="#ambiente">Ambiente</a>
+    <a href="#cultura">Cultura</a><a href="#quiz">Quiz 🧪</a>
+    <a href="#logros">Logros 🏆</a>
+  </div>
+  <div class="nr">
+    <div id="nxp">⚡ <span id="xpv">0</span> XP</div>
+    <button id="tg" aria-label="Tema">🌙</button>
+    <button id="hbg" aria-label="Menú" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div id="mm">
+  <a href="#intro">Introducción</a><a href="#comunicacion">Comunicación</a>
+  <a href="#educacion">Educación</a><a href="#laboral">Ámbito Laboral</a>
+  <a href="#salud">Salud</a><a href="#ambiente">Ambiente</a>
+  <a href="#cultura">Cultura</a><a href="#quiz">Quiz 🧪</a><a href="#logros">Logros 🏆</a>
+</div>
+<div id="pw"><div id="pf"></div></div>
+<button class="stop" id="stoptop" aria-label="Arriba">↑</button>
+<div id="tw" aria-live="polite"></div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="htag">Americana · Clase 7 · Impacto Tecnológico</div>
+  <h1 class="htitle">Impacto de la <em>Tecnología</em><br>en la <span class="ac">Sociedad</span></h1>
+  <p class="hsub">La tecnología transforma comunicación, educación, trabajo, salud, medioambiente y cultura. Explora sus efectos, ventajas y desafíos éticos para el futuro.</p>
+  <div class="hcta">
+    <a href="#intro" class="btn btnp">🚀 Comenzar</a>
+    <a href="#quiz" class="btn btno">🧪 Quiz</a>
+  </div>
+  <div class="hstats">
+    <div class="hstat"><div class="hn">9</div><div class="hl">Diapositivas</div></div>
+    <div class="hstat"><div class="hn">6</div><div class="hl">Áreas de impacto</div></div>
+    <div class="hstat"><div class="hn">10</div><div class="hl">Preguntas quiz</div></div>
+    <div class="hstat"><div class="hn">5</div><div class="hl">Logros a ganar</div></div>
+  </div>
+</section>
+
+<div class="page">
+
+<!-- INTRO -->
+<section id="intro" class="sec">
+  <div class="sh">
+    <span class="stag">Módulo 1</span>
+    <h2 class="stitle">¿Qué es la <span>Tecnología</span>?</h2>
+    <p class="sdesc">Comprende el conjunto de conocimientos, herramientas, técnicas y procesos desarrollados por los seres humanos para resolver problemas y mejorar sus condiciones de vida, abarcando desde inventos simples hasta sistemas complejos que transforman la interacción social y laboral.</p>
+    <div class="div"></div>
+  </div>
+  <div class="cgrid">
+    <div class="card"><div class="ci">🔧</div><div class="ct">Conocimientos y Herramientas</div><div class="cb">Incluye toda técnica, proceso y sistema creado por humanos para resolver necesidades concretas de la vida cotidiana y profesional.</div></div>
+    <div class="card"><div class="ci">🌐</div><div class="ct">Transformación Social</div><div class="cb">Va desde inventos simples hasta sistemas complejos que redefinen la forma en que las personas se comunican, trabajan y conviven.</div></div>
+    <div class="card"><div class="ci">🔄</div><div class="ct">Impacto Multidimensional</div><div class="cb">Sus efectos abarcan comunicación, educación, trabajo, salud, medioambiente y cultura. Cada área experimenta transformaciones profundas.</div></div>
+  </div>
+  <button class="mbtn" data-s="intro" onclick="markRead('intro')">✓ Marcar como leído</button>
+</section>
+
+<!-- COMUNICACIÓN -->
+<section id="comunicacion" class="sec">
+  <div class="sh">
+    <span class="stag">Módulo 2</span>
+    <h2 class="stitle">Transformaciones en la <span>Comunicación</span></h2>
+    <p class="sdesc">La tecnología ha revolucionado la forma en que los seres humanos se comunican, creando nuevas oportunidades pero también nuevos desafíos éticos y sociales.</p>
+    <div class="div"></div>
+  </div>
+  <div class="cgrid">
+    <div class="card"><div class="ci">📺</div><div class="ct">Evolución de los Medios Tradicionales</div><div class="cb">La tecnología ha transformado la televisión, radio y prensa escrita, migrando contenidos a plataformas digitales que ofrecen mayor inmediatez y formatos multimodales.</div></div>
+    <div class="card"><div class="ci">📱</div><div class="ct">Impacto de las Redes Sociales</div><div class="cb">Las redes sociales facilitan la comunicación instantánea y global, fomentando comunidades virtuales y la participación activa como creadores y consumidores de contenido.</div></div>
+    <div class="card"><div class="ci">⚠️</div><div class="ct">Ventajas y Retos</div><div class="cb">La comunicación digital conecta personas globalmente y democratiza la información, pero enfrenta desafíos como la sobrecarga informativa, desinformación y riesgos a la privacidad.</div></div>
+  </div>
+  <div style="margin-top:32px">
+    <div class="comp">
+      <div class="comp-side">
+        <div class="comp-title pos">✅ Ventajas</div>
+        <div class="comp-item"><div class="comp-dot pos"></div>Conexión global instantánea</div>
+        <div class="comp-item"><div class="comp-dot pos"></div>Democratización de la información</div>
+        <div class="comp-item"><div class="comp-dot pos"></div>Comunidades virtuales y participación activa</div>
+        <div class="comp-item"><div class="comp-dot pos"></div>Nuevos formatos multimodales</div>
+      </div>
+      <div class="comp-side">
+        <div class="comp-title neg">⚠️ Retos</div>
+        <div class="comp-item"><div class="comp-dot neg"></div>Sobrecarga informativa</div>
+        <div class="comp-item"><div class="comp-dot neg"></div>Desinformación y fake news</div>
+        <div class="comp-item"><div class="comp-dot neg"></div>Riesgos a la privacidad</div>
+        <div class="comp-item"><div class="comp-dot neg"></div>Polarización de opiniones</div>
+      </div>
+    </div>
+  </div>
+  <button class="mbtn" data-s="comunicacion" onclick="markRead('comunicacion')">✓ Marcar como leído</button>
+</section>
+
+<!-- EDUCACIÓN -->
+<section id="educacion" class="sec">
+  <div class="sh">
+    <span class="stag">Módulo 3</span>
+    <h2 class="stitle">Impacto en la <span>Educación</span></h2>
+    <p class="sdesc">La integración tecnológica ha revolucionado el acceso y el procesamiento de información, facilitando un aprendizaje más dinámico, personalizado e inclusivo.</p>
+    <div class="div"></div>
+  </div>
+  <div class="iblock"><div class="iblock-num">01</div><div><div class="iblock-title">🎓 Innovación Tecnológica en el Aprendizaje</div><div class="iblock-body">La integración de tecnologías digitales ha revolucionado el acceso y procesamiento de información, facilitando un aprendizaje dinámico y personalizado. Las plataformas LMS, videos interactivos y simulaciones redefinen el aula.</div></div></div>
+  <div class="iblock"><div class="iblock-num">02</div><div><div class="iblock-title">🌍 Democratización del Acceso Educativo</div><div class="iblock-body">La educación en línea y los recursos abiertos han reducido barreras geográficas y económicas, promoviendo una educación más inclusiva y equitativa. Cualquier persona con internet puede acceder a formación de calidad.</div></div></div>
+  <div class="iblock"><div class="iblock-num">03</div><div><div class="iblock-title">⏰ Desafíos en Entornos Virtuales</div><div class="iblock-body">Los estudiantes deben desarrollar autodisciplina y habilidades de gestión del tiempo para aprovechar eficazmente los entornos educativos digitales. La autorregulación es una competencia clave del siglo XXI.</div></div></div>
+  <div class="iblock"><div class="iblock-num">04</div><div><div class="iblock-title">💻 Adaptación Docente y Brecha Digital</div><div class="iblock-body">Los docentes requieren competencias digitales actualizadas y es crucial cerrar la brecha digital para garantizar recursos adecuados a todos los actores educativos, especialmente en zonas rurales y de bajos recursos.</div></div></div>
+  <button class="mbtn" data-s="educacion" onclick="markRead('educacion')">✓ Marcar como leído</button>
+</section>
+
+<!-- LABORAL -->
+<section id="laboral" class="sec">
+  <div class="sh">
+    <span class="stag">Módulo 4</span>
+    <h2 class="stitle">Influencia en el <span>Ámbito Laboral</span></h2>
+    <p class="sdesc">La tecnología ha modificado profundamente el mercado laboral, eliminando ciertos empleos rutinarios y creando nuevas profesiones ligadas a la gestión y desarrollo tecnológico.</p>
+    <div class="div"></div>
+  </div>
+  <div class="stepper" id="stepper-lab">
+    <div class="step" onclick="toggleStep('stepper-lab',0)">
+      <div class="snum">01</div>
+      <div class="sbox"><div class="stit">🤖 Impacto de la Automatización en el Empleo<span class="sarr">▾</span></div><div class="sdet"><p>La automatización ha modificado el mercado laboral al reemplazar tareas rutinarias con sistemas automáticos, reduciendo ciertos empleos manuales y generando nuevas oportunidades en sectores tecnológicos. El desafío es gestionar la transición con políticas de reconversión laboral.</p></div></div>
+    </div>
+    <div class="step" onclick="toggleStep('stepper-lab',1)">
+      <div class="snum">02</div>
+      <div class="sbox"><div class="stit">💼 Emergencia de Nuevas Profesiones<span class="sarr">▾</span></div><div class="sdet"><p>El desarrollo tecnológico impulsa la creación de profesiones relacionadas con la gestión y mantenimiento de tecnologías avanzadas, requiriendo habilidades en programación, análisis de datos e inteligencia artificial. El perfil del trabajador del futuro es multidisciplinar y adaptable.</p></div></div>
+    </div>
+    <div class="step" onclick="toggleStep('stepper-lab',2)">
+      <div class="snum">03</div>
+      <div class="sbox"><div class="stit">📚 Necesidad de Adaptación y Formación Continua<span class="sarr">▾</span></div><div class="sdet"><p>La rápida evolución tecnológica exige que trabajadores y empresas adopten una formación constante para mantenerse competitivos y responder eficazmente a los cambios del mercado laboral. El aprendizaje a lo largo de la vida (lifelong learning) es esencial.</p></div></div>
+    </div>
+  </div>
+  <button class="mbtn" data-s="laboral" onclick="markRead('laboral')">✓ Marcar como leído</button>
+</section>
+
+<!-- SALUD -->
+<section id="salud" class="sec">
+  <div class="sh">
+    <span class="stag">Módulo 5</span>
+    <h2 class="stitle">Efectos en la <span>Salud y el Bienestar</span></h2>
+    <p class="sdesc">La inteligencia artificial y los dispositivos conectados están transformando radicalmente la atención médica, mejorando diagnósticos y ampliando el acceso a la salud.</p>
+    <div class="div"></div>
+  </div>
+  <div class="cgrid">
+    <div class="card"><div class="ci">🧠</div><div class="ct">Avances en Diagnósticos</div><div class="cb">La inteligencia artificial y el aprendizaje automático permiten análisis rápidos y precisos, facilitando diagnósticos tempranos y personalizados, mejorando la eficacia de los tratamientos y la calidad de vida.</div></div>
+    <div class="card"><div class="ci">📡</div><div class="ct">Salud Digital y Telemedicina</div><div class="cb">Las plataformas digitales y dispositivos conectados transforman la atención médica, facilitando consultas a distancia, seguimiento continuo y mejor gestión de datos, especialmente en zonas con acceso limitado.</div></div>
+    <div class="card"><div class="ci">🔐</div><div class="ct">Ética y Privacidad de Datos en Salud</div><div class="cb">El manejo de datos médicos sensibles requiere normas estrictas para proteger la confidencialidad, garantizar el consentimiento informado y promover la equidad en el acceso a tecnologías sanitarias.</div></div>
+  </div>
+  <button class="mbtn" data-s="salud" onclick="markRead('salud')">✓ Marcar como leído</button>
+</section>
+
+<!-- AMBIENTE -->
+<section id="ambiente" class="sec">
+  <div class="sh">
+    <span class="stag">Módulo 6</span>
+    <h2 class="stitle">Impacto <span>Ambiental</span> de la Tecnología</h2>
+    <p class="sdesc">La tecnología tiene una relación dual con el medioambiente: genera residuos y consumo energético, pero también ofrece herramientas para la sostenibilidad y la conservación.</p>
+    <div class="div"></div>
+  </div>
+  <div class="iblock"><div class="iblock-num">1</div><div><div class="iblock-title">⚡ Consumo Energético y Residuos Tecnológicos</div><div class="iblock-body">El uso masivo de dispositivos electrónicos y centros de datos ha incrementado significativamente el consumo energético global, generando mayores emisiones de gases de efecto invernadero y residuos electrónicos difíciles de gestionar (e-waste).</div></div></div>
+  <div class="iblock"><div class="iblock-num">2</div><div><div class="iblock-title">🛰️ Herramientas para el Monitoreo Ambiental</div><div class="iblock-body">Sensores, satélites y sistemas de información geográfica permiten la vigilancia de ecosistemas y la gestión de recursos naturales, facilitando decisiones informadas para la conservación ambiental y la respuesta a desastres.</div></div></div>
+  <div class="iblock"><div class="iblock-num">3</div><div><div class="iblock-title">🌱 Tecnologías para la Sostenibilidad</div><div class="iblock-body">Se desarrollan tecnologías verdes como sistemas inteligentes de gestión energética, energías renovables y métodos eficientes de reciclaje para minimizar la huella ecológica y promover prácticas sostenibles.</div></div></div>
+  <div class="iblock"><div class="iblock-num">4</div><div><div class="iblock-title">🌍 Desarrollo Tecnológico y Cuidado del Planeta</div><div class="iblock-body">La tecnología contribuye a la protección de la biodiversidad y recursos terrestres mediante innovaciones que apoyan políticas ambientales y promueven un desarrollo sostenible a largo plazo.</div></div></div>
+  <button class="mbtn" data-s="ambiente" onclick="markRead('ambiente')">✓ Marcar como leído</button>
+</section>
+
+<!-- CULTURA -->
+<section id="cultura" class="sec">
+  <div class="sh">
+    <span class="stag">Módulo 7</span>
+    <h2 class="stitle">Cambios en la <span>Cultura y Comportamiento Social</span></h2>
+    <div class="div"></div>
+  </div>
+  <div class="cgrid">
+    <div class="card"><div class="ci">🧬</div><div class="ct">Influencia en Hábitos y Estilos de Vida</div><div class="cb">La tecnología ha modificado profundamente los hábitos y estilos de vida, facilitando el acceso inmediato a información, entretenimiento y comunicación, lo que redefine el ritmo diario y las interacciones personales.</div></div>
+    <div class="card"><div class="ci">🤝</div><div class="ct">Transformación de las Relaciones Sociales</div><div class="cb">Las redes sociales y aplicaciones de mensajería permiten la comunicación global y la formación de comunidades virtuales, aunque pueden afectar la calidad y profundidad de las relaciones presenciales tradicionales.</div></div>
+    <div class="card"><div class="ci">⚠️</div><div class="ct">Riesgos Asociados</div><div class="cb">El uso excesivo de tecnología puede generar adicción y afectar la salud mental, además de facilitar la rápida propagación de desinformación, lo que representa un desafío para la veracidad y confianza social.</div></div>
+  </div>
+
+  <div style="margin-top:40px">
+    <div class="sh">
+      <span class="stag">Módulo 8</span>
+      <h2 class="stitle">Conclusiones y <span>Perspectivas Futuras</span></h2>
+      <div class="div"></div>
+    </div>
+    <div class="cgrid">
+      <div class="card"><div class="ci">📊</div><div class="ct">01 — Impactos Sociales</div><div class="cb">La tecnología ha transformado la comunicación, educación, trabajo, salud, medio ambiente y cultura, facilitando el acceso a la información y generando nuevas oportunidades laborales.</div></div>
+      <div class="card"><div class="ci">⚖️</div><div class="ct">02 — Desafíos Éticos</div><div class="cb">Se requieren políticas que garanticen privacidad, inclusión y responsabilidad en el uso tecnológico, además de enfrentar riesgos como la adicción, desinformación y gestión ética de datos.</div></div>
+      <div class="card"><div class="ci">🚀</div><div class="ct">03 — Perspectivas Futuras</div><div class="cb">La integración de inteligencia artificial, automatización avanzada y salud digital presenta grandes potencialidades, demandando una gestión cuidadosa para maximizar beneficios sociales y sostenibilidad.</div></div>
+    </div>
+  </div>
+  <button class="mbtn" data-s="cultura" onclick="markRead('cultura')">✓ Marcar como leído</button>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="sec">
+  <div class="sh">
+    <span class="stag">Evaluación</span>
+    <h2 class="stitle">🧪 Quiz <span>Interactivo</span></h2>
+    <p class="sdesc">10 preguntas sobre el impacto de la tecnología en la sociedad. ¡Gana XP y desbloquea logros!</p>
+    <div class="div"></div>
+  </div>
+  <div class="qpw" id="qpw">
+    <div class="qpb"><div class="qpbf" id="qpbf" style="width:0%"></div></div>
+    <div class="qcnt" id="qcnt">Pregunta 1 de 10</div>
+    <div class="qstrk">🔥 <span id="stn">0</span></div>
+  </div>
+  <div class="qcard" id="qcard" aria-live="polite"></div>
+  <div id="qres">
+    <div style="font-size:3.5rem;margin-bottom:12px" id="remo">🎉</div>
+    <div class="rscore" id="rsco">0/10</div>
+    <div style="font-size:.9rem;color:var(--tx2);margin-top:4px">respuestas correctas</div>
+    <div class="rmsg" id="rmsg"></div>
+    <div class="ract">
+      <button class="btn btnp" onclick="restartQuiz()">🔄 Reintentar</button>
+      <a href="#logros" class="btn btno">🏆 Logros</a>
+    </div>
+  </div>
+</section>
+
+<!-- LOGROS -->
+<section id="logros" class="sec">
+  <div class="sh">
+    <span class="stag">Gamificación</span>
+    <h2 class="stitle">🏆 Tus <span>Logros</span></h2>
+    <p class="sdesc">Completa secciones y el quiz para desbloquear insignias. Todo se guarda automáticamente.</p>
+    <div class="div"></div>
+  </div>
+  <div id="gam">
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:20px">
+      <div class="xpc"><div class="xpn" id="gxp">0</div><div class="xpl">XP</div></div>
+      <div><div style="font-family:var(--fd);font-weight:700;font-size:1.05rem;color:var(--tx)">Puntos de Experiencia</div><div style="font-size:.8rem;color:var(--tx3);margin-top:2px" id="glv">Nivel: Ciudadano Digital</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;color:var(--tx2);margin-bottom:8px"><span>Progreso del curso</span><span id="gpct">0%</span></div>
+    <div class="gpb"><div class="gpf" id="gpf" style="width:0%"></div></div>
+    <div style="font-family:var(--fd);font-weight:700;font-size:.92rem;color:var(--tx);margin-bottom:12px">Insignias</div>
+    <div class="badges" id="bdg"></div>
+  </div>
+</section>
+</div>
+
+<script>
+const KEY='clase7_tec_v1';
+let ST=JSON.parse(localStorage.getItem(KEY))||{xp:0,read:[],qDone:false,qPerfect:false,badges:[],theme:'light'};
+function save(){localStorage.setItem(KEY,JSON.stringify(ST))}
+
+/* THEME */
+function initTheme(){const s=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';applyT(ST.theme||s)}
+function applyT(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('tg').textContent=t==='dark'?'☀️':'🌙';ST.theme=t;save()}
+document.getElementById('tg').addEventListener('click',()=>applyT(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'));
+initTheme();
+
+/* HAMBURGER */
+const hbg=document.getElementById('hbg'),mm=document.getElementById('mm');
+hbg.addEventListener('click',()=>{const o=mm.style.display==='flex';mm.style.display=o?'none':'flex';hbg.setAttribute('aria-expanded',!o)});
+mm.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>mm.style.display='none'));
+
+/* SCROLL */
+const stop=document.getElementById('stoptop');
+window.addEventListener('scroll',()=>{stop.classList.toggle('show',scrollY>400);const t=document.body.scrollHeight-innerHeight;document.getElementById('pf').style.width=(scrollY/t*100)+'%'});
+stop.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+
+/* SPY */
+document.querySelectorAll('.sec').forEach(s=>new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vis');const id=x.target.id;document.querySelectorAll('.nlinks a').forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+id))}}),{threshold:.1}).observe(s));
+
+/* STEPPER */
+function toggleStep(id,idx){document.getElementById(id).querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('act',i===idx&&!s.classList.contains('act')))}
+
+/* XP */
+function updateXP(){
+  const x=ST.xp;
+  document.getElementById('xpv').textContent=x;
+  document.getElementById('gxp').textContent=x;
+  let lv='Ciudadano Digital';
+  if(x>=200)lv='🏆 Experto en TIC y Sociedad';
+  else if(x>=100)lv='⭐ Analista Tecnológico';
+  else if(x>=50)lv='📊 Explorador Digital';
+  document.getElementById('glv').textContent='Nivel: '+lv;
+  const total=6,rd=ST.read.length,qb=ST.qDone?1:0;
+  const pct=Math.min(Math.round(((rd+qb)/(total+1))*100),100);
+  document.getElementById('gpf').style.width=pct+'%';
+  document.getElementById('gpct').textContent=pct+'%';
+}
+function addXP(n,r){ST.xp+=n;save();updateXP();showToast('⚡ +'+n+' XP — '+r)}
+
+/* READ */
+function markRead(id){
+  const b=document.querySelector('[data-s="'+id+'"]');
+  if(ST.read.includes(id))return;
+  ST.read.push(id);save();addXP(20,'Sección completada');
+  b.classList.add('done');b.textContent='✅ Completado';checkBadges();
+}
+function restoreRead(){ST.read.forEach(id=>{const b=document.querySelector('[data-s="'+id+'"]');if(b){b.classList.add('done');b.textContent='✅ Completado'}})}
+
+/* QUIZ */
+const Qs=[
+  {type:'mc',q:'¿Qué es la tecnología según la Clase 7?',opts:['Solo dispositivos electrónicos modernos','Conjunto de conocimientos, herramientas, técnicas y procesos para resolver problemas','Únicamente internet y redes sociales','Software y aplicaciones móviles'],correct:1,fb:'Correcto. La tecnología comprende el conjunto de conocimientos, herramientas, técnicas y procesos desarrollados por los seres humanos para resolver problemas y mejorar sus condiciones de vida.'},
+  {type:'tf',q:'Verdadero o Falso: Las redes sociales solo tienen efectos negativos en la comunicación.',correct:false,fb:'Falso. Las redes sociales también tienen efectos positivos: facilitan la comunicación instantánea y global, fomentan comunidades virtuales y permiten la participación activa. Los retos son la desinformación, sobrecarga informativa y riesgos a la privacidad.'},
+  {type:'mc',q:'¿Cuál es uno de los retos de la educación en entornos virtuales según la clase?',opts:['Mayor costo de los materiales','Los estudiantes deben desarrollar autodisciplina y gestión del tiempo','Falta de computadores en las instituciones','Los docentes no pueden enseñar en línea'],correct:1,fb:'Correcto. Los estudiantes deben desarrollar autodisciplina y habilidades de gestión del tiempo para aprovechar eficazmente los entornos educativos digitales.'},
+  {type:'mc',q:'En el ámbito laboral, ¿qué genera la automatización?',opts:['Elimina todos los empleos sin crear nuevos','Reemplaza tareas rutinarias y genera nuevas oportunidades en sectores tecnológicos','Hace que todos los trabajadores sean programadores','Aumenta solo los salarios del sector industrial'],correct:1,fb:'Correcto. La automatización ha modificado el mercado laboral al reemplazar tareas rutinarias con sistemas automáticos, reduciendo ciertos empleos manuales y generando nuevas oportunidades en sectores tecnológicos.'},
+  {type:'tf',q:'Verdadero o Falso: La telemedicina permite consultas médicas a distancia, especialmente útil en zonas con acceso limitado.',correct:true,fb:'Verdadero. Las plataformas digitales y dispositivos conectados transforman la atención médica, facilitando consultas a distancia, seguimiento continuo y mejor gestión de datos, especialmente en zonas con acceso limitado.'},
+  {type:'mc',q:'¿Qué tipo de problema ambiental genera el uso masivo de dispositivos electrónicos?',opts:['Reducción de la biodiversidad directamente','Aumento del consumo energético y residuos electrónicos','Solo contaminación del agua','Destrucción de la capa de ozono exclusivamente'],correct:1,fb:'Correcto. El uso masivo de dispositivos electrónicos y centros de datos ha incrementado significativamente el consumo energético global, generando mayores emisiones de gases de efecto invernadero y residuos electrónicos.'},
+  {type:'mc',q:'¿Qué herramientas tecnológicas permiten la vigilancia de ecosistemas y gestión de recursos naturales?',opts:['Redes sociales y blogs','Sensores, satélites y sistemas de información geográfica','Videojuegos y realidad virtual','Aplicaciones de comercio electrónico'],correct:1,fb:'Correcto. Sensores, satélites y sistemas de información geográfica permiten la vigilancia de ecosistemas y la gestión de recursos naturales, facilitando decisiones informadas para la conservación ambiental.'},
+  {type:'tf',q:'Verdadero o Falso: El uso excesivo de tecnología puede generar adicción y afectar la salud mental.',correct:true,fb:'Verdadero. El uso excesivo de tecnología puede generar adicción y afectar la salud mental, además de facilitar la rápida propagación de desinformación, lo que representa un desafío para la veracidad y confianza social.'},
+  {type:'mc',q:'¿Cuál es uno de los desafíos éticos mencionados en las conclusiones de la clase?',opts:['Crear más videojuegos','Garantizar privacidad, inclusión y responsabilidad en el uso tecnológico','Prohibir el uso de inteligencia artificial','Reducir el número de redes sociales disponibles'],correct:1,fb:'Correcto. Se requieren políticas que garanticen privacidad, inclusión y responsabilidad en el uso tecnológico, además de enfrentar riesgos como la adicción, desinformación y gestión ética de datos.'},
+  {type:'mc',q:'Según las perspectivas futuras de la clase, ¿qué tecnologías presentan grandes potencialidades?',opts:['Solo internet y redes sociales','Inteligencia artificial, automatización avanzada y salud digital','Únicamente energías renovables','Solo aplicaciones educativas'],correct:1,fb:'Correcto. La integración de inteligencia artificial, automatización avanzada y salud digital presenta grandes potencialidades, demandando una gestión cuidadosa para maximizar beneficios sociales y sostenibilidad.'}
+];
+
+let curQ=0,streak=0,correct=0,answered=false;
+
+function renderQuiz(){
+  const q=Qs[curQ];
+  document.getElementById('qpbf').style.width=(curQ/Qs.length*100)+'%';
+  document.getElementById('qcnt').textContent=`Pregunta ${curQ+1} de ${Qs.length}`;
+  document.getElementById('stn').textContent=streak;
+  answered=false;
+  const card=document.getElementById('qcard');card.innerHTML='';
+  card.innerHTML=`<div class="qtype">${{mc:'Opción Múltiple',tf:'Verdadero / Falso'}[q.type]}</div><div class="qq">${q.q}</div>`;
+  if(q.type==='mc'){
+    const w=document.createElement('div');w.className='qopts';
+    ['A','B','C','D'].forEach((l,i)=>{const b=document.createElement('button');b.className='qopt';b.innerHTML=`<span class="ql">${l}</span>${q.opts[i]}`;b.onclick=()=>selMC(i,q.correct,q.fb,w);w.appendChild(b)});
+    card.appendChild(w);
+  } else {
+    const r=document.createElement('div');r.className='tfrow';
+    ['Verdadero ✅','Falso ❌'].forEach((l,i)=>{const b=document.createElement('button');b.className='tfb';b.textContent=l;b.onclick=()=>selTF(i===0,q.correct,q.fb,r);r.appendChild(b)});
+    card.appendChild(r);
+  }
+  const fb=document.createElement('div');fb.className='qfb';fb.id='qfb';card.appendChild(fb);
+  const nx=document.createElement('button');nx.className='qnxt';nx.id='qnx';nx.innerHTML=curQ<Qs.length-1?'Siguiente →':'Ver Resultados 🎉';nx.onclick=nextQ;card.appendChild(nx);
+}
+
+function selMC(ch,co,fb,w){
+  if(answered)return;answered=true;
+  const bs=w.querySelectorAll('.qopt');bs.forEach(b=>b.disabled=true);
+  const ok=ch===co;bs[ch].classList.add(ok?'ok':'ng');if(!ok)bs[co].classList.add('ok');
+  showFB(ok,fb);handleScore(ok);document.getElementById('qnx').classList.add('show');
+}
+function selTF(ch,co,fb,r){
+  if(answered)return;answered=true;
+  const bs=r.querySelectorAll('.tfb');bs.forEach(b=>b.disabled=true);
+  const ok=ch===co;bs[ch?0:1].classList.add(ok?'ok':'ng');if(!ok)bs[co?0:1].classList.add('ok');
+  showFB(ok,fb);handleScore(ok);document.getElementById('qnx').classList.add('show');
+}
+function handleScore(ok){
+  if(ok){streak++;correct++;addXP(15,'Respuesta correcta')} else streak=0;
+  document.getElementById('stn').textContent=streak;
+  if(streak>=3)addXP(5,'¡Racha x3!');checkBadges();
+}
+function showFB(ok,txt){
+  const fb=document.getElementById('qfb');fb.className=`qfb show ${ok?'ok':'ng'}`;fb.innerHTML=`${ok?'✅':'❌'} ${txt}`;
+}
+function nextQ(){curQ++;if(curQ>=Qs.length)showResults();else renderQuiz()}
+function showResults(){
+  document.getElementById('qpw').style.display='none';
+  document.getElementById('qcard').style.display='none';
+  const res=document.getElementById('qres');res.classList.add('show');
+  const pct=Math.round(correct/Qs.length*100);
+  document.getElementById('rsco').textContent=`${correct}/${Qs.length}`;
+  let emoji='😊',msg='';
+  if(pct===100){emoji='🏆';msg='¡Perfecto! Dominaste completamente el impacto de la tecnología en la sociedad.'}
+  else if(pct>=80){emoji='🌟';msg='¡Excelente! Tienes una sólida comprensión del contenido. Repasa los temas fallidos.'}
+  else if(pct>=60){emoji='💪';msg='¡Bien! Regresa a las secciones de estudio y vuelve a intentarlo.'}
+  else{emoji='📖';msg='El aprendizaje es un proceso. Revisa el contenido y vuelve a intentarlo.'}
+  document.getElementById('remo').textContent=emoji;document.getElementById('rmsg').textContent=msg;
+  ST.qDone=true;if(pct===100){ST.qPerfect=true;addXP(50,'¡Quiz perfecto!')} else addXP(10,'Quiz completado');
+  save();checkBadges();updateXP();
+}
+function restartQuiz(){
+  curQ=0;streak=0;correct=0;answered=false;
+  document.getElementById('qres').classList.remove('show');
+  document.getElementById('qpw').style.display='flex';
+  document.getElementById('qcard').style.display='block';
+  renderQuiz();
+}
+
+/* BADGES */
+const BADGES=[
+  {id:'first_read',emoji:'📖',name:'Primera Lectura',crit:'Lee tu primera sección',check:()=>ST.read.length>=1},
+  {id:'explorer',emoji:'🌐',name:'Explorador Digital',crit:'Lee todas las secciones',check:()=>ST.read.length>=6},
+  {id:'quiz_done',emoji:'🧪',name:'Primer Examen',crit:'Completa el quiz',check:()=>ST.qDone},
+  {id:'streak3',emoji:'🔥',name:'En Racha',crit:'3 respuestas correctas seguidas',check:()=>streak>=3},
+  {id:'perfect',emoji:'🏆',name:'Quiz Perfecto',crit:'10/10 en el quiz',check:()=>ST.qPerfect}
+];
+function checkBadges(){
+  BADGES.forEach(b=>{if(!ST.badges.includes(b.id)&&b.check()){ST.badges.push(b.id);save();showToast(`🏅 Insignia: ${b.emoji} ${b.name}`)}});
+  renderBadges();
+}
+function renderBadges(){
+  const g=document.getElementById('bdg');g.innerHTML='';
+  BADGES.forEach(b=>{
+    const u=ST.badges.includes(b.id);
+    const el=document.createElement('div');el.className=`bi ${u?'un':'lk'}`;
+    el.innerHTML=`${u?'<div class="btg">✓</div>':''}<div class="be">${u?b.emoji:'🔒'}</div><div class="bn">${b.name}</div><div class="bc">${b.crit}</div>`;
+    g.appendChild(el);
+  });
+}
+function showToast(msg){
+  const w=document.getElementById('tw'),t=document.createElement('div');
+  t.className='toast';t.textContent=msg;w.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300)},3500);
+}
+
+updateXP();restoreRead();renderBadges();renderQuiz();
+</script>
+</body>
+</html>
